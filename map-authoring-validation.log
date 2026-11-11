@@ -1,0 +1,930 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.11f1 (3000ef702840) revision 3145967'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Professional' Language: 'ko' Physical Memory: 32502 MB
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-gunoah" at "2026-11-11T14:49:25.6545056Z"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-11-11T14:49:25Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.3.11f1\Editor\Unity.exe
+-batchmode
+-nographics
+-quit
+-projectPath
+C:\Users\gunoah\Documents\ChatGPT\[ ProjectZ ]\MapAuthoring\Client
+-executeMethod
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks.RunBatch
+-logFile
+C:\Users\gunoah\Desktop\projectZ\map-authoring-validation.log
+-licensingIpc
+LicenseClient-gunoah
+Successfully changed project path to: C:\Users\gunoah\Documents\ChatGPT\[ ProjectZ ]\MapAuthoring\Client
+C:/Users/gunoah/Documents/ChatGPT/[ ProjectZ ]/MapAuthoring/Client
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+Player connection [7976]  Target information:
+
+Player connection [7976]  * "[IP] 121.172.230.7 [Port] 55505 [Flags] 2 [Guid] 517930965 [EditorId] 517930965 [Version] 1048832 [Id] WindowsEditor(7,noahgu) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [7976] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [7976] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 23232, path: "C:/Program Files/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              2ded9555d3bc419d89846ba100202044
+  Correlation Id:          f3b36369237928ca023456ba28ffc412
+  External correlation Id: 7666014136741000218
+  Machine Id:              yrFW9BGte8M6+HmPzfDdWWib5pA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-gunoah" (connect: 0.00s, validation: 0.00s, handshake: 0.10s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-gunoah-notifications" at "2026-11-11T14:49:25.7559705Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 14568647685168-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.11s
+[Package Manager] Connected to IPC stream "Upm-21128" after 0.3 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 6000.3.11f1 (3000ef702840)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/gunoah/Documents/ChatGPT/[ ProjectZ ]/MapAuthoring/Client/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56128
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+[Licensing::Client] Successfully resolved entitlement details
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Data/PlaybackEngines/AndroidPlayer/UnityEditor.Android.Extensions.dll
+Registered in 0.006212 seconds.
+- Loaded All Assemblies, in  0.534 seconds
+Native extension for Android target not found
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.402 seconds
+Domain Reload Profiling: 931ms
+	BeginReloadAssembly (126ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (3ms)
+	RebuildCommonClasses (39ms)
+	RebuildNativeTypeToScriptingClass (15ms)
+	initialDomainReloadingComplete (72ms)
+	LoadAllAssembliesAndSetupDomain (278ms)
+		LoadAssemblies (121ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (270ms)
+			TypeCache.Refresh (268ms)
+				TypeCache.ScanAssembly (251ms)
+			BuildScriptInfoCaches (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (403ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (363ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (62ms)
+			SetLoadedEditorAssemblies (4ms)
+			BeforeProcessingInitializeOnLoad (75ms)
+			ProcessInitializeOnLoadAttributes (123ms)
+			ProcessInitializeOnLoadMethodAttributes (99ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 2 packages:
+  Built-in packages:
+    com.unity.modules.physics@1.0.0 (location: C:\Users\gunoah\Documents\ChatGPT\[ ProjectZ ]\MapAuthoring\Client\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\gunoah\Documents\ChatGPT\[ ProjectZ ]\MapAuthoring\Client\Library\PackageCache\com.unity.modules.imgui)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.00 seconds
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity\Hub\Editor\6000.3.11f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/gunoah/Documents/ChatGPT/[ ProjectZ ]/MapAuthoring/Client
+ExitCode: 4 Duration: 0s37ms
+[             ] Require frontend run.  Library/Bee/1900b0aE.dag couldn't be loaded
+DisplayProgressbar: Compiling Scripts
+Starting: C:\Program Files\Unity\Hub\Editor\6000.3.11f1\Editor\Data\netcorerun\netcorerun.exe "C:\Program Files\Unity\Hub\Editor\6000.3.11f1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/Users/gunoah/Documents/ChatGPT/[ ProjectZ ]/MapAuthoring/Client
+ExitCode: 0 Duration: 0s209ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.3.11f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/gunoah/Documents/ChatGPT/[ ProjectZ ]/MapAuthoring/Client
+ExitCode: 0 Duration: 2s839ms
+Finished compiling graph: 161 nodes, 575 flattened edges (565 ToBuild, 4 ToUse), maximum node priority 18
+[  1/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.UIToolkitAuthoringModule.dll_51DC1AD053FAD96D.mvfrm
+[  2/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.UIAutomationModule.dll_7813562994CF3AEB.mvfrm
+[  3/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.UIElementsModule.dll_F8B3864E8BA6FBEB.mvfrm
+[  4/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.UIElementsSamplesModule.dll_2E402D610946ED32.mvfrm
+[  5/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.TextCoreFontEngineModule.dll_1E858643357455AD.mvfrm
+[  6/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.TilemapModule.dll_8A19E22D6D0ACC42.mvfrm
+[  7/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.TreeModule.dll_06DEA1354AA6B64E.mvfrm
+[  8/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.UmbraModule.dll_08E97D0764D777AD.mvfrm
+[  9/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.TerrainModule.dll_EB1D7AAC554DEB39.mvfrm
+[ 10/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.TextRenderingModule.dll_2E645C7FDA6BC403.mvfrm
+[ 11/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.TextCoreTextEngineModule.dll_666DBCB4C4F80ECB.mvfrm
+[ 12/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.UIBuilderModule.dll_644F3B9A251F53BB.mvfrm
+[ 13/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.MultiplayerModule.dll_D758E193EC8FAB73.mvfrm
+[ 14/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.ShaderBuildSettingsModule.dll_BF4AE9AC740AE7F0.mvfrm
+[ 15/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.SpriteMaskModule.dll_89C7BE84BA32D7E1.mvfrm
+[ 16/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.SketchUpModule.dll_A9D9DE33129FDD67.mvfrm
+[ 17/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.SubstanceModule.dll_B9A61B57421EB294.mvfrm
+[ 18/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.ShaderFoundryModule.dll_23A10A87AABE8F38.mvfrm
+[ 19/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.ShaderCompilationModule.dll_3A0E8FD8EC4AE202.mvfrm
+[ 20/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.SpriteShapeModule.dll_6B4C22D2D7304580.mvfrm
+[ 21/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.SceneViewModule.dll_4E767185A789A795.mvfrm
+[ 22/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.SafeModeModule.dll_C1C4F8E2C76E4150.mvfrm
+[ 23/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.QuickSearchModule.dll_13C79215D1616909.mvfrm
+[ 24/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.SceneTemplateModule.dll_E4C13A44880F12AA.mvfrm
+[ 25/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.MediaModule.dll_59D4EA8055FD54C8.mvfrm
+[ 26/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.QuickInstallModule.dll_A651B57839E1E05E.mvfrm
+[ 27/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.PhysicsModule.dll_D0D6FF3D7F8FA24B.mvfrm
+[ 28/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.PresetsUIModule.dll_CB2CC75FB4BF328C.mvfrm
+[ 29/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.PropertiesModule.dll_CDD68B330BAEA6A3.mvfrm
+[ 30/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.PlayModeModule.dll_07B8EA9C663750B7.mvfrm
+[ 31/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.Physics2DModule.dll_750C09AE4840F4DD.mvfrm
+[ 32/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.HierarchyModule.dll_FD3A955970461949.mvfrm
+[ 33/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.GridModule.dll_86A3C814DB35B706.mvfrm
+[ 34/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.GraphViewModule.dll_0FC68E7DB266DA87.mvfrm
+[ 35/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.GridAndSnapModule.dll_9270F789FBEF299F.mvfrm
+[ 36/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.GraphicsStateCollectionSerializerModule.dll_D5A3DB8A95E4D3CA.mvfrm
+[ 37/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.EmbreeModule.dll_EDDECA05BEE7D138.mvfrm
+[ 38/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.GIModule.dll_D2D15ED8B87297D2.mvfrm
+[ 39/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.EditorToolbarModule.dll_C121C98689226872.mvfrm
+[ 40/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.DiagnosticsModule.dll_88B81108788A6CB0.mvfrm
+[ 41/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.DeviceSimulatorModule.dll_2FC98FDDA1D0C2E2.mvfrm
+[ 42/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.CoreBusinessMetricsModule.dll_370F9C7DC752E5A8.mvfrm
+[ 43/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.CoreModule.dll_A932AC26C2E1210F.mvfrm
+[ 44/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.ClothModule.dll_F4FD2DE9B1CDAB1E.mvfrm
+[ 45/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.BuildProfileModule.dll_C7726738F85B722B.mvfrm
+[ 46/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/Unity.Android.Types.dll_826B9D83239D81B5.mvfrm
+[ 47/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.AssetComplianceModule.dll_68A49FCC1C8CA70F.mvfrm
+[ 48/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.dll_985D837C6E98A83B.mvfrm
+[ 49/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.AdaptivePerformanceModule.dll_B724A303A10BB6AE.mvfrm
+[ 50/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.AccessibilityModule.dll_8B25B3B40F8CB722.mvfrm
+[ 51/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/Unity.Android.Gradle.dll_5809B287262AF277.mvfrm
+[ 52/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.VirtualTexturingModule.dll_C518CCC8D30EF258.mvfrm
+[ 53/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.VFXModule.dll_31B6FA311D315FD1.mvfrm
+[ 54/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityCurlModule.dll_1168ABD7FCD7A11A.mvfrm
+[ 55/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityConsentModule.dll_81B18FEA24D1EE40.mvfrm
+[ 56/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityConnectModule.dll_B00BF8BE17C757F0.mvfrm
+[ 57/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityAnalyticsCommonModule.dll_59D51D840EED7957.mvfrm
+[ 58/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TLSModule.dll_B0D861C246C3F664.mvfrm
+[ 59/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TextCoreTextEngineModule.dll_E4CD3807D7F5CD96.mvfrm
+[ 60/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TextRenderingModule.dll_BAA54EA753644728.mvfrm
+[ 61/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TextCoreFontEngineModule.dll_9CE5019648721478.mvfrm
+[ 62/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.SubstanceModule.dll_6F8C0C40279E6479.mvfrm
+[ 63/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.StreamingModule.dll_92E0F7F6DC4B666B.mvfrm
+[ 64/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.SpriteShapeModule.dll_7111F261E96A5605.mvfrm
+[ 65/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.SpriteMaskModule.dll_8A762BCCBC76F12C.mvfrm
+[ 66/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.SharedInternalsModule.dll_25798ED50ADE83AA.mvfrm
+[ 67/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ShaderVariantAnalyticsModule.dll_867A2F5D6F034301.mvfrm
+[ 68/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ShaderRuntimeModule.dll_A73E4F09D888A4BC.mvfrm
+[ 69/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.RenderAs2DModule.dll_0FBCBB00ED4D0A25.mvfrm
+[ 70/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll_ABD451B959BE9B8B.mvfrm
+[ 71/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.PropertiesModule.dll_CE84F87B0DF2BFEE.mvfrm
+[ 72/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.PhysicsModule.dll_C351B7E7E49E8990.mvfrm
+[ 73/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.PhysicsBackendPhysXModule.dll_51C81F46BF0D4C72.mvfrm
+[ 74/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.PerformanceReportingModule.dll_BE96603FF504DAF9.mvfrm
+[ 75/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.MultiplayerModule.dll_D1931204DA559AEE.mvfrm
+[ 76/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.MarshallingModule.dll_0019639C17F04B4D.mvfrm
+[ 77/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.InputModule.dll_BAB755037F662183.mvfrm
+[ 78/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.InsightsModule.dll_56A283F3D5B66856.mvfrm
+[ 79/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.LocalizationModule.dll_8095B41766431D04.mvfrm
+[ 80/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.InputLegacyModule.dll_E8F5E025CBB9D3EC.mvfrm
+[ 81/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.IdentifiersModule.dll_303A4CFCF640EC13.mvfrm
+[ 82/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.InputForUIModule.dll_A3FC1355FB27F86E.mvfrm
+[ 83/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.IMGUIModule.dll_8CA12CB9CF5F90C0.mvfrm
+[ 84/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.HotReloadModule.dll_5F94C8AC67F6CAAF.mvfrm
+[ 85/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.GridModule.dll_A9C49B67833B2231.mvfrm
+[ 86/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.GraphicsStateCollectionSerializerModule.dll_DE97A87A62E41D2F.mvfrm
+[ 87/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.CrashReportingModule.dll_50D9E827BB620812.mvfrm
+[ 88/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.GameCenterModule.dll_A149B93C9B075BB2.mvfrm
+[ 89/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.GIModule.dll_113FF06823EFCB9D.mvfrm
+[ 90/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.DSPGraphModule.dll_C22D1CCCBD99E9F8.mvfrm
+[ 91/158    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp2
+[ 92/158    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.UnityAdditionalFile.txt
+[ 93/158    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll.mvfrm.rsp
+[ 94/158    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp
+[ 95/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ContentLoadModule.dll_F0C71E48024AC5E8.mvfrm
+[ 96/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.CoreModule.dll_CC537F796AE68C3A.mvfrm
+[ 97/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ClusterRendererModule.dll_3576524F118BD066.mvfrm
+[ 98/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ClusterInputModule.dll_4248E9C4CEC72A0B.mvfrm
+[ 99/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ARModule.dll_32766C5DE55E424C.mvfrm
+[100/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.XRModule.dll_BB999D82A3FF883A.mvfrm
+[101/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.dll_65B93CA410251B56.mvfrm
+[102/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.VideoModule.dll_B31E55599A42E7DF.mvfrm
+[103/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AMDModule.dll_B2489E5D1F937B11.mvfrm
+[104/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.UnityConnectModule.dll_C2AC74AF1D3F5745.mvfrm
+[105/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.VFXModule.dll_259557DDAD8151CC.mvfrm
+[106/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.VectorGraphicsModule.dll_800F060D9F8D75DE.mvfrm
+[107/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AIModule.dll_7903A75A8840E383.mvfrm
+[108/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.Graphs.dll_BB5EC9699033DC41.mvfrm
+[109/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.Android.Extensions.dll_F034043CBEE34F17.mvfrm
+[110/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityWebRequestModule.dll_B30757A99EA522D9.mvfrm
+[111/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.WindModule.dll_42A25AA1FC1D0AA3.mvfrm
+[112/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEditor.WindowsStandalone.Extensions.dll_321C4E9157AA7881.mvfrm
+[113/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.XRModule.dll_FA082F120F7CBC05.mvfrm
+[114/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.VideoModule.dll_794B11BDCBC01884.mvfrm
+[115/158    0s] MovedFromExtractor-Combine Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll.mvfrm
+[116/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.VectorGraphicsModule.dll_3B3367A8BB7A09E9.mvfrm
+[117/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.VRModule.dll_C7496C0D86426EA7.mvfrm
+[118/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.VehiclesModule.dll_349EB4E2C562E872.mvfrm
+[119/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityWebRequestWWWModule.dll_AF8F7D63C7B58A02.mvfrm
+[120/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityWebRequestTextureModule.dll_C5C011ACC3370786.mvfrm
+[121/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityWebRequestAudioModule.dll_3692B41E7B6FA591.mvfrm
+[122/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UmbraModule.dll_CF16396B9654A852.mvfrm
+[123/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityWebRequestAssetBundleModule.dll_70A96C111225DD6D.mvfrm
+[124/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UIModule.dll_74774587E487E92F.mvfrm
+[125/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityAnalyticsModule.dll_C38BA23DD59AE59C.mvfrm
+[126/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UIElementsModule.dll_F961F3968DEB1536.mvfrm
+[127/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TerrainPhysicsModule.dll_A466DA4742B68E2D.mvfrm
+[128/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TerrainModule.dll_DD983356BA5CD27E.mvfrm
+[129/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TilemapModule.dll_7C949AD7D219B387.mvfrm
+[130/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ScreenCaptureModule.dll_9165DC9C9C2CC733.mvfrm
+[131/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.SubsystemsModule.dll_F523922E8ABED93F.mvfrm
+[132/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.Physics2DModule.dll_2AF1FA972DC0A6C2.mvfrm
+[133/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.JSONSerializeModule.dll_777E2F1787C09AD1.mvfrm
+[134/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ParticleSystemModule.dll_A3EC3174297393A0.mvfrm
+[135/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.NVIDIAModule.dll_45EFE1ED1C84EBE6.mvfrm
+[136/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ImageConversionModule.dll_A1684FFF93B0885A.mvfrm
+[137/158    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp2
+[138/158    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.UnityAdditionalFile.txt
+[139/158    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll.mvfrm.rsp
+[140/158    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[141/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.HierarchyModule.dll_B320864255C5CB2E.mvfrm
+[142/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ClothModule.dll_BB29EA4DE34ADBC3.mvfrm
+[143/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AudioModule.dll_54418D53092DFCDF.mvfrm
+[144/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AssetBundleModule.dll_57B0C50733C81DFB.mvfrm
+[145/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AndroidJNIModule.dll_76FC6F21D4C66AC1.mvfrm
+[146/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AnimationModule.dll_DE4C0AA68CC3AF2D.mvfrm
+[147/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.DirectorModule.dll_BCDBBB634B3918D7.mvfrm
+[148/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AdaptivePerformanceModule.dll_77B437B9DC5109B3.mvfrm
+[149/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.HierarchyCoreModule.dll_8E8142B5F732933D.mvfrm
+[150/158    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AccessibilityModule.dll_1766A5DB88853A47.mvfrm
+[151/158    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[152/158    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[153/158    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[154/158    0s] MovedFromExtractor-Combine Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll.mvfrm
+[155/158    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[156/158    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[157/158    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (2.82 seconds), 157 items updated, 158 evaluated
+AssetDatabase: script compilation time: 3.473242s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.618 seconds
+Start importing Assets using Guid(00000000000000001000000000000000) (DefaultImporter) -> (artifact id: '4b55c7cb15071bfc086d0e52a7664a41') in 0.0115918 seconds
+Start importing ProjectSettings/InputManager.asset using Guid(00000000000000002000000000000000) (LibraryAssetImporter) -> (artifact id: '3d278bdfa729973ecf92c670ca181c88') in 0.0019538 seconds
+Start importing ProjectSettings/TagManager.asset using Guid(00000000000000003000000000000000) (LibraryAssetImporter) -> (artifact id: '4aa03ef27a83f311e598313a3ec2fbc3') in 0.0018755 seconds
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: 'fc4aaa450fad1b138e778e235344bad4') in 0.0015624 seconds
+Start importing ProjectSettings/AudioManager.asset using Guid(00000000000000006000000000000000) (LibraryAssetImporter) -> (artifact id: '7bb8de31f311db17f0fefe3abfd595f1') in 0.0015143 seconds
+Start importing ProjectSettings/TimeManager.asset using Guid(00000000000000007000000000000000) (LibraryAssetImporter) -> (artifact id: '52c307e924e96ceef905bcc2cea85a00') in 0.0014226 seconds
+Start importing ProjectSettings/DynamicsManager.asset using Guid(00000000000000008000000000000000) (LibraryAssetImporter) -> (artifact id: '1589700bfc0c355f73a0335651f82f22') in 0.0015598 seconds
+Start importing ProjectSettings/QualitySettings.asset using Guid(00000000000000009000000000000000) (LibraryAssetImporter) -> (artifact id: '3d22d777d340243128ed3ffa349fb55a') in 0.0016857 seconds
+Start importing ProjectSettings/EditorBuildSettings.asset using Guid(0000000000000000b000000000000000) (LibraryAssetImporter) -> (artifact id: '1923232d45cb936aef47cec131f33975') in 0.0015831 seconds
+Start importing ProjectSettings/EditorSettings.asset using Guid(0000000000000000c000000000000000) (LibraryAssetImporter) -> (artifact id: 'fdcca38f5f1944c9bec0b9f00395ab39') in 0.0014284 seconds
+Start importing ProjectSettings/NavMeshAreas.asset using Guid(00000000000000004100000000000000) (LibraryAssetImporter) -> (artifact id: '4ba0a6bb5cc18b1619eb3b3f4ce570d1') in 0.0013138 seconds
+Start importing ProjectSettings/Physics2DSettings.asset using Guid(00000000000000005100000000000000) (LibraryAssetImporter) -> (artifact id: 'bb8ce7f5b2d944741959db20200075a7') in 0.0013526 seconds
+Start importing ProjectSettings/GraphicsSettings.asset using Guid(00000000000000006100000000000000) (LibraryAssetImporter) -> (artifact id: 'b7a369a9c0780e3bb2635b3b3f88ffe1') in 0.0015129 seconds
+Start importing ProjectSettings/ClusterInputManager.asset using Guid(00000000000000007100000000000000) (LibraryAssetImporter) -> (artifact id: '5a028a71a6163b7bc9a46219c48662ec') in 0.0014057 seconds
+Start importing ProjectSettings/UnityConnectSettings.asset using Guid(0000000000000000a100000000000000) (LibraryAssetImporter) -> (artifact id: '5a6e69f8200d884ded3f19f546ea756a') in 0.0024974 seconds
+Start importing ProjectSettings/PresetManager.asset using Guid(0000000000000000b100000000000000) (LibraryAssetImporter) -> (artifact id: '669bd2cb5cdf99ef516d1350fa42393e') in 0.0015784 seconds
+Start importing ProjectSettings/VFXManager.asset using Guid(0000000000000000c100000000000000) (LibraryAssetImporter) -> (artifact id: 'dd6732d958402095937fd19a0cecb735') in 0.0013132 seconds
+Start importing ProjectSettings/VersionControlSettings.asset using Guid(0000000000000000d100000000000000) (LibraryAssetImporter) -> (artifact id: 'b89f810c452b248c014f182ae5caa680') in 0.0015709 seconds
+Start importing ProjectSettings/MemorySettings.asset using Guid(0000000000000000f100000000000000) (LibraryAssetImporter) -> (artifact id: '19f032dc933bd79e61da5c81f7ddd1ac') in 0.0014637 seconds
+Start importing ProjectSettings/MultiplayerManager.asset using Guid(00000000000000000200000000000000) (LibraryAssetImporter) -> (artifact id: 'f060d13f2990d90fc35c577bb4111c66') in 0.0013867 seconds
+Start importing Library/BuildInstructions using Guid(00000000000000002300000000000000) (DefaultImporter) -> (artifact id: 'ade3aeda13ad9960ede0e143cb33502a') in 0.0003418 seconds
+Start importing Packages/com.unity.modules.imgui using Guid(c060426bfd6e82575228df6656368eaa) (DefaultImporter) -> (artifact id: '7d484ab5933192f91b6a2fb9f7498a1e') in 0.000315 seconds
+Start importing Assets/ProjectZ using Guid(8531f9c017bbd8b46fd26ba3cb2da1ec) (DefaultImporter) -> (artifact id: '8bba5d28ebc2739d1c5598edc4c1f1a6') in 0.0004287 seconds
+Start importing Packages/com.unity.modules.physics using Guid(d6db7caf2e852b75ebb9c6098418179c) (DefaultImporter) -> (artifact id: 'b562405fb5bd1c9305c356f8cfe7a672') in 0.0002979 seconds
+Start importing Assets/ProjectZ/MapAuthoring using Guid(381d27f7c38d409bd9cc88c89b5c1a22) (DefaultImporter) -> (artifact id: '60aaf0218c559f6ca53d18c9b864de00') in 0.000369 seconds
+Start importing Assets/ProjectZ/MapAuthoring/Runtime using Guid(f0fcf4b505e7b213df74c329b70b006a) (DefaultImporter) -> (artifact id: '92edc56ac2d86e495dd722a44bc741a6') in 0.0007346 seconds
+Start importing Assets/ProjectZ/MapAuthoring/Editor using Guid(81fd075301ed1dde02eff9f90b401988) (DefaultImporter) -> (artifact id: '0a59c29ce2f5a1e52e264defbf9d64a3') in 0.000473 seconds
+Start importing Assets/ProjectZ/MapAuthoring/Templates using Guid(1ef4ca183a3591bc436e2b1fcfcddac9) (DefaultImporter) -> (artifact id: '5b148d19bd47e863d7f6acb43700010f') in 0.0005803 seconds
+Start importing Packages/com.unity.modules.physics/package.ModuleCompilationTrigger using Guid(5c1ee4056d0ac7ad3c5a16597fcaa38a) (DefaultImporter) -> (artifact id: '288b7a03d6481d4e92cee0ae908758ad') in 0.0213124 seconds
+Start importing Packages/com.unity.modules.imgui/package.ModuleCompilationTrigger using Guid(be13c398521e3c1ad21fb9da30ab2ab6) (DefaultImporter) -> (artifact id: 'ea0574aa05344c7e80357502346d73fc') in 0.0008647 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Native extension for Android target not found
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.419 seconds
+Domain Reload Profiling: 1034ms
+	BeginReloadAssembly (318ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (12ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (175ms)
+	RebuildCommonClasses (32ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (19ms)
+	LoadAllAssembliesAndSetupDomain (234ms)
+		LoadAssemblies (199ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (122ms)
+			TypeCache.Refresh (119ms)
+				TypeCache.ScanAssembly (113ms)
+			BuildScriptInfoCaches (1ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (420ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (315ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (29ms)
+			SetLoadedEditorAssemblies (4ms)
+			BeforeProcessingInitializeOnLoad (116ms)
+			ProcessInitializeOnLoadAttributes (124ms)
+			ProcessInitializeOnLoadMethodAttributes (34ms)
+			AfterProcessingInitializeOnLoad (7ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (7ms)
+Start importing Library/BuildPlayer.prefs using Guid(00000000000000005000000000000000) (DefaultImporter) -> (artifact id: '083d37eb6b0e82b8f5c1ec86344d848d') in 0.0030018 seconds
+Start importing Assets/ProjectZ/MapAuthoring/Runtime/MapPreview.shader using Guid(bb8217b4dd3257d35c2801f3ae70bd9d) (ShaderImporter)Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+ -> (artifact id: '867675ebe62195e6bd073cd221a60037') in 0.0365267 seconds
+Start importing Packages/com.unity.modules.imgui/package.json using Guid(42fe78c8fe682715a2cb531422e6ccb3) (PackageManifestImporter) -> (artifact id: 'b643c636c8e55776455f8adce1983951') in 0.0016534 seconds
+Start importing Packages/com.unity.modules.physics/package.json using Guid(1a4266815e998967becf686f9c71f0a6) (PackageManifestImporter) -> (artifact id: '4fbeefd29956a8cb2b920ec02d72eda6') in 0.0015387 seconds
+Start importing Assets/ProjectZ/MapAuthoring/Templates/ZooMap_Empty.prefab using Guid(7150e61a1421f457d3ceaa5062a8ed04) (PrefabImporter) -> (artifact id: '6890c199c9ced8495a1c7da4996d1461') in 0.0083285 seconds
+The following asset(s) located in immutable packages were unexpectedly altered. Making changes to immutable packages isn't recommended because the changes can be lost without any warning during Package Manager operations.
+  Packages/com.unity.modules.physics/package.ModuleCompilationTrigger
+  Packages/com.unity.modules.imgui
+  Packages/com.unity.modules.physics/package.json
+  Packages/com.unity.modules.physics
+  Packages/com.unity.modules.imgui/package.ModuleCompilationTrigger
+  Packages/com.unity.modules.imgui/package.json
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Loading style catalogs (6)
+	StyleSheets/Extensions/base/common.uss
+	UIPackageResources/StyleSheets/Default/Variables/Public/common.uss
+	StyleSheets/Northstar/common.uss
+	StyleSheets/Extensions/fonts/inter.uss
+	StyleSheets/Extensions/base/dark.uss
+	UIPackageResources/StyleSheets/Default/Northstar/Palette/dark.uss
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=53c5ab9eee5396549a7758d26e26008c): Total: 5.238 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=35 (actual=35, local cache=0, cache server=0)
+		Asset DB Process Time: managed=5 ms, native=619 ms
+		Asset DB Callback time: managed=160 ms, native=351 ms
+		Scripting: domain reloads=1, domain reload time=618 ms, compile time=3475 ms, other=8 ms
+		Project Asset Count: scripts=30, non-scripts=5
+		Asset File Changes: new=23, changed=23, moved=0, deleted=15
+		Scan Filter Count: 0
+	InvokeCustomDependenciesCallbacks: 0.002ms
+	InvokePackagesCallback: 6.968ms
+	ApplyChangesToAssetFolders: 0.278ms
+	Scan: 18.836ms
+	OnSourceAssetsModified: 1.369ms
+	CategorizeAssetsWithTransientArtifact: 0.069ms
+	ProcessAssetsWithTransientArtifactChanges: 0.698ms
+	UnregisterDeletedAssets: 0.004ms
+	CategorizeAssets: 0.170ms
+	ImportOutOfDateAssets: 550.471ms (-3052.956ms without children)
+		ImportManagerImport: 127.973ms (6.074ms without children)
+			ImportInProcess: 121.778ms
+			UpdateCategorizedAssets: 0.121ms
+		CompileScripts: 3474.992ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.127ms
+		ReloadImportedAssets: 0.004ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.004ms
+		InitializingProgressBar: 0.005ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.321ms
+	PostProcessAllAssets: 504.356ms
+	Hotreload: 0.595ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.002ms
+	UnloadStreamsBegin: 2.381ms
+	PersistCurrentRevisions: 0.048ms
+	UnloadStreamsEnd: 0.001ms
+	GenerateScriptTypeHashes: 0.013ms
+	Untracked: 4151.267ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 10.261ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Client
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 25 unused Assets / (1.1 MB). Loaded Objects now: 629.
+Memory consumption went from 89.7 MB to 88.6 MB.
+Total: 4.185300 ms (FindLiveObjects: 0.039400 ms CreateObjectMapping: 0.003200 ms MarkObjects: 3.917000 ms  DeleteObjects: 0.225400 ms)
+
+MAP CHECK PASS: 1,250 positive/negative coordinate round trips, both orientations
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:42)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+Start importing Assets/ProjectZ/MapAuthoring/Samples using Guid(e419a2a6ffd9b2944b3adc09120d6991) (DefaultImporter) -> (artifact id: '58cc510c77c6d2e6dd6a917f77417d0f') in 0.0070254 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e1993085537fcc14eb0f5206b6d9ee56): Total: 0.078 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Grass.mat using Guid(17ee277eb150c194982aa5dbe7b6826b) (NativeFormatImporter) -> (artifact id: 'b9983f5ec91f9a435fc088a1a53b2921') in 0.0018215 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=02c048d657abbf94f84b11e00d714b7c): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Forest.mat using Guid(7cdcfbe84e063244889c0f7e8fbed6d4) (NativeFormatImporter) -> (artifact id: 'f52037e25e1cf3414c43d6e3295cd20a') in 0.0016452 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=97fe26a9daa21a74b838c9a8b2e0e7ce): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Water.mat using Guid(01515ef1469c51841b650e278cc21b4a) (NativeFormatImporter) -> (artifact id: '77ace262a7489aa5685850809cf46b49') in 0.0013125 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9fc90c83c2dff324086333f24e15576d): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Path.mat using Guid(6f7487dee715ede4da05ac8686eb77b1) (NativeFormatImporter) -> (artifact id: '63b56a8caa816c41c6cc1e0e305a0432') in 0.0014847 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ef908d54b3936df4e885deccc65a436a): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Fence.mat using Guid(c6817d43ca1355f4194d96cdb425cf70) (NativeFormatImporter) -> (artifact id: '3748eadecc20c487900ad53584fa38d6') in 0.0013062 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d62d54569a69f104286ad222a475832d): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Hex_Preview.asset using Guid(2499da4b812a1a541bd33715072403e3) (NativeFormatImporter) -> (artifact id: '922bd8523afa9cb47ba157280a3c48a7') in 0.0015042 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d273cf28ea30d9549ad5ba32bafe1d9d): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Hex_Grass.prefab using Guid(7509e7f306543dc48a5e61b61e0740ec) (PrefabImporter) -> (artifact id: '561ec818b25dc425bbf4c541e0a1a0b3') in 0.0125709 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=83dd30000a7fd0c40a6b23fb843df07c): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Hex_Forest.prefab using Guid(583aa195550bb7e42b17e0f41122f7cf) (PrefabImporter) -> (artifact id: '1ca8499aae5961779f211847870cf829') in 0.012341 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a7e53484e81965947a72d5cd0767651f): Total: 0.025 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Hex_Water.prefab using Guid(0e658b7bffd05d74ca0a3109c3c3eeb5) (PrefabImporter) -> (artifact id: '73e8e9dc5fee65c26f56a6c40d6d456b') in 0.0114778 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0937de360888e094a92fbf536d32f73c): Total: 0.024 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Hex_Path.prefab using Guid(32d6261f049b83f49bd7a0c9e9dd5e0f) (PrefabImporter) -> (artifact id: 'bf41eb2757555adb4b3786b74306167c') in 0.0109183 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=42757a25796b4b34dab7c2f9fb5122c2): Total: 0.024 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/Fence_Preview.prefab using Guid(08383a2b73ac1674ebde7f18eaf31de7) (PrefabImporter) -> (artifact id: '51e210e66cc8b0c71f9cab7f35b9f672') in 0.0126198 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=247878aaf7b92b94c9730ede5245dae1): Total: 0.024 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ProjectZ/MapAuthoring/Samples/ZooMap_Editable.prefab using Guid(077190a25beb31143bec614efe95e20c) (PrefabImporter) -> (artifact id: '4296b363fcecb54fc4a1dec6df001e5f') in 0.0189412 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9e57a74ccd196554dbd86038e2ea1cba): Total: 0.087 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: 'a8811bbf0f1ed7a9dac94e6ad18adc34') in 0.0024848 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=dfeb3822df4e4df4ca9b2cffca160f4e): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/a15edafc587ccc94aa6f01d3eed4c13d'
+	Deserialize:            2.865 ms
+	Integration:            2.592 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       17.559 ms
+	Total Operation Time:   23.018 ms
+MAP CHECK PASS: Sample prefab reload validates
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:48)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Habitat sizes 4 / 7 / 9 serialized
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:49)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Five facility markers serialized
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:50)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Initial expansion data retained
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:51)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Prefab internal references retained
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:52)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Hit on nested visual resolves entire habitat
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:56)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Disconnected habitat rejected
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:60)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Overlapping coordinates rejected
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:65)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Duplicate habitat IDs rejected
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:69)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Three-tile habitat rejected
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:72)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Ten-tile habitat rejected
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:76)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Translated rotated scaled map stays valid
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:82)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Painting coordinates use map-local space
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:86)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Exterior-only fences match boundary count and skip gate
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:94)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Explicit entrance remains open
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:95)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Fence rebuild preserves decoration and does not duplicate
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:97)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Fence rebuild Undo restores previous fences
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:100)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Fence rebuild Redo restores new fences
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:102)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Tile paint Undo
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:106)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Tile paint Redo restores data
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:108)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+MAP CHECK PASS: Tiles and nested prefab visuals created in the intended scene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:Check (bool,string) (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:26)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:119)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 26)
+
+Starting new worker id: 0 with log in C:/Users/gunoah/Documents/ChatGPT/[ ProjectZ ]/MapAuthoring/Client/Logs/AssetImportWorker0.log
+Starting new worker id: 1 with log in C:/Users/gunoah/Documents/ChatGPT/[ ProjectZ ]/MapAuthoring/Client/Logs/AssetImportWorker1.log
+Worker ready: AssetImportWorker1 1
+Worker ready: AssetImportWorker0 0
+[Worker1] Start importing Assets/ProjectZ/MapAuthoring/Samples/Forest.mat using Guid(7cdcfbe84e063244889c0f7e8fbed6d4) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker1] (PreviewImporter)
+[Worker1]  -> (artifact id: '574f034b7566365a7fcde0fe91232035') in 0.0283958 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Runtime using Guid(f0fcf4b505e7b213df74c329b70b006a) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: 'dd3be4b3bd85d5bd766be248584c4fda') in 0.002528 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/Hex_Grass.prefab using Guid(7509e7f306543dc48a5e61b61e0740ec) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: 'c10bec1dd190795b67072df2df4e68dc') in 0.0264929 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/Hex_Path.prefab using Guid(32d6261f049b83f49bd7a0c9e9dd5e0f) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '1193a98fd8569725a96d9cc5c4bc348a') in 0.0014375 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Templates/ZooMap_Empty.prefab using Guid(7150e61a1421f457d3ceaa5062a8ed04) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: 'bf569b573c952ffe7a7afba585f1f751') in 0.0013104 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/Fence_Preview.prefab using Guid(08383a2b73ac1674ebde7f18eaf31de7) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '5e7e272c194381ac68d080115a716f52') in 0.0016648 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Runtime/HabitatRegion.cs using Guid(465b15a9774893cff764b1519d6c474f) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: 'dd228f678f6b5dfae36069d3cb2ba365') in 0.000315 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Editor/MapSampleFactory.cs using Guid(6449707b28ae17d703bcd0c46826d8ba) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: 'ff7ad51d474cc2f6c41c6a49a31684cb') in 0.0004323 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Runtime/HexGrid.cs using Guid(61f97283d92c644a444ccf004f6da1c8) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: 'aefbcd6c63bbdd0f2f89585c3699bc93') in 0.0003384 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Runtime/MapFacility.cs using Guid(6fc3bcc3d043dc37501fd516b9dd0dfd) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '3e9f11edd940bcc4044bff5afa7e280c') in 0.0004117 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring using Guid(381d27f7c38d409bd9cc88c89b5c1a22) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '08e397a9583c7d1cbecd9d2e9835481e') in 0.0003158 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples using Guid(e419a2a6ffd9b2944b3adc09120d6991) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '033a34e576355d9322baa92585b2a627') in 0.0003535 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/Water.mat using Guid(01515ef1469c51841b650e278cc21b4a) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '043db09762a50355f39baf6a5d07efd0') in 0.0102019 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/Hex_Water.prefab using Guid(0e658b7bffd05d74ca0a3109c3c3eeb5) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '71f98cd9a87275096ff057a3cbe33f0e') in 0.0017219 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Runtime/MapPreview.shader using Guid(bb8217b4dd3257d35c2801f3ae70bd9d) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '5e61986432f037a61c26b5343bd57711') in 0.0009824 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/Fence.mat using Guid(c6817d43ca1355f4194d96cdb425cf70) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: 'f7985be3e61afcfa56fb6ad71af7aebc') in 0.002014 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Runtime/MapTile.cs using Guid(d387aa098635d79c3a33ff38494cba82) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '38478fe8828560e91a610d46c0871053') in 0.0004982 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/Hex_Preview.asset using Guid(2499da4b812a1a541bd33715072403e3) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0] Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+[Worker0]  -> (artifact id: '5113b125a4a2bbf931cae2fbdb9cd084') in 0.0814794 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Editor using Guid(81fd075301ed1dde02eff9f90b401988) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '05c5b49e57c3431976f56f3b732417a9') in 0.0004524 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/Hex_Forest.prefab using Guid(583aa195550bb7e42b17e0f41122f7cf) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '529464d30b39ad3a7323fa3b8e102b72') in 0.0016456 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Runtime/GeneratedMapFences.cs using Guid(1dcaeaf61b5c1068d2e9a19251721a8a) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '35dd2e9f5fdee33d5857f2243faab6dd') in 0.0005799 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/ZooMap_Editable.prefab using Guid(077190a25beb31143bec614efe95e20c) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '0f9e09740c11878cba24f885d24bb42b') in 0.0061546 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringTools.cs using Guid(8502c60451ff0ee57fa0223779a2e61e) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '887faef1872191a7811f13904de6b2f7') in 0.0004358 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Templates using Guid(1ef4ca183a3591bc436e2b1fcfcddac9) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '933ea087961693ede8335642173bc1cc') in 0.0003312 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Runtime/ZooMap.cs using Guid(a6c455c9782d77829f84b55a0fe1e8da) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '95d825d30d226e4bb6e8efd37bf29bfa') in 0.000378 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/Path.mat using Guid(6f7487dee715ede4da05ac8686eb77b1) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: 'a194bb003247ed9097895d537ddd5417') in 0.0018244 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Samples/Grass.mat using Guid(17ee277eb150c194982aa5dbe7b6826b) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: 'd95c9984f47aaae520e3c5ca7162fe6d') in 0.0015294 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs using Guid(37e9e28e7af1173a43d63571ee33fcf9) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: 'c5d7f201eaf5468fec0cc91ea2f29d68') in 0.0004108 seconds
+[Worker0] Start importing Assets/ProjectZ/MapAuthoring/Editor/ZooMapEditor.cs using Guid(411e4068022095c889cfbebe4f43c0da) Importer(815301076,1909f56bfc062723c751e8b465ee728b) 
+[Worker0] (PreviewImporter)
+[Worker0]  -> (artifact id: '808f07982a4c27594e787c3c415289d9') in 0.0005123 seconds
+PROJECT Z MAP VALIDATION COMPLETE: 22
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProjectZ.MapAuthoring.Editor.MapAuthoringChecks:RunBatch () (at Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs:127)
+
+(Filename: Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs Line: 127)
+
+Batchmode quit successfully invoked - shutting down!
+Killing ADB server in 0.049402 seconds.
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-gunoah-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-gunoah channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0
