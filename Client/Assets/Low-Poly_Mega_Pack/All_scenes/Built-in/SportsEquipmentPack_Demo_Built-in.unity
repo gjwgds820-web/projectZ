@@ -1612,7 +1612,7 @@ PrefabInstance:
     - target: {fileID: 7200197756997007890, guid: b4afc1e870831e24cadc4f1cd4935871, type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
-      objectReference: {fileID: 2100000, guid: 242bfb4eca75e634ab9dbb01aa3b8e51, type: 2}
+      objectReference: {fileID: 2100000, guid: dec271b4423ae814f9b703b7e96eff7a, type: 2}
     - target: {fileID: 7606002697255710461, guid: b4afc1e870831e24cadc4f1cd4935871, type: 3}
       propertyPath: m_Name
       value: trampoline
@@ -4646,7 +4646,7 @@ PrefabInstance:
     - target: {fileID: 4708872046897241111, guid: f692731be56ccd44f899305cf2f4762f, type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
-      objectReference: {fileID: 2100000, guid: 242bfb4eca75e634ab9dbb01aa3b8e51, type: 2}
+      objectReference: {fileID: 2100000, guid: dec271b4423ae814f9b703b7e96eff7a, type: 2}
     - target: {fileID: 8971125361165088940, guid: f692731be56ccd44f899305cf2f4762f, type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
