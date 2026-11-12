@@ -55,28 +55,76 @@ namespace ProjectZ.MapAuthoring.Editor
             return facility;
         }
 
-        public static MapTile AddTile(ZooMap map, Vector2Int coordinate, MapTileKind kind, HabitatRegion habitat)
+        public static MapTile AddTile(ZooMap map, Vector2Int coordinate, MapTileKind kind, HabitatRegion habitat,
+            HexTileBrush brush = null, int rotationSteps = 0)
         {
-            if (map.FindTile(coordinate) != null) throw new InvalidOperationException("이미 타일이 있는 좌표입니다: " + coordinate);
+            var previous = map.FindTile(coordinate);
+            // Raising ground keeps its logical habitat/path assignment.
+            if (previous != null) { kind = previous.kind; habitat = previous.habitat; }
             if (kind == MapTileKind.Habitat && (habitat == null || habitat.Map != map))
                 throw new InvalidOperationException("같은 맵의 서식지를 먼저 선택하세요.");
-            if (map.tilePrefab == null || !PrefabUtility.IsPartOfPrefabAsset(map.tilePrefab))
-                throw new InvalidOperationException("Tile Prefab에 Project 창의 프리팹을 지정하세요.");
-            var go = Child("Tile_" + coordinate.x + "_" + coordinate.y, map.transform);
-            go.transform.localPosition = map.CellPosition(coordinate);
+            var prefab = brush != null ? brush.prefab : map.tilePrefab;
+            if (prefab == null || !PrefabUtility.IsPartOfPrefabAsset(prefab))
+                throw new InvalidOperationException("타일 팔레트 또는 Tile Prefab에서 프리팹을 선택하세요.");
+            if (float.IsNaN(map.layerHeight) || float.IsInfinity(map.layerHeight) || map.layerHeight < .01f)
+                throw new InvalidOperationException("Layer Height는 0.01 이상이어야 합니다.");
+            int level = previous != null ? checked(previous.level + 1) : 0;
+            var go = Child("Tile_" + coordinate.x + "_" + coordinate.y + "_L" + level, map.transform);
             var tile = Undo.AddComponent<MapTile>(go);
             tile.coordinate = coordinate;
+            tile.level = level;
+            tile.sourcePrefab = prefab;
+            tile.rotationSteps = ((rotationSteps % 6) + 6) % 6;
             tile.kind = kind;
             tile.habitat = kind == MapTileKind.Habitat ? habitat : null;
-            var visual = (GameObject)PrefabUtility.InstantiatePrefab(map.tilePrefab, map.gameObject.scene);
+            go.transform.localPosition = map.TilePosition(tile);
+            var visual = (GameObject)PrefabUtility.InstantiatePrefab(prefab, map.gameObject.scene);
             visual.name = "Visual";
             visual.transform.SetParent(go.transform, false);
-            visual.transform.localPosition = map.tileVisualOffset;
-            visual.transform.localRotation = Quaternion.Euler(map.tileVisualEuler);
-            visual.transform.localScale = map.tileVisualScale;
+            var rotation = Quaternion.Euler(0, tile.rotationSteps * 60 +
+                (brush != null && map.orientation == HexOrientation.PointyTop ? 30 : 0), 0);
+            visual.transform.localPosition = rotation * (brush != null ? brush.offset * map.hexRadius : map.tileVisualOffset);
+            visual.transform.localRotation = rotation * Quaternion.Euler(brush != null ? brush.euler : map.tileVisualEuler);
+            visual.transform.localScale = brush != null ? brush.scale * map.hexRadius : map.tileVisualScale;
+            // Add picking colliders only to instances; preserve original KayKit prefabs.
+            foreach (var filter in visual.GetComponentsInChildren<MeshFilter>(true))
+                if (filter.sharedMesh != null && filter.GetComponent<Collider>() == null)
+                    filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(visual.transform);
             Undo.RegisterCreatedObjectUndo(visual, "타일 외형 배치");
             Dirty(map);
             return tile;
+        }
+
+        public static void RemoveTopTile(ZooMap map, Vector2Int coordinate)
+        {
+            var tile = map.FindTile(coordinate);
+            if (tile == null) return;
+            Undo.DestroyObjectImmediate(tile.gameObject);
+            Dirty(map);
+        }
+
+        // Top-face picking also works in Prefab Mode, without relying on Physics scene state.
+        public static bool PickCell(ZooMap map, Ray worldRay, out Vector2Int cell)
+        {
+            cell = default;
+            var ray = new Ray(map.transform.InverseTransformPoint(worldRay.origin),
+                map.transform.InverseTransformVector(worldRay.direction));
+            if (Mathf.Abs(ray.direction.y) < .00001f) return false;
+            float nearest = float.PositiveInfinity;
+            foreach (var tile in map.GetSurfaceTiles())
+            {
+                float distance = (tile.level * map.layerHeight - ray.origin.y) / ray.direction.y;
+                if (distance < 0 || distance >= nearest) continue;
+                if (HexGrid.Cell(ray.GetPoint(distance), map.hexRadius, map.orientation) != tile.coordinate) continue;
+                nearest = distance;
+                cell = tile.coordinate;
+            }
+            if (!float.IsPositiveInfinity(nearest)) return true;
+            float ground = -ray.origin.y / ray.direction.y;
+            if (ground < 0) return false;
+            cell = HexGrid.Cell(ray.GetPoint(ground), map.hexRadius, map.orientation);
+            return true;
         }
 
         public static void SnapTiles(ZooMap map)
@@ -84,7 +132,7 @@ namespace ProjectZ.MapAuthoring.Editor
             foreach (var tile in map.GetTiles())
             {
                 Undo.RecordObject(tile.transform, "타일 좌표 정렬");
-                tile.transform.position = map.transform.TransformPoint(map.CellPosition(tile.coordinate));
+                tile.transform.position = map.transform.TransformPoint(map.TilePosition(tile));
                 PrefabUtility.RecordPrefabInstancePropertyModifications(tile.transform);
             }
             Dirty(map);
@@ -110,18 +158,19 @@ namespace ProjectZ.MapAuthoring.Editor
                 foreach (var tile in region.GetTiles()) cells.Add(tile.coordinate);
                 foreach (var cell in cells)
                 {
+                    var top = map.FindTile(cell);
                     for (int edge = 0; edge < 6; edge++)
                     {
                         var neighbour = map.NeighbourAcrossEdge(cell, edge);
                         if (cells.Contains(neighbour) || region.IsGate(cell, edge)) continue;
                         var neighbourTile = map.FindTile(neighbour);
-                        if (neighbourTile != null && neighbourTile.habitat != null &&
+                        if (neighbourTile != null && neighbourTile.level == top.level && neighbourTile.habitat != null &&
                             neighbourTile.habitat.IsGate(neighbour, (edge + 3) % 6)) continue;
                         string first = cell.x + "," + cell.y, second = neighbour.x + "," + neighbour.y;
-                        string key = string.CompareOrdinal(first, second) < 0 ? first + "/" + second : second + "/" + first;
+                        string key = (string.CompareOrdinal(first, second) < 0 ? first + "/" + second : second + "/" + first) + ":" + top.level;
                         if (!occupiedEdges.Add(key)) continue;
-                        var a = map.CellPosition(cell) + HexGrid.Corner(edge, map.hexRadius, map.orientation);
-                        var b = map.CellPosition(cell) + HexGrid.Corner(edge + 1, map.hexRadius, map.orientation);
+                        var a = map.TilePosition(top) + HexGrid.Corner(edge, map.hexRadius, map.orientation);
+                        var b = map.TilePosition(top) + HexGrid.Corner(edge + 1, map.hexRadius, map.orientation);
                         var fence = (GameObject)PrefabUtility.InstantiatePrefab(map.fencePrefab, map.gameObject.scene);
                         fence.name = "Fence_" + cell.x + "_" + cell.y + "_E" + edge;
                         fence.transform.SetParent(root.transform, false);

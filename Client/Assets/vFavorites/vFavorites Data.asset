@@ -12,5 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 066cf82f8f80d408c856e48fc8f1127b, type: 3}
   m_Name: vFavorites Data
   m_EditorClassIdentifier: VFavorites::VFavorites.VFavoritesData
-  pages: []
+  pages:
+  - items:
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-f708dca494a0beb4983d27425257b230-3802807959534103811-0
+      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 3802807959534103811, guid: f708dca494a0beb4983d27425257b230, type: 3}
+      isSceneGameObject: 0
+      isFolder: 0
+      isAsset: 1
+      _id: 1057078897
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-19e1a7a3c89b4084d987d7b3563f68ef-3382066683718272459-0
+      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 3382066683718272459, guid: 19e1a7a3c89b4084d987d7b3563f68ef, type: 3}
+      isSceneGameObject: 0
+      isFolder: 0
+      isAsset: 1
+      _id: 1063491808
+    name: Page 1
+    _id: 1048986109
+  - items: []
+    name: Page 2
+    _id: 0
   rowScale: 1

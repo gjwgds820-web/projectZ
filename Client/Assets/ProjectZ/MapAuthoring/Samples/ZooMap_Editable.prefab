@@ -1,57 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &3406595841683728466
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5616037797613398313}
-  - component: {fileID: 2986933094082230678}
-  m_Layer: 0
-  m_Name: Habitat_01
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5616037797613398313
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3406595841683728466}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 8900158396120021157}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2986933094082230678
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3406595841683728466}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 465b15a9774893cff764b1519d6c474f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapAuthoring.HabitatRegion
-  habitatId: habitat_01
-  displayName: "\uC11C\uC2DD\uC9C0 1"
-  environment: 3
-  capacity: 5
-  initiallyUnlocked: 1
-  expansionId: 
-  editorColor: {r: 0.45, g: 0.8, b: 0.25, a: 0.6}
-  gates: []
 --- !u!1 &3802807959534103811
 GameObject:
   m_ObjectHideFlags: 0
@@ -78,11 +26,10 @@ Transform:
   m_GameObject: {fileID: 3802807959534103811}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.02, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5616037797613398313}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8934268040280041979
@@ -100,7 +47,9 @@ MonoBehaviour:
   mapId: zoo_01
   hexRadius: 1
   orientation: 0
-  tilePrefab: {fileID: 2310562499138656738, guid: 3b508d2e09edce74f8f29e6d41465360, type: 3}
+  tilePalette: {fileID: 11400000, guid: 8e44a18dc5ffe3b47bc2dfede70ad31b, type: 2}
+  layerHeight: 0.8660261
+  tilePrefab: {fileID: 919132149155446097, guid: 1afeaa5e8c9bf9949b0977d796d9e545, type: 3}
   tileVisualOffset: {x: 0, y: 0, z: 0}
   tileVisualEuler: {x: 0, y: 0, z: 0}
   tileVisualScale: {x: 1, y: 1, z: 1}

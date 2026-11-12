@@ -12,6 +12,9 @@ namespace ProjectZ.MapAuthoring
         public float hexRadius = 1;
         public HexOrientation orientation;
         [Header("타일 브러시")]
+        public HexTilePalette tilePalette;
+        [Min(.01f), Tooltip("한 층의 높이입니다. KayKit 팔레트 적용 시 모델 두께로 자동 설정됩니다.")]
+        public float layerHeight = .2f;
         [Tooltip("씬 오브젝트가 아닌 Project 창의 프리팹을 지정하세요.")]
         public GameObject tilePrefab;
         public Vector3 tileVisualOffset;
@@ -25,6 +28,10 @@ namespace ProjectZ.MapAuthoring
         public float fenceHeightOffset;
         [Header("편집 표시")]
         public bool showCoordinates = true;
+        [Tooltip("배치된 육각 타일의 편집용 윤곽선만 표시합니다. 타일 외형과 글자에는 영향을 주지 않습니다.")]
+        public bool showTileOutlines = true;
+        [Tooltip("브러시 사용 중 마우스를 따라다니는 배치/삭제 윤곽선을 표시합니다.")]
+        public bool showBrushOutline = true;
         public bool showGateEdges;
 
         public MapTile[] GetTiles() => GetComponentsInChildren<MapTile>(true);
@@ -33,18 +40,34 @@ namespace ProjectZ.MapAuthoring
 
         public MapTile FindTile(Vector2Int coordinate)
         {
-            foreach (var tile in GetTiles()) if (tile.coordinate == coordinate) return tile;
-            return null;
+            MapTile top = null;
+            foreach (var tile in GetTiles())
+                if (tile.coordinate == coordinate && (top == null || tile.level > top.level)) top = tile;
+            return top;
+        }
+
+        public MapTile[] GetSurfaceTiles()
+        {
+            var columns = new Dictionary<Vector2Int, MapTile>();
+            foreach (var tile in GetTiles())
+                if (!columns.TryGetValue(tile.coordinate, out var top) || tile.level > top.level)
+                    columns[tile.coordinate] = tile;
+            var result = new MapTile[columns.Count];
+            columns.Values.CopyTo(result, 0);
+            return result;
         }
 
         public HabitatRegion ResolveHabitat(Component hit)
         {
             if (hit == null) return null;
             var tile = hit.GetComponentInParent<MapTile>();
+            if (tile != null && tile.Map == this) tile = FindTile(tile.coordinate);
             return tile != null && tile.Map == this && tile.kind == MapTileKind.Habitat ? tile.habitat : null;
         }
 
         public Vector3 CellPosition(Vector2Int coordinate) => HexGrid.Position(coordinate, hexRadius, orientation);
+
+        public Vector3 TilePosition(MapTile tile) => CellPosition(tile.coordinate) + Vector3.up * (tile.level * layerHeight);
 
         public List<MapIssue> ValidateMap()
         {
@@ -56,14 +79,18 @@ namespace ProjectZ.MapAuthoring
                 issues.Add(new MapIssue(this, "맵 루트에는 양수 Scale을 사용하세요."));
             if (GetComponentsInChildren<ZooMap>(true).Length > 1)
                 issues.Add(new MapIssue(this, "맵 루트 아래에 다른 Zoo Map을 중첩할 수 없습니다."));
-            var coordinates = new HashSet<Vector2Int>();
+            if (float.IsNaN(layerHeight) || float.IsInfinity(layerHeight) || layerHeight < .01f)
+                issues.Add(new MapIssue(this, "Layer Height는 0.01 이상이어야 합니다."));
+            var coordinates = new HashSet<Vector3Int>();
             var tiles = GetTiles();
             if (tiles.Length == 0) issues.Add(new MapIssue(this, "맵에 타일이 없습니다."));
             foreach (var tile in tiles)
             {
-                if (!coordinates.Add(tile.coordinate)) issues.Add(new MapIssue(tile, "중복 타일 좌표: " + tile.coordinate));
+                if (!coordinates.Add(new Vector3Int(tile.coordinate.x, tile.coordinate.y, tile.level)))
+                    issues.Add(new MapIssue(tile, "중복 타일 좌표/층: " + tile.coordinate + " / " + tile.level));
+                if (tile.level < 0) issues.Add(new MapIssue(tile, "타일 층은 0 이상이어야 합니다."));
                 if (!tile.gameObject.activeSelf) issues.Add(new MapIssue(tile, "타일이 비활성화되어 있습니다."));
-                if ((transform.InverseTransformPoint(tile.transform.position) - CellPosition(tile.coordinate)).sqrMagnitude > .0001f)
+                if ((transform.InverseTransformPoint(tile.transform.position) - TilePosition(tile)).sqrMagnitude > .0001f)
                     issues.Add(new MapIssue(tile, "좌표와 위치가 다릅니다. 맵 루트의 좌표에 맞춰 정렬을 실행하세요."));
                 if (tile.kind == MapTileKind.Habitat && (tile.habitat == null || tile.habitat.Map != this))
                     issues.Add(new MapIssue(tile, "같은 맵의 서식지를 지정하세요."));

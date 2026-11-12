@@ -1,3 +1,9 @@
+2026-11-12 업데이트: KayKit 육각 타일 61종 팔레트와 층 쌓기 기능 적용 완료.
+최신 조작법: Document/ProjectZ_KayKit_Setup_KO.txt
+새 예제: Assets/ProjectZ/MapAuthoring/Samples/ZooMap_KayKit.prefab
+반복 클릭은 한 층 추가, Shift+클릭은 맨 위 한 층 삭제입니다.
+아래 본문은 최초 맵 편집기 설명이며 새 조작은 위 최신 안내를 우선합니다.
+
 Project Z · 프리팹 맵 설정 안내
 작성 기준: 2026-11-11 / Unity 6000.3.11f1
 

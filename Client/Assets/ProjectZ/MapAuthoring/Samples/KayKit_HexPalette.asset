@@ -1,0 +1,382 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5419e8083a749dbac3ca7c44e721959, type: 3}
+  m_Name: KayKit_HexPalette
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapAuthoring.HexTilePalette
+  layerHeight: 0.8660261
+  tiles:
+  - label: hex_grass
+    category: base
+    prefab: {fileID: 919132149155446097, guid: 470857bf745a26040b57f435c52b40a7, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_grass_bottom
+    category: base
+    prefab: {fileID: 919132149155446097, guid: b4f67cffe05aac043ba8e03e46c8c368, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_grass_sloped_high
+    category: base
+    prefab: {fileID: 919132149155446097, guid: dc5cb4eb2cea3f14fb4bbf0a23bcd9fc, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_grass_sloped_low
+    category: base
+    prefab: {fileID: 919132149155446097, guid: 03612728790e1174aabc0d1cfc1e3912, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_transition
+    category: base
+    prefab: {fileID: 919132149155446097, guid: aab93595889b51044adb91011f75f107, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_water
+    category: base
+    prefab: {fileID: 919132149155446097, guid: 4d4278f6c6cb3d64c98dd6e8f374987c, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_coast_A
+    category: coast
+    prefab: {fileID: 919132149155446097, guid: 442e5387863553249890bcf6660833e2, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_coast_B
+    category: coast
+    prefab: {fileID: 919132149155446097, guid: 7579e25eea8ee1f47ace94f9f3b16db7, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_coast_C
+    category: coast
+    prefab: {fileID: 919132149155446097, guid: 61aea0d50d7001349b0c68e15588df5a, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_coast_D
+    category: coast
+    prefab: {fileID: 919132149155446097, guid: 0aa40b13cc579cb4a92d092c193b0e8e, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_coast_E
+    category: coast
+    prefab: {fileID: 919132149155446097, guid: f96c2a97e3590d2418165da287798d9f, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_coast_A_waterless
+    category: coast
+    prefab: {fileID: 919132149155446097, guid: 7139b536447087d41b8d7d4a6761d272, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_coast_B_waterless
+    category: coast
+    prefab: {fileID: 919132149155446097, guid: 2b7020b9fc12dc74bab05dc5d2d0b31e, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_coast_C_waterless
+    category: coast
+    prefab: {fileID: 919132149155446097, guid: 4d38387bdef165a45abfee39a1775907, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_coast_D_waterless
+    category: coast
+    prefab: {fileID: 919132149155446097, guid: 62c4aba9c8ca2294cb50e4f1ea7ad8fb, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_coast_E_waterless
+    category: coast
+    prefab: {fileID: 919132149155446097, guid: 62e1f7040e09f9e4b938a42b66b3ddcb, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_A
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: dcee411524a3df94c91bac2b1983cae5, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_A_curvy
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: a3684149596552f4ab923e5e9467ad98, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_B
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: e93dd227b717d5f4894af34b5b801b6c, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_C
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: fdf47498a4e4b78479dbc2de415f04a6, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_D
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 29c09b0e83194fe438ad1b5449259080, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_E
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 9a8dd56d04222ba48aaf8d1dbb642ac3, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_F
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: aa79f6138973cb247829a2826409928e, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_G
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: aab9a4ae1821f9e40a6fdcd8d29a2642, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_H
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 8a51c0c7c6c473440946711216e9693a, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_I
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 1a0e97d1463ad744f8ee3a5967bc07cf, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_J
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: cb8fdd0351e94714db51401678edd58f, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_K
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 68a96d451ef80a84fa2770efb656068c, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_L
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 059b75a0587ab17449517cfc4b76ecd7, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_crossing_A
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: b285987373c011f469d596e127620d2e, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_crossing_B
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: b87880304d81cc0428ae0c59c4fb689c, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_A_curvy_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: f2e4a15bd10dd794785d076335d9a4bf, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_A_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 61205c05e9d42f840af178ccdb3806af, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_B_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 7165fe9d9cccc474292f9cfa0ebf3efd, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_C_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: a3b9ac0d4ecfc144a91605c655f7574f, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_D_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 718eead5fc70e8e458d9aca90223ead7, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_E_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: eb745fc1eee96e44fb76bc851cc97e3f, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_F_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: c9cf8e36ea3df1f4e957fe83c0238f77, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_G_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: b55852fd006b84f4b8c739ed1f3d0e88, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_H_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 400683045dd46ba4caa4d2cd230f0187, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_I_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 4dcb5c347ace00441aced61392b5f549, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_J_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 47cb4c3ca629ceb45a25222bc35e8660, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_K_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 76d542c6c55d56147a49bd2f489dff16, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_L_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: a07533bd478e3a546bab081fd3ee292f, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_crossing_A_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: 18bcbfa812bf4154d9c40d60a9ace531, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_river_crossing_B_waterless
+    category: rivers
+    prefab: {fileID: 919132149155446097, guid: ceee8cf889f5c454797267b6a5db82b4, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_A
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: 9b5cdfc686cadfe43bf57bac386e0506, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_A_sloped_high
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: cbf5338e652e63d4fb6e1289dfbe5aa9, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_A_sloped_low
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: d7d4120b986084a4a82f7cdbbcc09ec0, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_B
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: e985af85c63d5744eb9e8bcd0fe04171, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_C
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: 908fc7d57c8db754eb50df6d3090d51c, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_D
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: 26dca95165f388947a3d7bd27a842147, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_E
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: e37844304fdf9114b9e02819b4de3c2d, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_F
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: 1097f8083db5d724eab288bf0b8dc948, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_G
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: 45b89f8dbf85ebd4eb17c423581a094c, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_H
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: 7c55abbabc73b6e48bf1219a84aa268e, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_I
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: f14f83e7494e1af4f906c0bd5f66c962, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_J
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: ba70b22766c45684f8526a57d70a1b50, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_K
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: d8911c2e964846949831a88be9036f09, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_L
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: f1fe04733de3091428cfbdb0c1db5d08, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}
+  - label: hex_road_M
+    category: roads
+    prefab: {fileID: 919132149155446097, guid: 72cba6cccd75cbf4fa6fdc9405996fb4, type: 3}
+    offset: {x: 0, y: -0.00000010323832, z: 0}
+    euler: {x: 0, y: -30, z: 0}
+    scale: {x: 0.8660258, y: 0.8660258, z: 0.8660258}

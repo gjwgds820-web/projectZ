@@ -1,0 +1,47 @@
+Unity 6000.3.11f1
+Existing map checks: not rerun in live editor
+KayKit checks: 35
+Palette entries: 61
+Layer height at radius 1: 0.8660261
+Starter: Assets/ProjectZ/MapAuthoring/Samples/ZooMap_KayKit.prefab
+PASS: All hex prefabs included exactly once
+PASS: No duplicate palette entries
+PASS: Only hex floor prefabs
+PASS: Four-cell habitat validates
+PASS: First click starts at ground
+PASS: Three clicks create three separate layers
+PASS: Each layer retains selected prefab
+PASS: Stacking preserves habitat assignment
+PASS: Vertical blocks do not increase habitat footprint
+PASS: Column lookup returns top layer
+PASS: Layer height is applied
+PASS: 60-degree rotation
+PASS: Any layer resolves surface habitat
+PASS: Distinct levels at the same Q/R are valid
+PASS: Stack Undo removes only new layers
+PASS: Stack Redo restores levels and visuals
+PASS: Delete removes only top layer
+PASS: Delete Undo restores top layer
+PASS: Delete Redo restores lower surface
+PASS: Delete on empty ground is harmless
+PASS: Duplicate same-coordinate same-level blocks rejected
+PASS: Snap preserves layers under translated rotated nonuniformly scaled map
+PASS: Oblique picking hits elevated surface in transformed map
+PASS: Empty ground picking
+PASS: Canonical grass top is zero and bottom meets the next layer without gaps
+PASS: Boundary fences follow top layer
+PASS: Every palette prefab can be placed
+PASS: Every placed hex has picking colliders
+PASS: Original KayKit prefabs remain unchanged
+PASS: Pointy-top orientation rotates the visual
+PASS: Saved stacked prefab reload validates
+PASS: Levels survive serialization
+PASS: Source prefab and palette survive serialization
+PASS: Habitat references survive serialization
+PASS: Ready-to-edit KayKit starter prefab
+
+Validation ran in a Preview Scene in the active ProjectZ Unity editor.
+Actual mouse-driven Scene view workflow was not manually verified (window capture unavailable).
+
+Final editor scripts: compiled with the Unity 6000.3.11f1 Roslyn compiler and project references; exit code 0.
+Temporary validation bootstrap and test prefab removed after checks.

@@ -28,7 +28,8 @@ namespace ProjectZ.MapAuthoring
         {
             var result = new List<MapTile>();
             if (Map == null) return result;
-            foreach (var tile in Map.GetTiles())
+            // The habitat footprint counts the top surface of each column, not stacked blocks.
+            foreach (var tile in Map.GetSurfaceTiles())
                 if (tile.kind == MapTileKind.Habitat && tile.habitat == this) result.Add(tile);
             return result;
         }
