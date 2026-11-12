@@ -1,0 +1,1 @@
+PASS: 36 camera aspect/zoom/edge combinations; exact authored start Transform and Size; daylight/night intensity; clock advancement and <=10 lighting updates/sec.

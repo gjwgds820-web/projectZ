@@ -1,0 +1,1 @@
+PASS: exact start pose/size; left mouse drag; wheel in/out; one-finger pan; two-finger pinch in/out. Synthetic Input System devices in Play mode.

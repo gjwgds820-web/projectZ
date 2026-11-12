@@ -1,0 +1,3 @@
+PASS: cave added inside ZooMap_KayKit; carved blocks=120; rock instances=8; tunnel floor/walls/roof/back colliders present; map issues=0.
+Cave at local x=0, entrance z=17, rear z=26.5. Decoration only; no traversal/navmesh gameplay added.
+Polished: 3 additional roof rocks; recessed floor edge. Total rock instances=11.

@@ -1,0 +1,51 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace ProjectZ.MapEdit
+{
+    public sealed class HuntingDayNightCycle : MonoBehaviour
+    {
+        public Light sun;
+        public Camera worldCamera;
+        [Min(30)] public float dayLengthSeconds = 600;
+        [Range(0,24)] public float hour = 10;
+        public bool timeRunning = true;
+        [Range(.05f,1)] public float lightingInterval = .1f;
+        float elapsed;
+        public int LightingUpdates { get; private set; }
+        void Start() { ApplyLighting(); }
+        void Update()
+        {
+            if(!timeRunning) return;
+            Advance(Time.deltaTime);
+        }
+        public void Advance(float seconds)
+        {
+            hour=Mathf.Repeat(hour+seconds*24/Mathf.Max(30,dayLengthSeconds),24);
+            elapsed+=seconds;
+            if(elapsed<lightingInterval) return;
+            elapsed=0; ApplyLighting();
+        }
+        [ContextMenu("Apply current hour")]
+        public void ApplyLighting()
+        {
+            float elevation=Mathf.Sin((hour-6)/24*Mathf.PI*2);
+            float daylight=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.12f,.35f,elevation));
+            float sunset=1-Mathf.Clamp01(Mathf.Abs(elevation)/.35f);
+            if(sun!=null)
+            {
+                float angle=(hour-6)*15;
+                if(elevation<0) angle+=180;
+                sun.transform.rotation=Quaternion.Euler(angle,-35,0);
+                sun.intensity=Mathf.Lerp(.12f,1.1f,daylight);
+                var day=Color.Lerp(new Color(1,.96f,.86f),new Color(1,.52f,.28f),sunset*.8f);
+                sun.color=Color.Lerp(new Color(.40f,.53f,.82f),day,daylight);
+                sun.shadowStrength=Mathf.Lerp(0,.65f,daylight);
+            }
+            RenderSettings.ambientMode=AmbientMode.Flat;
+            RenderSettings.ambientLight=Color.Lerp(new Color(.10f,.14f,.23f),new Color(.55f,.60f,.65f),daylight);
+            if(worldCamera!=null) worldCamera.backgroundColor=Color.Lerp(new Color(.04f,.07f,.13f),new Color(.22f,.36f,.43f),daylight);
+            LightingUpdates++;
+        }
+    }
+}

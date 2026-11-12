@@ -1,0 +1,132 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.EventSystems;
+
+namespace ProjectZ.MapEdit
+{
+    [RequireComponent(typeof(Camera))]
+    public sealed class HuntingCameraController : MonoBehaviour
+    {
+        public Vector2 mapMin = new Vector2(-49,-49), mapMax = new Vector2(49,49);
+        [Min(0)] public float boundaryInset = 3;
+        [Min(1)] public float moveSpeed = 15;
+        public float minZoom = 6, maxZoom = 22;
+        [Min(.0001f)] public float wheelSensitivity = .0015f;
+        [HideInInspector] public Vector3 focus;
+        Camera view;
+        Vector3 offset;
+        Vector2 previous;
+        float pinchDistance;
+        int gesture, fingerA=-1, fingerB=-1;
+        bool blocked;
+        readonly Plane ground = new Plane(Vector3.up,Vector3.zero);
+
+        void OnEnable() { InitializeFromTransform(); }
+        void OnDisable() { ResetGesture(); }
+        void OnApplicationFocus(bool focused) { if(!focused) ResetGesture(); }
+        public void InitializeFromTransform()
+        {
+            view=GetComponent<Camera>();
+            var ray=new Ray(transform.position,transform.forward);
+            if(!ground.Raycast(ray,out float distance)) { enabled=false; return; }
+            focus=ray.GetPoint(distance);
+            offset=transform.position-focus;
+            ResetGesture();
+        }
+        void ResetGesture() { gesture=0; fingerA=fingerB=-1; blocked=false; pinchDistance=0; }
+        bool OverUI(int id=-1) => EventSystem.current!=null && EventSystem.current.IsPointerOverGameObject(id);
+        bool GroundPoint(Vector2 screen,out Vector3 point)
+        {
+            var ray=view.ScreenPointToRay(screen);
+            if(ground.Raycast(ray,out float distance)) { point=ray.GetPoint(distance); return true; }
+            point=default; return false;
+        }
+        void Pan(Vector2 from,Vector2 to)
+        {
+            if(GroundPoint(from,out var a) && GroundPoint(to,out var b)) focus+=a-b;
+            transform.position=focus+offset;
+        }
+        public void Zoom(float multiplier,Vector2 anchor)
+        {
+            bool hit=GroundPoint(anchor,out var before);
+            view.orthographicSize=Mathf.Clamp(view.orthographicSize*multiplier,minZoom,maxZoom);
+            if(hit && GroundPoint(anchor,out var after)) focus+=before-after;
+            ApplyView();
+        }
+        void LateUpdate()
+        {
+            var keys=Keyboard.current;
+            if(keys!=null)
+            {
+                Vector2 move=new Vector2((keys.dKey.isPressed||keys.rightArrowKey.isPressed?1:0)-(keys.aKey.isPressed||keys.leftArrowKey.isPressed?1:0),
+                    (keys.wKey.isPressed||keys.upArrowKey.isPressed?1:0)-(keys.sKey.isPressed||keys.downArrowKey.isPressed?1:0));
+                move=Vector2.ClampMagnitude(move,1);
+                var right=Vector3.ProjectOnPlane(transform.right,Vector3.up).normalized;
+                var forward=Vector3.ProjectOnPlane(transform.up,Vector3.up).normalized;
+                focus+=(right*move.x+forward*move.y)*moveSpeed*Time.unscaledDeltaTime;
+                transform.position=focus+offset;
+            }
+            TouchControl a=null,b=null;
+            if(Touchscreen.current!=null)
+                foreach(var touch in Touchscreen.current.touches)
+                    if(touch.press.isPressed) { if(a==null) a=touch; else if(b==null) b=touch; }
+            if(a!=null)
+            {
+                int idA=a.touchId.ReadValue(), idB=b==null?-1:b.touchId.ReadValue();
+                Vector2 p=a.position.ReadValue();
+                int mode=b==null?1:2;
+                Vector2 center=b==null?p:(p+b.position.ReadValue())*.5f;
+                float distance=b==null?0:Vector2.Distance(p,b.position.ReadValue());
+                if(gesture!=mode || idA!=fingerA || idB!=fingerB)
+                {
+                    bool previousBlock=gesture!=0 && blocked;
+                    gesture=mode; fingerA=idA; fingerB=idB;
+                    blocked=previousBlock || OverUI(idA) || (b!=null && OverUI(idB));
+                }
+                else if(!blocked)
+                {
+                    Pan(previous,center);
+                    if(mode==2 && distance>5 && pinchDistance>5) Zoom(pinchDistance/distance,center);
+                }
+                previous=center; pinchDistance=distance;
+            }
+            else
+            {
+                if(fingerA!=-1) ResetGesture();
+                var mouse=Mouse.current;
+                if(mouse!=null)
+                {
+                    Vector2 p=mouse.position.ReadValue();
+                    bool pressed=mouse.leftButton.isPressed||mouse.middleButton.isPressed||mouse.rightButton.isPressed;
+                    if(pressed && gesture==0) { gesture=1; blocked=OverUI(); previous=p; }
+                    else if(pressed && !blocked) { Pan(previous,p); previous=p; }
+                    else if(!pressed) ResetGesture();
+                    float scroll=mouse.scroll.ReadValue().y;
+                    if(Mathf.Abs(scroll)>.01f && !OverUI()) Zoom(Mathf.Exp(-scroll*wheelSensitivity),p);
+                }
+            }
+            ApplyView();
+        }
+        public void ApplyView()
+        {
+            if(view==null) InitializeFromTransform();
+            transform.position=focus+offset;
+            Vector2 low=Vector2.one*float.PositiveInfinity, high=Vector2.one*float.NegativeInfinity;
+            for(int i=0;i<4;i++)
+            {
+                var ray=view.ViewportPointToRay(new Vector3(i%2,i/2,0));
+                if(!ground.Raycast(ray,out float distance)) continue;
+                var p=ray.GetPoint(distance)-focus;
+                low=Vector2.Min(low,new Vector2(p.x,p.z)); high=Vector2.Max(high,new Vector2(p.x,p.z));
+            }
+            Vector2 safeMin=mapMin+Vector2.one*boundaryInset, safeMax=mapMax-Vector2.one*boundaryInset;
+            var span=high-low;
+            float fit=Mathf.Min(1,Mathf.Min((safeMax.x-safeMin.x)/span.x,(safeMax.y-safeMin.y)/span.y));
+            if(fit<1) { view.orthographicSize*=fit; low*=fit; high*=fit; }
+            focus.x=Mathf.Clamp(focus.x,safeMin.x-low.x,safeMax.x-high.x);
+            focus.z=Mathf.Clamp(focus.z,safeMin.y-low.y,safeMax.y-high.y);
+            transform.position=focus+offset;
+        }
+    }
+}

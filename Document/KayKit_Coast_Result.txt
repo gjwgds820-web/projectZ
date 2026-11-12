@@ -1,0 +1,6 @@
+PASS: shoreline edge masks match rotated KayKit coast meshes.
+Coast tiles=142; water level aligned=2185; total blocks=6143; map issues=0.
+hex_coast_C: 41
+hex_coast_B: 63
+hex_coast_A: 37
+hex_coast_D: 1

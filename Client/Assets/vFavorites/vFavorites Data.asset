@@ -37,4 +37,34 @@ MonoBehaviour:
   - items: []
     name: Page 2
     _id: 0
+  - items: []
+    name: Page 3
+    _id: 0
+  - items: []
+    name: Page 4
+    _id: 0
+  - items:
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-19e1a7a3c89b4084d987d7b3563f68ef-3382066683718272459-0
+      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 3382066683718272459, guid: 19e1a7a3c89b4084d987d7b3563f68ef, type: 3}
+      isSceneGameObject: 0
+      isFolder: 0
+      isAsset: 1
+      _id: 1061380456
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-f271e2d0394a8584cabba418308dbc10-102900000-0
+      _typeString: UnityEditor.SceneAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: f271e2d0394a8584cabba418308dbc10, type: 3}
+      isSceneGameObject: 0
+      isFolder: 0
+      isAsset: 1
+      _id: 1055714702
+    name: Page 5
+    _id: 1058195107
+  - items: []
+    name: Page 6
+    _id: 0
   rowScale: 1
