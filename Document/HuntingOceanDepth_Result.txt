@@ -1,0 +1,5 @@
+PASS: removed depth-band material overrides from 2185 water renderers.
+All restored water uses the original KayKit atlas material, matching the water part of the coastal sand tiles.
+Trees preserved=111. Camera and terrain geometry unchanged.
+Visual depth bands disabled at user request; water is a single original color.
+Verified: saved map exactly matches the pre-depth version. Scanned 2740 asset/code files; no depth-material references remain. Removed five unused depth materials and their metadata.

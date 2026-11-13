@@ -1,0 +1,8 @@
+Source: https://github.com/anzy03/Curved-World-Shader---Unity
+Revision: 0204d3452220f929461032494976abd4bd3342c6
+Author: Arnav Sanghavi (anzy03)
+Original: Shader/RoundWorld.shader (archived as .txt because it targets Built-in).
+ProjectZ port: URP 17.3 Lit passes; shared camera-focus pivot; corrected normals/tangents;
+matching forward, shadow, depth and depth-normal deformation.
+Formula retained: y -= (dx*dx + dz*dz) * curvature.
+Original shaders, textures, meshes and physics coordinates remain intact.

@@ -1,0 +1,124 @@
+ProjectZ 동물 랜덤 생성 테이블 / Console 로그 안내
+작성일: 2026-11-13
+
+1. Excel 이름과 입력 규칙
+- 파일명: Wildlife.xlsx. DT_, NOAH_ 접두어는 사용하지 않습니다.
+- 변환기는 접두어를 요구하지 않습니다.
+- 앞으로도 Animal.xlsx, Item.xlsx처럼 기능명 PascalCase로 정합니다.
+- 파일명에 날짜, 최종, 수정본을 붙이지 않고 Git으로 변경 이력을 관리합니다.
+- 원본: DataTable/Excel/Wildlife/Wildlife.xlsx
+- 시트: overview(설명/확률 확인), Animal(동물), SpawnGroup(생성 규칙), SpawnEntry(추첨 가중치)
+- overview만 변환에서 제외됩니다. 나머지는 1행 컬럼명, 2행부터 데이터입니다.
+- 데이터 영역에 중간 빈 셀/빈 행/병합 셀/합계 행을 넣지 않습니다.
+- ID는 영문 소문자 snake_case이며, 발급 후 다른 동물에 재사용하지 않습니다.
+- Enabled와 AllowDuplicates는 0 또는 1입니다.
+- 숫자는 Excel 숫자 셀로 입력하고, 소수점은 점(.)을 사용합니다.
+- 변환기는 JSON의 모든 값을 문자열로 저장하며, 게임에서 숫자/불리언을 검증해 읽습니다.
+
+2. 동물과 확률
+현재는 같은 종이 여러 번 나올 수 있는 독립 추첨입니다.
+육상 7마리와 바다 3마리는 매 Play 새롭게 추첨합니다. 이전 회차와 같은 종이 나올 수 있습니다.
+매번 구성이 반드시 달라진다는 보장은 없으며, 실제 확률 추첨입니다.
+
+육상 12종:
+토끼 18%, 여우 16%, 라쿤 14%, 멧돼지 12%, 가젤 10%, 얼룩말 9%,
+늑대 6%, 치타 5%, 코끼리 4%, 코뿔소 3%, 하마 2%, 순록 1%.
+
+바다 3종:
+펭귄 50%, 바다사자 35%, 바다코끼리 15%.
+
+- 이것은 개체 1마리를 뽑을 때의 확률입니다. 한 판에 반드시 나오는 비율이 아닙니다.
+- 예: 토끼가 한 판에 등장하는 평균 개체 수는 7 × 18% = 1.26마리입니다.
+- Weight / 같은 그룹의 활성 동물 Weight 합계 = 확률.
+- 현재 합계는 그룹별 10,000이지만 합계를 반드시 10,000으로 맞출 필요는 없습니다.
+- Weight=0, SpawnEntry.Enabled=0, Animal.Enabled=0인 동물은 추첨에서 제외됩니다.
+- AllowDuplicates=0으로 바꾸면 한 번 뽑힌 종을 후보에서 빼며, 다음 추첨의 확률도 다시 계산됩니다.
+  이 경우 overview의 확률은 첫 추첨 기준이고 평균 등장 수 표시는 독립 추첨용입니다.
+
+3. 각 시트 수정 방법
+Animal
+- AnimalId: 동물 고유 ID
+- NameKo: 한국어 이름
+- Habitat: Land 또는 Sea
+- PrefabKey: Unity WildlifeCatalog에 등록한 프리팹 키
+- Scale: 모델 배율
+- MoveSpeed: 이동 속도(Unity 단위/초)
+- TurnSpeed: 회전 속도(도/초)
+- BodyRadius: 동물끼리 간격을 확보할 때 쓰는 몸 반경
+- RestMinSeconds / RestMaxSeconds: 휴식 시간 범위(초)
+- SurfaceOffset: 지면/수면을 기준으로 한 높이 보정
+- Enabled: 사용 여부
+
+SpawnGroup
+- GroupId: 생성 그룹 ID
+- SceneId: 적용 씬 이름(HuntingGround)
+- Habitat: 생성 가능한 육상/바다 구분
+- SpawnCount: 현재 육상 7, 바다 3
+- AllowDuplicates: 같은 종 중복 허용 여부(현재 1)
+- MinSpacing: 시작 위치끼리 최소 간격(현재 3.5)
+- CenterX / CenterZ: 최초 생성 구역의 월드 좌표 중심
+- SpawnRadius: 최초 생성 반경. 이후에는 연결된 해당 지형 안에서 돌아다닙니다.
+- Enabled: 그룹 사용 여부
+
+SpawnEntry
+- EntryId: 추첨 항목 고유 ID
+- GroupId: 어느 생성 그룹에 넣을지
+- AnimalId: 어떤 동물을 넣을지
+- Weight: 등장 가중치(노란색 셀)
+- Enabled: 해당 추첨 항목 사용 여부
+
+새 종 추가 시에는 Animal/SpawnEntry 행뿐 아니라 Unity Catalog의 프리팹과 애니메이션도 등록해야 합니다.
+overview의 표시 행/계산 범위도 추가 데이터까지 확장해야 합니다.
+
+4. 사용하는 순서
+1) Wildlife.xlsx를 수정하고 저장한 뒤 닫습니다.
+2) JSONConverter.exe에서 원본 폴더와 출력 폴더를 확인합니다.
+   원본: D:\project\projectZ\DataTable\Excel\Wildlife
+   출력: D:\project\projectZ\DataTable\Json
+3) 변환시작 버튼을 누릅니다.
+4) DataTable/Json/Wildlife.xlsx.json 생성 여부를 확인합니다.
+5) HuntingGround 씬에서 Play를 누릅니다.
+   Play 직전에 JSON을 검사하고 Assets/ProjectZ/Data/Tables/Wildlife.json으로 반영합니다.
+   Excel이 JSON보다 최신이면 이전 확률을 조용히 사용하는 대신 Play를 취소하고 변환 안내를 출력합니다.
+   잘못된 ID, 음수 가중치, 빈 후보 목록 등도 오류로 알려줍니다.
+
+기존 변환기 실행 파일은 DataTable/xlcsToJson/JSONConverter.exe에 보존했습니다.
+명령행 기능과 입력 검사를 추가한 빌드는 DataTable/xlcsToJson/Build/JSONConverter.exe입니다.
+추가 빌드도 인수 없이 실행하면 기존 GUI가 열립니다. 버튼으로 사용하셔도 됩니다.
+원본 백업: DataTable/xlcsToJson/Backup/BeforeCli.
+
+5. Console 로그
+Console 검색창에 [Wildlife]를 입력합니다. Info(Log) 표시를 켭니다.
+- [Wildlife][Session]: 사용 JSON, 이번 Seed, 새 난수/고정 Seed 모드
+- [Wildlife][Draw]: 그룹, 몇 번째 추첨인지, 선택 동물, 실제 확률, 가중치, 난수, 당첨 구간, 위치
+- [Wildlife][Complete]: 실제 생성된 Land/Sea 수와 전체 동물 목록
+- [Wildlife][Table]: 테이블 반영/입력 오류
+
+당첨 구간은 [시작, 끝)입니다. 시작 이상, 끝 미만인 실제 난수가 들어왔을 때 선택됩니다.
+표시용 난수를 별도로 뽑지 않고, 동물 선택에 사용한 바로 그 난수를 출력합니다.
+로그는 생성 시에만 출력하며 이동 중 매 프레임 출력하지 않습니다.
+개별 Draw 로그를 클릭하면 생성된 동물 오브젝트를 찾을 수 있습니다.
+
+Inspector > Wildlife_Random > Hunting Wildlife Spawner:
+- Log Spawn Details: 상세 생성 로그 켜기/끄기(현재 켬)
+- Fixed Seed: 0이면 매 Play 새 추첨. 로그의 Seed를 넣으면 동일 테이블/맵에서 추첨을 재현할 수 있습니다.
+- 실행 중 생성 오브젝트: Wildlife_Random/Spawned_Wildlife/hunting_land 또는 hunting_sea
+- Edit 모드에는 고정 동물 10마리를 남기지 않습니다. Play 진입 시 생성합니다.
+
+6. 검수 완료 사항
+- 실제 JSONConverter.exe 실행 성공: Animal 15행, SpawnGroup 2행, SpawnEntry 15행.
+- 원본 테이블과 JSON의 275개 값 대조: 차이 0.
+- 변환본과 Unity용 JSON의 SHA-256 일치.
+- Unity 컴파일 오류 없음.
+- 육상/바다 각 200,000회, 합계 400,000회 가중치 추첨: 모든 난수가 당첨 구간 안에 포함됨.
+- 표본 비율이 설정 확률의 통계적 오차 범위(5표준오차) 안에 있음.
+- 100개 Seed 배치: 모두 육상 7마리/바다 3마리, 안전 지형 및 최소 간격 검사 통과.
+- 중복 ID, 없는 참조, 지형 불일치, 음수 가중치, 잘못된 활성 값/속도/휴식 범위,
+  빈 확률 목록, 중복 금지 후보 부족 등 11개 데이터 검증 통과.
+- 실제 Play 2회 검수 완료: Seed 1629153815 / -193672910으로 서로 다른 구성 생성.
+- 두 회차 모두 육상 7마리·바다 3마리, 10마리 전부 이동/안전 지형/애니메이션 확인.
+- 첫 회차 약 135초 실행 후 확인했으며, 반복 생성 호출 시 중복 10마리가 추가되지 않음을 검증.
+- Console의 실제 Draw 로그에서 난수, 확률, 당첨 구간, 최종 수량 출력 확인.
+- 로그 파일: Document/Wildlife_Console_Verified.log
+- 실행 검수 기록: Document/Wildlife_Random_RuntimeCheck.json
+- 커밋하지 않았습니다.

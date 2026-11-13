@@ -1,0 +1,13 @@
+PASS checks=7949
+Tiles: 6023 -> 4055; removed=1968
+Renderers: 6039 -> 4071
+Colliders: 6039 -> 4071
+Surface columns preserved=3673; matching terrain/cave rays=7927
+PASS: cave preserved, exposed boundary preserved, idempotence, dig/undo, full restore, save/reload.
+The inaccessible underside of level zero is intentionally excluded. FPS was not benchmarked.
+
+Applied to: D:/project/projectZ/Client/Assets/ProjectZ/MapEdit/Maps/HuntingGround_Island.prefab
+Prefab bytes: 36543871 -> 24848856
+Existing prefab GUID and scene target file IDs preserved. Unchanged surviving serialized objects checked; only map root and tile container changed.
+Editor tile gizmo traversal skipped while coordinate/outline/edge overlays are all disabled.
+Committed: no.

@@ -15,6 +15,7 @@ namespace ProjectZ.MapEdit
         [Min(.0001f)] public float wheelSensitivity = .0015f;
         [HideInInspector] public Vector3 focus;
         Camera view;
+        CurvedWorldController curvedWorld;
         Vector3 offset;
         Vector2 previous;
         float pinchDistance;
@@ -28,6 +29,7 @@ namespace ProjectZ.MapEdit
         public void InitializeFromTransform()
         {
             view=GetComponent<Camera>();
+            curvedWorld=GetComponent<CurvedWorldController>();
             var ray=new Ray(transform.position,transform.forward);
             if(!ground.Raycast(ray,out float distance)) { enabled=false; return; }
             focus=ray.GetPoint(distance);
@@ -39,6 +41,8 @@ namespace ProjectZ.MapEdit
         bool GroundPoint(Vector2 screen,out Vector3 point)
         {
             var ray=view.ScreenPointToRay(screen);
+            if(curvedWorld!=null && curvedWorld.isActiveAndEnabled && curvedWorld.curvature>0)
+                return curvedWorld.TryGroundPoint(ray,out point);
             if(ground.Raycast(ray,out float distance)) { point=ray.GetPoint(distance); return true; }
             point=default; return false;
         }

@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5823c0ba52d41f34687e45a0a216dcdf, type: 3}
+  m_Name: WildlifeCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.WildlifeCatalog
+  bindings:
+  - key: Rabbit
+    prefab: {fileID: 7100625709073867658, guid: 50bf0d89f095438448e61792c16f8bef, type: 3}
+    controller: {fileID: 9100000, guid: e516b8d473c6df24bbfd91177ab3de64, type: 2}
+  - key: Fox
+    prefab: {fileID: 1937568874778681702, guid: 3b1c696c0930f8345a849b46db7990f7, type: 3}
+    controller: {fileID: 9100000, guid: f2963c33d7875eb4bbdb30f2d2506181, type: 2}
+  - key: Raccoon
+    prefab: {fileID: 8516068087605710294, guid: 1509ee1f4d01f834383f795748d29108, type: 3}
+    controller: {fileID: 9100000, guid: 05441e255f966f8488d0af87ec1a6fcd, type: 2}
+  - key: Hog
+    prefab: {fileID: 1961173086779630143, guid: 023c0ce81d8bdf5458946ec72db0b403, type: 3}
+    controller: {fileID: 9100000, guid: 5149d9b2c134caa44bdfa6f0fb7fa3c1, type: 2}
+  - key: Gazelle
+    prefab: {fileID: 3539703013857848133, guid: fda165a3eb541b849866bd8d19cdc43b, type: 3}
+    controller: {fileID: 9100000, guid: 4137ad61ba28c7440b84f0899af69c53, type: 2}
+  - key: Zebra
+    prefab: {fileID: 8222402977432612592, guid: 1274a7c0f67515a4c8754026faddbbbc, type: 3}
+    controller: {fileID: 9100000, guid: e5b2cfe42c636614989076aacf1c3a15, type: 2}
+  - key: Wolf
+    prefab: {fileID: 8990534474562505776, guid: 458aa5a99a21f714ba7e1230b5fc7fec, type: 3}
+    controller: {fileID: 9100000, guid: 8d1c705f9c9a41242855e28665dd22fb, type: 2}
+  - key: Cheetah
+    prefab: {fileID: 1213855973897855317, guid: e57f0172d2a349d4894cfebf5c716d90, type: 3}
+    controller: {fileID: 9100000, guid: 5cc5968db2526aa449c9e3f3fb1286ff, type: 2}
+  - key: Elephant
+    prefab: {fileID: 6217761584007469072, guid: f2471e07d670c5e4694db663baa1eb2b, type: 3}
+    controller: {fileID: 9100000, guid: d36730116572ea74994b9d7f92fe63a2, type: 2}
+  - key: Rhino
+    prefab: {fileID: 7831257564192520707, guid: cad4a361a8b7b7f4c8d0108f65f55717, type: 3}
+    controller: {fileID: 9100000, guid: 6459969889d01aa4c8e2ca4226a5928a, type: 2}
+  - key: Hippo
+    prefab: {fileID: 1189406532759751976, guid: 58e9d2ad4e513a4428985b33759b1c66, type: 3}
+    controller: {fileID: 9100000, guid: c2336b872408a2141b464c4533644c8d, type: 2}
+  - key: Reindeer
+    prefab: {fileID: 7931499906628897299, guid: 8d4ecaf818d6b504f991a963a30e58d7, type: 3}
+    controller: {fileID: 9100000, guid: 3112a3ab84206d7478388b78cc8c8b4b, type: 2}
+  - key: Penguin
+    prefab: {fileID: 8254281921942646361, guid: add5ab1cca4ee994d9f396d44d51bc66, type: 3}
+    controller: {fileID: 9100000, guid: a860182af9896ba4baca84e59917e018, type: 2}
+  - key: SeaLion
+    prefab: {fileID: 9112781791590713366, guid: 981931ef30c4eff4eaa909f3b0793909, type: 3}
+    controller: {fileID: 9100000, guid: b47a7825ab779af40824b2741295c951, type: 2}
+  - key: Walrus
+    prefab: {fileID: 6862797009634237114, guid: 45dd76ea3e48f1b4f9ee53f144721d54, type: 3}
+    controller: {fileID: 9100000, guid: 618b75808a7adc745bca6179f62267b7, type: 2}

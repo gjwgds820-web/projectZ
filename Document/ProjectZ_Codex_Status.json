@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "command": "command editor status",
+  "data": {
+    "command": "editor status",
+    "parameters": {},
+    "result": {
+      "status": "ready",
+      "compiling": false,
+      "domainReloadInProgress": false,
+      "codeLoadCount": 20,
+      "autoRefresh": "enabled",
+      "playMode": "stopped",
+      "runInBackground": false,
+      "lastHeartbeat": "2026-11-13T06:21:15.9880175Z",
+      "projectPath": "D:\\project\\projectZ\\Client",
+      "unityVersion": "6000.3.11f1",
+      "role": "main",
+      "instanceName": "Main Editor"
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7802,
+      "projectPath": "D:\\project\\projectZ\\Client"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

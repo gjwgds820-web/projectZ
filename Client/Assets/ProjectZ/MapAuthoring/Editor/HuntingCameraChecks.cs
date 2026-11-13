@@ -27,7 +27,7 @@ public static class HuntingCameraChecks
             {
                 case 0:
                     controller=UnityEngine.Object.FindFirstObjectByType<HuntingCameraController>(); camera=controller.GetComponent<Camera>();
-                    if(Vector3.Distance(controller.transform.position,new Vector3(50,20,0))>.02f || Quaternion.Angle(controller.transform.rotation,Quaternion.Euler(50,-90,0))>.01f || Mathf.Abs(camera.orthographicSize-9.5f)>.01f) throw new Exception("Authored start changed");
+                    if(Vector3.Distance(controller.transform.position,new Vector3(24,24,8))>.02f || Quaternion.Angle(controller.transform.rotation,Quaternion.Euler(45,-90,0))>.01f || Mathf.Abs(camera.orthographicSize-13.5f)>.01f) throw new Exception("Authored start changed");
                     initial=controller.focus; mouse=InputSystem.AddDevice<Mouse>();
                     InputSystem.QueueStateEvent(mouse,new MouseState{position=new Vector2(400,400)}.WithButton(MouseButton.Left)); break;
                 case 1:

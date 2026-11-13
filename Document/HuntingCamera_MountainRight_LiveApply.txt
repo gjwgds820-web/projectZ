@@ -1,0 +1,1 @@
+PASS: active scene camera updated and saved once. Position=(24,24,8), Rotation=(45,-90,0), Size=13.5; focus=(0,0,8).

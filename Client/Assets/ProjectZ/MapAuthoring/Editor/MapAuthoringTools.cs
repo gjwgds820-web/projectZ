@@ -100,6 +100,7 @@ namespace ProjectZ.MapAuthoring.Editor
         {
             var tile = map.FindTile(coordinate);
             if (tile == null) return;
+            BuriedTileOptimizer.RestoreAround(map, coordinate, tile.level);
             Undo.DestroyObjectImmediate(tile.gameObject);
             Dirty(map);
         }

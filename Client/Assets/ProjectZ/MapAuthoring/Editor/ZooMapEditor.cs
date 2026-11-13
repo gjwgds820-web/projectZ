@@ -80,6 +80,19 @@ namespace ProjectZ.MapAuthoring.Editor
                 if (serializedObject.ApplyModifiedProperties()) SceneView.RepaintAll();
             }
             if (!editable) EditorGUILayout.HelpBox("Play 모드를 종료하고 프리팹을 더블클릭해서 여세요. Hierarchy의 맵 루트를 선택하면 배치할 수 있습니다.", MessageType.Info);
+            using (new EditorGUI.DisabledScope(!editable))
+            {
+                if (GUILayout.Button("가려진 내부 블록 제거")) Run(() => {
+                    int count = BuriedTileOptimizer.Optimize(Map);
+                    notice = "내부 블록 " + count + "개를 정리했습니다. 지형을 깎으면 필요한 블록이 자동 복구됩니다.";
+                });
+                var buried = Map.GetComponent<BuriedMapTiles>();
+                if (buried != null && buried.tiles.Count > 0)
+                {
+                    EditorGUILayout.LabelField("압축된 내부 블록", buried.tiles.Count + "개 (렌더러/충돌체 없음)");
+                    if (GUILayout.Button("내부 블록 전부 복구")) Run(() => BuriedTileOptimizer.RestoreAll(Map));
+                }
+            }
             if (GUILayout.Button("맵 검사"))
             {
                 var issues = Map.ValidateMap();
@@ -143,7 +156,7 @@ namespace ProjectZ.MapAuthoring.Editor
 
         void Run(Action action)
         {
-            try { MapAuthoringTools.GroupUndo("Project Z 맵 편집", action); notice = null; }
+            try { notice = null; MapAuthoringTools.GroupUndo("Project Z 맵 편집", action); }
             catch (Exception ex) { notice = ex.Message; }
             SceneView.RepaintAll();
         }
@@ -198,6 +211,8 @@ namespace ProjectZ.MapAuthoring.Editor
         static void DrawMap(ZooMap map, GizmoType type)
         {
             if (map.hexRadius < .01f) return;
+            // Skip the hierarchy scan, dictionary and per-tile arrays when all tile overlays are hidden.
+            if (map.showTileOutlines || map.showCoordinates || map.showGateEdges)
             foreach (var tile in map.GetSurfaceTiles())
             {
                 Handles.color = tile.habitat != null ? tile.habitat.editorColor : new Color(.6f, .7f, .8f, .7f);

@@ -1,0 +1,111 @@
+{
+  "source": "https://github.com/anzy03/Curved-World-Shader---Unity",
+  "revision": "0204d3452220f929461032494976abd4bd3342c6",
+  "unity": "6000.3.11f1",
+  "urp": "17.3.0",
+  "runtime": {
+    "seed": -1536124073,
+    "land": 7,
+    "sea": 3,
+    "rendererCount": 4222,
+    "animals": [
+      {
+        "animalId": "animal_rabbit",
+        "DistanceTravelled": 44.77206,
+        "CompletedTrips": 4,
+        "curved": true
+      },
+      {
+        "animalId": "animal_zebra",
+        "DistanceTravelled": 38.590435,
+        "CompletedTrips": 4,
+        "curved": true
+      },
+      {
+        "animalId": "animal_rabbit",
+        "DistanceTravelled": 45.1143265,
+        "CompletedTrips": 3,
+        "curved": true
+      },
+      {
+        "animalId": "animal_rabbit",
+        "DistanceTravelled": 44.88784,
+        "CompletedTrips": 4,
+        "curved": true
+      },
+      {
+        "animalId": "animal_zebra",
+        "DistanceTravelled": 45.5290756,
+        "CompletedTrips": 3,
+        "curved": true
+      },
+      {
+        "animalId": "animal_hog",
+        "DistanceTravelled": 36.13689,
+        "CompletedTrips": 2,
+        "curved": true
+      },
+      {
+        "animalId": "animal_hog",
+        "DistanceTravelled": 40.4975624,
+        "CompletedTrips": 2,
+        "curved": true
+      },
+      {
+        "animalId": "animal_penguin",
+        "DistanceTravelled": 52.79282,
+        "CompletedTrips": 3,
+        "curved": true
+      },
+      {
+        "animalId": "animal_walrus",
+        "DistanceTravelled": 36.1361771,
+        "CompletedTrips": 4,
+        "curved": true
+      },
+      {
+        "animalId": "animal_sea_lion",
+        "DistanceTravelled": 45.352108,
+        "CompletedTrips": 3,
+        "curved": true
+      }
+    ]
+  },
+  "final": {
+    "playing": false,
+    "compiling": false,
+    "shaderErrors": [],
+    "boundsFailures": 0,
+    "boundsCornersTested": 33456,
+    "curvature": 0.004,
+    "RendererCount": 4182,
+    "materials": 19,
+    "cameraPosition": "(24.00, 24.00, 8.00)",
+    "cameraRotation": "(41.16, 270.00, 0.00)",
+    "orthographicSize": 7,
+    "sceneDirty": false
+  },
+  "regression": {
+    "originalMaterialsRestoredWhenDisabled": true,
+    "allSceneAndSpawnedRenderersCurvedWhenEnabled": true,
+    "originalOcclusionSettingRestored": true,
+    "collidersChecked": 4081,
+    "changedColliderBounds": 0,
+    "groundRoundTripSamples": 81,
+    "maxWorldError": 0.0000200563427,
+    "zoomsChecked": [
+      6,
+      7,
+      16,
+      22
+    ],
+    "viewportSamplesPerZoom": 25,
+    "maxViewportError": 8.34465e-7,
+    "zeroCurvatureComparison": {
+      "pixels": 921600,
+      "meanRGBChannelDifferenceOutOf255": 0.17531358506944444,
+      "pixelsWithMeanChannelDifferenceOver10": 7312
+    },
+    "sourceAssetMaterialsModified": false
+  }
+}

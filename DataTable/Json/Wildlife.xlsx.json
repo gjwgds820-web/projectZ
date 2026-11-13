@@ -1,0 +1,347 @@
+{
+  "Animal": [
+    {
+      "AnimalId": "animal_rabbit",
+      "NameKo": "토끼",
+      "Habitat": "Land",
+      "PrefabKey": "Rabbit",
+      "Scale": "1.8",
+      "MoveSpeed": "1.25",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.55",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_fox",
+      "NameKo": "여우",
+      "Habitat": "Land",
+      "PrefabKey": "Fox",
+      "Scale": "1.5",
+      "MoveSpeed": "1.15",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.6",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_raccoon",
+      "NameKo": "라쿤",
+      "Habitat": "Land",
+      "PrefabKey": "Raccoon",
+      "Scale": "1.55",
+      "MoveSpeed": "1.05",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.6",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_hog",
+      "NameKo": "멧돼지",
+      "Habitat": "Land",
+      "PrefabKey": "Hog",
+      "Scale": "1.6",
+      "MoveSpeed": "0.95",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.65",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_gazelle",
+      "NameKo": "가젤",
+      "Habitat": "Land",
+      "PrefabKey": "Gazelle",
+      "Scale": "1.5",
+      "MoveSpeed": "1.2",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.65",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_zebra",
+      "NameKo": "얼룩말",
+      "Habitat": "Land",
+      "PrefabKey": "Zebra",
+      "Scale": "1.5",
+      "MoveSpeed": "1.05",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.7",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_wolf",
+      "NameKo": "늑대",
+      "Habitat": "Land",
+      "PrefabKey": "Wolf",
+      "Scale": "1.5",
+      "MoveSpeed": "1.2",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.65",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_cheetah",
+      "NameKo": "치타",
+      "Habitat": "Land",
+      "PrefabKey": "Cheetah",
+      "Scale": "1.5",
+      "MoveSpeed": "1.3",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.65",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_elephant",
+      "NameKo": "코끼리",
+      "Habitat": "Land",
+      "PrefabKey": "Elephant",
+      "Scale": "1.5",
+      "MoveSpeed": "0.8",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.98",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_rhino",
+      "NameKo": "코뿔소",
+      "Habitat": "Land",
+      "PrefabKey": "Rhino",
+      "Scale": "1.4",
+      "MoveSpeed": "0.85",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.95",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_hippo",
+      "NameKo": "하마",
+      "Habitat": "Land",
+      "PrefabKey": "Hippo",
+      "Scale": "1.5",
+      "MoveSpeed": "0.8",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.95",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_reindeer",
+      "NameKo": "순록",
+      "Habitat": "Land",
+      "PrefabKey": "Reindeer",
+      "Scale": "1.5",
+      "MoveSpeed": "1.1",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.7",
+      "RestMinSeconds": "2",
+      "RestMaxSeconds": "5",
+      "SurfaceOffset": "0",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_penguin",
+      "NameKo": "펭귄",
+      "Habitat": "Sea",
+      "PrefabKey": "Penguin",
+      "Scale": "1.9",
+      "MoveSpeed": "1.3",
+      "TurnSpeed": "180",
+      "BodyRadius": "0.7",
+      "RestMinSeconds": "1",
+      "RestMaxSeconds": "3",
+      "SurfaceOffset": "-0.18",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_sea_lion",
+      "NameKo": "바다사자",
+      "Habitat": "Sea",
+      "PrefabKey": "SeaLion",
+      "Scale": "1.5",
+      "MoveSpeed": "1.05",
+      "TurnSpeed": "180",
+      "BodyRadius": "1.05",
+      "RestMinSeconds": "1",
+      "RestMaxSeconds": "3",
+      "SurfaceOffset": "-0.2",
+      "Enabled": "1"
+    },
+    {
+      "AnimalId": "animal_walrus",
+      "NameKo": "바다코끼리",
+      "Habitat": "Sea",
+      "PrefabKey": "Walrus",
+      "Scale": "1.5",
+      "MoveSpeed": "0.85",
+      "TurnSpeed": "180",
+      "BodyRadius": "1.1",
+      "RestMinSeconds": "1",
+      "RestMaxSeconds": "3",
+      "SurfaceOffset": "-0.24",
+      "Enabled": "1"
+    }
+  ],
+  "SpawnGroup": [
+    {
+      "GroupId": "hunting_land",
+      "SceneId": "HuntingGround",
+      "Habitat": "Land",
+      "SpawnCount": "7",
+      "AllowDuplicates": "1",
+      "MinSpacing": "3.5",
+      "CenterX": "0",
+      "CenterZ": "8",
+      "SpawnRadius": "20",
+      "Enabled": "1"
+    },
+    {
+      "GroupId": "hunting_sea",
+      "SceneId": "HuntingGround",
+      "Habitat": "Sea",
+      "SpawnCount": "3",
+      "AllowDuplicates": "1",
+      "MinSpacing": "3.5",
+      "CenterX": "38",
+      "CenterZ": "4",
+      "SpawnRadius": "17",
+      "Enabled": "1"
+    }
+  ],
+  "SpawnEntry": [
+    {
+      "EntryId": "entry_rabbit",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_rabbit",
+      "Weight": "1800",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_fox",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_fox",
+      "Weight": "1600",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_raccoon",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_raccoon",
+      "Weight": "1400",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_hog",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_hog",
+      "Weight": "1200",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_gazelle",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_gazelle",
+      "Weight": "1000",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_zebra",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_zebra",
+      "Weight": "900",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_wolf",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_wolf",
+      "Weight": "600",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_cheetah",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_cheetah",
+      "Weight": "500",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_elephant",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_elephant",
+      "Weight": "400",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_rhino",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_rhino",
+      "Weight": "300",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_hippo",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_hippo",
+      "Weight": "200",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_reindeer",
+      "GroupId": "hunting_land",
+      "AnimalId": "animal_reindeer",
+      "Weight": "100",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_penguin",
+      "GroupId": "hunting_sea",
+      "AnimalId": "animal_penguin",
+      "Weight": "5000",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_sea_lion",
+      "GroupId": "hunting_sea",
+      "AnimalId": "animal_sea_lion",
+      "Weight": "3500",
+      "Enabled": "1"
+    },
+    {
+      "EntryId": "entry_walrus",
+      "GroupId": "hunting_sea",
+      "AnimalId": "animal_walrus",
+      "Weight": "1500",
+      "Enabled": "1"
+    }
+  ]
+}

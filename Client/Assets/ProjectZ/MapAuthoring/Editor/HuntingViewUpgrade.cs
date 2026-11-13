@@ -17,12 +17,12 @@ public static class HuntingViewUpgrade
         {
             var controller=UnityEngine.Object.FindFirstObjectByType<HuntingCameraController>();
             var camera=controller.GetComponent<Camera>();
-            controller.transform.SetPositionAndRotation(new Vector3(50,20,0),Quaternion.Euler(50,-90,0));
-            camera.orthographicSize=9.5f;
+            controller.transform.SetPositionAndRotation(new Vector3(24,24,8),Quaternion.Euler(45,-90,0));
+            camera.orthographicSize=13.5f;
             controller.InitializeFromTransform();
             var initial=controller.focus;
             foreach(float aspect in new[]{16f/9,9f/16,4f/3,32f/9})
-            foreach(float size in new[]{6f,9.5f,22f})
+            foreach(float size in new[]{6f,13.5f,22f})
             foreach(var pos in new[]{new Vector3(-1000,0,-1000),new Vector3(1000,0,1000),Vector3.zero})
             {
                 camera.aspect=aspect; camera.orthographicSize=size; controller.focus=pos; controller.ApplyView();
@@ -35,8 +35,8 @@ public static class HuntingViewUpgrade
                     if(Mathf.Abs(p.x)>46.02f || Mathf.Abs(p.z)>46.02f) throw new Exception("Inset boundary failure");
                 }
             }
-            camera.ResetAspect(); camera.orthographicSize=9.5f;
-            controller.transform.SetPositionAndRotation(new Vector3(50,20,0),Quaternion.Euler(50,-90,0));
+            camera.ResetAspect(); camera.orthographicSize=13.5f;
+            controller.transform.SetPositionAndRotation(new Vector3(24,24,8),Quaternion.Euler(45,-90,0));
             controller.InitializeFromTransform();
             var sun=GameObject.Find("Sun").GetComponent<Light>();
             var cycle=sun.GetComponent<HuntingDayNightCycle>();
