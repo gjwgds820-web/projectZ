@@ -82,27 +82,47 @@ namespace ProjectZ.MapEdit.Editor
 
         internal static RuntimeAnimatorController CreateController(string species, AnimationClip[] clips, bool marine)
         {
+            EnsureFolder(ControllerFolder);
             string path = ControllerFolder + "/" + species + "_Wander.controller";
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
-            if (controller != null) return controller;
-            controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            if (!controller.parameters.Any(p => p.name == "BodySpeed"))
+            {
+                controller.AddParameter(new AnimatorControllerParameter {
+                    name = "BodySpeed", type = AnimatorControllerParameterType.Float, defaultFloat = .8f });
+            }
             var stateMachine = controller.layers[0].stateMachine;
-            var idle = stateMachine.AddState("Idle");
-            idle.motion = clips.First(c => c.name == (marine ? "Swim" : "Idle_A"));
-            var move = stateMachine.AddState("Move");
-            move.motion = clips.First(c => c.name == (marine ? "Swim" : "Walk"));
-            stateMachine.defaultState = marine ? move : idle;
-            controller.AddLayer("Eyes");
+            AnimatorState Configure(string stateName, string clipName)
+            {
+                var state = stateMachine.states.Select(s => s.state).FirstOrDefault(s => s.name == stateName);
+                if (state == null) state = stateMachine.AddState(stateName);
+                var source = clips.First(c => c.name == clipName);
+                state.motion = clipName == "Walk" ? WildlifeWalkClipBuilder.Build(species, source) : source;
+                state.speed = 1;
+                state.speedParameter = "BodySpeed";
+                state.speedParameterActive = true;
+                EditorUtility.SetDirty(state);
+                return state;
+            }
+            var idle = Configure("Idle", "Idle_A");
+            Configure("Move", "Walk");
+            var swim = Configure("Swim", "Swim");
+            stateMachine.defaultState = marine ? swim : idle;
+            if (!controller.layers.Any(l => l.name == "Eyes")) controller.AddLayer("Eyes");
             var layers = controller.layers;
-            layers[1].defaultWeight = 1;
-            var blink = layers[1].stateMachine.AddState("Blink");
+            var eyes = layers.First(l => l.name == "Eyes");
+            eyes.defaultWeight = 1;
+            var blink = eyes.stateMachine.states.Select(s => s.state).FirstOrDefault(s => s.name == "Blink");
+            if (blink == null) blink = eyes.stateMachine.AddState("Blink");
             blink.motion = clips.First(c => c.name == "Eyes_Blink");
-            layers[1].stateMachine.defaultState = blink;
+            eyes.stateMachine.defaultState = blink;
             controller.layers = layers;
+            EditorUtility.SetDirty(stateMachine);
+            EditorUtility.SetDirty(eyes.stateMachine);
+            EditorUtility.SetDirty(blink);
             EditorUtility.SetDirty(controller);
             return controller;
         }
-
         static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;

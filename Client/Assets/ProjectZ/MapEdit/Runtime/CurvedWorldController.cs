@@ -10,7 +10,7 @@ namespace ProjectZ.MapEdit
     {
         [Serializable] public sealed class MaterialPair { public Material original; public Material curved; }
         public Camera targetCamera;
-        [Tooltip("0 = flat. The original quadratic world-bending formula.")]
+        [Tooltip("0 = flat. Bends only along the camera forward direction; no sideways curvature.")]
         [Range(0, .015f)] public float curvature = .004f;
         [Tooltip("Keep the center of the camera's ground view flat while panning.")]
         public bool followCameraFocus = true;
@@ -32,17 +32,31 @@ namespace ProjectZ.MapEdit
         readonly Dictionary<Material, Material> originals = new Dictionary<Material, Material>();
         static readonly int OriginId = Shader.PropertyToID("_ProjectZCurveOrigin");
         static readonly int StrengthId = Shader.PropertyToID("_ProjectZCurveStrength");
-        Vector3 lastOrigin;
+        static readonly int DirectionId = Shader.PropertyToID("_ProjectZCurveDirection");
+        Vector3 lastOrigin, lastDirection;
         float lastStrength = -1;
         [SerializeField, HideInInspector] bool originalOcclusion = true;
         [SerializeField, HideInInspector] Camera occlusionOwner;
         Vector3 previousRenderOrigin, renderOrigin;
+        Vector3 previousRenderDirection, renderDirection;
         float previousRenderStrength, renderStrength;
         int renderedFrame = -1;
         static readonly int PreviousOriginId = Shader.PropertyToID("_ProjectZPreviousCurveOrigin");
         static readonly int PreviousStrengthId = Shader.PropertyToID("_ProjectZPreviousCurveStrength");
+        static readonly int PreviousDirectionId = Shader.PropertyToID("_ProjectZPreviousCurveDirection");
         Camera configuredCamera;
         public int RendererCount => entries.Count;
+        public Vector3 BendDirection
+        {
+            get
+            {
+                if (targetCamera == null) return Vector3.forward;
+                var direction = Vector3.ProjectOnPlane(targetCamera.transform.forward, Vector3.up);
+                if (direction.sqrMagnitude < .000001f)
+                    direction = Vector3.ProjectOnPlane(targetCamera.transform.up, Vector3.up);
+                return direction.normalized;
+            }
+        }
         public Vector3 Origin
         {
             get
@@ -167,12 +181,15 @@ namespace ProjectZ.MapEdit
                 {
                     previousRenderOrigin = renderedFrame < 0 ? Origin : renderOrigin;
                     previousRenderStrength = renderedFrame < 0 ? curvature : renderStrength;
+                    previousRenderDirection = renderedFrame < 0 ? BendDirection : renderDirection;
                     renderedFrame = Time.frameCount;
                 }
-                renderOrigin = Origin; renderStrength = curvature;
+                renderOrigin = Origin; renderStrength = curvature; renderDirection = BendDirection;
             }
             Shader.SetGlobalVector(PreviousOriginId, Application.isPlaying ? previousRenderOrigin : Origin);
             Shader.SetGlobalFloat(PreviousStrengthId, !applies ? 0 : Application.isPlaying ? previousRenderStrength : curvature);
+            Shader.SetGlobalVector(PreviousDirectionId, Application.isPlaying ? previousRenderDirection : BendDirection);
+            Shader.SetGlobalVector(DirectionId, BendDirection);
             Shader.SetGlobalVector(OriginId, Origin);
             Shader.SetGlobalFloat(StrengthId, applies ? curvature : 0);
             if (applies) UpdateBounds(false);
@@ -180,7 +197,8 @@ namespace ProjectZ.MapEdit
         void UpdateBounds(bool force)
         {
             var origin = Origin;
-            bool changed = force || origin != lastOrigin || curvature != lastStrength;
+            var direction = BendDirection;
+            bool changed = force || origin != lastOrigin || direction != lastDirection || curvature != lastStrength;
             foreach (var entry in entries)
             {
                 var r = entry.renderer;
@@ -193,21 +211,22 @@ namespace ProjectZ.MapEdit
                 if (!changed && !entry.dynamic) continue;
                 var b = entry.flatBounds;
                 var min = b.min; var max = b.max;
-                float dx = Mathf.Max(Mathf.Abs(min.x - origin.x), Mathf.Abs(max.x - origin.x));
-                float dz = Mathf.Max(Mathf.Abs(min.z - origin.z), Mathf.Abs(max.z - origin.z));
+                float centerDepth = Vector3.Dot(b.center - origin, direction);
+                float depthExtent = Mathf.Abs(direction.x) * b.extents.x + Mathf.Abs(direction.z) * b.extents.z;
+                float maxDepth = Mathf.Abs(centerDepth) + depthExtent;
                 // Union of flat and bent bounds: safe for Scene view, color and shadow culling.
-                min.y -= curvature * (dx * dx + dz * dz);
+                min.y -= curvature * maxDepth * maxDepth;
                 min -= Vector3.one * .05f;
                 max += Vector3.one * .05f;
                 b.SetMinMax(min, max);
                 r.bounds = b;
             }
-            lastOrigin = origin; lastStrength = curvature;
+            lastOrigin = origin; lastDirection = direction; lastStrength = curvature;
         }
         public Vector3 BendPoint(Vector3 flatPoint)
         {
-            var d = flatPoint - Origin;
-            return flatPoint - Vector3.up * (curvature * (d.x * d.x + d.z * d.z));
+            float depth = Vector3.Dot(flatPoint - Origin, BendDirection);
+            return flatPoint - Vector3.up * (curvature * depth * depth);
         }
         public bool TryGroundPoint(Ray ray, out Vector3 point)
         {
@@ -215,9 +234,12 @@ namespace ProjectZ.MapEdit
             var pivot = Origin;
             var d = ray.direction;
             var r = ray.origin - pivot;
-            float a = curvature * (d.x * d.x + d.z * d.z);
-            float b = d.y + 2 * curvature * (r.x * d.x + r.z * d.z);
-            float c = ray.origin.y - groundHeight + curvature * (r.x * r.x + r.z * r.z);
+            var axis = BendDirection;
+            float rayDepth = Vector3.Dot(d, axis);
+            float originDepth = Vector3.Dot(r, axis);
+            float a = curvature * rayDepth * rayDepth;
+            float b = d.y + 2 * curvature * originDepth * rayDepth;
+            float c = ray.origin.y - groundHeight + curvature * originDepth * originDepth;
             float t;
             if (Mathf.Abs(a) < .0000001f)
             {

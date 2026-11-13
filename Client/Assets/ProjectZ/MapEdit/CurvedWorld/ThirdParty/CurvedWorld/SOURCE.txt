@@ -4,5 +4,7 @@ Author: Arnav Sanghavi (anzy03)
 Original: Shader/RoundWorld.shader (archived as .txt because it targets Built-in).
 ProjectZ port: URP 17.3 Lit passes; shared camera-focus pivot; corrected normals/tangents;
 matching forward, shadow, depth and depth-normal deformation.
-Formula retained: y -= (dx*dx + dz*dz) * curvature.
+ProjectZ formula: y -= forwardDepth * forwardDepth * curvature.
+forwardDepth = dot(worldPosition - cameraFocus, horizontalCameraForward).
+Sideways curvature has been removed; the original radial mode is not used.
 Original shaders, textures, meshes and physics coordinates remain intact.

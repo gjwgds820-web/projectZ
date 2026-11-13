@@ -1,0 +1,392 @@
+[
+  {
+    "key": "Rabbit",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 0.4698049,
+        "halfBodyPosition": 5.96046448E-08,
+        "legRange": 50.0000076,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 3.63665819
+      },
+      {
+        "clip": "Rabbit_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.33280039E-07,
+        "legRange": 50.14931,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 5.560774E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Fox",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4124775,
+        "halfBodyPosition": 0.0112333056,
+        "legRange": 50.0000076,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 4.20064259
+      },
+      {
+        "clip": "Fox_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.2644054E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 4.049056E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Raccoon",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4125528,
+        "halfBodyPosition": 0.0123566454,
+        "legRange": 49.999992399999996,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 3.78958082
+      },
+      {
+        "clip": "Raccoon_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.2644054E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 2.36243523E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Hog",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4124775,
+        "halfBodyPosition": 0.0112333279,
+        "legRange": 49.999992399999996,
+        "maxSeam": 0.0166323781,
+        "maxTangentSeam": 4.217417
+      },
+      {
+        "clip": "Hog_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.49011612E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 3.47802143E-09,
+      "velocitySeam": 3.18060785E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Gazelle",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4124775,
+        "halfBodyPosition": 0.01113159,
+        "legRange": 49.999992399999996,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 3.81403422
+      },
+      {
+        "clip": "Gazelle_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.49011612E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 2.472359E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Zebra",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4125528,
+        "halfBodyPosition": 0.0111315958,
+        "legRange": 49.999992399999996,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 4.26404762
+      },
+      {
+        "clip": "Zebra_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.68587391E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 2.481716E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Wolf",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4124775,
+        "halfBodyPosition": 0.0123587409,
+        "legRange": 49.999992399999996,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 4.04540348
+      },
+      {
+        "clip": "Wolf_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.68587391E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 5.33977868E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Cheetah",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4124775,
+        "halfBodyPosition": 0.0112352287,
+        "legRange": 49.999992399999996,
+        "maxSeam": 0.0004313231,
+        "maxTangentSeam": 3.487792
+      },
+      {
+        "clip": "Cheetah_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.2644054E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 1.7763568E-17,
+      "velocitySeam": 4.04904227E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Elephant",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4124775,
+        "halfBodyPosition": 0.0115618352,
+        "legRange": 49.999992399999996,
+        "maxSeam": 5.96046448E-08,
+        "maxTangentSeam": 4.51182842
+      },
+      {
+        "clip": "Elephant_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 2.5288108E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 5.684342E-14,
+      "velocitySeam": 3.05822255E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Rhino",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4124775,
+        "halfBodyPosition": 0.0111331176,
+        "legRange": 49.999992399999996,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 3.92111731
+      },
+      {
+        "clip": "Rhino_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 2.149076E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 4.496105E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Hippo",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4124775,
+        "halfBodyPosition": 0.0111331176,
+        "legRange": 49.999992399999996,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 4.01557732
+      },
+      {
+        "clip": "Hippo_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 2.149076E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 2.48689673E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Reindeer",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4124775,
+        "halfBodyPosition": 0.0122447535,
+        "legRange": 49.999992399999996,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 4.103757
+      },
+      {
+        "clip": "Reindeer_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.49011612E-07,
+        "legRange": 49.3126259,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 4.049056E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Penguin",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 14.6725664,
+        "halfBodyPosition": 0.0393250063,
+        "legRange": 77.82036,
+        "maxSeam": 0.07930879,
+        "maxTangentSeam": 2.7176702
+      },
+      {
+        "clip": "Penguin_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.074538E-07,
+        "legRange": 78.46329,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 1.12141763E-08,
+      "velocitySeam": 3.07360267E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "SeaLion",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 9.413137,
+        "halfBodyPosition": 0.0343684219,
+        "legRange": 102.61235,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 4.0597353
+      },
+      {
+        "clip": "SeaLion_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 6.664002E-08,
+        "legRange": 100.696381,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 2.56294072E-07,
+      "isLooping": true
+    }
+  },
+  {
+    "key": "Walrus",
+    "stats": [
+      {
+        "clip": "Walk",
+        "halfBodyAngle": 10.4125528,
+        "halfBodyPosition": 0.01460329,
+        "legRange": 49.999992399999996,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 1.8120352
+      },
+      {
+        "clip": "Walrus_Walk",
+        "halfBodyAngle": 0.0,
+        "halfBodyPosition": 1.074538E-07,
+        "legRange": 49.31266,
+        "maxSeam": 0.0,
+        "maxTangentSeam": 0.0
+      }
+    ],
+    "finalLoopCheck": {
+      "poseSeam": 0.0,
+      "velocitySeam": 1.11333147E-08,
+      "isLooping": true
+    }
+  }
+]
