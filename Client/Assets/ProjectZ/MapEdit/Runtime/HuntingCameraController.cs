@@ -64,7 +64,7 @@ namespace ProjectZ.MapEdit
         void LateUpdate()
         {
             var keys=Keyboard.current;
-            if(keys!=null)
+            if(keys!=null && !CaptureOwnsPointer)
             {
                 Vector2 move=new Vector2((keys.dKey.isPressed||keys.rightArrowKey.isPressed?1:0)-(keys.aKey.isPressed||keys.leftArrowKey.isPressed?1:0),
                     (keys.wKey.isPressed||keys.upArrowKey.isPressed?1:0)-(keys.sKey.isPressed||keys.downArrowKey.isPressed?1:0));
@@ -110,7 +110,7 @@ namespace ProjectZ.MapEdit
                     else if(pressed) { if(!blocked && !CaptureOwnsPointer) Pan(previous,p); previous=p; }
                     else if(!pressed) ResetGesture();
                     float scroll=mouse.scroll.ReadValue().y;
-                    if(Mathf.Abs(scroll)>.01f && !OverUI()) Zoom(Mathf.Exp(-scroll*wheelSensitivity),p);
+                    if(Mathf.Abs(scroll)>.01f && !OverUI() && !CaptureOwnsPointer) Zoom(Mathf.Exp(-scroll*wheelSensitivity),p);
                 }
             }
             ApplyView();

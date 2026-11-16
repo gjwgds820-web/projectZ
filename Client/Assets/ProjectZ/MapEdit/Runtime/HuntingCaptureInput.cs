@@ -15,19 +15,34 @@ namespace ProjectZ.MapEdit
         [Min(1)] public float dragThresholdPixels = 12;
         [Min(0)] public float pickPaddingPixels = 5;
         public HuntingWildlifeAgent LastTarget { get; private set; }
-        public bool IsPointerCaptured => tracking && !cancelled && pressedTarget != null;
+        HuntingRopeCapture ropeCapture;
+        HuntingRopeCapture Rope => ropeCapture != null ? ropeCapture : ropeCapture = GetComponent<HuntingRopeCapture>();
+        public bool IsPointerCaptured => (Rope != null && Rope.OwnsPointer) || (tracking && !cancelled && pressedTarget != null);
         bool tracking, cancelled, touchGesture, waitForAllTouches, mouseDown;
         int fingerId;
         Vector2 pressPosition;
         HuntingWildlifeAgent pressedTarget;
         readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+        sealed class PoseBounds
+        {
+            public Mesh mesh;
+            public int frame = -1;
+            public Bounds bounds;
+        }
+        readonly Dictionary<SkinnedMeshRenderer, PoseBounds> poseBounds = new Dictionary<SkinnedMeshRenderer, PoseBounds>();
 
         void OnEnable() { mouseDown = Mouse.current != null && Mouse.current.leftButton.isPressed; }
-        void OnDisable() { CancelPointer(); touchGesture = waitForAllTouches = mouseDown = false; }
+        void OnDisable()
+        {
+            CancelPointer(); touchGesture = waitForAllTouches = mouseDown = false;
+            foreach (var pose in poseBounds.Values) if (pose.mesh != null) Destroy(pose.mesh);
+            poseBounds.Clear();
+        }
         void OnApplicationFocus(bool focused)
         {
             if (!focused) { CancelPointer(); touchGesture = waitForAllTouches = false; }
-            mouseDown = Mouse.current != null && Mouse.current.leftButton.isPressed;
+            // The click that focuses Game view can also begin the first rope stroke.
+            mouseDown = !focused && Mouse.current != null && Mouse.current.leftButton.isPressed;
         }
         bool OverUI(Vector2 position)
         {
@@ -53,30 +68,49 @@ namespace ProjectZ.MapEdit
             }
             return false;
         }
+        public bool IsOverUI(Vector2 position) => OverUI(position);
         public void BeginPointer(Vector2 position)
         {
             CancelPointer();
             if (Time.timeScale <= 0 || OverUI(position)) return;
+            if (Rope != null)
+            {
+                if (Rope.tool == HuntingCaptureTool.Move) return;
+                if (Rope.BeginGesture(position)) return;
+            }
             tracking = true; pressPosition = position;
             pressedTarget = FindTarget(position);
+            // Native hand state 0x02116FD8 dispatches collection on target press.
+            if (Rope != null && Rope.TryCollect(pressedTarget))
+            { LastTarget = pressedTarget; tracking = false; pressedTarget = null; }
         }
         public void MovePointer(Vector2 position)
         {
+            if (Rope != null && Rope.OwnsPointer) { Rope.MoveGesture(position); return; }
             if (tracking && (position - pressPosition).sqrMagnitude > dragThresholdPixels * dragThresholdPixels)
                 cancelled = true;
         }
         public bool EndPointer(Vector2 position)
         {
+            if (Time.timeScale <= 0) { CancelPointer(); return false; }
+            if (Rope != null && Rope.OwnsPointer)
+            {
+                bool result = Rope.EndGesture(position);
+                CancelPointer(); return result;
+            }
             MovePointer(position);
             var target = pressedTarget;
             bool tap = IsPointerCaptured && !OverUI(position);
             CancelPointer();
-            if (!tap || target == null || !target.BeginCaptureAttempt()) return false;
+            if (!tap || target == null) return false;
+            if (Rope != null && Rope.TryCollect(target)) { LastTarget = target; return true; }
+            if (!target.BeginCaptureAttempt()) return false;
             LastTarget = target; return true;
         }
         public void CancelPointer()
         {
             tracking = false; cancelled = false; pressedTarget = null;
+            if (Rope != null) Rope.CancelGesture();
         }
         void Update()
         {
@@ -134,6 +168,43 @@ namespace ProjectZ.MapEdit
             }
             return best;
         }
+        public bool TryRopePullStep(HuntingWildlifeAgent animal, Vector2 pointer, out Vector3 next)
+            => TryRopePullStep(animal, pointer, 1f / NdsRopeRules.TicksPerSecond, out next);
+        public Vector2 ProjectCapturePoint(Vector3 world)
+            => targetCamera.WorldToScreenPoint(curvedWorld != null && curvedWorld.isActiveAndEnabled ? curvedWorld.BendPoint(world) : world);
+        public bool TryRopePullStep(HuntingWildlifeAgent animal, Vector2 pointer, float seconds, out Vector3 next)
+        {
+            next = animal.transform.position;
+            if (!TryScreenBounds(animal, out var bounds, out _)) return false;
+            float pixelsPerNative = targetCamera.pixelHeight / (float)NdsRopeRules.ReferenceHeight;
+            Vector2 center = Rope != null && Rope.IsPulling && Rope.BoundTarget != null && Rope.BoundTarget.Agent == animal
+                ? Rope.RopeAnchor : bounds.center;
+            Vector2 delta = pointer - center;
+            float distance = delta.magnitude / pixelsPerNative;
+            if (distance <= NdsRopeRules.PullDestinationGap || seconds <= 0) return false;
+            // Preserve the native speed (3 * 60 reference units/second), but integrate
+            // fractional distances every rendered frame. Never snap to DS pixels.
+            float step = Mathf.Min(NdsRopeRules.PullPixelsPerTick * NdsRopeRules.TicksPerSecond * seconds,
+                distance - NdsRopeRules.PullDestinationGap);
+            Vector2 Project(Vector3 point) => targetCamera.WorldToScreenPoint(
+                curvedWorld != null && curvedWorld.isActiveAndEnabled ? curvedWorld.BendPoint(point) : point);
+            Vector2 desired = Project(next) + delta.normalized * (step * pixelsPerNative);
+            // Invert the local screen projection, including curved-world bending.
+            // The wildlife agent validates the whole terrain segment before moving.
+            const float epsilon = .05f;
+            for (int i = 0; i < 5; i++)
+            {
+                Vector2 screen = Project(next), error = desired - screen;
+                if (error.sqrMagnitude < .0001f) return true;
+                Vector2 x = (Project(next + Vector3.right * epsilon) - screen) / epsilon;
+                Vector2 z = (Project(next + Vector3.forward * epsilon) - screen) / epsilon;
+                float determinant = x.x * z.y - x.y * z.x;
+                if (Mathf.Abs(determinant) < .0001f) return false;
+                next += new Vector3((error.x * z.y - error.y * z.x) / determinant, 0,
+                    (x.x * error.y - x.y * error.x) / determinant);
+            }
+            return (Project(next) - desired).sqrMagnitude < .25f;
+        }
         public bool TryScreenBounds(HuntingWildlifeAgent animal, out Rect rect, out float distance)
         {
             rect = default; distance = float.PositiveInfinity;
@@ -145,6 +216,23 @@ namespace ProjectZ.MapEdit
                 if (!renderer.enabled || renderer.forceRenderingOff) continue;
                 // Renderer.bounds is expanded for curved-world culling, so use actual local bounds.
                 var b = renderer.localBounds;
+                // Imported skin bounds contain every animation and can be far off the visible body.
+                // Cache the current posed mesh once per frame, shared by picking, loops and the HUD.
+                if (renderer is SkinnedMeshRenderer skin && skin.sharedMesh != null)
+                {
+                    if (!poseBounds.TryGetValue(skin, out var pose))
+                    {
+                        pose = new PoseBounds { mesh = new Mesh { name = "CapturePoseBounds", hideFlags = HideFlags.DontSave } };
+                        poseBounds.Add(skin, pose);
+                    }
+                    if (pose.frame != Time.frameCount)
+                    {
+                        // Include the renderer scale correction for imported FBX rigs (often scale 100).
+                        skin.BakeMesh(pose.mesh, true); pose.mesh.RecalculateBounds();
+                        pose.bounds = pose.mesh.bounds; pose.frame = Time.frameCount;
+                    }
+                    b = pose.bounds;
+                }
                 for (int i = 0; i < 8; i++)
                 {
                     var local = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));

@@ -24,7 +24,10 @@ namespace ProjectZ.MapEdit
         public bool IsHidden { get; private set; }
         public bool IsCaptureAttemptActive { get; private set; }
         public int CaptureAttemptCount { get; private set; }
-        public string CaptureState => IsHidden ? "Hidden" : IsCaptureAttemptActive ? "Escaping" : "None";
+        public string CaptureState => captureTarget != null && captureTarget.IsCollected ? "Collected"
+            : captureTarget != null && captureTarget.IsExhausted ? "ReadyToCollect"
+            : captureTarget != null && captureTarget.IsBound ? "Roped"
+            : IsHidden ? "Hidden" : IsCaptureAttemptActive ? "Escaping" : "None";
         public bool IsSeekingRefuge => seekingRefuge;
         public WildlifeRefugeKind RefugeKind => IsHidden || seekingRefuge ? currentRefuge.kind : WildlifeRefugeKind.None;
         public int HiddenCheckCount { get; private set; }
@@ -41,6 +44,7 @@ namespace ProjectZ.MapEdit
         System.Random random, hidingRandom;
         WildlifeRefuge currentRefuge;
         bool seekingRefuge;
+        HuntingCaptureTarget captureTarget;
         float hiddenElapsed, refugeRetry;
         Vector3 hiddenEntryPoint;
         WildlifeHabitat hiddenHabitat;
@@ -68,6 +72,7 @@ namespace ProjectZ.MapEdit
         }
         void Start()
         {
+            captureTarget = GetComponent<HuntingCaptureTarget>();
             if (area == null || !area.TryGetNearest(transform.position, habitat, out surfacePoint))
             {
                 Debug.LogError("Wildlife has no connected navigation surface: " + name, this);
@@ -113,6 +118,11 @@ namespace ProjectZ.MapEdit
             float elapsed = Mathf.Max(0, deltaTime);
             if (IsHidden) { TickHidden(elapsed); return; }
             if (IsSleeping) return; // Keep position AND facing, including sea bobbing, unchanged.
+            if (captureTarget != null && captureTarget.IsExhausted)
+            { IsMoving = false; currentSpeed = 0; SetAnimation(false); return; }
+            // Strong rope commands own locomotion for this native tick. Fleeing
+            // resumes when the rope slackens, the animal braces, or the grip ends.
+            if (captureTarget != null && captureTarget.IsBeingDragged) return;
             float dt = Mathf.Clamp(deltaTime, 0, .08f);
             if (dt <= 0) return;
             IsMoving = false;
@@ -155,7 +165,8 @@ namespace ProjectZ.MapEdit
                 desiredSpeed = Mathf.Min(desiredSpeed, Mathf.Sqrt(2 * acceleration * distance));
             }
             currentSpeed = Mathf.MoveTowards(currentSpeed, desiredSpeed, acceleration * dt);
-            float budget = currentSpeed * dt;
+            // Native movement flag +0x58 halves fleeing displacement on event 0x13.
+            float budget = currentSpeed * dt * (captureTarget != null ? captureTarget.RopeFleeSpeedMultiplier : 1);
             float travelledThisFrame = 0;
             bool blocked = false;
 
@@ -205,6 +216,40 @@ namespace ProjectZ.MapEdit
             bool keepWalking = IsMoving || (wait <= 0 && waypoint < route.Count && stationaryTime < .15f);
             SetAnimation(keepWalking); ApplyPosition(dt);
         }
+        public bool ApplyRopePull(Vector3 requested, float dt)
+        {
+            if (captureTarget == null || !captureTarget.IsBound || !captureTarget.IsBeingDragged
+                || IsHidden || !isActiveAndEnabled || dt <= 0 || Time.timeScale <= 0) return false;
+            IsMoving = false;
+            if (area.TrySampleSurface(requested, out var next, out var nextHabitat)
+                && Mathf.Abs(next.y - surfacePoint.y) <= area.maxStepHeight
+                && area.IsSegmentSafe(surfacePoint, next) && !BlockedByAnimal(next))
+            {
+                var direction = next - surfacePoint; direction.y = 0;
+                float distance = direction.magnitude;
+                if (distance > .00001f)
+                {
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                        Quaternion.LookRotation(direction), turnSpeed * dt);
+                    surfacePoint = next;
+                    if (CurrentHabitat != nextHabitat) SurfaceTransitions++;
+                    CurrentHabitat = nextHabitat;
+                    DistanceTravelled += distance; IsMoving = true;
+                    tripSpeed = currentSpeed = distance / dt;
+                }
+            }
+            if (!IsMoving) currentSpeed = 0;
+            route.Clear(); waypoint = 0; wait = blockedTime = stationaryTime = 0;
+            SetAnimation(IsMoving); ApplyPosition(dt);
+            return IsMoving;
+        }
+        public void ResumeAfterRopePull()
+        {
+            if (!Application.isPlaying || random == null || !isActiveAndEnabled || IsHidden) return;
+            route.Clear(); waypoint = 0; wait = currentSpeed = blockedTime = stationaryTime = 0;
+            if (IsCaptureAttemptActive && captureTarget != null && !captureTarget.IsExhausted)
+            { seekingRefuge = false; FindEscapeRoute(); refugeRetry = 1; }
+        }
         void UpdateSleepState(bool immediate)
         {
             bool shouldSleep = dayNightCycle != null && dayNightCycle.IsWildlifeSleepTime && (!IsCaptureAttemptActive || IsHidden);
@@ -238,6 +283,7 @@ namespace ProjectZ.MapEdit
         // Touch/rope/trap systems call this on the selected individual only.
         public bool BeginCaptureAttempt()
         {
+            if (captureTarget != null && (captureTarget.IsExhausted || captureTarget.IsCollected)) return false;
             if (!Application.isPlaying || random == null || !isActiveAndEnabled || IsHidden || area == null || IsCaptureAttemptActive) return false;
             IsCaptureAttemptActive = true; CaptureAttemptCount++;
             UpdateSleepState(false);
@@ -247,7 +293,7 @@ namespace ProjectZ.MapEdit
             return true;
         }
         bool FindEscapeRoute()
-            => area.TryFindEscapeRefuge(surfacePoint, CurrentHabitat, out var refuge) && BeginSeeking(refuge);
+            => area.TryFindEscapeRefuge(surfacePoint, out var refuge) && BeginSeeking(refuge);
 
         public bool SeekRefuge(WildlifeRefugeKind kind)
         {
@@ -269,6 +315,7 @@ namespace ProjectZ.MapEdit
 
         void EnterHidden()
         {
+            if (captureTarget != null && captureTarget.IsBound) captureTarget.Release(HuntingRopeReleaseReason.Escaped);
             hiddenEntryPoint = currentRefuge.exit; hiddenHabitat = CurrentHabitat;
             hiddenElapsed = 0; HiddenCheckCount = 0; LastReturnRoll = -1;
             IsHidden = true; IsMoving = false; seekingRefuge = false;
@@ -356,7 +403,7 @@ namespace ProjectZ.MapEdit
         void SetAnimation(bool moving)
         {
             if (animator == null) return;
-            int state = IsSwimming ? Swim : moving ? Move : Idle;
+            int state = captureTarget != null && captureTarget.IsExhausted ? Sleep : IsSwimming ? Swim : moving ? Move : Idle;
             if (currentAnimation != state)
             { animator.CrossFadeInFixedTime(state, .18f, 0); currentAnimation = state; }
             // Slow only Walk/Idle by 0.2. The independent blink layer stays at normal speed.

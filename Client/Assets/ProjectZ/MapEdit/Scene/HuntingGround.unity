@@ -944,6 +944,8 @@ GameObject:
   - component: {fileID: 532971078}
   - component: {fileID: 532971079}
   - component: {fileID: 532971080}
+  - component: {fileID: 532971082}
+  - component: {fileID: 532971081}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1178,6 +1180,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingCaptureIndicator
   color: {r: 1, g: 0.85, b: 0.08, a: 1}
+--- !u!114 &532971081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 532971072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d50b8ba71a960d944bc01d314ee2aa39, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingCaptureHUD
+--- !u!114 &532971082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 532971072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a8b17227c5f5b94aafbe80f39b6a63e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingRopeCapture
+  tool: 1
+  ropeGrade: 0
+  ropeIcon: {fileID: 21300000, guid: c19c388c5307ad14a85d0d0d660e76ba, type: 3}
+  handIcon: {fileID: 21300000, guid: 875224e53bfe8364ab0b339633d833ea, type: 3}
 --- !u!1 &533355130
 GameObject:
   m_ObjectHideFlags: 0

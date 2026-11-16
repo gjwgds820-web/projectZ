@@ -1,0 +1,1 @@
+PASS: held rope for 9.22 game seconds with no idle expiry; moving animal=True; bound=True; pulling=True; HP stable=True; rope endpoint follows held pointer=True; message=Drag away from the animal to tighten the rope.

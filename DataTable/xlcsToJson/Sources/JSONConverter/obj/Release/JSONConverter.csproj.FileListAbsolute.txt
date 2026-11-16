@@ -1,9 +1,0 @@
-D:\project\projectZ\DataTable\xlcsToJson\Sources\JSONConverter\obj\Release\JSONConverter.csprojResolveAssemblyReference.cache
-D:\project\projectZ\DataTable\xlcsToJson\Sources\JSONConverter\obj\Release\JSONConverter.JSONConverterForm.resources
-D:\project\projectZ\DataTable\xlcsToJson\Sources\JSONConverter\obj\Release\JSONConverter.Properties.Resources.resources
-D:\project\projectZ\DataTable\xlcsToJson\Sources\JSONConverter\obj\Release\JSONConverter.csproj.GenerateResource.Cache
-D:\project\projectZ\DataTable\xlcsToJson\Sources\JSONConverter\obj\Release\JSONConverter.exe
-D:\project\projectZ\DataTable\xlcsToJson\Sources\JSONConverter\obj\Release\JSONConverter.pdb
-D:\project\projectZ\DataTable\xlcsToJson\Build\JSONConverter.exe.config
-D:\project\projectZ\DataTable\xlcsToJson\Build\JSONConverter.exe
-D:\project\projectZ\DataTable\xlcsToJson\Build\JSONConverter.pdb

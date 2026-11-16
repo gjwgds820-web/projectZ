@@ -1,0 +1,2 @@
+PASS: real player-loop mouse events, rough clockwise oval with a 35-degree gap and overshoot tail; caught before release=True; HP=100; message=Roped! Release, then drag outward to pull.
+PASS: the click that focuses Game view starts the rope stroke.

@@ -33,6 +33,8 @@ namespace ProjectZ.MapEdit.Editor
             var s = UnityEngine.Object.FindFirstObjectByType<HuntingWildlifeSpawner>();
             var area = s.area; var clock = UnityEngine.Object.FindFirstObjectByType<HuntingDayNightCycle>();
             var input = UnityEngine.Object.FindFirstObjectByType<HuntingCaptureInput>();
+            var rope = input.GetComponent<HuntingRopeCapture>();
+            var previousTool = rope != null ? rope.tool : HuntingCaptureTool.Hand;
             var cam = input.targetCamera; var controller = cam.GetComponent<HuntingCameraController>();
             var actors = area.Animals.ToArray();
             bool paused = EditorApplication.isPaused, run = clock.timeRunning, enabled = controller.enabled;
@@ -41,6 +43,7 @@ namespace ProjectZ.MapEdit.Editor
             HuntingWildlifeAgent a = null, b = null;
             try
             {
+                if (rope != null) rope.SelectTool(HuntingCaptureTool.Hand);
                 EditorApplication.isPaused = true; clock.timeRunning = false; clock.hour = 12; controller.enabled = false;
                 foreach (var actor in actors) area.Unregister(actor);
                 var cave = area.Refuges.First(r => r.kind == WildlifeRefugeKind.Cave);
@@ -105,6 +108,7 @@ namespace ProjectZ.MapEdit.Editor
             finally
             {
                 input.CancelPointer();
+                if (rope != null) rope.SelectTool(previousTool);
                 if (a != null) UnityEngine.Object.DestroyImmediate(a.gameObject);
                 if (b != null) UnityEngine.Object.DestroyImmediate(b.gameObject);
                 foreach (var actor in actors) if (actor != null && actor.isActiveAndEnabled) area.Register(actor);

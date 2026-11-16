@@ -498,26 +498,23 @@ namespace ProjectZ.MapEdit
             { route.Clear(); return false; }
             route.AddRange(inner); return true;
         }
-        public bool TryFindEscapeRefuge(Vector3 from, WildlifeHabitat habitat, out WildlifeRefuge refuge)
+        public bool TryFindEscapeRefuge(Vector3 from, out WildlifeRefuge refuge)
         {
             if (!built) Rebuild();
             refuge = default;
             var candidateRoute = new List<Vector3>();
-            for (int pass = 0; pass < 2; pass++)
+            float best = float.PositiveInfinity;
+            // Animals can cross shorelines. Choose the nearest reachable exit by route
+            // length, including offshore deep sea, rather than preferring a habitat.
+            foreach (var candidate in refuges)
             {
-                float best = float.PositiveInfinity;
-                foreach (var candidate in refuges)
-                {
-                    bool preferred = (candidate.kind == WildlifeRefugeKind.DeepSea) == (habitat == WildlifeHabitat.Sea);
-                    if (preferred != (pass == 0) || Vector3.Distance(from, candidate.point) >= best
-                        || !TryCreateRefugeRoute(from, candidate, candidateRoute)) continue;
-                    float length = 0; Vector3 previous = from;
-                    foreach (var p in candidateRoute) { length += Vector3.Distance(previous, p); previous = p; }
-                    if (length < best) { best = length; refuge = candidate; }
-                }
-                if (!float.IsPositiveInfinity(best)) return true;
+                if (Vector3.Distance(from, candidate.point) >= best
+                    || !TryCreateRefugeRoute(from, candidate, candidateRoute)) continue;
+                float length = 0; Vector3 previous = from;
+                foreach (var p in candidateRoute) { length += Vector3.Distance(previous, p); previous = p; }
+                if (length < best) { best = length; refuge = candidate; }
             }
-            return false;
+            return !float.IsPositiveInfinity(best);
         }
 
         public bool TryRevealPoint(Vector3 origin, WildlifeHabitat habitat, HuntingWildlifeAgent owner, out Vector3 point)
