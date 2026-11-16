@@ -61,8 +61,8 @@ namespace ProjectZ.MapEdit.Editor
                 handle.sizeDelta = new Vector2(18, 18);
                 var dot = handle.gameObject.AddComponent<HuntingSliderDot>(); dot.color = new Color(1, .94f, .72f);
                 slider.handleRect = handle; slider.targetGraphic = dot;
-                Label("Day", "DAY", panel, new Vector2(-86, -16), 11);
-                Label("Night", "NIGHT", panel, new Vector2(82, -16), 11);
+                Label("Day", "00:00", panel, new Vector2(-86, -16), 11);
+                Label("Night", "24:00", panel, new Vector2(82, -16), 11);
                 var time = Label("Time", "12:00", panel, new Vector2(0, -16), 12);
                 ui = root.AddComponent<HuntingDayNightUI>();
                 ui.cycle = cycle; ui.slider = slider; ui.timeLabel = time; ui.safeArea = safe;
@@ -78,12 +78,12 @@ namespace ProjectZ.MapEdit.Editor
             ui.slider.handleRect.sizeDelta = new Vector2(18, -18);
             ui.slider.handleRect.GetComponent<HuntingSliderDot>().SetAllDirty();
             cycle.timeRunning = false; cycle.hour = 12; cycle.ApplyLighting();
-            ui.slider.SetValueWithoutNotify(0);
+            ui.slider.SetValueWithoutNotify(.5f);
             EditorUtility.SetDirty(cycle); EditorUtility.SetDirty(ui);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
-            Debug.Log("Updated 15 wildlife controllers (Idle/Walk/Swim) and upper-right day-night slider.");
+            Debug.Log("Updated 15 wildlife controllers (Idle/Walk/Swim/Sleep) and upper-right 00:00-24:00 slider.");
         }
         static RectTransform Rect(string name, Transform parent)
         {

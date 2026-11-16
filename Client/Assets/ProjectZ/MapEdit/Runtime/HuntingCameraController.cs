@@ -15,6 +15,8 @@ namespace ProjectZ.MapEdit
         [Min(.0001f)] public float wheelSensitivity = .0015f;
         [HideInInspector] public Vector3 focus;
         Camera view;
+        HuntingCaptureInput captureInput;
+        bool CaptureOwnsPointer => captureInput != null && captureInput.IsPointerCaptured;
         CurvedWorldController curvedWorld;
         Vector3 offset;
         Vector2 previous;
@@ -29,6 +31,7 @@ namespace ProjectZ.MapEdit
         public void InitializeFromTransform()
         {
             view=GetComponent<Camera>();
+            captureInput=GetComponent<HuntingCaptureInput>();
             curvedWorld=GetComponent<CurvedWorldController>();
             var ray=new Ray(transform.position,transform.forward);
             if(!ground.Raycast(ray,out float distance)) { enabled=false; return; }
@@ -88,7 +91,7 @@ namespace ProjectZ.MapEdit
                     gesture=mode; fingerA=idA; fingerB=idB;
                     blocked=previousBlock || OverUI(idA) || (b!=null && OverUI(idB));
                 }
-                else if(!blocked)
+                else if(!blocked && !CaptureOwnsPointer)
                 {
                     Pan(previous,center);
                     if(mode==2 && distance>5 && pinchDistance>5) Zoom(pinchDistance/distance,center);
@@ -104,7 +107,7 @@ namespace ProjectZ.MapEdit
                     Vector2 p=mouse.position.ReadValue();
                     bool pressed=mouse.leftButton.isPressed||mouse.middleButton.isPressed||mouse.rightButton.isPressed;
                     if(pressed && gesture==0) { gesture=1; blocked=OverUI(); previous=p; }
-                    else if(pressed && !blocked) { Pan(previous,p); previous=p; }
+                    else if(pressed) { if(!blocked && !CaptureOwnsPointer) Pan(previous,p); previous=p; }
                     else if(!pressed) ResetGesture();
                     float scroll=mouse.scroll.ReadValue().y;
                     if(Mathf.Abs(scroll)>.01f && !OverUI()) Zoom(Mathf.Exp(-scroll*wheelSensitivity),p);

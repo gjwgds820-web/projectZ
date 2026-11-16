@@ -45,6 +45,7 @@ namespace ProjectZ.MapEdit
         static readonly int PreviousStrengthId = Shader.PropertyToID("_ProjectZPreviousCurveStrength");
         static readonly int PreviousDirectionId = Shader.PropertyToID("_ProjectZPreviousCurveDirection");
         Camera configuredCamera;
+        bool refreshWhenLoaded;
         public int RendererCount => entries.Count;
         public Vector3 BendDirection
         {
@@ -80,6 +81,7 @@ namespace ProjectZ.MapEdit
         }
         void OnDisable()
         {
+            refreshWhenLoaded = false;
             RenderPipelineManager.beginCameraRendering -= BeforeCamera;
             Shader.SetGlobalFloat(StrengthId, 0);
             Restore();
@@ -95,6 +97,9 @@ namespace ProjectZ.MapEdit
         public void Refresh()
         {
             if (!isActiveAndEnabled || !gameObject.scene.IsValid()) return;
+            // Scene reload invokes ExecuteAlways.OnEnable before GetRootGameObjects is legal.
+            if (!gameObject.scene.isLoaded) { refreshWhenLoaded = true; return; }
+            refreshWhenLoaded = false;
             if (targetCamera == null) targetCamera = Camera.main;
             if (targetCamera != configuredCamera)
             {
@@ -122,7 +127,7 @@ namespace ProjectZ.MapEdit
         }
         public static void ApplyTo(GameObject root)
         {
-            if (root == null) return;
+            if (root == null || !root.scene.IsValid() || !root.scene.isLoaded) return;
             foreach (var sceneRoot in root.scene.GetRootGameObjects())
             {
                 var controller = sceneRoot.GetComponentInChildren<CurvedWorldController>();
@@ -147,7 +152,7 @@ namespace ProjectZ.MapEdit
                     {
                         shared[i] = replacement; changed = true; curved = true;
                     }
-                    else if (originals.ContainsKey(shared[i])) curved = true;
+                    else if (originals.ContainsKey(shared[i]) || shared[i].shader.name == "ProjectZ/Curved World/Water") curved = true;
                 }
                 if (changed) renderer.sharedMaterials = shared;
                 if (curved && registered.Add(renderer))
@@ -171,7 +176,15 @@ namespace ProjectZ.MapEdit
             }
             entries.Clear(); registered.Clear(); lastStrength = -1;
         }
-        void LateUpdate() { UpdateBounds(false); }
+        void LateUpdate()
+        {
+            if (refreshWhenLoaded)
+            {
+                if (gameObject.scene.IsValid() && gameObject.scene.isLoaded) Refresh();
+                return;
+            }
+            UpdateBounds(false);
+        }
         void BeforeCamera(ScriptableRenderContext context, Camera camera)
         {
             bool applies = camera == targetCamera || (previewInSceneView && camera.cameraType == CameraType.SceneView);

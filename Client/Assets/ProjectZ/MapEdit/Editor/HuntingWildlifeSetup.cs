@@ -120,6 +120,7 @@ namespace ProjectZ.MapEdit.Editor
             EditorUtility.SetDirty(stateMachine);
             EditorUtility.SetDirty(eyes.stateMachine);
             EditorUtility.SetDirty(blink);
+            WildlifeSleepSetup.ConfigureController(controller, clips);
             EditorUtility.SetDirty(controller);
             return controller;
         }

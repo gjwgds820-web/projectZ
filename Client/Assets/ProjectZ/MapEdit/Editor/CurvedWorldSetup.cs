@@ -39,7 +39,7 @@ namespace ProjectZ.MapEdit.Editor
             var pairs = new List<CurvedWorldController.MaterialPair>();
             foreach (var source in sources)
             {
-                if (source.shader.name == shader.name) continue;
+                if (source.shader.name == shader.name || source.shader.name == "ProjectZ/Curved World/Water") continue;
                 bool lit = source.shader.name == "Universal Render Pipeline/Lit";
                 bool soft = source.shader.name == "Shader Graphs/SoftSurfaceGraph";
                 if (!lit && !soft) throw new InvalidOperationException("Unsupported scene material: " + source.name + " / " + source.shader.name);

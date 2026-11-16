@@ -13,6 +13,14 @@ namespace ProjectZ.MapEdit
         [Range(.05f,1)] public float lightingInterval = .1f;
         float elapsed;
         public int LightingUpdates { get; private set; }
+        public bool IsWildlifeSleepTime => IsWildlifeSleepHour(hour);
+
+        // Inclusive at 21:00, exclusive at 07:00, including the midnight wrap.
+        public static bool IsWildlifeSleepHour(float value)
+        {
+            float normalizedHour = Mathf.Repeat(value, 24);
+            return normalizedHour >= 21 || normalizedHour < 7;
+        }
         void Start() { ApplyLighting(); }
         void Update()
         {

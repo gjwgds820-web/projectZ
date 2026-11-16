@@ -15,6 +15,11 @@ namespace ProjectZ.MapEdit
         void OnEnable()
         {
             if (slider != null) slider.onValueChanged.AddListener(SetTime);
+            foreach (var label in GetComponentsInChildren<Text>(true))
+            {
+                if (label.name == "Day") label.text = "00:00";
+                else if (label.name == "Night") label.text = "24:00";
+            }
             Refresh();
         }
         void OnDisable()
@@ -26,11 +31,14 @@ namespace ProjectZ.MapEdit
         {
             if (cycle != null && slider != null)
             {
-                // Mirror either half of an automatic day cycle onto daylight -> moonlight.
+                // Full-day selection makes both bedtime and morning wake-up accessible.
                 float hour = Mathf.Repeat(cycle.hour, 24);
-                slider.SetValueWithoutNotify(Mathf.Clamp01(Mathf.Abs(hour - 12) / 12));
+                slider.SetValueWithoutNotify(Mathf.Clamp(cycle.hour, 0, 24) / 24);
                 if (timeLabel != null)
-                    timeLabel.text = ((int)hour).ToString("00") + ":" + ((int)(hour % 1 * 60)).ToString("00");
+                {
+                    int minutes = Mathf.FloorToInt(hour * 60 + .001f) % 1440;
+                    timeLabel.text = (minutes / 60).ToString("00") + ":" + (minutes % 60).ToString("00");
+                }
             }
             if (safeArea == null || Screen.width == 0 || Screen.height == 0) return;
             var current = Screen.safeArea;
@@ -45,7 +53,7 @@ namespace ProjectZ.MapEdit
         {
             if (cycle == null) return;
             cycle.timeRunning = false;
-            cycle.hour = Mathf.Lerp(12, 24, Mathf.Clamp01(value));
+            cycle.hour = Mathf.Round(Mathf.Clamp01(value) * 1440) / 60;
             cycle.ApplyLighting();
             Refresh();
         }
