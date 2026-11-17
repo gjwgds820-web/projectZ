@@ -8,7 +8,7 @@ import sys,pathlib,struct,json,math,random,argparse,hashlib,zipfile
 parser=argparse.ArgumentParser()
 parser.add_argument("rom_zip",type=pathlib.Path)
 parser.add_argument("--dependencies",type=pathlib.Path)
-parser.add_argument("--output",type=pathlib.Path,default=pathlib.Path(__file__).parent.parent/"HuntingRope_NdsOracle.json")
+parser.add_argument("--output",type=pathlib.Path,default=pathlib.Path(__file__).parent.parent/"Research"/"HuntingRope_NdsOracle.json")
 args=parser.parse_args()
 if args.dependencies: sys.path.insert(0,str(args.dependencies))
 import ndspy.rom
@@ -123,6 +123,7 @@ if __name__=='__main__':
                     assert rate==expected,(grade,stage,rank,hp,rate,expected)
                     damage_cases.append(dict(grade=grade,stage=stage,rank=rank,hp=hp,expectedRate=rate))
     n.write(0x0212e240,1);n.write(OBJ+0x44,DEF)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({'cases':cases,'damageCases':damage_cases},separators=(',',':')))
     print('PASS:',len(damage_cases),'native damage-rate initializations, including zero denominators (DS hardware division emulated).')
     print('PASS: 12 native initializations +',len(cases),'native ARM single-step cases equal the translated formula.')

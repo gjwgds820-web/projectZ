@@ -27,7 +27,7 @@ namespace ProjectZ.MapEdit.Editor
         [MenuItem("ProjectZ/Wildlife/Validate NDS Rope Arithmetic")]
         public static void ValidateArithmetic()
         {
-            var data = JsonUtility.FromJson<OracleCases>(File.ReadAllText("../Document/HuntingRope_NdsOracle.json"));
+            var data = JsonUtility.FromJson<OracleCases>(File.ReadAllText("../Document/Research/HuntingRope_NdsOracle.json"));
             if (data.cases == null || data.cases.Length != 1800 || data.damageCases == null || data.damageCases.Length != 360)
                 throw new InvalidOperationException("Native oracle is incomplete; regenerate it with Document/Tools/verify_nds_rope.py.");
             foreach (var c in data.damageCases)
@@ -51,7 +51,7 @@ namespace ProjectZ.MapEdit.Editor
             }
             for (int grade = 0; grade < 12; grade++)
                 if (NdsRopeRules.Maximum((NdsRopeGrade)grade) != new[] { 360, 720, 1020 }[grade % 3]) throw new InvalidOperationException("Grade capacity mismatch");
-            File.WriteAllText("../Document/HuntingRope_NdsArithmetic_Validation.txt",
+            File.WriteAllText("../Document/Validation/HuntingRope_NdsArithmetic_Validation.txt",
                 "PASS: " + data.cases.Length + " C# steps and " + data.damageCases.Length + " damage-rate initializations match native ARM outputs; 12 grade initializations; 5 sustained boundary traces.\n"
                 + "Digi Alpha, normal resistance, no bracing: 39px holds indefinitely; 40px breaks at tick 292; 80px and 160px at tick 195; 161px at tick 1.\n");
             Debug.Log("[NDS rope] Native arithmetic parity passed: " + data.cases.Length + " steps + " + data.damageCases.Length + " damage rates");
@@ -243,10 +243,10 @@ namespace ProjectZ.MapEdit.Editor
                 var seaTarget = sea.GetComponent<HuntingCaptureTarget>(); Check(seaTarget.Bind(capture), "Sea animal supports binding");
                 seaTarget.Pull(capture, 100); HuntingRopeValidation.Step(sea, .05f); capture.SelectTool(HuntingCaptureTool.Hand);
                 Check(seaTarget.IsExhausted && sea.IsSwimming && capture.TryCollect(sea), "Sea exhaustion and collection remain functional");
-                File.WriteAllText("../Document/HuntingRope_Validation.txt", "PASS: " + checks.Count + " checks\n" + string.Join("\n", checks));
+                File.WriteAllText("../Document/Validation/HuntingRope_Validation.txt", "PASS: " + checks.Count + " checks\n" + string.Join("\n", checks));
                 Debug.Log("[NDS rope play] PASS " + checks.Count);
             }
-            catch (Exception e) { File.WriteAllText("../Document/HuntingRope_Validation.txt", "FAIL: " + e + "\n" + string.Join("\n", checks)); throw; }
+            catch (Exception e) { File.WriteAllText("../Document/Validation/HuntingRope_Validation.txt", "FAIL: " + e + "\n" + string.Join("\n", checks)); throw; }
             finally
             {
                 if (mouse != null) InputSystem.RemoveDevice(mouse); if (touch != null) InputSystem.RemoveDevice(touch);

@@ -1,4 +1,0 @@
-PASS: ZooMap_KayKit updated in place; original GUID retained.
-100x100 world-unit envelope using whole KayKit hexagons (edge is stepped).
-Columns=3673; blocks=6200; water columns=2185; maximum level=11; ValidateMap issues=0.
-All blocks retain MapTile coordinates, levels, source prefab, palette transforms and mesh colliders.

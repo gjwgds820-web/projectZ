@@ -1,2 +1,0 @@
-PASS: low slopes=141; high slopes=123; blocks=6143; map issues=0.
-Coast, water and summits preserved. Slope direction selected by mesh height samples against the mountain profile.

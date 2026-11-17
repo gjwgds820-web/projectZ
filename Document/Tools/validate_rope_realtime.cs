@@ -55,7 +55,7 @@ callback=()=>{
             if(UnityEngine.Time.time-began<.7f)return;
             if(!target.IsBound||capture.IsPulling||target.Hp!=100)throw new System.Exception("Circle release failed to preserve marked waiting state");
             checks.Add("PASS: circle release marks the animal; waiting neither pulls nor damages it.");
-            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/HuntingRope_NdsMarked.png");
+            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/Media/HuntingRope_NdsMarked.png");
             began=UnityEngine.Time.time;phase=11;return;
         }
         if(phase==11){
@@ -74,7 +74,7 @@ callback=()=>{
             var displacement=(rootScreen()-dragStart)*(192f/camera.pixelHeight);
             if(!capture.IsPulling||displacement.x>=-8||!target.IsBeingDragged)throw new System.Exception("Strong pull did not move the actual animal toward the pointer: "+displacement);
             checks.Add("PASS: strong pull moves the actual animal left "+(-displacement.x).ToString("F2")+" native pixels in the player loop.");
-            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/HuntingRope_NdsDragging.png");
+            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/Media/HuntingRope_NdsDragging.png");
             wornHp=target.Hp;began=UnityEngine.Time.time;phase=4;return;
         }
         if(phase==4){
@@ -82,7 +82,7 @@ callback=()=>{
             if(UnityEngine.Time.time-began<.7f)return;
             if(!target.IsBound||capture.RopeState.remaining!=360||target.Hp<wornHp-3||target.IsBeingDragged)throw new System.Exception("Slack did not stop dragging and restore durability");
             checks.Add("PASS: slack stops forced movement and restores durability to 360; HP="+target.Hp+".");
-            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/HuntingRope_NdsRecovered.png");
+            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/Media/HuntingRope_NdsRecovered.png");
             queue(center,false);began=UnityEngine.Time.time;phase=5;return;
         }
         if(phase==5){
@@ -102,7 +102,7 @@ callback=()=>{
             if(target.IsBound||capture.IsPulling||target.LastReleaseReason!=ProjectZ.MapEdit.HuntingRopeReleaseReason.Overstretched)
                 throw new System.Exception("Real mouse release beyond the distance limit failed to snap");
             checks.Add("PASS: fast outward mouse release beyond 160 snaps and clears the target marker.");
-            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/HuntingRope_NdsBroken.png");
+            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/Media/HuntingRope_NdsBroken.png");
             path=ProjectZ.MapEdit.Editor.HuntingRopeGestureValidation.Shape(center,new UnityEngine.Vector2(120,90),325,35,true,true);
             step=-1;phase=13;return;
         }
@@ -139,9 +139,9 @@ callback=()=>{
             if(UnityEngine.Time.time-began<.1f)return;
             if(!target.IsCollected||capture.Collected.Count!=recordsBefore+1)throw new System.Exception("Real hand click did not collect target");
             checks.Add("PASS: HAND collects the exhausted animal exactly once.");
-            System.IO.File.WriteAllLines("../Document/HuntingRope_NdsRealtime_Validation.txt",checks);UnityEngine.Debug.Log("[NDS rope realtime] PASS");cleanup();
+            System.IO.File.WriteAllLines("../Document/Validation/HuntingRope_NdsRealtime_Validation.txt",checks);UnityEngine.Debug.Log("[NDS rope realtime] PASS");cleanup();
         }
-    }catch(System.Exception e){System.IO.File.WriteAllText("../Document/HuntingRope_NdsRealtime_Validation.txt","FAIL: "+e+"\n"+string.Join("\n",checks));cleanup();}
+    }catch(System.Exception e){System.IO.File.WriteAllText("../Document/Validation/HuntingRope_NdsRealtime_Validation.txt","FAIL: "+e+"\n"+string.Join("\n",checks));cleanup();}
 };
 UnityEditor.EditorApplication.update+=callback;
 return "Scheduled native circle/release/retouch, physical dragging, recovery, regrab and collection check.";

@@ -76,7 +76,7 @@ namespace ProjectZ.MapAuthoring.Editor
         public static void RunInEditor()
         {
             checks = 0; Report.Clear();
-            string output = Path.GetFullPath("../Document/TerrainOptimization_Result.txt");
+            string output = Path.GetFullPath("../Document/Validation/TerrainOptimization_Result.txt");
             try
             {
                 Run();

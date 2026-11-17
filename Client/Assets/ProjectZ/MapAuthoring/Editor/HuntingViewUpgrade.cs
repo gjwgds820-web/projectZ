@@ -53,9 +53,9 @@ public static class HuntingViewUpgrade
             EditorUtility.SetDirty(controller); EditorUtility.SetDirty(cycle); EditorUtility.SetDirty(camera);
             EditorSceneManager.MarkSceneDirty(camera.gameObject.scene);
             EditorSceneManager.SaveScene(camera.gameObject.scene);
-            File.WriteAllText("../Document/HuntingView_Upgrade_Checks.txt","PASS: 36 camera aspect/zoom/edge combinations; exact authored start Transform and Size; daylight/night intensity; clock advancement and <=10 lighting updates/sec.\n");
+            File.WriteAllText("../Document/Validation/HuntingView_Upgrade_Checks.txt","PASS: 36 camera aspect/zoom/edge combinations; exact authored start Transform and Size; daylight/night intensity; clock advancement and <=10 lighting updates/sec.\n");
             Selection.activeGameObject=camera.gameObject;
         }
-        catch(Exception e) { File.WriteAllText("../Document/HuntingView_Upgrade_Checks.txt",e.ToString()); Debug.LogException(e); }
+        catch(Exception e) { File.WriteAllText("../Document/Validation/HuntingView_Upgrade_Checks.txt",e.ToString()); Debug.LogException(e); }
     }
 }

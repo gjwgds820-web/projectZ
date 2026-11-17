@@ -8,7 +8,7 @@ namespace ProjectZ.MapEdit
 
     // Independently translated from YDIK overlay 0: 0x021184C8, 0x02119038,
     // 0x02119454 and 0x021195BC. Arithmetic is Q20.12 and integer, as on ARM9.
-    // See Document/HuntingRope_OriginalResearch.md and the native ARM oracle.
+    // See Document/Research/HuntingRope_OriginalResearch.md and the native ARM oracle.
     [Serializable]
     public sealed class NdsRopeState
     {
