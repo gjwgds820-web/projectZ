@@ -15,6 +15,8 @@ namespace ProjectZ.MapEdit.Editor
         public static void ValidatePlay()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter Play first.");
+            HuntingCaptureBalanceValidation.Validate();
+            var table = WildlifeTable.Parse(File.ReadAllText(WildlifeTableEditor.JsonSourcePath));
             var checks = new List<string>();
             void Check(bool pass, string description) { if (!pass) throw new Exception(description); checks.Add(description); }
             var input = UnityEngine.Object.FindFirstObjectByType<HuntingCaptureInput>();
@@ -33,7 +35,13 @@ namespace ProjectZ.MapEdit.Editor
             {
                 EditorApplication.isPaused = true; Time.timeScale = 1; clock.hour = 22; clock.timeRunning = false; nav.enabled = false;
                 capture.ReleaseRope(); capture.SelectTool(HuntingCaptureTool.Rope); capture.ropeGrade = NdsRopeGrade.DigiAlpha;
-                foreach (var original in originals) input.area.Unregister(original);
+                Check(originals.Length == 10 && originals.Count(x => x.habitat == WildlifeHabitat.Land) == 7, "Runtime spawns 7 land and 3 sea animals");
+                foreach (var original in originals)
+                {
+                    var t = original.GetComponent<HuntingCaptureTarget>(); var row = table.Animals[original.animalId];
+                    Check(t.maxHp == row.MaxHp && t.Hp == row.MaxHp && t.strength == row.Strength && t.captureResistance == row.CaptureResistance && t.ropeResistanceType == row.RopeResistanceType && original.FleeSpeedMultiplier == row.FleeMultiplier, original.animalId + " runtime stats match JSON");
+                    input.area.Unregister(original);
+                }
                 var start = input.area.GetSpawnPoints(WildlifeHabitat.Land).OrderByDescending(p => input.area.Refuges.Min(r => (r.point-p).sqrMagnitude)).First();
                 var a = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Rabbit"); fixtures.Add(a);
                 input.area.TryGetNearest(start + Vector3.right * 4, WildlifeHabitat.Land, out var second);
@@ -53,7 +61,17 @@ namespace ProjectZ.MapEdit.Editor
                 float pixelScale = camera.pixelHeight / 192f;
                 input.MovePointer(capture.RopeAnchor + Vector2.right * 50 * pixelScale);
                 capture.TickRope(2f/60);
-                Check(target.RopeFleeSpeedMultiplier == .5f, "Taut resistance command halves fleeing movement");
+                Check(target.RopeFleeSpeedMultiplier == .5f && a.FleeSpeedMultiplier == 2, "Taut movement is half of 2x fleeing, i.e. base movement speed");
+                var attached = target.AttachedRope; float worn = attached.remaining, hpAfterPull = target.Hp;
+                input.EndPointer(capture.PointerPosition);
+                capture.SelectTool(HuntingCaptureTool.Hand); capture.SelectTool(HuntingCaptureTool.Rope);
+                Draw(HuntingRopeValidation.Loop(input, a)); input.BeginPointer(Center(a));
+                Check(ReferenceEquals(attached, capture.RopeState) && capture.RopeState.remaining == worn && target.Hp == hpAfterPull, "Regrab, tool switch and redraw preserve rope durability and HP");
+                input.MovePointer(capture.RopeAnchor + Vector2.right * 50 * pixelScale);
+                input.MovePointer(capture.RopeAnchor + Vector2.right * 20 * pixelScale); capture.TickRope(1f/60);
+                float recoveryStart=capture.RopeState.remaining;
+                capture.TickRope(.5f);
+                Check(capture.RopeState.remaining > recoveryStart && capture.RopeState.remaining-recoveryStart <= 18 && target.Hp == hpAfterPull, "Slack recovers at 10% per second without damaging HP");
                 input.EndPointer(capture.PointerPosition);
                 Check(target.RopeFleeSpeedMultiplier == 1, "Releasing restores normal fleeing speed");
                 input.BeginPointer(Center(a));
@@ -65,14 +83,19 @@ namespace ProjectZ.MapEdit.Editor
                 Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched,
                     "Fast stretch-and-release breaks before a simulation tick");
                 Check(other.IsBound, "A broken rope only clears its own target marker");
+                target.Configure(table.Animals["animal_elephant"]);
                 Draw(HuntingRopeValidation.Loop(input, a)); input.BeginPointer(Center(a));
                 input.MovePointer(capture.RopeAnchor + Vector2.right * 50 * pixelScale);
-                target.captureStage = NdsCaptureStage.Mega;
-                input.EndPointer(capture.PointerPosition); input.BeginPointer(Center(a));
-                input.MovePointer(capture.RopeAnchor + Vector2.right * 50 * pixelScale);
-                for (int i = 0; i < 292; i++) capture.TickRope(1f/60);
-                Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted,
-                    "A real held grip depletes Digi Alpha on native tick 292");
+                for (int i = 0; i < 1800 && capture.IsPulling; i++) capture.TickRope(1f/60);
+                Check(!target.IsBound && target.Hp > 0 && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted,
+                    "Elephant stats break held rope before HP reaches zero");
+                Check(other.IsBound, "Durability break preserves another animal marker");
+                var hud = capture.GetComponent<HuntingCaptureHUD>();
+                typeof(HuntingCaptureHUD).GetMethod("LateUpdate",Private).Invoke(hud,null);
+                var fill = (UnityEngine.UI.Image)typeof(HuntingCaptureHUD).GetField("durability",Private).GetValue(hud);
+                var label = (UnityEngine.UI.Text)typeof(HuntingCaptureHUD).GetField("durabilityLabel",Private).GetValue(hud);
+                Check(fill.rectTransform.anchorMax.x == 0 && label.text.Contains("BROKEN"), "HUD shows empty red rope gauge and break label");
+                target.Configure(table.Animals["animal_rabbit"]); target.strength = 1;
                 // Keep the second actor out of collision tests, preserving its marker.
                 input.area.Unregister(b);
                 foreach (int fps in new[] { 30, 60, 120, 144 })
@@ -83,6 +106,8 @@ namespace ProjectZ.MapEdit.Editor
                         && input.area.IsSegmentSafe(a.transform.position,next));
                     for (int i = 0; i < 4; i++)
                     {
+                        typeof(HuntingCaptureTarget).GetField("braceTicks",Private).SetValue(target,0);
+                        typeof(HuntingCaptureTarget).GetField("resistanceRandom",Private).SetValue(target,new System.Random(0));
                         var before = input.ProjectCapturePoint(a.transform.position);
                         input.MovePointer(capture.RopeAnchor + direction * 100 * pixelScale);
                         capture.TickRope(1f/fps);

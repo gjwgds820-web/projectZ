@@ -22,7 +22,8 @@ namespace ProjectZ.MapEdit
             maximum = capacity = remaining = NdsRopeRules.Maximum(grade);
             damageRate = damagePerTickQ12;
         }
-        public int Step(int dxQ12, int dyQ12, int resistanceType, bool bracing)
+        // The default remains the native +10 recovery; ProjectZ can override only this rate.
+        public int Step(int dxQ12, int dyQ12, int resistanceType, bool bracing, int slackRecovery = 10)
         {
             if (IsBroken) return 0;
             long squared = NdsRopeRules.SquaredLength(dxQ12, dyQ12);
@@ -30,7 +31,7 @@ namespace ProjectZ.MapEdit
             var next = NdsRopePhase.Slack;
             int damage = 0;
             if (squared < 1600L * 4096)
-                remaining = Math.Min(remaining + 10, capacity);
+                remaining = Math.Min(remaining + Math.Max(0, slackRecovery), capacity);
             else
             {
                 bool strong = squared >= 6400L * 4096;

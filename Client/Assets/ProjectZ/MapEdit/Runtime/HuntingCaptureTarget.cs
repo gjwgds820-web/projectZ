@@ -9,6 +9,12 @@ namespace ProjectZ.MapEdit
     public sealed class HuntingCaptureTarget : MonoBehaviour
     {
         [Min(1)] public float maxHp = 100;
+        [Min(.1f)] public float strength = 1;
+        [Min(.25f)] public float captureResistance = 1;
+        [Range(1, 5)] public float fleeMultiplier = 2;
+        public HuntingRopeState AttachedRope { get; private set; }
+        public float PullSpeedMultiplier => IsExhausted ? 1 : Mathf.Clamp(1 / Mathf.Sqrt(Mathf.Max(.1f, strength)), .5f, 1.25f);
+        // Stage/rank remain for ROM damage-reference tooling; runtime HP uses the table stats.
         public NdsCaptureStage captureStage = NdsCaptureStage.InTraining;
         [Range(1, 3)] public int captureRank = 1;
         [Range(0, 2), Tooltip("Native species byte +0x71. Value 2 increases durability loss; other values use the base rate.")]
@@ -27,6 +33,19 @@ namespace ProjectZ.MapEdit
         System.Random resistanceRandom;
 
         void Awake() { Agent = GetComponent<HuntingWildlifeAgent>(); Hp = maxHp; }
+        public void Configure(WildlifeTable.Animal data)
+        {
+            maxHp = data.MaxHp; strength = data.Strength;
+            captureResistance = data.CaptureResistance; fleeMultiplier = data.FleeMultiplier;
+            ropeResistanceType = data.RopeResistanceType;
+            Hp = maxHp;
+        }
+        public HuntingRopeState GetOrCreateRope(NdsRopeGrade grade)
+        {
+            if (!IsBound) return null;
+            if (AttachedRope == null) AttachedRope = new HuntingRopeState(grade, captureResistance);
+            return AttachedRope;
+        }
         void Update()
         {
             if (!IsBound) return;
@@ -39,7 +58,8 @@ namespace ProjectZ.MapEdit
             if (source == null || !Application.isPlaying || Time.timeScale <= 0 || IsCollected || IsExhausted
                 || Agent.IsHidden || !Agent.isActiveAndEnabled || (owner != null && owner != source)) return false;
             if (!Agent.IsCaptureAttemptActive && !Agent.BeginCaptureAttempt()) return false;
-            owner = source; braceTicks = 0; LastReleaseReason = HuntingRopeReleaseReason.None;
+            if (owner == source) return true;
+            owner = source; braceTicks = 0; AttachedRope = null; LastReleaseReason = HuntingRopeReleaseReason.None;
             source.RegisterMark(this);
             if (resistanceRandom == null) resistanceRandom = new System.Random(Agent.randomSeed ^ 0x52A9);
             return true;
@@ -54,7 +74,9 @@ namespace ProjectZ.MapEdit
         }
         public void Release(HuntingRopeReleaseReason reason = HuntingRopeReleaseReason.Manual)
         {
-            EndRopePull(); var previous = owner; owner = null; LastReleaseReason = reason;
+            EndRopePull(); var previous = owner; owner = null; AttachedRope = null; LastReleaseReason = reason;
+            if (reason == HuntingRopeReleaseReason.DurabilityDepleted || reason == HuntingRopeReleaseReason.Overstretched)
+                Debug.Log("[Wildlife][RopeBreak] " + Agent.animalId + " | Reason=" + reason + " | HP=" + Hp.ToString("F1") + "/" + maxHp, this);
             if (previous != null) previous.UnregisterMark(this);
         }
         public void EndRopePull() { SetRopeDragging(false); braceTicks = 0; RopeFleeSpeedMultiplier = 1; }
@@ -67,14 +89,13 @@ namespace ProjectZ.MapEdit
         public void TickRopeResistance(bool resisting)
         {
             RopeFleeSpeedMultiplier = resisting ? .5f : 1;
-            // Overlay 0: 0x02114274..0x0211432C; the game's random helper maps
-            // a 0..102 sample through floor(sample * (range - 1) / 102).
-            // ProjectZ uses its own seeded stream, not the NDS global save-state RNG.
+            // Strength controls brace frequency and duration, using the animal's seeded stream.
             if (!IsBound || IsExhausted) { braceTicks = 0; return; }
-            if (resisting && braceTicks == 0 && ResistanceRoll(80) == 0) braceTicks = 30 + ResistanceRoll(60);
+            double chance = 1 - System.Math.Exp(-(.2 + .35 * strength) / NdsRopeRules.TicksPerSecond);
+            if (resisting && braceTicks == 0 && resistanceRandom.NextDouble() < chance)
+                braceTicks = Mathf.RoundToInt((.35f + .25f * strength + (float)resistanceRandom.NextDouble() * .45f) * NdsRopeRules.TicksPerSecond);
             if (braceTicks > 0) braceTicks--;
         }
-        int ResistanceRoll(int range) => resistanceRandom.Next(103) * (range - 1) / 102;
         public bool Collect()
         {
             if (!Application.isPlaying || Time.timeScale <= 0 || !isActiveAndEnabled || !IsExhausted

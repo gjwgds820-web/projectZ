@@ -6,7 +6,7 @@ ProjectZ 동물 랜덤 생성 테이블 / Console 로그 안내
 - 변환기는 접두어를 요구하지 않습니다.
 - 앞으로도 Animal.xlsx, Item.xlsx처럼 기능명 PascalCase로 정합니다.
 - 파일명에 날짜, 최종, 수정본을 붙이지 않고 Git으로 변경 이력을 관리합니다.
-- 원본: DataTable/Excel/Wildlife/Wildlife.xlsx
+- 원본: DataTable/Excel/Wildlife.xlsx
 - 시트: overview(설명/확률 확인), Animal(동물), SpawnGroup(생성 규칙), SpawnEntry(추첨 가중치)
 - overview만 변환에서 제외됩니다. 나머지는 1행 컬럼명, 2행부터 데이터입니다.
 - 데이터 영역에 중간 빈 셀/빈 행/병합 셀/합계 행을 넣지 않습니다.
@@ -122,3 +122,16 @@ Inspector > Wildlife_Random > Hunting Wildlife Spawner:
 - 로그 파일: Document/Wildlife_Console_Verified.log
 - 실행 검수 기록: Document/Wildlife_Random_RuntimeCheck.json
 - 커밋하지 않았습니다.
+
+
+2026-11-17 포획 스탯 추가
+- Animal M:Q열: MaxHP, Strength, CaptureResistance, FleeMultiplier, RopeResistanceType.
+- MaxHP: 포획 체력. Strength: 힘(버티기/끌려오기 저항).
+- RopeResistanceType: NDS 줄 소모 유형. 0/1은 기본, 2는 강한 저항. 현재 모든 동물은 1입니다.
+- 줄 내구도 소모/상한은 NDS 규칙입니다. 회복이 빠르다는 피드백에 따라 회복 속도만 초당 최대치의 10%로 낮췄으며, 느슨해지면 다시 100%까지 회복될 수 있습니다.
+- CaptureResistance: 피해 저항. FleeMultiplier: 기본 MoveSpeed 대비 도주 배율.
+- 15종 모두 개별 수치 적용, 도주 배율은 초기 2배.
+- 스탯 설명, 전체 수치, 피해/내구도 공식 및 최신 검증은 HuntingCapture_Balance.md를 참고합니다.
+- 새 필드는 필수입니다. 빈 값이나 허용 범위 밖 값은 Unity 검수에서 차단합니다.
+- Excel 저장 후 기존 JSONConverter.exe로 변환하고 Unity에서 Import Wildlife JSON을 실행합니다.
+- Console [Wildlife][Stats]에서 실제 생성 스탯, [Wildlife][RopeBreak]에서 줄 파괴 사유와 남은 HP를 확인합니다.

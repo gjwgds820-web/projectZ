@@ -19,7 +19,7 @@ namespace ProjectZ.MapEdit
         [Min(3)] public float deepSeaDistance = 12;
         [Min(.1f), Tooltip("Clearance above the floor; overhead cave rocks do not block walking.")]
         public float navigationHeight = 1.8f;
-        [Min(1)] public float fleeSpeedMultiplier = 1.5f;
+        [Min(1)] public float fleeSpeedMultiplier = 2f;
         public Transform refugeRoot;
         [Min(1)] public float hiddenCheckSeconds = 30;
         [Range(0, 1)] public float hiddenReturnChance = .5f;
@@ -224,11 +224,81 @@ namespace ProjectZ.MapEdit
             result = index < 0 ? point : nodes[index].point;
             return index >= 0;
         }
-        public bool TryCreateRoute(Vector3 from, System.Random random, List<Vector3> route)
+        // Planning, smoothing and movement use the same swept body clearance.
+        // Already-overlapping animals may separate, but cannot move farther into one another.
+        public bool IsAnimalSegmentClear(Vector3 from, Vector3 to, HuntingWildlifeAgent owner,
+            out HuntingWildlifeAgent blocker)
+        {
+            blocker = null;
+            if (owner == null) return true;
+            Vector3 travel = to - from; travel.y = 0;
+            float lengthSquared = travel.sqrMagnitude;
+            if (lengthSquared < .00000001f) return true;
+            foreach (var other in animals)
+            {
+                if (other == null || other == owner || !other.isActiveAndEnabled || other.IsHidden) continue;
+                Vector3 offset = from - other.transform.position; offset.y = 0;
+                float clearance = owner.bodyRadius + other.bodyRadius + .12f;
+                float before = offset.sqrMagnitude;
+                float along = Vector3.Dot(offset, travel);
+                if (before < clearance * clearance && along >= 0) continue;
+                float t = Mathf.Clamp01(-along / lengthSquared);
+                if ((offset + travel * t).sqrMagnitude < clearance * clearance)
+                { blocker = other; return false; }
+            }
+            return true;
+        }
+        bool CanTravel(Vector3 from, Vector3 to, HuntingWildlifeAgent owner)
+            => IsAnimalSegmentClear(from, to, owner, out _) && IsSegmentSafe(from, to);
+
+        int AccessibleStart(Vector3 from, HuntingWildlifeAgent owner)
+        {
+            int nearest = Nearest(from);
+            if (nearest >= 0 && CanTravel(from, nodes[nearest].point, owner)) return nearest;
+            // The nearest hex centre can be behind the blocking animal or across a corner.
+            int best = -1;
+            float distance = 36;
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                float d = HorizontalDistanceSquared(from, nodes[i].point);
+                if (nodes[i].neighbours.Count == 0 || d >= distance || !CanTravel(from, nodes[i].point, owner)) continue;
+                best = i; distance = d;
+            }
+            return best;
+        }
+
+        public bool TryCreateYieldRoute(Vector3 from, HuntingWildlifeAgent owner, HuntingWildlifeAgent other, List<Vector3> route)
         {
             route.Clear();
-            int start = Nearest(from);
-            if (start < 0 || !IsSegmentSafe(from, nodes[start].point)) return false;
+            if (other == null) return false;
+            Vector3 away = from - other.transform.position; away.y = 0;
+            if (away.sqrMagnitude < .0001f) away = owner.GetInstanceID() < other.GetInstanceID() ? Vector3.right : Vector3.left;
+            away.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, away);
+            float best = float.NegativeInfinity;
+            int destination = -1;
+            foreach (var node in nodes)
+            {
+                Vector3 delta = node.point - from; delta.y = 0;
+                float distance = delta.magnitude;
+                if (distance < Mathf.Max(1.5f, owner.bodyRadius * 2) || distance > 6 || node.neighbours.Count == 0) continue;
+                float retreat = Vector3.Dot(delta, away);
+                if (retreat < -.01f) continue;
+                float lateral = Mathf.Abs(Vector3.Dot(delta, side));
+                float score = lateral * 2 + retreat * .5f - distance * .35f;
+                if (score <= best || !Unoccupied(node.point, owner) || !CanTravel(from, node.point, owner)) continue;
+                best = score; destination = lookup[node.cell];
+            }
+            if (destination < 0) return false;
+            route.Add(nodes[destination].point);
+            return true;
+        }
+
+        public bool TryCreateRoute(Vector3 from, System.Random random, List<Vector3> route, HuntingWildlifeAgent owner = null)
+        {
+            route.Clear();
+            int start = AccessibleStart(from, owner);
+            if (start < 0) return false;
             for (int i = 0; i < parents.Length; i++) parents[i] = -1;
             frontier.Clear(); candidates.Clear(); crossingCandidates.Clear(); reversePath.Clear();
             parents[start] = start; depth[start] = 0; frontier.Enqueue(start);
@@ -244,7 +314,7 @@ namespace ProjectZ.MapEdit
                 }
                 if (depth[current] >= maxSteps) continue;
                 foreach (int next in nodes[current].neighbours)
-                    if (parents[next] == -1)
+                    if (parents[next] == -1 && IsAnimalSegmentClear(nodes[current].point, nodes[next].point, owner, out _))
                     {
                         parents[next] = current; depth[next] = depth[current] + 1; frontier.Enqueue(next);
                     }
@@ -252,30 +322,33 @@ namespace ProjectZ.MapEdit
             if (candidates.Count == 0) return false;
             var choices = crossingCandidates.Count > 0 && random.NextDouble() < .35 ? crossingCandidates : candidates;
             int destination = choices[random.Next(choices.Count)];
-            return BuildRoute(from, start, destination, route);
+            return BuildRoute(from, start, destination, route, owner);
         }
 
-        public bool TryCreateRouteTo(Vector3 from, Vector3 target, List<Vector3> route)
+        public bool TryCreateRouteTo(Vector3 from, Vector3 target, List<Vector3> route, HuntingWildlifeAgent owner = null)
         {
             route.Clear();
-            int start = Nearest(from), destination = Nearest(target);
-            if (start < 0 || destination < 0 || !IsSegmentSafe(from, nodes[start].point)) return false;
+            if (TrySampleSurface(target, out var direct, out _) && CanTravel(from, direct, owner))
+            { route.Add(direct); return true; }
+            int start = AccessibleStart(from, owner), destination = Nearest(target);
+            if (start < 0 || destination < 0) return false;
             for (int i = 0; i < parents.Length; i++) parents[i] = -1;
             frontier.Clear(); parents[start] = start; frontier.Enqueue(start);
             while (frontier.Count > 0 && parents[destination] < 0)
             {
                 int current = frontier.Dequeue();
                 foreach (int next in nodes[current].neighbours)
-                    if (parents[next] < 0) { parents[next] = current; frontier.Enqueue(next); }
+                    if (parents[next] < 0 && IsAnimalSegmentClear(nodes[current].point, nodes[next].point, owner, out _))
+                    { parents[next] = current; frontier.Enqueue(next); }
             }
             if (parents[destination] < 0 || !TrySampleSurface(target, out var arrival, out _) ||
-                !IsSegmentSafe(nodes[destination].point, arrival)) return false;
-            if (!BuildRoute(from, start, destination, route)) return false;
+                !CanTravel(nodes[destination].point, arrival, owner)) return false;
+            if (!BuildRoute(from, start, destination, route, owner)) return false;
             if (HorizontalDistanceSquared(route[route.Count - 1], arrival) > .000001f) route.Add(arrival);
             return true;
         }
 
-        bool BuildRoute(Vector3 from, int start, int destination, List<Vector3> route)
+        bool BuildRoute(Vector3 from, int start, int destination, List<Vector3> route, HuntingWildlifeAgent owner)
         {
             reversePath.Clear();
             for (int current = destination; current != start; current = parents[current])
@@ -289,7 +362,7 @@ namespace ProjectZ.MapEdit
             {
                 int farthest = cursor;
                 for (int i = cursor; i < reversePath.Count; i++)
-                    if (IsSegmentSafe(last, reversePath[i])) farthest = i;
+                    if (CanTravel(last, reversePath[i], owner)) farthest = i;
                     else break;
                 last = reversePath[farthest];
                 route.Add(last); cursor = farthest + 1;
@@ -488,17 +561,17 @@ namespace ProjectZ.MapEdit
             }
             return !float.IsPositiveInfinity(best);
         }
-        public bool TryCreateRefugeRoute(Vector3 from, WildlifeRefuge refuge, List<Vector3> route)
+        public bool TryCreateRefugeRoute(Vector3 from, WildlifeRefuge refuge, List<Vector3> route, HuntingWildlifeAgent owner = null)
         {
             route.Clear();
             if (HorizontalDistanceSquared(from, refuge.point) <= refuge.radius * refuge.radius && IsSegmentSafe(from, refuge.point))
-                return TryCreateRouteTo(from, refuge.point, route);
+                return TryCreateRouteTo(from, refuge.point, route, owner);
             var inner = new List<Vector3>();
-            if (!TryCreateRouteTo(from, refuge.entrance, route) || !TryCreateRouteTo(refuge.entrance, refuge.point, inner))
+            if (!TryCreateRouteTo(from, refuge.entrance, route, owner) || !TryCreateRouteTo(refuge.entrance, refuge.point, inner, owner))
             { route.Clear(); return false; }
             route.AddRange(inner); return true;
         }
-        public bool TryFindEscapeRefuge(Vector3 from, out WildlifeRefuge refuge)
+        public bool TryFindEscapeRefuge(Vector3 from, out WildlifeRefuge refuge, HuntingWildlifeAgent owner = null)
         {
             if (!built) Rebuild();
             refuge = default;
@@ -509,7 +582,7 @@ namespace ProjectZ.MapEdit
             foreach (var candidate in refuges)
             {
                 if (Vector3.Distance(from, candidate.point) >= best
-                    || !TryCreateRefugeRoute(from, candidate, candidateRoute)) continue;
+                    || !TryCreateRefugeRoute(from, candidate, candidateRoute, owner)) continue;
                 float length = 0; Vector3 previous = from;
                 foreach (var p in candidateRoute) { length += Vector3.Distance(previous, p); previous = p; }
                 if (length < best) { best = length; refuge = candidate; }

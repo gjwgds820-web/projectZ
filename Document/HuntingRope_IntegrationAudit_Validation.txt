@@ -1,21 +1,36 @@
-PASS: 31 checks
+PASS: 46 checks
+Runtime spawns 7 land and 3 sea animals
+animal_rhino runtime stats match JSON
+animal_rabbit runtime stats match JSON
+animal_zebra runtime stats match JSON
+animal_fox runtime stats match JSON
+animal_fox runtime stats match JSON
+animal_gazelle runtime stats match JSON
+animal_zebra runtime stats match JSON
+animal_penguin runtime stats match JSON
+animal_penguin runtime stats match JSON
+animal_sea_lion runtime stats match JSON
 One enclosure marks both animals
 Retouch chooses the first marked animal
 Switching the grip preserves the other marker
 Tool changes end the grip and preserve both markers
-Taut resistance command halves fleeing movement
+Taut movement is half of 2x fleeing, i.e. base movement speed
+Regrab, tool switch and redraw preserve rope durability and HP
+Slack recovers at 10% per second without damaging HP
 Releasing restores normal fleeing speed
 Animation pose does not shift the mechanical rope anchor
 Exactly 160 reference units diagonally does not trigger an early break
 Fast stretch-and-release breaks before a simulation tick
 A broken rope only clears its own target marker
-A real held grip depletes Digi Alpha on native tick 292
+Elephant stats break held rope before HP reaches zero
+Durability break preserves another animal marker
+HUD shows empty red rope gauge and break label
 30 FPS frame 0 moves continuously: 6.000
 30 FPS frame 1 moves continuously: 6.000
 30 FPS frame 2 moves continuously: 6.000
 30 FPS frame 3 moves continuously: 6.005
-60 FPS frame 0 moves continuously: 3.004
-60 FPS frame 1 moves continuously: 3.000
+60 FPS frame 0 moves continuously: 3.005
+60 FPS frame 1 moves continuously: 3.010
 60 FPS frame 2 moves continuously: 3.004
 60 FPS frame 3 moves continuously: 3.004
 120 FPS frame 0 moves continuously: 1.502

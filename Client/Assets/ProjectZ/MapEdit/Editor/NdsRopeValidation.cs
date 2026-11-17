@@ -13,6 +13,7 @@ namespace ProjectZ.MapEdit.Editor
     public static class NdsRopeValidation
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+        sealed class NoBrace : System.Random { public override double NextDouble() => 1; }
         [Serializable] public sealed class OracleCases { public OracleCase[] cases; public DamageOracleCase[] damageCases; }
         [Serializable] public sealed class DamageOracleCase
         {
@@ -145,11 +146,11 @@ namespace ProjectZ.MapEdit.Editor
                 input.EndPointer(capture.PointerPosition);
                 Check(target.IsBound && !capture.IsPulling && capture.RopeState == null, "Pointer release ends pulling and preserves the enclosure marker");
                 input.BeginPointer(Center(a));
-                Check(capture.IsPulling && capture.RopeState.remaining == 360, "Regrabbing the same marked animal needs no second circle");
+                Check(capture.IsPulling && capture.RopeState == target.AttachedRope, "Regrabbing the same marked animal retains its rope");
 
                 // Original mode 2 advances 3 native pixels per fixed tick, toward
                 // the pointer. Compare projected ROOT movement to avoid pose bounds.
-                target.captureStage = NdsCaptureStage.Mega;
+                target.Configure(new WildlifeTable.Animal { MaxHp = 10000, Strength = 1, CaptureResistance = 1, FleeMultiplier = 2 });
                 input.EndPointer(Center(a)); input.BeginPointer(Center(a));
                 Vector3 ProjectRoot() => input.curvedWorld.BendPoint(a.transform.position);
                 Vector2 safePull = Vector2.zero;
@@ -181,27 +182,27 @@ namespace ProjectZ.MapEdit.Editor
                 Check(!movedOffMap && a.transform.position == collisionStart, "Pull cannot teleport through invalid terrain");
                 target.EndRopePull();
 
-                target.captureStage = NdsCaptureStage.Mega; Circle(a); Hold(a, 50, 90);
-                Check(target.IsBound && capture.RopeState.damageRate == 0 && capture.RopeState.remaining < 360, "Unsuitable rope still wears but cannot damage a higher stage");
-                int worn = capture.RopeState.remaining; Hold(a, 20, 40);
-                Check(capture.RopeState.remaining > worn && capture.RopeState.remaining == 360, "Moving closer restores native durability");
-                input.CancelPointer(); Circle(a); Hold(a, 50, 291);
-                Check(target.IsBound, "Normal taut rope survives tick 291"); capture.TickRope(1f / 60);
-                Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted, "Native taut rope snaps on tick 292 with wear reason");
+                typeof(HuntingCaptureTarget).GetField("resistanceRandom",Private).SetValue(target,new NoBrace());
+                Circle(a); Hold(a, 50, 90);
+                Check(target.IsBound && capture.RopeState.damageRate == 18 && capture.RopeState.remaining < 360, "High HP target takes HP-independent damage and wears rope");
+                float worn = capture.RopeState.remaining; Hold(a, 20, 600);
+                Check(capture.RopeState.remaining > worn && capture.RopeState.remaining == 360, "Moving closer restores durability while held");
+                input.CancelPointer(); Circle(a); Hold(a, 50, 610);
+                Check(!target.IsBound && target.Hp > 0 && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted, "Sustained normal pull breaks before high HP target is exhausted");
                 Circle(a); Hold(a, 161, 1);
                 Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched, "More than 160 native pixels snaps immediately");
-                foreach (int fps in new[] { 30, 60, 120 })
+                foreach (int fps in new[] { 30, 60, 120, 144 })
                 {
-                    Circle(a); Hold(a, 50, 0);
+                    capture.ReleaseRope(); Circle(a); Hold(a, 50, 0);
                     for (int i = 0; i < fps; i++) capture.TickRope(1f / fps);
-                    var expected = new NdsRopeState(NdsRopeGrade.DigiAlpha, 0);
+                    var expected = new HuntingRopeState(NdsRopeGrade.DigiAlpha, 1);
                     for (int i = 0; i < 60; i++) expected.Step(50 * 4096, 0, 1, false);
-                    Check(capture.RopeState.remaining == expected.remaining, "Durability is identical at " + fps + " render FPS");
+                    Check(Mathf.Abs(capture.RopeState.remaining - expected.remaining) < .001f, "Durability is identical at " + fps + " render FPS");
                 }
-                int pausedWear = capture.RopeState.remaining; Time.timeScale = 0; capture.TickRope(5);
+                float pausedWear = capture.RopeState.remaining; Time.timeScale = 0; capture.TickRope(5);
                 Check(capture.RopeState.remaining == pausedWear, "Pause does not consume durability"); Time.timeScale = 1;
 
-                input.CancelPointer(); target.captureStage = NdsCaptureStage.InTraining;
+                input.CancelPointer(); target.Configure(new WildlifeTable.Animal { MaxHp = 90, Strength = 1, CaptureResistance = 1, FleeMultiplier = 2 });
                 // A clean HP fixture makes sustained damage and collection assertions precise.
                 fixtures.Remove(a); UnityEngine.Object.DestroyImmediate(a.gameObject);
                 a = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Rabbit"); fixtures.Add(a); target = a.GetComponent<HuntingCaptureTarget>();
@@ -219,8 +220,12 @@ namespace ProjectZ.MapEdit.Editor
                 Mouse(Center(a), true);
                 Check(capture.IsPulling, "Real mouse retouch starts pulling");
                 Mouse(Center(a) + Vector2.right * (50 * camera.pixelHeight / 192f), true);
-                for (int i = 0; i < 240; i++) capture.TickRope(1f / 60);
-                Check(target.IsExhausted && target.IsBound, "Held native pull reaches zero HP without repeated swipes or a 40 HP cap");
+                for (int i = 0; i < 400 && !target.IsExhausted; i++)
+                {
+                    Mouse(capture.RopeAnchor + Vector2.right * ((50 + i * .3f) * camera.pixelHeight / 192f), true);
+                    capture.TickRope(1f / 60);
+                }
+                Check(target.IsExhausted && target.IsBound, "Actual mouse dragging reduces HP to zero");
                 HuntingRopeValidation.Step(a, .05f); a.animator.Update(.4f);
                 Check(!a.IsMoving && a.animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Sleep"), "Exhausted animal rests");
                 Mouse(capture.PointerPosition, false); capture.SelectTool(HuntingCaptureTool.Hand);

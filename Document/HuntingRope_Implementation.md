@@ -1,3 +1,12 @@
+# 현재 적용 버전: 동물별 포획 밸런스 (2026-11-17)
+
+**현재 동작·수치·검증 결과는 [HuntingCapture_Balance.md](HuntingCapture_Balance.md)를 기준으로 보십시오.**
+동물별 HP·힘·피해 저항·도주 배율을 Excel에 추가했고, 런타임 줄 계산은 `HuntingRopeState`를 사용합니다.
+아래 문서는 이전 NDS 계산 재현 단계의 기록입니다. 아래의 피해 공식, 내구도 수명, 검증 횟수와 실시간 실행 기록을 현재 밸런스 결과로 해석하면 안 됩니다.
+원 그리기 → 다시 누르고 당기기 → HP 0 → HAND 포획의 입력 흐름은 유지합니다.
+
+---
+
 # HuntingGround 로프 포획 — NDS 판정 적용
 
 적용: 2026-11-17 / `Client/Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity`

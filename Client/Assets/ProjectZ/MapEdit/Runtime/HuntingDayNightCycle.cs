@@ -7,7 +7,7 @@ namespace ProjectZ.MapEdit
     {
         public Light sun;
         public Camera worldCamera;
-        [Min(30)] public float dayLengthSeconds = 600;
+        [Min(30)] public float dayLengthSeconds = 300;
         [Range(0,24)] public float hour = 10;
         public bool timeRunning = true;
         [Range(.05f,1)] public float lightingInterval = .1f;

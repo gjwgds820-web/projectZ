@@ -10,9 +10,9 @@ namespace ProjectZ.MapEdit
         HuntingRopeCapture capture;
         HuntingCaptureInput input;
         Canvas canvas;
-        RectTransform safe, targetPanel;
-        Text message, count, targetLabel;
-        Image hp;
+        RectTransform safe, targetPanel, durabilityPanel;
+        Text message, count, targetLabel, durabilityLabel;
+        Image hp, durability;
         HuntingRopeGraphic rope;
         Font font;
         readonly List<Vector2> ropePoints = new List<Vector2>();
@@ -41,6 +41,15 @@ namespace ProjectZ.MapEdit
             var help = Panel("Help", safe, new Vector2(.5f, 0), new Vector2(0, 133), new Vector2(570, 37));
             help.GetComponent<Image>().raycastTarget = false;
             message = Label(help, "Hint", 17); message.text = capture.Message;
+            durabilityPanel = Panel("RopeDurability", safe, new Vector2(.5f, 0), new Vector2(0, 190), new Vector2(398, 52));
+            durabilityPanel.GetComponent<Image>().raycastTarget = false;
+            durabilityLabel = Label(durabilityPanel, "DurabilityLabel", 17);
+            durabilityLabel.rectTransform.offsetMin = new Vector2(6, 20);
+            var durabilityTrack = Panel("DurabilityTrack", durabilityPanel, new Vector2(.5f, 0), new Vector2(0, 13), new Vector2(366, 12));
+            durabilityTrack.GetComponent<Image>().color = new Color(.015f, .04f, .05f);
+            durabilityTrack.GetComponent<Image>().raycastTarget = false;
+            var durabilityBar = Rect("DurabilityFill", durabilityTrack); Stretch(durabilityBar);
+            durability = durabilityBar.gameObject.AddComponent<Image>(); durability.raycastTarget = false;
             var collected = Panel("Collection", safe, new Vector2(0, 1), new Vector2(108, -34), new Vector2(190, 40));
             collected.GetComponent<Image>().raycastTarget = false;
             count = Label(collected, "Count", 18);
@@ -65,6 +74,15 @@ namespace ProjectZ.MapEdit
             count.text = "COLLECTED  " + capture.Collected.Count;
             for (int i = 0; i < buttons.Count; i++) buttons[i].color = (int)capture.tool == i ? new Color(.22f, .4f, .38f) : new Color(.1f, .2f, .22f);
             var target = capture.BoundTarget != null ? capture.BoundTarget : capture.SelectedTarget;
+            var heldRope = target != null ? target.AttachedRope : null;
+            bool broken = target != null && !target.IsBound &&
+                (target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted || target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched);
+            float fraction = heldRope != null ? heldRope.DurabilityFraction : broken ? 0 : 1;
+            durabilityPanel.gameObject.SetActive(capture.tool == HuntingCaptureTool.Rope || heldRope != null);
+            durability.rectTransform.anchorMax = new Vector2(fraction, 1);
+            durability.color = fraction <= .25f ? new Color(1, .26f, .2f) : fraction <= .5f ? gold : new Color(.3f, .85f, .65f);
+            durabilityLabel.text = broken ? "ROPE BROKEN - DRAW ANOTHER LOOP" : "ROPE  " + Mathf.CeilToInt(fraction * 100) + "%"
+                + (heldRope == null ? "  /  READY" : !capture.IsPulling ? "  /  RELEASED" : capture.IsRecovering ? "  /  RECOVERING" : fraction <= .25f ? "  /  DANGER" : capture.IsApplyingPull ? "  /  PULLING" : "  /  HOLDING");
             bool visible = target != null && target.isActiveAndEnabled && !target.Agent.IsHidden
                 && input.TryScreenBounds(target.Agent, out _, out _);
             targetPanel.gameObject.SetActive(visible);

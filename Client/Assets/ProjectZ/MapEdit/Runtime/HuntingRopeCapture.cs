@@ -25,12 +25,14 @@ namespace ProjectZ.MapEdit
         public IReadOnlyList<Vector2> Stroke => points;
         public bool OwnsPointer { get; private set; }
         public bool IsPulling { get; private set; }
+        public bool IsApplyingPull => IsPulling && pullInputSeconds > .0001f;
+        public bool IsRecovering => IsPulling && RopeState != null && RopeState.phase == NdsRopePhase.Slack;
         public Vector2 PointerPosition { get; private set; }
         public Vector2 RopeAnchor => BoundTarget == null ? PointerPosition
             : input.ProjectCapturePoint(BoundTarget.Agent.transform.position) + anchorOffset * input.targetCamera.pixelHeight;
         public float RopeLength { get; private set; }
         public float RopeStretch => IsPulling ? Mathf.Clamp01(RopeLength / NdsRopeRules.BreakDistance) : 0;
-        public NdsRopeState RopeState { get; private set; }
+        public HuntingRopeState RopeState { get; private set; }
         public string Message { get; private set; } = "Circle and release. Then touch the roped animal again and drag.";
         public event Action<CaptureRecord> Captured;
         readonly List<Vector2> points = new List<Vector2>();
@@ -38,7 +40,10 @@ namespace ProjectZ.MapEdit
         readonly List<HuntingCaptureTarget> marked = new List<HuntingCaptureTarget>();
         HuntingCaptureInput input;
         double tickSecondsRemaining;
-        Vector2 anchorOffset;
+        Vector2 anchorOffset, lastMotionPointer;
+        // Briefly bridge input samples; stationary holding must never become an automatic winch.
+        const float PullInputGraceSeconds = .1f, PointerMotionThreshold = .5f;
+        float pullInputSeconds;
         int dxQ12, dyQ12;
         bool tooLong;
         float PixelScale => Mathf.Max(.5f, Screen.height / 720f);
@@ -89,7 +94,7 @@ namespace ProjectZ.MapEdit
         {
             CancelGesture();
             if (tool != HuntingCaptureTool.Rope || Time.timeScale <= 0 || !input.targetCamera.pixelRect.Contains(position)) return false;
-            OwnsPointer = true; PointerPosition = position;
+            OwnsPointer = true; PointerPosition = lastMotionPointer = position;
             // Enclosure (0x23) and retouch (0x69) are separate native input events.
             var touched = input.FindTarget(position);
             var markedTarget = touched != null ? touched.GetComponent<HuntingCaptureTarget>() : null;
@@ -99,8 +104,7 @@ namespace ProjectZ.MapEdit
                 IsPulling = true;
                 input.TryScreenBounds(touched, out var body, out _);
                 anchorOffset = (body.center - input.ProjectCapturePoint(touched.transform.position)) / input.targetCamera.pixelHeight;
-                RopeState = new NdsRopeState(ropeGrade, NdsRopeRules.DamageRate(ropeGrade,
-                    BoundTarget.captureStage, BoundTarget.captureRank, Mathf.RoundToInt(BoundTarget.maxHp)));
+                RopeState = BoundTarget.GetOrCreateRope(ropeGrade);
                 MeasureRope();
                 Message = "Drag to pull. Move closer to recover rope durability.";
                 return true;
@@ -114,10 +118,11 @@ namespace ProjectZ.MapEdit
             PointerPosition = position;
             if (IsPulling)
             {
+                UpdatePullInput(position);
                 // Check the observed input BEFORE it can be released or the animal
                 // moves closer. A fast outward flick must not evade the next tick.
                 if (MeasureRope() && NdsRopeRules.SquaredLength(dxQ12, dyQ12) > 25600L * 4096)
-                    StepNativeRope();
+                    StepRope();
                 return;
             }
             if (!input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position))
@@ -125,6 +130,18 @@ namespace ProjectZ.MapEdit
             if (points.Count > 0 && Vector2.Distance(points[points.Count - 1], position) < 2 * PixelScale) return;
             if (points.Count >= 512) { tooLong = true; return; }
             points.Add(position);
+        }
+        void UpdatePullInput(Vector2 position)
+        {
+            float scale = (float)NdsRopeRules.ReferenceHeight / Mathf.Max(1, input.targetCamera.pixelHeight);
+            if ((position - lastMotionPointer).magnitude * scale < PointerMotionThreshold) return;
+            // Both distances use the CURRENT animal anchor: animal motion cannot count as finger motion.
+            float radial = (Vector2.Distance(position, RopeAnchor) - Vector2.Distance(lastMotionPointer, RopeAnchor)) * scale;
+            if (radial > PointerMotionThreshold * .5f)
+            { pullInputSeconds = PullInputGraceSeconds; }
+            else if (radial < -PointerMotionThreshold * .5f)
+            { pullInputSeconds = 0; BoundTarget.SetRopeDragging(false); }
+            lastMotionPointer = position;
         }
         bool MeasureRope()
         {
@@ -142,34 +159,36 @@ namespace ProjectZ.MapEdit
         {
             if (!IsPulling || Time.timeScale <= 0 || seconds <= 0 || !MeasureRope() || RopeState == null) return;
             double left = seconds;
-            // Native arithmetic remains 60 Hz. Locomotion spends fractional slices
+            // Rope balance runs at 60 Hz. Locomotion spends fractional slices
             // of each tick at the render rate, including 120/144 Hz and slow motion.
             while (left > 0.0000001 && IsPulling && BoundTarget != null)
             {
                 if (tickSecondsRemaining <= 0.0000001)
                 {
-                    if (!MeasureRope() || !StepNativeRope()) break;
+                    if (!MeasureRope() || !StepRope()) break;
                     tickSecondsRemaining = 1.0 / NdsRopeRules.TicksPerSecond;
                 }
                 float dt = (float)Math.Min(left, tickSecondsRemaining);
-                if (BoundTarget.IsBeingDragged)
+                if (IsApplyingPull) dt = Mathf.Min(dt, pullInputSeconds);
+                if (BoundTarget.IsBeingDragged && IsApplyingPull)
                 {
-                    if (input.TryRopePullStep(BoundTarget.Agent, PointerPosition, dt, out var next))
+                    if (input.TryRopePullStep(BoundTarget.Agent, PointerPosition, dt * BoundTarget.PullSpeedMultiplier, out var next))
                         BoundTarget.Agent.ApplyRopePull(next, dt);
                     else BoundTarget.Agent.ApplyRopePull(BoundTarget.Agent.transform.position, dt);
                 }
                 left -= dt; tickSecondsRemaining -= dt;
+                pullInputSeconds = Mathf.Max(0, pullInputSeconds - dt);
+                if (!IsApplyingPull) BoundTarget.SetRopeDragging(false);
             }
             if (IsPulling) MeasureRope();
         }
-        bool StepNativeRope()
+        bool StepRope()
         {
             if (RopeState == null || BoundTarget == null) return false;
             var target = BoundTarget;
             bool bracing = target.IsBracingAgainstRope;
-            bool resistanceEvent = RopeState.phase == NdsRopePhase.Taut
-                || (NdsRopeRules.SquaredLength(dxQ12, dyQ12) >= 6400L * 4096 && bracing);
-            int damage = RopeState.Step(dxQ12, dyQ12, target.ropeResistanceType, bracing);
+            bool resistanceEvent = NdsRopeRules.SquaredLength(dxQ12, dyQ12) >= 1600L * 4096;
+            float damage = RopeState.Step(dxQ12, dyQ12, target.ropeResistanceType, bracing, IsApplyingPull);
             target.Pull(this, damage);
             if (RopeState.IsBroken)
             {
@@ -178,13 +197,14 @@ namespace ProjectZ.MapEdit
                 Message = distance ? "Rope snapped: stretched too far. Draw another loop." : "Rope snapped: durability ran out. Move closer to recover it next time.";
                 return false;
             }
-            bool drag = RopeState.phase == NdsRopePhase.Strong && !bracing;
+            bool drag = IsApplyingPull && RopeState.phase == NdsRopePhase.Strong && !bracing;
             target.SetRopeDragging(drag);
             target.TickRopeResistance(resistanceEvent);
             Message = target.IsExhausted ? "Ready! Release, select HAND, then tap the animal."
-                : RopeState.phase == NdsRopePhase.Slack ? "Rope recovering. Keep holding and drag outward to pull."
+                : IsRecovering ? "Rope recovering. Drag outward to pull."
+                : !IsApplyingPull ? "Holding only. Drag outward to pull; the animal can still escape."
                 : RopeState.phase == NdsRopePhase.Strong ? "Strong pull! Move closer before the rope runs out."
-                : RopeState.damageRate == 0 ? "This rope cannot damage this target. Use a stronger rope." : "Pulling. Move closer to recover rope durability.";
+                : "Pulling. Move closer to recover rope durability.";
             return true;
         }
         public bool EndGesture(Vector2 position)
@@ -228,11 +248,11 @@ namespace ProjectZ.MapEdit
         }
         public void CancelGesture()
         {
-            // Releasing a grip returns native rope state to waiting, but leaves
-            // the actor's enclosure flag (+0x118) set so it can be touched again.
+            // End the grip; the target retains its marker and remaining rope durability.
             if (BoundTarget != null) BoundTarget.EndRopePull();
             OwnsPointer = IsPulling = tooLong = false;
             RopeLength = 0; points.Clear(); RopeState = null; tickSecondsRemaining = 0;
+            pullInputSeconds = 0;
         }
         public bool TryCollect(HuntingWildlifeAgent animal)
         {

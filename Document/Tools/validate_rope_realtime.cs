@@ -1,3 +1,4 @@
+// Historical NDS-balance test. Current balance validation: ProjectZ > Wildlife > Validate Rope Capture / Validate Rope Integration Audit (Play Mode).
 // Run from the repository root while HuntingGround is in Play mode:
 // unity command 'script eval' --file ../Document/Tools/validate_rope_realtime.cs --json
 // Queues a virtual mouse through the normal player loop; never calls InputSystem.Update.
