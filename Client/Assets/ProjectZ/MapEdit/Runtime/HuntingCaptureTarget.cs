@@ -21,6 +21,9 @@ namespace ProjectZ.MapEdit
         public bool IsCollected { get; private set; }
         public bool IsBound => owner != null;
         public HuntingRopeReleaseReason LastReleaseReason { get; private set; }
+        public bool RopeSnapped => LastReleaseReason == HuntingRopeReleaseReason.Overstretched
+            || LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted;
+        public float LastSnapLength { get; private set; }
         public HuntingWildlifeAgent Agent { get; private set; }
         HuntingRopeCapture owner;
         int braceTicks;
@@ -39,7 +42,9 @@ namespace ProjectZ.MapEdit
             if (source == null || !Application.isPlaying || Time.timeScale <= 0 || IsCollected || IsExhausted
                 || Agent.IsHidden || !Agent.isActiveAndEnabled || (owner != null && owner != source)) return false;
             if (!Agent.IsCaptureAttemptActive && !Agent.BeginCaptureAttempt()) return false;
+            Agent.ClearShotStop();
             owner = source; braceTicks = 0; LastReleaseReason = HuntingRopeReleaseReason.None;
+            LastSnapLength = 0;
             source.RegisterMark(this);
             if (resistanceRandom == null) resistanceRandom = new System.Random(Agent.randomSeed ^ 0x52A9);
             return true;
@@ -52,9 +57,10 @@ namespace ProjectZ.MapEdit
             Hp = Mathf.Max(0, Hp - damage);
             return before - Hp;
         }
-        public void Release(HuntingRopeReleaseReason reason = HuntingRopeReleaseReason.Manual)
+        public void Release(HuntingRopeReleaseReason reason = HuntingRopeReleaseReason.Manual, float snapLength = 0)
         {
             EndRopePull(); var previous = owner; owner = null; LastReleaseReason = reason;
+            LastSnapLength = snapLength;
             if (previous != null) previous.UnregisterMark(this);
         }
         public void EndRopePull() { SetRopeDragging(false); braceTicks = 0; RopeFleeSpeedMultiplier = 1; }

@@ -1206,6 +1206,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingRopeCapture
   tool: 1
   ropeGrade: 0
+  ropeBreakDistance: 5.1961524
   ropeIcon: {fileID: 21300000, guid: c19c388c5307ad14a85d0d0d660e76ba, type: 3}
   handIcon: {fileID: 21300000, guid: 875224e53bfe8364ab0b339633d833ea, type: 3}
 --- !u!1 &533355130

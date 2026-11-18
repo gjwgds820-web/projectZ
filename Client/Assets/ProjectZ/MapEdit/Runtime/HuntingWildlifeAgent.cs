@@ -20,6 +20,8 @@ namespace ProjectZ.MapEdit
         public float surfaceOffset;
         public int randomSeed = 1;
         public bool IsMoving { get; private set; }
+        public bool IsShotStopped => Time.timeAsDouble < shotStoppedUntil;
+        public Vector3 SurfacePosition => surfacePoint;
         public bool IsSleeping { get; private set; }
         public bool IsHidden { get; private set; }
         public bool IsCaptureAttemptActive { get; private set; }
@@ -53,6 +55,7 @@ namespace ProjectZ.MapEdit
         Collider[] hiddenColliders;
         bool[] colliderEnabled;
         Vector3 surfacePoint;
+        double shotStoppedUntil;
         int waypoint, currentAnimation;
         float wait, blockedTime, tripSpeed, phase, displayedHeight, currentSpeed, stationaryTime;
         static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
@@ -67,6 +70,7 @@ namespace ProjectZ.MapEdit
         void OnDisable()
         {
             RestoreHiddenVisibility();
+            ClearShotStop();
             IsHidden = false; IsCaptureAttemptActive = false; seekingRefuge = false; hiddenElapsed = 0;
             if (area != null) area.Unregister(this);
         }
@@ -120,6 +124,7 @@ namespace ProjectZ.MapEdit
             if (IsSleeping) return; // Keep position AND facing, including sea bobbing, unchanged.
             if (captureTarget != null && captureTarget.IsExhausted)
             { IsMoving = false; currentSpeed = 0; SetAnimation(false); return; }
+            if (IsShotStopped) return;
             // Strong rope commands own locomotion for this native tick. Fleeing
             // resumes when the rope slackens, the animal braces, or the grip ends.
             if (captureTarget != null && captureTarget.IsBeingDragged) return;
@@ -280,7 +285,19 @@ namespace ProjectZ.MapEdit
                 + " | Hour=" + (dayNightCycle != null ? dayNightCycle.hour.ToString("F2") : "No clock") + " | Position=" + transform.position.ToString("F2"), this);
         }
 
-        // Touch/rope/trap systems call this on the selected individual only.
+        internal bool ApplyShotStop(float seconds)
+        {
+            if (!IsCaptureAttemptActive && !BeginCaptureAttempt()) return false;
+            shotStoppedUntil = Time.timeAsDouble + seconds;
+            IsMoving = false;
+            currentSpeed = 0;
+            SetAnimation(false);
+            return true;
+        }
+
+        internal void ClearShotStop() => shotStoppedUntil = 0;
+
+        // Shared by direct capture attempts and the nearby reaction to a rope loop.
         public bool BeginCaptureAttempt()
         {
             if (captureTarget != null && (captureTarget.IsExhausted || captureTarget.IsCollected)) return false;
@@ -403,7 +420,9 @@ namespace ProjectZ.MapEdit
         void SetAnimation(bool moving)
         {
             if (animator == null) return;
-            int state = captureTarget != null && captureTarget.IsExhausted ? Sleep : IsSwimming ? Swim : moving ? Move : Idle;
+            // Reuse the body pose without changing the night-sleep state or eye layer.
+            bool resting = IsShotStopped || (captureTarget != null && captureTarget.IsExhausted);
+            int state = resting ? Sleep : IsSwimming ? Swim : moving ? Move : Idle;
             if (currentAnimation != state)
             { animator.CrossFadeInFixedTime(state, .18f, 0); currentAnimation = state; }
             // Slow only Walk/Idle by 0.2. The independent blink layer stays at normal speed.

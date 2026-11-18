@@ -78,9 +78,11 @@ namespace ProjectZ.MapEdit.Editor
                 input.EndPointer(loop[loop.Count - 1]);
                 input.BeginPointer(Center(a));
             }
-            void Hold(HuntingWildlifeAgent a, float pixels, int ticks)
+            Vector2 PullPoint(HuntingWildlifeAgent a, float nativeDistance)
+                => HuntingRopeValidation.PullPoint(input, capture, a, Vector2.right, nativeDistance);
+            void Hold(HuntingWildlifeAgent a, float nativeDistance, int ticks)
             {
-                input.MovePointer(Center(a) + Vector2.right * (pixels * camera.pixelHeight / 192f));
+                input.MovePointer(PullPoint(a, nativeDistance));
                 for (int i = 0; i < ticks; i++) capture.TickRope(1f / 60);
             }
             try
@@ -91,15 +93,18 @@ namespace ProjectZ.MapEdit.Editor
                 var a = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Rabbit"); fixtures.Add(a);
                 input.area.TryGetNearest(start + Vector3.left * 8, WildlifeHabitat.Land, out var other);
                 var b = HuntingRopeValidation.Create(spawner, other, WildlifeHabitat.Land, "Fox"); fixtures.Add(b);
+                var nearby = input.area.GetSpawnPoints(WildlifeHabitat.Land)
+                    .First(p => (p - start).sqrMagnitude >= 3.5f * 3.5f && (p - start).sqrMagnitude < 5f * 5f);
+                var neighbor = HuntingRopeValidation.Create(spawner, nearby, WildlifeHabitat.Land, "Fox"); fixtures.Add(neighbor);
                 camera.orthographicSize = 9; camera.transform.position = start + Vector3.up * .7f - camera.transform.forward * 30;
                 typeof(HuntingCaptureHUD).GetMethod("LateUpdate", Private).Invoke(capture.GetComponent<HuntingCaptureHUD>(), null);
                 Canvas.ForceUpdateCanvases();
                 capture.SelectTool(HuntingCaptureTool.Rope); capture.ropeGrade = NdsRopeGrade.DigiAlpha;
                 var target = a.GetComponent<HuntingCaptureTarget>();
-                Check(a.IsSleeping && b.IsSleeping, "Night fixtures sleep before capture");
+                Check(a.IsSleeping && b.IsSleeping && neighbor.IsSleeping, "Night fixtures sleep before capture");
                 var loop = HuntingRopeValidation.Loop(input, a);
                 input.BeginPointer(loop[0]); foreach (var p in loop.Take(20)) input.MovePointer(p); input.EndPointer(loop[19]);
-                Check(!target.IsBound, "Half-circle does not bind");
+                Check(!target.IsBound && !neighbor.IsCaptureAttemptActive, "Half-circle neither binds nor disturbs nearby animals");
                 input.BeginPointer(new Vector2(Screen.width / 2, Screen.height * 64f / 720));
                 Check(!input.IsPointerCaptured, "A new gesture over the toolbar is blocked");
 
@@ -114,6 +119,12 @@ namespace ProjectZ.MapEdit.Editor
                 Check(!target.IsBound && !capture.IsPulling, "Drawing a full circle while held does not start capture or damage");
                 Touch(1, loop[loop.Count - 1], UnityEngine.InputSystem.TouchPhase.Ended);
                 Check(target.IsBound && !capture.IsPulling && !input.IsPointerCaptured, "Circle release marks the target and ends the first gesture");
+                Check(neighbor.IsSeekingRefuge && !neighbor.IsSleeping && !neighbor.GetComponent<HuntingCaptureTarget>().IsBound
+                    && b.IsSleeping, "Nearby unbound animal wakes and flees; the distant sleeper stays asleep");
+                var neighborStart = neighbor.SurfacePosition;
+                for (int i = 0; i < 10; i++) HuntingRopeValidation.Step(neighbor, .05f);
+                Check(neighbor.SurfacePosition != neighborStart, "Nearby animal follows its escape route");
+                input.area.Unregister(neighbor);
                 for (int i = 0; i < 3600; i++) capture.TickRope(1f / 60);
                 Check(target.IsBound && target.Hp == target.maxHp && capture.RopeState == null, "Marked target has no separate 60-second waiting deadline or idle damage");
                 Touch(1, Center(a), UnityEngine.InputSystem.TouchPhase.Began);
@@ -123,7 +134,7 @@ namespace ProjectZ.MapEdit.Editor
                 Touch(1, loop[0], UnityEngine.InputSystem.TouchPhase.Ended); Touch(2, loop[10], UnityEngine.InputSystem.TouchPhase.Ended);
                 InputSystem.RemoveDevice(touch); touch = null;
                 Circle(a);
-                Check(target.IsBound && !a.IsSleeping && b.IsSleeping, "Only the enclosed animal wakes");
+                Check(target.IsBound && !a.IsSleeping && b.IsSleeping, "Rope mark keeps its target awake while a distant animal sleeps");
                 var before = a.transform.position;
                 for (int n = 0; n < 20; n++) HuntingRopeValidation.Step(a, .05f);
                 Check(a.transform.position != before && target.IsBound && a.IsSeekingRefuge, "Bound animal still flees toward a reachable refuge");
@@ -133,38 +144,54 @@ namespace ProjectZ.MapEdit.Editor
                 var hud = capture.GetComponent<HuntingCaptureHUD>();
                 var render = typeof(HuntingCaptureHUD).GetMethod("LateUpdate", Private);
                 var points = (List<Vector2>)typeof(HuntingCaptureHUD).GetField("ropePoints", Private).GetValue(hud);
+                var label = (UnityEngine.UI.Text)typeof(HuntingCaptureHUD).GetField("targetLabel", Private).GetValue(hud);
                 foreach (var direction in new[] { Vector2.left, Vector2.up, Vector2.right, Vector2.down, new Vector2(-1, 1).normalized })
                 {
-                    var center = Center(a); var end = center + direction * 120;
+                    var end = HuntingRopeValidation.PullPoint(input, capture, a, direction, 80);
                     input.MovePointer(end); render.Invoke(hud, null);
-                    Check(points.Count == 50 && Vector2.Distance(points[49], end) < .01f
-                        && Vector2.Dot(points[48] - center, direction) > 0, "Rendered rope follows drag " + direction);
+                    Check(points.Count == 2 && Vector2.Distance(points[1], end) < .01f
+                        && points[0] == capture.RopeAnchor && label.text.StartsWith("PULL"),
+                        "Only the pull line is rendered, with a pull cue and endpoints following drag " + direction);
                 }
-                input.MovePointer(new Vector2(Screen.width / 2, Screen.height * 64f / 720)); capture.TickRope(1f / 60);
-                Check(capture.IsPulling && target.IsBound, "Held rope can cross a UI button within its distance limit");
+                var toolbarPoint = new Vector2(Screen.width / 2, Screen.height * 64f / 720);
+                var cameraBeforeToolbar = camera.transform.position;
+                Check(input.TryRopeWorldPoint(toolbarPoint, a.SurfacePosition.y, out var toolbarGround), "Toolbar point can be projected to the map");
+                camera.transform.position += Vector3.ProjectOnPlane(a.SurfacePosition - toolbarGround, Vector3.up);
+                input.MovePointer(toolbarPoint); capture.TickRope(1f / 60);
+                Check(input.IsOverUI(toolbarPoint) && capture.IsPulling && target.IsBound,
+                    "Held rope can cross a UI button within its distance limit");
                 input.EndPointer(capture.PointerPosition);
+                camera.transform.position = cameraBeforeToolbar;
                 Check(target.IsBound && !capture.IsPulling && capture.RopeState == null, "Pointer release ends pulling and preserves the enclosure marker");
+                render.Invoke(hud, null);
+                Check(points.Count == 49 && !label.text.StartsWith("PULL"), "Releasing the grip restores the waiting marker and clears the pull cue");
                 input.BeginPointer(Center(a));
                 Check(capture.IsPulling && capture.RopeState.remaining == 360, "Regrabbing the same marked animal needs no second circle");
 
-                // Original mode 2 advances 3 native pixels per fixed tick, toward
-                // the pointer. Compare projected ROOT movement to avoid pose bounds.
+                // Original mode 2 advances 3 reference units per tick; compare world motion.
                 target.captureStage = NdsCaptureStage.Mega;
                 input.EndPointer(Center(a)); input.BeginPointer(Center(a));
-                Vector3 ProjectRoot() => input.curvedWorld.BendPoint(a.transform.position);
-                Vector2 safePull = Vector2.zero;
+                Vector2 safePull = default;
+                Vector3 expectedMovement = default;
+                var root = a.SurfacePosition;
+                float distancePerTick = capture.RopePullSpeed / NdsRopeRules.TicksPerSecond;
                 foreach (var dir in new[] { Vector2.left, Vector2.right, Vector2.up, Vector2.down })
                 {
-                    var end = Center(a) + dir * (100 * camera.pixelHeight / 192f);
-                    if (input.TryRopePullStep(a, end, out var step) && input.area.IsSegmentSafe(a.transform.position, step))
-                    { safePull = dir; break; }
+                    var pointer = HuntingRopeValidation.PullPoint(input, capture, a, dir, 100);
+                    if (!input.TryRopeWorldPoint(pointer, root.y, out var world)) continue;
+                    var delta = Vector3.ProjectOnPlane(world - root, Vector3.up).normalized * distancePerTick;
+                    if (!input.area.TrySampleSurface(root + delta, out var step, out _)
+                        || Mathf.Abs(step.y - root.y) > input.area.maxStepHeight || !input.area.IsSegmentSafe(root, step)) continue;
+                    safePull = pointer;
+                    expectedMovement = delta;
+                    break;
                 }
-                Check(safePull != Vector2.zero, "Movement fixture has a safe pull direction");
-                var rootScreen = (Vector2)camera.WorldToScreenPoint(ProjectRoot());
-                input.MovePointer(Center(a) + safePull * (100 * camera.pixelHeight / 192f));
+                Check(expectedMovement != Vector3.zero, "Movement fixture has a safe pull direction");
+                input.MovePointer(safePull);
                 capture.TickRope(1f / 60);
-                var displacement = ((Vector2)camera.WorldToScreenPoint(ProjectRoot()) - rootScreen) * (192f / camera.pixelHeight);
-                Check(target.IsBeingDragged && Vector2.Distance(displacement, safePull * 3) < .12f, "Strong pull moves the actual root 3 native pixels toward the pointer");
+                var displacement = Vector3.ProjectOnPlane(a.SurfacePosition - root, Vector3.up);
+                Check(target.IsBeingDragged && Vector3.Distance(displacement, expectedMovement) < .005f,
+                    $"Strong pull moves the actual root by one tick of world distance ({displacement:F4}, expected {expectedMovement:F4})");
                 var dragged = a.transform.position;
                 HuntingRopeValidation.Step(a, 1f / 60);
                 Check(a.transform.position == dragged, "Flee movement does not fight an active strong pull");
@@ -189,7 +216,7 @@ namespace ProjectZ.MapEdit.Editor
                 Check(target.IsBound, "Normal taut rope survives tick 291"); capture.TickRope(1f / 60);
                 Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted, "Native taut rope snaps on tick 292 with wear reason");
                 Circle(a); Hold(a, 161, 1);
-                Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched, "More than 160 native pixels snaps immediately");
+                Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched, "Exceeding the maximum world distance snaps immediately");
                 foreach (int fps in new[] { 30, 60, 120 })
                 {
                     Circle(a); Hold(a, 50, 0);
@@ -218,7 +245,7 @@ namespace ProjectZ.MapEdit.Editor
                 Check(target.IsBound && !capture.IsPulling, "Real mouse circle release leaves the animal roped");
                 Mouse(Center(a), true);
                 Check(capture.IsPulling, "Real mouse retouch starts pulling");
-                Mouse(Center(a) + Vector2.right * (50 * camera.pixelHeight / 192f), true);
+                Mouse(PullPoint(a, 50), true);
                 for (int i = 0; i < 240; i++) capture.TickRope(1f / 60);
                 Check(target.IsExhausted && target.IsBound, "Held native pull reaches zero HP without repeated swipes or a 40 HP cap");
                 HuntingRopeValidation.Step(a, .05f); a.animator.Update(.4f);
@@ -238,6 +265,19 @@ namespace ProjectZ.MapEdit.Editor
                 var seaTarget = sea.GetComponent<HuntingCaptureTarget>(); Check(seaTarget.Bind(capture), "Sea animal supports binding");
                 seaTarget.Pull(capture, 100); HuntingRopeValidation.Step(sea, .05f); capture.SelectTool(HuntingCaptureTool.Hand);
                 Check(seaTarget.IsExhausted && sea.IsSwimming && capture.TryCollect(sea), "Sea exhaustion and collection remain functional");
+                var elephant = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Elephant"); fixtures.Add(elephant);
+                var elephantTarget = elephant.GetComponent<HuntingCaptureTarget>();
+                capture.SelectTool(HuntingCaptureTool.Rope);
+                camera.transform.position = start + Vector3.up * .7f - camera.transform.forward * 30;
+                Circle(elephant);
+                Check(elephantTarget.captureStage == NdsCaptureStage.Rookie && elephantTarget.IsBound && capture.IsPulling,
+                    "One loop still marks the elephant and its grip uses the Rookie profile");
+                Hold(elephant, 50, 292);
+                Check(elephantTarget.Hp > 0 && elephantTarget.Hp < elephantTarget.maxHp
+                    && elephantTarget.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted,
+                    "The basic rope wears out before one sustained pull exhausts the elephant");
+                Circle(elephant); Hold(elephant, 50, 240);
+                Check(elephantTarget.IsExhausted && elephantTarget.IsBound, "Another pull can finish exhausting the elephant");
                 File.WriteAllText("../Document/HuntingRope_Validation.txt", "PASS: " + checks.Count + " checks\n" + string.Join("\n", checks));
                 Debug.Log("[NDS rope play] PASS " + checks.Count);
             }

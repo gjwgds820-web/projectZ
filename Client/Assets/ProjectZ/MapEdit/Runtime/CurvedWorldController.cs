@@ -242,6 +242,9 @@ namespace ProjectZ.MapEdit
             return flatPoint - Vector3.up * (curvature * depth * depth);
         }
         public bool TryGroundPoint(Ray ray, out Vector3 point)
+            => TryGroundPoint(ray, groundHeight, out point);
+
+        public bool TryGroundPoint(Ray ray, float height, out Vector3 point)
         {
             // Inverse picking against the displayed curved ground, returned in flat gameplay space.
             var pivot = Origin;
@@ -252,7 +255,7 @@ namespace ProjectZ.MapEdit
             float originDepth = Vector3.Dot(r, axis);
             float a = curvature * rayDepth * rayDepth;
             float b = d.y + 2 * curvature * originDepth * rayDepth;
-            float c = ray.origin.y - groundHeight + curvature * originDepth * originDepth;
+            float c = ray.origin.y - height + curvature * originDepth * originDepth;
             float t;
             if (Mathf.Abs(a) < .0000001f)
             {
@@ -271,7 +274,7 @@ namespace ProjectZ.MapEdit
                 t = t1 >= 0 && t2 >= 0 ? Mathf.Min(t1, t2) : Mathf.Max(t1, t2);
             }
             if (t < 0 || float.IsNaN(t) || float.IsInfinity(t)) { point = default; return false; }
-            point = ray.GetPoint(t); point.y = groundHeight;
+            point = ray.GetPoint(t); point.y = height;
             return true;
         }
     }

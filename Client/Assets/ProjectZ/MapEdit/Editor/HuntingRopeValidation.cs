@@ -28,12 +28,21 @@ namespace ProjectZ.MapEdit.Editor
             var agent = go.AddComponent<HuntingWildlifeAgent>(); agent.animalId = key; agent.area = spawner.area; agent.habitat = habitat;
             agent.dayNightCycle = UnityEngine.Object.FindFirstObjectByType<HuntingDayNightCycle>();
             agent.animator = go.GetComponentInChildren<Animator>(); agent.animator.runtimeAnimatorController = binding.controller;
-            go.AddComponent<HuntingCaptureTarget>(); go.SetActive(true);
+            go.AddComponent<HuntingCaptureTarget>().captureStage = binding.captureStage;
+            go.SetActive(true);
             typeof(HuntingWildlifeAgent).GetMethod("Start", Private).Invoke(agent, null);
             agent.animator.Update(0);
             return agent;
         }
         internal static void Step(HuntingWildlifeAgent agent, float dt) => typeof(HuntingWildlifeAgent).GetMethod("Tick", Private).Invoke(agent, new object[] { dt });
+        internal static Vector3 WorldDirection(Camera camera, Vector2 direction)
+            => (camera.transform.right * direction.x + Vector3.ProjectOnPlane(camera.transform.up, Vector3.up).normalized * direction.y).normalized;
+
+        internal static Vector2 PullPoint(HuntingCaptureInput input, HuntingRopeCapture capture, HuntingWildlifeAgent animal,
+            Vector2 direction, float nativeDistance)
+            => input.ProjectCapturePoint(animal.SurfacePosition
+                + WorldDirection(input.targetCamera, direction) * capture.WorldDistance(nativeDistance));
+
         internal static List<Vector2> Loop(HuntingCaptureInput input, HuntingWildlifeAgent animal)
         {
             input.TryScreenBounds(animal, out var rect, out _);

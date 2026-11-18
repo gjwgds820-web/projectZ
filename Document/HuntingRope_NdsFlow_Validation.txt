@@ -11,4 +11,7 @@ PASS: original pull movement mode advances 3 native pixels per update before ter
 PASS: exhausted AI state still executes pull movement mode 2; HP zero is not a movement lock.
 PASS: hand press dispatches collect event 0x16 for ready targets, otherwise disturbance event 0x21; no hold timer.
 PASS: native enclosure success marks every queried target (three target IDs), not only the nearest one.
+PASS: both successful and empty closed loops broadcast disturbance 0x10 with distinct strengths.
 PASS: native resistance flag halves fleeing displacement, including fractional positive and negative components.
+PASS: successful loop disturbance reaches <256px awake / <80px resting; empty loop reaches <80px awake / <40px resting.
+PASS: 100-HP exhausted actor heals 5 HP per 361 ticks and exits the ready state at 50 HP; the rope marker does not block this recovery.

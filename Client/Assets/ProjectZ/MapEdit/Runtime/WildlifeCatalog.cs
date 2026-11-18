@@ -11,6 +11,7 @@ namespace ProjectZ.MapEdit
             public string key;
             public GameObject prefab;
             public RuntimeAnimatorController controller;
+            public NdsCaptureStage captureStage = NdsCaptureStage.InTraining;
         }
         public List<Binding> bindings = new List<Binding>();
         public Binding Find(string key)

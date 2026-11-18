@@ -23,17 +23,19 @@ namespace ProjectZ.MapEdit
             damageRate = damagePerTickQ12;
         }
         public int Step(int dxQ12, int dyQ12, int resistanceType, bool bracing)
+            => StepAtDistance(NdsRopeRules.SquaredLength(dxQ12, dyQ12), resistanceType, bracing);
+
+        internal int StepAtDistance(long squared, int resistanceType, bool bracing)
         {
             if (IsBroken) return 0;
-            long squared = NdsRopeRules.SquaredLength(dxQ12, dyQ12);
             if (remaining > capacity) remaining -= (remaining - capacity) >> 4;
             var next = NdsRopePhase.Slack;
             int damage = 0;
-            if (squared < 1600L * 4096)
+            if (squared < NdsRopeRules.TautDistanceSquaredQ12)
                 remaining = Math.Min(remaining + 10, capacity);
             else
             {
-                bool strong = squared >= 6400L * 4096;
+                bool strong = squared >= NdsRopeRules.StrongDistanceSquaredQ12;
                 next = strong ? NdsRopePhase.Strong : NdsRopePhase.Taut;
                 remaining -= 1 + (resistanceType == 2 ? (strong ? 2 : 1) : 0) + (strong && bracing ? 1 : 0);
                 damageCarry += damageRate * (strong ? 2 : 1);
@@ -44,7 +46,7 @@ namespace ProjectZ.MapEdit
                     damageCarry -= 4096;
                 }
             }
-            if (squared > 25600L * 4096) remaining = 0;
+            if (squared > NdsRopeRules.BreakDistanceSquaredQ12) remaining = 0;
             if (remaining <= 0) { remaining = 0; next = NdsRopePhase.Broken; }
             if (next != phase)
             {
@@ -59,9 +61,14 @@ namespace ProjectZ.MapEdit
 
     public static class NdsRopeRules
     {
-        public const int TicksPerSecond = 60, ReferenceHeight = 192, BreakDistance = 160;
+        public const int TicksPerSecond = 60, TautDistance = 40, StrongDistance = 80, BreakDistance = 160;
+        internal const long TautDistanceSquaredQ12 = (long)TautDistance * TautDistance * 4096;
+        internal const long StrongDistanceSquaredQ12 = (long)StrongDistance * StrongDistance * 4096;
+        internal const long BreakDistanceSquaredQ12 = (long)BreakDistance * BreakDistance * 4096;
         // Overlay 0: 0x02118704 (destination gap), 0x021114BC (movement per update).
         public const int PullDestinationGap = 56, PullPixelsPerTick = 3;
+        // Overlay 0: 0x02117ECC, 0x02117F24 and 0x02111AD4.
+        internal const int MissAlertDistance = 80, BindAlertDistance = 256, QuietAlertDistance = 40;
         static readonly int[] maximumByGrade = { 360, 720, 1020 };
         static readonly int[,] damageDivisors = {
             {80,130,250, 0,0,0, 0,0,0, 0,0,0},

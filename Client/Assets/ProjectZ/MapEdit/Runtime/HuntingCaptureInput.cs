@@ -17,8 +17,8 @@ namespace ProjectZ.MapEdit
         public HuntingWildlifeAgent LastTarget { get; private set; }
         HuntingRopeCapture ropeCapture;
         HuntingRopeCapture Rope => ropeCapture != null ? ropeCapture : ropeCapture = GetComponent<HuntingRopeCapture>();
-        public bool IsPointerCaptured => (Rope != null && Rope.OwnsPointer) || (tracking && !cancelled && pressedTarget != null);
-        bool tracking, cancelled, touchGesture, waitForAllTouches, mouseDown;
+        public bool IsPointerCaptured => gunPointer || (Rope != null && Rope.OwnsPointer) || (tracking && !cancelled && pressedTarget != null);
+        bool gunPointer, tracking, cancelled, touchGesture, waitForAllTouches, mouseDown;
         int fingerId;
         Vector2 pressPosition;
         HuntingWildlifeAgent pressedTarget;
@@ -76,6 +76,13 @@ namespace ProjectZ.MapEdit
             if (Rope != null)
             {
                 if (Rope.tool == HuntingCaptureTool.Move) return;
+                if (Rope.tool == HuntingCaptureTool.Gun)
+                {
+                    if (targetCamera == null || !targetCamera.pixelRect.Contains(position)) return;
+                    gunPointer = true;
+                    Rope.FireGun(position);
+                    return;
+                }
                 if (Rope.BeginGesture(position)) return;
             }
             tracking = true; pressPosition = position;
@@ -109,7 +116,8 @@ namespace ProjectZ.MapEdit
         }
         public void CancelPointer()
         {
-            tracking = false; cancelled = false; pressedTarget = null;
+            gunPointer = tracking = cancelled = false;
+            pressedTarget = null;
             if (Rope != null) Rope.CancelGesture();
         }
         void Update()
@@ -168,42 +176,37 @@ namespace ProjectZ.MapEdit
             }
             return best;
         }
-        public bool TryRopePullStep(HuntingWildlifeAgent animal, Vector2 pointer, out Vector3 next)
-            => TryRopePullStep(animal, pointer, 1f / NdsRopeRules.TicksPerSecond, out next);
         public Vector2 ProjectCapturePoint(Vector3 world)
             => targetCamera.WorldToScreenPoint(curvedWorld != null && curvedWorld.isActiveAndEnabled ? curvedWorld.BendPoint(world) : world);
-        public bool TryRopePullStep(HuntingWildlifeAgent animal, Vector2 pointer, float seconds, out Vector3 next)
+        public bool TryRopeWorldPoint(Vector2 pointer, float anchorHeight, out Vector3 point)
         {
-            next = animal.transform.position;
-            if (!TryScreenBounds(animal, out var bounds, out _)) return false;
-            float pixelsPerNative = targetCamera.pixelHeight / (float)NdsRopeRules.ReferenceHeight;
-            Vector2 center = Rope != null && Rope.IsPulling && Rope.BoundTarget != null && Rope.BoundTarget.Agent == animal
-                ? Rope.RopeAnchor : bounds.center;
-            Vector2 delta = pointer - center;
-            float distance = delta.magnitude / pixelsPerNative;
-            if (distance <= NdsRopeRules.PullDestinationGap || seconds <= 0) return false;
-            // Preserve the native speed (3 * 60 reference units/second), but integrate
-            // fractional distances every rendered frame. Never snap to DS pixels.
-            float step = Mathf.Min(NdsRopeRules.PullPixelsPerTick * NdsRopeRules.TicksPerSecond * seconds,
-                distance - NdsRopeRules.PullDestinationGap);
-            Vector2 Project(Vector3 point) => targetCamera.WorldToScreenPoint(
-                curvedWorld != null && curvedWorld.isActiveAndEnabled ? curvedWorld.BendPoint(point) : point);
-            Vector2 desired = Project(next) + delta.normalized * (step * pixelsPerNative);
-            // Invert the local screen projection, including curved-world bending.
-            // The wildlife agent validates the whole terrain segment before moving.
-            const float epsilon = .05f;
-            for (int i = 0; i < 5; i++)
+            point = default;
+            if (targetCamera == null) return false;
+            var ray = targetCamera.ScreenPointToRay(pointer);
+            if (!TryRopePlane(ray, anchorHeight, out point)) return false;
+
+            // Outside navigable terrain, the anchor-height plane still lets the rope stretch and snap.
+            var candidate = point;
+            for (int i = 0; i < 3 && area != null; i++)
             {
-                Vector2 screen = Project(next), error = desired - screen;
-                if (error.sqrMagnitude < .0001f) return true;
-                Vector2 x = (Project(next + Vector3.right * epsilon) - screen) / epsilon;
-                Vector2 z = (Project(next + Vector3.forward * epsilon) - screen) / epsilon;
-                float determinant = x.x * z.y - x.y * z.x;
-                if (Mathf.Abs(determinant) < .0001f) return false;
-                next += new Vector3((error.x * z.y - error.y * z.x) / determinant, 0,
-                    (x.x * error.y - x.y * error.x) / determinant);
+                if (!area.TrySampleSurface(candidate, out var surface, out _)) break;
+                if (Mathf.Abs(surface.y - candidate.y) < .001f)
+                {
+                    point = surface;
+                    break;
+                }
+                if (!TryRopePlane(ray, surface.y, out candidate)) break;
             }
-            return (Project(next) - desired).sqrMagnitude < .25f;
+            return true;
+        }
+        bool TryRopePlane(Ray ray, float height, out Vector3 point)
+        {
+            if (curvedWorld != null && curvedWorld.isActiveAndEnabled && curvedWorld.TryGroundPoint(ray, height, out point))
+                return true;
+            var plane = new Plane(Vector3.up, new Vector3(0, height, 0));
+            bool hit = plane.Raycast(ray, out float distance);
+            point = hit ? ray.GetPoint(distance) : default;
+            return hit;
         }
         public bool TryScreenBounds(HuntingWildlifeAgent animal, out Rect rect, out float distance)
         {

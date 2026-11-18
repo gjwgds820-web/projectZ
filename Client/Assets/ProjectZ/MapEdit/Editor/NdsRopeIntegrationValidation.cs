@@ -24,15 +24,30 @@ namespace ProjectZ.MapEdit.Editor
             var nav = camera.GetComponent<HuntingCameraController>();
             var originals = input.area.Animals.ToArray(); var fixtures = new List<HuntingWildlifeAgent>();
             var position = camera.transform.position; float zoom = camera.orthographicSize, hour = clock.hour, scale = Time.timeScale;
+            var originalRect = camera.rect;
             bool paused = EditorApplication.isPaused, running = clock.timeRunning, navigation = nav.enabled;
             var tool = capture.tool; var grade = capture.ropeGrade; int countBefore = capture.Collected.Count;
+            var hud = capture.GetComponent<HuntingCaptureHUD>();
+            var status = (UnityEngine.UI.Text)typeof(HuntingCaptureHUD).GetField("ropeStatus", Private).GetValue(hud);
+            var updateHud = typeof(HuntingCaptureHUD).GetMethod("LateUpdate", Private);
             Vector2 Center(HuntingWildlifeAgent a) { input.TryScreenBounds(a, out var rect, out _); return rect.center; }
+            Vector2 PullPoint(HuntingWildlifeAgent a, Vector2 direction, float distance)
+                => HuntingRopeValidation.PullPoint(input, capture, a, direction, distance);
+            Vector2 SafePullDirection(HuntingWildlifeAgent a, float seconds)
+                => new[] { Vector2.left, Vector2.right, Vector2.up, Vector2.down }.First(direction =>
+                    input.area.IsSegmentSafe(a.SurfacePosition, a.SurfacePosition
+                        + HuntingRopeValidation.WorldDirection(camera, direction) * (capture.RopePullSpeed * seconds)));
             void Draw(IReadOnlyList<Vector2> path)
             { input.BeginPointer(path[0]); foreach (var p in path) input.MovePointer(p); input.EndPointer(path[path.Count - 1]); }
             try
             {
                 EditorApplication.isPaused = true; Time.timeScale = 1; clock.hour = 22; clock.timeRunning = false; nav.enabled = false;
                 capture.ReleaseRope(); capture.SelectTool(HuntingCaptureTool.Rope); capture.ropeGrade = NdsRopeGrade.DigiAlpha;
+                var map = input.area.map;
+                var adjacentOffset = map.CellPosition(Vector2Int.right) - map.CellPosition(Vector2Int.zero);
+                float tileSpacing = map.transform.TransformVector(adjacentOffset).magnitude;
+                Check(Mathf.Abs(capture.RopeBreakDistance - 3 * tileSpacing) < .0001f,
+                    "The distance limit equals three adjacent hex-center intervals");
                 foreach (var original in originals) input.area.Unregister(original);
                 var start = input.area.GetSpawnPoints(WildlifeHabitat.Land).OrderByDescending(p => input.area.Refuges.Min(r => (r.point-p).sqrMagnitude)).First();
                 var a = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Rabbit"); fixtures.Add(a);
@@ -40,8 +55,11 @@ namespace ProjectZ.MapEdit.Editor
                 var b = HuntingRopeValidation.Create(spawner, second, WildlifeHabitat.Land, "Fox"); fixtures.Add(b);
                 camera.orthographicSize = 11; camera.transform.position = (start + second) * .5f + Vector3.up * .7f - camera.transform.forward * 30;
                 var target = a.GetComponent<HuntingCaptureTarget>(); var other = b.GetComponent<HuntingCaptureTarget>();
-                var middle = (Center(a) + Center(b)) * .5f;
-                var path = HuntingRopeGestureValidation.Shape(middle, new Vector2(300,180), 360, 60, false, false);
+                input.TryScreenBounds(a, out var firstBody, out _);
+                input.TryScreenBounds(b, out var secondBody, out _);
+                var min = Vector2.Min(firstBody.min, secondBody.min);
+                var max = Vector2.Max(firstBody.max, secondBody.max);
+                var path = HuntingRopeGestureValidation.Shape((min + max) * .5f, (max - min) * .75f, 360, 60, false, false);
                 Draw(path);
                 Check(target.IsBound && other.IsBound && capture.MarkedTargets.Count == 2, "One enclosure marks both animals");
                 input.BeginPointer(Center(a)); Check(capture.BoundTarget == target && capture.IsPulling, "Retouch chooses the first marked animal");
@@ -50,56 +68,103 @@ namespace ProjectZ.MapEdit.Editor
                 capture.SelectTool(HuntingCaptureTool.Hand); capture.SelectTool(HuntingCaptureTool.Rope);
                 Check(target.IsBound && other.IsBound && !capture.IsPulling, "Tool changes end the grip and preserve both markers");
                 input.BeginPointer(Center(a));
-                float pixelScale = camera.pixelHeight / 192f;
-                input.MovePointer(capture.RopeAnchor + Vector2.right * 50 * pixelScale);
+                input.MovePointer(PullPoint(a, Vector2.right, 50));
                 capture.TickRope(2f/60);
                 Check(target.RopeFleeSpeedMultiplier == .5f, "Taut resistance command halves fleeing movement");
                 input.EndPointer(capture.PointerPosition);
                 Check(target.RopeFleeSpeedMultiplier == 1, "Releasing restores normal fleeing speed");
                 input.BeginPointer(Center(a));
-                var anchor = capture.RopeAnchor; a.animator.Update(.2f);
-                Check(Vector2.Distance(anchor, capture.RopeAnchor) < .001f, "Animation pose does not shift the mechanical rope anchor");
-                input.MovePointer(capture.RopeAnchor + new Vector2(96,128) * pixelScale);
-                Check(target.IsBound, "Exactly 160 reference units diagonally does not trigger an early break");
-                input.EndPointer(capture.RopeAnchor + Vector2.right * 161 * pixelScale);
+                var anchor = a.SurfacePosition; a.animator.Update(.2f);
+                Check(a.SurfacePosition == anchor, "Animation pose does not shift the mechanical rope anchor");
+                float initialReach = 0;
+                foreach (float size in new[] { 7f, 15f })
+                {
+                    camera.orthographicSize = size;
+                    camera.rect = size == 7f ? originalRect : new Rect(.1f, .1f, .8f, .8f);
+                    input.MovePointer(PullPoint(a, Vector2.right, 50));
+                    if (size == 7f) initialReach = capture.RopeLength;
+                    capture.TickRope(1f / 60);
+                    Check(capture.RopeState.phase == NdsRopePhase.Taut && Mathf.Abs(capture.RopeLength - initialReach) < .001f,
+                        "Same world endpoints give the same reach and tension at zoom " + size);
+                }
+                camera.rect = originalRect; camera.orthographicSize = 11;
+                // Find a diagonal on level ground so the projected endpoint retains the requested length.
+                var limit = Enumerable.Range(0, 12).Select(i => (i + .5f) * Mathf.PI / 6f)
+                    .Select(angle => PullPoint(a, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)), 160))
+                    .First(screen => input.TryRopeWorldPoint(screen, a.SurfacePosition.y, out var world)
+                        && Mathf.Abs(Vector3.Distance(a.SurfacePosition, world) - capture.RopeBreakDistance) < .000003f);
+                input.MovePointer(limit);
+                Check(target.IsBound && Mathf.Abs(capture.RopeLength - capture.RopeBreakDistance) < .000003f,
+                    "Exactly the maximum world reach diagonally does not trigger an early break");
+                input.EndPointer(PullPoint(a, Vector2.right, 161));
                 Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched,
                     "Fast stretch-and-release breaks before a simulation tick");
                 Check(other.IsBound, "A broken rope only clears its own target marker");
+
+                Draw(HuntingRopeValidation.Loop(input, a));
+                input.BeginPointer(Center(a));
+                input.MovePointer(PullPoint(a, Vector2.right, 159.5f));
+                capture.TickRope(1f / 120f);
+                // Simulate a projection change after pointer input and before the remaining
+                // half of the native tick. Pull motion could otherwise shrink this reach.
+                var cameraBeforeStretch = camera.transform.position;
+                float shift = capture.WorldDistance(160.4f) - capture.RopeLength;
+                camera.transform.position += camera.transform.right * shift;
+                var positionBeforePull = a.transform.position;
+                Check(input.TryRopeWorldPoint(capture.PointerPosition, a.SurfacePosition.y, out var worldPointer)
+                    && Vector3.Distance(a.SurfacePosition, worldPointer) > capture.RopeBreakDistance,
+                    "The rope crosses the maximum world distance between native ticks");
+                capture.TickRope(1f / 120f);
+                camera.transform.position = cameraBeforeStretch;
+                Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched
+                    && a.transform.position == positionBeforePull, "A fractional pull frame checks reach before moving the animal");
+
                 Draw(HuntingRopeValidation.Loop(input, a)); input.BeginPointer(Center(a));
-                input.MovePointer(capture.RopeAnchor + Vector2.right * 50 * pixelScale);
+                input.MovePointer(PullPoint(a, Vector2.right, 50));
                 target.captureStage = NdsCaptureStage.Mega;
                 input.EndPointer(capture.PointerPosition); input.BeginPointer(Center(a));
-                input.MovePointer(capture.RopeAnchor + Vector2.right * 50 * pixelScale);
+                input.MovePointer(PullPoint(a, Vector2.right, 50));
                 for (int i = 0; i < 292; i++) capture.TickRope(1f/60);
                 Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted,
                     "A real held grip depletes Digi Alpha on native tick 292");
+                updateHud.Invoke(hud, null);
+                Check(status.gameObject.activeInHierarchy && status.text == "ROPE SNAPPED  |  DURABILITY 0%",
+                    "A wear snap stays visible above the animal with its cause");
                 // Keep the second actor out of collision tests, preserving its marker.
                 input.area.Unregister(b);
                 foreach (int fps in new[] { 30, 60, 120, 144 })
                 {
                     Draw(HuntingRopeValidation.Loop(input, a)); input.BeginPointer(Center(a));
-                    var direction = new[] { Vector2.left, Vector2.right, Vector2.up, Vector2.down }.First(dir =>
-                        input.TryRopePullStep(a, capture.RopeAnchor + dir * 100 * pixelScale, 4f/fps, out var next)
-                        && input.area.IsSegmentSafe(a.transform.position,next));
+                    var direction = SafePullDirection(a, 4f / fps);
                     for (int i = 0; i < 4; i++)
                     {
-                        var before = input.ProjectCapturePoint(a.transform.position);
-                        input.MovePointer(capture.RopeAnchor + direction * 100 * pixelScale);
+                        var before = a.SurfacePosition;
+                        input.MovePointer(PullPoint(a, direction, 100));
                         capture.TickRope(1f/fps);
-                        float moved = Vector2.Distance(before,input.ProjectCapturePoint(a.transform.position)) / pixelScale;
-                        Check(Mathf.Abs(moved - 180f/fps) < .04f, fps + " FPS frame " + i + " moves continuously: " + moved.ToString("F3"));
+                        float moved = Vector3.ProjectOnPlane(a.SurfacePosition - before, Vector3.up).magnitude;
+                        Check(Mathf.Abs(moved - capture.RopePullSpeed / fps) < .001f,
+                            fps + " FPS frame " + i + " moves continuously in world units: " + moved.ToString("F3"));
                     }
                     input.EndPointer(capture.PointerPosition);
                 }
                 input.BeginPointer(Center(a)); target.Pull(capture,10000);
                 var exhaustedPosition = a.transform.position;
-                var pullDirection = new[] { Vector2.left, Vector2.right, Vector2.up, Vector2.down }.First(dir =>
-                    input.TryRopePullStep(a,capture.RopeAnchor + dir*100*pixelScale,out var next) && input.area.IsSegmentSafe(a.transform.position,next));
-                input.MovePointer(capture.RopeAnchor + pullDirection*100*pixelScale); capture.TickRope(1f/120);
+                var pullDirection = SafePullDirection(a, 1f / 120);
+                input.MovePointer(PullPoint(a, pullDirection, 100)); capture.TickRope(1f/120);
                 Check(target.IsExhausted && target.IsBeingDragged && a.transform.position != exhaustedPosition,
                     "HP zero animal remains draggable with fractional frame motion");
                 Check(capture.RopeState.remaining < capture.RopeState.maximum, "HP zero does not stop rope wear");
-                input.EndPointer(capture.PointerPosition); capture.SelectTool(HuntingCaptureTool.Hand);
+                input.EndPointer(capture.PointerPosition);
+                input.BeginPointer(Center(a));
+                input.MovePointer(PullPoint(a, Vector2.right, 164));
+                Check(!target.IsBound && !capture.IsPulling && target.IsExhausted
+                    && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched && target.LastSnapLength > capture.RopeBreakDistance,
+                    "Overstretch still snaps an exhausted target and records its reach");
+                updateHud.Invoke(hud, null);
+                Check(status.gameObject.activeInHierarchy
+                    && status.text == $"ROPE SNAPPED  |  DIST {target.LastSnapLength:0.00}/{capture.RopeBreakDistance:0.00}",
+                    "Distance snap stays visible below READY with the measured reach");
+                capture.SelectTool(HuntingCaptureTool.Hand);
                 input.BeginPointer(Center(a));
                 Check(target.IsCollected && capture.Collected.Count == countBefore+1, "Hand collects on press without waiting for release or a hold timer");
                 input.EndPointer(Center(a));
@@ -114,7 +179,7 @@ namespace ProjectZ.MapEdit.Editor
                 records.RemoveRange(countBefore, records.Count-countBefore);
                 foreach (var a in fixtures) if (a != null) UnityEngine.Object.DestroyImmediate(a.gameObject);
                 foreach (var a in originals) if (a != null) input.area.Register(a);
-                camera.transform.position=position; camera.orthographicSize=zoom; clock.hour=hour; clock.timeRunning=running;
+                camera.transform.position=position; camera.orthographicSize=zoom; camera.rect=originalRect; clock.hour=hour; clock.timeRunning=running;
                 nav.enabled=navigation; Time.timeScale=scale; EditorApplication.isPaused=paused;
             }
         }

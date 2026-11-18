@@ -133,7 +133,7 @@ namespace ProjectZ.MapEdit
                 agent.moveSpeed = data.Speed; agent.turnSpeed = data.TurnSpeed; agent.bodyRadius = data.Radius;
                 agent.restSeconds = new Vector2(data.RestMin, data.RestMax);
                 agent.surfaceOffset = data.SurfaceOffset; agent.randomSeed = choice.seed;
-                go.AddComponent<HuntingCaptureTarget>();
+                go.AddComponent<HuntingCaptureTarget>().captureStage = binding.captureStage;
                 Spawned.Add(agent);
                 if (logSpawnDetails) Debug.Log(FormatDrawLog(choice, SessionSeed), agent);
             }

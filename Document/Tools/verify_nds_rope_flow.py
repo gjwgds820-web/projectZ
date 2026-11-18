@@ -11,6 +11,7 @@ class Flow(NativeRope):
         self.input_events = set()
         self.sent = []
         self.direct_sent = []
+        self.broadcasts = []
         self.movement_modes = []
         self.lookup_ids = []
         self.circle_ok = True
@@ -28,13 +29,22 @@ class Flow(NativeRope):
             self.sent.append(self.reg(UC_ARM_REG_R2))
         elif a == 0x02043530:
             self.direct_sent.append(self.reg(UC_ARM_REG_R1))
+        elif a == 0x02065938:
+            self.broadcasts.append(self.reg(UC_ARM_REG_R1))
+        elif a == 0x0212148c:
+            return  # Execute the native write of the disturbance origin and strength.
+        elif a == 0x02002b8c:
+            # Emulate the DS square-root unit for the actual reaction handler.
+            left, right = self.reg(UC_ARM_REG_R0), self.reg(UC_ARM_REG_R1)
+            squared = sum((self.get(left + i) - self.get(right + i)) ** 2 for i in (0, 4, 8))
+            u.reg_write(UC_ARM_REG_R0, (math.isqrt(4 * squared) + 1) >> 1)
         elif a == 0x0207bd60:
             u.reg_write(UC_ARM_REG_R0, 0)  # Passable tile fixture.
         elif a == 0x02110e54:
             self.movement_modes.append(self.reg(UC_ARM_REG_R1))
         elif a == 0x0203dec4:
             pass  # Sound output.
-        elif a == 0x0210f200:
+        elif a in (0x0210f200, 0x0210f5e8, 0x020435a8):
             pass  # Visual/animation state notification, after native marker write.
         elif a == 0x021178fc:
             self.circle_calls += 1
@@ -136,15 +146,50 @@ for ready,event in ((0,0x21),(1,0x16)):
     assert event in n.direct_sent
 print('PASS: hand press dispatches collect event 0x16 for ready targets, otherwise disturbance event 0x21; no hold timer.')
 
-n.lookup_ids.clear(); n.direct_sent.clear()
+n.lookup_ids.clear(); n.direct_sent.clear(); n.broadcasts.clear()
 n.u.reg_write(UC_ARM_REG_SP,0x023fe000); n.u.reg_write(UC_ARM_REG_R4,OBJ); n.u.reg_write(UC_ARM_REG_R9,3)
 for i,index in enumerate((2,5,7)): n.write(0x023fe004+i*4,index)
 n.u.emu_start(0x02117ef4,0x02117fd8,count=10000)
 assert n.lookup_ids == [2,5,7] and n.direct_sent == [0x23]*3
 print('PASS: native enclosure success marks every queried target (three target IDs), not only the nearest one.')
+assert n.broadcasts == [0x10]*3 and n.get(0x0212e2c4) == 2
+n.broadcasts.clear()
+n.u.reg_write(UC_ARM_REG_SP, 0x023fe000)
+n.u.reg_write(UC_ARM_REG_R4, OBJ)
+n.u.emu_start(0x02117ec0, 0x02117fd8, count=10000)
+assert n.broadcasts == [0x10] and n.get(0x0212e2c4) == 1
+print('PASS: both successful and empty closed loops broadcast disturbance 0x10 with distinct strengths.')
 
 n.u.reg_write(UC_ARM_REG_R4,OBJ); n.write(OBJ+0x58,1)
 n.write(0x023fe048,3*4096); n.write(0x023fe04c,-3*4096)
 n.u.emu_start(0x021115a4,0x021115d0,count=10000)
 assert n.get(0x023fe048)==6144 and n.get(0x023fe04c)==-6144
 print('PASS: native resistance flag halves fleeing displacement, including fractional positive and negative components.')
+
+n = Flow()
+n.write(OBJ + 0x30, MON)
+n.write(OBJ + 0x34, DEF)
+n.write(OBJ + 0x40, POS)
+for strength, resting, limit, state in ((2, 0, 256, 7), (2, 1, 80, 3), (1, 0, 80, 3), (1, 1, 40, 2)):
+    n.write(0x0212e2c4, strength)
+    n.write(MON + 0x10c, resting)
+    for distance, expected in ((limit - 1, state), (limit, -1)):
+        n.write(POS + 0x24, distance * 4096)
+        assert n.call(0x02111ad4) == expected
+print('PASS: successful loop disturbance reaches <256px awake / <80px resting; empty loop reaches <80px awake / <40px resting.')
+
+for marked in (0, 1):
+    n.write(OBJ + 0x1d4, 0)
+    n.write(MON + 0x118, marked)
+    n.write(MON + 0x4e8, 0)
+    n.write(MON + 0x4ec, 100)
+    n.write(DEF + 0x58, 100)
+    assert n.call(0x02115400) == 0 and n.get(MON + 0x4f8) == 1
+    for tick in range(1, 3611):
+        n.call(0x0211097c)
+        if tick in (360, 361, 3609, 3610):
+            assert n.get(MON + 0x4e8) == 5 * (tick // 361)
+            assert n.call(0x02114e38) == (1 if tick == 3610 else -1)
+    n.call(0x02115450)
+    assert n.get(MON + 0x4f8) == 0
+print('PASS: 100-HP exhausted actor heals 5 HP per 361 ticks and exits the ready state at 50 HP; the rope marker does not block this recovery.')
