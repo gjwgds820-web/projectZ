@@ -1,7 +1,0 @@
-PASS checks=332
-Position=(0,24,-10); rotation=(45,0,0); orthographic size=13.5; focus=(0,0,14).
-36 aspect/zoom/boundary cases passed. Opening view hits=81/81; water samples=0.
-Controller initialization preserves the authored start. Camera angle remains fixed while panning/zooming.
-Preview uses original geometry/textures and a temporary built-in shader; the actual project keeps its URP materials.
-
-Applied and saved to the active HuntingGround scene. Existing mouse/touch controls unchanged. No commit created.

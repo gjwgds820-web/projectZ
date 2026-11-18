@@ -52,7 +52,7 @@ namespace ProjectZ.MapEdit
         public void SetTime(float value)
         {
             if (cycle == null) return;
-            cycle.timeRunning = false;
+            // Selecting an hour preserves the clock's running/paused state.
             cycle.hour = Mathf.Round(Mathf.Clamp01(value) * 1440) / 60;
             cycle.ApplyLighting();
             Refresh();

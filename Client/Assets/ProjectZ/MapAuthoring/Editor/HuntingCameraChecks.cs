@@ -71,7 +71,7 @@ public static class HuntingCameraChecks
     {
         if(mouse!=null) InputSystem.RemoveDevice(mouse);
         if(touch!=null) InputSystem.RemoveDevice(touch);
-        File.WriteAllText("../Document/HuntingCamera_Runtime_Checks.txt",result);
+        File.WriteAllText("../Document/Validation/HuntingCamera_Runtime_Checks.txt",result);
         File.Delete("Temp/HuntingCamera.test");
         EditorApplication.update-=Tick; EditorApplication.isPlaying=false;
     }

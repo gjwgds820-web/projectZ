@@ -67,7 +67,7 @@ namespace ProjectZ.EditorTools
                 foreach (var msg in ShaderUtil.GetShaderMessages(s))
                     lines.Add("SHADER_" + msg.severity + "\t" + AssetDatabase.GetAssetPath(s) + "\t" + s.name + "\t" + msg.message.Replace('\n', ' '));
             lines.Add("TOTAL\t\t\tmaterials=" + materials + "; prefabs=" + prefabs + "; models=" + models);
-            File.WriteAllLines("../Document/AssetRenderingAudit.tsv", lines);
+            File.WriteAllLines("../Document/Validation/AssetRenderingAudit.tsv", lines);
             Debug.Log("Project Z rendering audit complete: " + lines.Last());
         }
 
@@ -76,7 +76,7 @@ namespace ProjectZ.EditorTools
         {
             string[] wanted = { "hex_grass", "trampoline", "field_hockey_stick", "Dragon Water", "Fox", "DragonSD_00" };
             var prefabPaths = AssetDatabase.FindAssets("t:Prefab", Roots).Select(AssetDatabase.GUIDToAssetPath).ToArray();
-            Directory.CreateDirectory("../Document/AssetRenderingPreviews");
+            Directory.CreateDirectory("../Document/Media/AssetRenderingPreviews");
             var result = new List<string>();
             foreach (string name in wanted)
             {
@@ -120,7 +120,7 @@ namespace ProjectZ.EditorTools
                         Graphics.Blit(rendered, rt); RenderTexture.active = rt;
                         var pixels = new Texture2D(512, 512, TextureFormat.RGB24, false);
                         pixels.ReadPixels(new Rect(0, 0, 512, 512), 0, 0); pixels.Apply();
-                        File.WriteAllBytes("../Document/AssetRenderingPreviews/" + name.Replace(' ', '_') + ".png", pixels.EncodeToPNG());
+                        File.WriteAllBytes("../Document/Media/AssetRenderingPreviews/" + name.Replace(' ', '_') + ".png", pixels.EncodeToPNG());
                         UnityEngine.Object.DestroyImmediate(pixels);
                     }
                     finally { RenderTexture.active = previous; RenderTexture.ReleaseTemporary(rt); }
@@ -128,7 +128,7 @@ namespace ProjectZ.EditorTools
                 }
                 finally { preview.Cleanup(); }
             }
-            File.WriteAllLines("../Document/AssetRenderingPreviews/verified-assets.txt", result);
+            File.WriteAllLines("../Document/Media/AssetRenderingPreviews/verified-assets.txt", result);
         }
 
         [MenuItem("Tools/Project Z/Assets/Validate Demo Scenes")]
@@ -166,7 +166,7 @@ namespace ProjectZ.EditorTools
                 finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
             }
             report.Insert(0, "Scenes checked: " + count + "; issues: " + report.Count);
-            File.WriteAllLines("../Document/AssetSceneValidation.tsv", report);
+            File.WriteAllLines("../Document/Validation/AssetSceneValidation.tsv", report);
         }
     }
 }

@@ -17,7 +17,7 @@ namespace ProjectZ.MapEdit.Editor
         public const string CatalogPath = "Assets/ProjectZ/MapEdit/Wildlife/WildlifeCatalog.asset";
         public static string ProjectRoot => Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
         public static string JsonSourcePath => Path.Combine(ProjectRoot, "DataTable/Json/Wildlife.xlsx.json");
-        public static string ExcelSourcePath => Path.Combine(ProjectRoot, "DataTable/Excel/Wildlife/Wildlife.xlsx");
+        public static string ExcelSourcePath => Path.Combine(ProjectRoot, "DataTable/Excel/Wildlife.xlsx");
 
         static WildlifeTableEditor() { EditorApplication.playModeStateChanged += BeforePlay; }
         static void BeforePlay(PlayModeStateChange state)

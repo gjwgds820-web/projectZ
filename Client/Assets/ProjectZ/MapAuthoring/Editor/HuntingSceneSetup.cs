@@ -70,7 +70,7 @@ namespace ProjectZ.MapAuthoring.Editor
             if(issues.Count>0) throw new Exception(string.Join("\n",issues.Select(i=>i.message)));
             if(originalGuid!=AssetDatabase.AssetPathToGUID(KayKitHexSetup.StarterPath)) throw new Exception("Map GUID changed");
             ValidateCamera(controller,camera);
-            File.WriteAllText("../Document/HuntingScene_Result.txt","PASS: map renamed/moved with GUID preserved; prefab linked in HuntingGround scene; map issues=0; camera bounds validated at landscape/portrait aspect ratios.\n" + ScenePath);
+            File.WriteAllText("../Document/Validation/HuntingScene_Result.txt","PASS: map renamed/moved with GUID preserved; prefab linked in HuntingGround scene; map issues=0; camera bounds validated at landscape/portrait aspect ratios.\n" + ScenePath);
             AssetDatabase.SaveAssets();
             Selection.activeGameObject=cameraObject;
             if(SceneView.lastActiveSceneView!=null) SceneView.lastActiveSceneView.LookAt(new Vector3(0,0,8),Quaternion.Euler(50,0,0),22);

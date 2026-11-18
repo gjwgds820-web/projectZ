@@ -510,7 +510,7 @@ MonoBehaviour:
   m_MinValue: 0
   m_MaxValue: 1
   m_WholeNumbers: 0
-  m_Value: 0
+  m_Value: 0.5
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -1190,7 +1190,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d50b8ba71a960d944bc01d314ee2aa39, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingCaptureHUD
 --- !u!114 &532971082
 MonoBehaviour:
@@ -1202,7 +1202,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9a8b17227c5f5b94aafbe80f39b6a63e, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingRopeCapture
   tool: 1
   ropeGrade: 0
@@ -23205,9 +23205,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingDayNightCycle
   sun: {fileID: 1176166187}
   worldCamera: {fileID: 532971075}
-  dayLengthSeconds: 600
+  dayLengthSeconds: 300
   hour: 12
-  timeRunning: 0
+  timeRunning: 1
   lightingInterval: 0.1
 --- !u!114 &1178507132
 MonoBehaviour:
@@ -23259,7 +23259,7 @@ MonoBehaviour:
   extraSeaWidth: 30
   deepSeaDistance: 12
   navigationHeight: 1.8
-  fleeSpeedMultiplier: 1.5
+  fleeSpeedMultiplier: 2
   refugeRoot: {fileID: 630988641}
   hiddenCheckSeconds: 30
   hiddenReturnChance: 0.5

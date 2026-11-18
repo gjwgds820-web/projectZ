@@ -53,7 +53,7 @@ namespace ProjectZ.MapAuthoring.Editor
                 if(issues.Count>0) throw new Exception(string.Join("\n",issues.Select(i=>i.message)));
                 PrefabUtility.SaveAsPrefabAsset(root,KayKitHexSetup.StarterPath);
                 AssetDatabase.SaveAssets();
-                File.WriteAllText("../Document/KayKit_Cave_Result.txt",$"PASS: cave added inside ZooMap_KayKit; carved blocks={carved}; rock instances=8; tunnel floor/walls/roof/back colliders present; map issues=0.\nCave at local x=0, entrance z=17, rear z=26.5. Decoration only; no traversal/navmesh gameplay added.\n");
+                File.WriteAllText("../Document/Validation/KayKit_Cave_Result.txt",$"PASS: cave added inside ZooMap_KayKit; carved blocks={carved}; rock instances=8; tunnel floor/walls/roof/back colliders present; map issues=0.\nCave at local x=0, entrance z=17, rear z=26.5. Decoration only; no traversal/navmesh gameplay added.\n");
                 Selection.activeGameObject=cave;
                 if(SceneView.lastActiveSceneView!=null) SceneView.lastActiveSceneView.LookAt(root.transform.TransformPoint(new Vector3(0,2.5f,18)),Quaternion.Euler(18,0,0),13);
             }

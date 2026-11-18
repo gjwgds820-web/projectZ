@@ -58,7 +58,7 @@ namespace ProjectZ.MapAuthoring.Editor
                 if(issues.Count>0) throw new InvalidOperationException(string.Join("\n",issues.Select(i=>i.message)));
                 PrefabUtility.SaveAsPrefabAsset(root,KayKitHexSetup.StarterPath);
                 AssetDatabase.SaveAssets();
-                File.WriteAllText("../Document/KayKit_Mountain_Result.txt",$"PASS: low slopes={low}; high slopes={high}; blocks={map.GetTiles().Length}; map issues=0.\nCoast, water and summits preserved. Slope direction selected by mesh height samples against the mountain profile.\n");
+                File.WriteAllText("../Document/Validation/KayKit_Mountain_Result.txt",$"PASS: low slopes={low}; high slopes={high}; blocks={map.GetTiles().Length}; map issues=0.\nCoast, water and summits preserved. Slope direction selected by mesh height samples against the mountain profile.\n");
                 Selection.activeGameObject=root;
                 if(SceneView.lastActiveSceneView!=null) SceneView.lastActiveSceneView.LookAt(root.transform.TransformPoint(new Vector3(0,3,21)),Quaternion.Euler(38,0,0),32);
             }

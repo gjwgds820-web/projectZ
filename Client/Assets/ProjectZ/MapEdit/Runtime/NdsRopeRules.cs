@@ -8,7 +8,7 @@ namespace ProjectZ.MapEdit
 
     // Independently translated from YDIK overlay 0: 0x021184C8, 0x02119038,
     // 0x02119454 and 0x021195BC. Arithmetic is Q20.12 and integer, as on ARM9.
-    // See Document/HuntingRope_OriginalResearch.md and the native ARM oracle.
+    // See Document/Research/HuntingRope_OriginalResearch.md and the native ARM oracle.
     [Serializable]
     public sealed class NdsRopeState
     {
@@ -59,8 +59,57 @@ namespace ProjectZ.MapEdit
         }
     }
 
+    // ProjectZ balance uses species resistance and active input with the native reach bands.
+    public sealed class HuntingRopeState
+    {
+        const float BaseDamagePerSecond = 18f;
+        const float SlackRecoveryPerSecond = .1f;
+        const float TautWearPerTick = .6f;
+        readonly float damagePerTick;
+
+        public int maximum { get; }
+        public float remaining { get; private set; }
+        public NdsRopePhase phase { get; private set; } = NdsRopePhase.Slack;
+        public float DurabilityFraction => remaining / maximum;
+        public bool IsBroken => phase == NdsRopePhase.Broken;
+
+        public HuntingRopeState(NdsRopeGrade grade, float captureResistance)
+        {
+            maximum = NdsRopeRules.Maximum(grade);
+            remaining = maximum;
+            var gradeRate = NdsRopeRules.DamageRate(grade, NdsCaptureStage.InTraining, 1, 100);
+            var alphaRate = NdsRopeRules.DamageRate(NdsRopeGrade.DigiAlpha, NdsCaptureStage.InTraining, 1, 100);
+            damagePerTick = BaseDamagePerSecond * gradeRate / alphaRate / Math.Max(.25f, captureResistance) / NdsRopeRules.TicksPerSecond;
+        }
+
+        public float StepAtDistance(long squaredReach, int resistance, bool bracing, bool applyingPull)
+        {
+            if (IsBroken) return 0;
+            if (squaredReach > NdsRopeRules.BreakDistanceSquaredQ12)
+            {
+                remaining = 0;
+                phase = NdsRopePhase.Broken;
+                return 0;
+            }
+            if (squaredReach < NdsRopeRules.TautDistanceSquaredQ12)
+            {
+                phase = NdsRopePhase.Slack;
+                remaining = Math.Min(maximum, remaining + maximum * SlackRecoveryPerSecond / NdsRopeRules.TicksPerSecond);
+                return 0;
+            }
+            bool strong = squaredReach >= NdsRopeRules.StrongDistanceSquaredQ12;
+            float wear = strong ? 2f : 1f;
+            if (resistance == 2) wear += strong ? 2 : 1;
+            if (strong && bracing) wear++;
+            remaining = Math.Max(0, remaining - TautWearPerTick * wear);
+            phase = remaining <= 0 ? NdsRopePhase.Broken : strong ? NdsRopePhase.Strong : NdsRopePhase.Taut;
+            return applyingPull ? damagePerTick * (strong ? 2f : 1f) : 0;
+        }
+    }
+
     public static class NdsRopeRules
     {
+        internal const int ReferenceHeight = 192;
         public const int TicksPerSecond = 60, TautDistance = 40, StrongDistance = 80, BreakDistance = 160;
         internal const long TautDistanceSquaredQ12 = (long)TautDistance * TautDistance * 4096;
         internal const long StrongDistanceSquaredQ12 = (long)StrongDistance * StrongDistance * 4096;

@@ -13,6 +13,7 @@ namespace ProjectZ.MapEdit.Editor
     public static class NdsRopeValidation
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+        sealed class NoBrace : System.Random { public override double NextDouble() => 1; }
         [Serializable] public sealed class OracleCases { public OracleCase[] cases; public DamageOracleCase[] damageCases; }
         [Serializable] public sealed class DamageOracleCase
         {
@@ -26,7 +27,8 @@ namespace ProjectZ.MapEdit.Editor
         [MenuItem("ProjectZ/Wildlife/Validate NDS Rope Arithmetic")]
         public static void ValidateArithmetic()
         {
-            var data = JsonUtility.FromJson<OracleCases>(File.ReadAllText("../Document/HuntingRope_NdsOracle.json"));
+            var data = JsonUtility.FromJson<OracleCases>(File.ReadAllText("../Document/Research/HuntingRope_NdsOracle.json"));
+            Directory.CreateDirectory("../Document/Validation");
             if (data.cases == null || data.cases.Length != 1800 || data.damageCases == null || data.damageCases.Length != 360)
                 throw new InvalidOperationException("Native oracle is incomplete; regenerate it with Document/Tools/verify_nds_rope.py.");
             foreach (var c in data.damageCases)
@@ -50,7 +52,7 @@ namespace ProjectZ.MapEdit.Editor
             }
             for (int grade = 0; grade < 12; grade++)
                 if (NdsRopeRules.Maximum((NdsRopeGrade)grade) != new[] { 360, 720, 1020 }[grade % 3]) throw new InvalidOperationException("Grade capacity mismatch");
-            File.WriteAllText("../Document/HuntingRope_NdsArithmetic_Validation.txt",
+            File.WriteAllText("../Document/Validation/HuntingRope_NdsArithmetic_Validation.txt",
                 "PASS: " + data.cases.Length + " C# steps and " + data.damageCases.Length + " damage-rate initializations match native ARM outputs; 12 grade initializations; 5 sustained boundary traces.\n"
                 + "Digi Alpha, normal resistance, no bracing: 39px holds indefinitely; 40px breaks at tick 292; 80px and 160px at tick 195; 161px at tick 1.\n");
             Debug.Log("[NDS rope] Native arithmetic parity passed: " + data.cases.Length + " steps + " + data.damageCases.Length + " damage rates");
@@ -58,6 +60,7 @@ namespace ProjectZ.MapEdit.Editor
         public static void ValidatePlay()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter Play first.");
+            Directory.CreateDirectory("../Document/Validation");
             var checks = new List<string>();
             void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); checks.Add(message); }
             var input = UnityEngine.Object.FindFirstObjectByType<HuntingCaptureInput>();
@@ -84,6 +87,15 @@ namespace ProjectZ.MapEdit.Editor
             {
                 input.MovePointer(PullPoint(a, nativeDistance));
                 for (int i = 0; i < ticks; i++) capture.TickRope(1f / 60);
+            }
+            void DragAtTautDistance(HuntingWildlifeAgent a, int ticks, Action<Vector2> move)
+            {
+                for (int i = 0; i < ticks && capture.IsPulling && !capture.BoundTarget.IsExhausted; i++)
+                {
+                    move(PullPoint(a, 45));
+                    move(PullPoint(a, 60));
+                    capture.TickRope(1f / 60);
+                }
             }
             try
             {
@@ -166,10 +178,9 @@ namespace ProjectZ.MapEdit.Editor
                 render.Invoke(hud, null);
                 Check(points.Count == 49 && !label.text.StartsWith("PULL"), "Releasing the grip restores the waiting marker and clears the pull cue");
                 input.BeginPointer(Center(a));
-                Check(capture.IsPulling && capture.RopeState.remaining == 360, "Regrabbing the same marked animal needs no second circle");
+                Check(capture.IsPulling && capture.RopeState == target.AttachedRope, "Regrabbing the same marked animal retains its rope");
 
-                // Original mode 2 advances 3 reference units per tick; compare world motion.
-                target.captureStage = NdsCaptureStage.Mega;
+                target.Configure(new WildlifeTable.Animal { MaxHp = 10000, Strength = 1, CaptureResistance = 1, FleeMultiplier = 2 });
                 input.EndPointer(Center(a)); input.BeginPointer(Center(a));
                 Vector2 safePull = default;
                 Vector3 expectedMovement = default;
@@ -208,30 +219,41 @@ namespace ProjectZ.MapEdit.Editor
                 Check(!movedOffMap && a.transform.position == collisionStart, "Pull cannot teleport through invalid terrain");
                 target.EndRopePull();
 
-                target.captureStage = NdsCaptureStage.Mega; Circle(a); Hold(a, 50, 90);
-                Check(target.IsBound && capture.RopeState.damageRate == 0 && capture.RopeState.remaining < 360, "Unsuitable rope still wears but cannot damage a higher stage");
-                int worn = capture.RopeState.remaining; Hold(a, 20, 40);
-                Check(capture.RopeState.remaining > worn && capture.RopeState.remaining == 360, "Moving closer restores native durability");
-                input.CancelPointer(); Circle(a); Hold(a, 50, 291);
-                Check(target.IsBound, "Normal taut rope survives tick 291"); capture.TickRope(1f / 60);
-                Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted, "Native taut rope snaps on tick 292 with wear reason");
+                typeof(HuntingCaptureTarget).GetField("resistanceRandom",Private).SetValue(target,new NoBrace());
+                capture.ReleaseRope(); Circle(a);
+                float hpBeforeDrag = target.Hp;
+                DragAtTautDistance(a, 90, input.MovePointer);
+                Check(target.IsBound && Mathf.Abs(hpBeforeDrag - target.Hp - 27) < .05f && capture.RopeState.remaining < 360,
+                    "High HP target takes HP-independent damage while actively pulling");
+                Hold(a, 60, 10);
+                float stationaryWear = capture.RopeState.remaining;
+                float stationaryHp = target.Hp;
+                Hold(a, 60, 30);
+                Check(!capture.IsApplyingPull && target.Hp == stationaryHp
+                    && capture.RopeState.remaining < stationaryWear, "Stationary tension wears the rope after damage stops");
+                float worn = capture.RopeState.remaining; Hold(a, 20, 600);
+                Check(capture.RopeState.remaining > worn && capture.RopeState.remaining == 360, "Moving closer restores durability while held");
+                input.CancelPointer(); Circle(a); DragAtTautDistance(a, 610, input.MovePointer);
+                Check(!target.IsBound && target.Hp > 0 && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted, "Sustained normal pull breaks before high HP target is exhausted");
                 Circle(a); Hold(a, 161, 1);
                 Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched, "Exceeding the maximum world distance snaps immediately");
-                foreach (int fps in new[] { 30, 60, 120 })
+                foreach (int fps in new[] { 30, 60, 120, 144 })
                 {
-                    Circle(a); Hold(a, 50, 0);
+                    capture.ReleaseRope(); Circle(a); Hold(a, 50, 0);
                     for (int i = 0; i < fps; i++) capture.TickRope(1f / fps);
-                    var expected = new NdsRopeState(NdsRopeGrade.DigiAlpha, 0);
-                    for (int i = 0; i < 60; i++) expected.Step(50 * 4096, 0, 1, false);
-                    Check(capture.RopeState.remaining == expected.remaining, "Durability is identical at " + fps + " render FPS");
+                    var expected = new HuntingRopeState(NdsRopeGrade.DigiAlpha, 1);
+                    for (int i = 0; i < 60; i++) expected.StepAtDistance(NdsRopeRules.SquaredLength(50 * 4096, 0), 1, false, false);
+                    Check(Mathf.Abs(capture.RopeState.remaining - expected.remaining) < .001f, "Durability is identical at " + fps + " render FPS");
                 }
-                int pausedWear = capture.RopeState.remaining; Time.timeScale = 0; capture.TickRope(5);
+                float pausedWear = capture.RopeState.remaining; Time.timeScale = 0; capture.TickRope(5);
                 Check(capture.RopeState.remaining == pausedWear, "Pause does not consume durability"); Time.timeScale = 1;
 
-                input.CancelPointer(); target.captureStage = NdsCaptureStage.InTraining;
+                input.CancelPointer();
                 // A clean HP fixture makes sustained damage and collection assertions precise.
                 fixtures.Remove(a); UnityEngine.Object.DestroyImmediate(a.gameObject);
                 a = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Rabbit"); fixtures.Add(a); target = a.GetComponent<HuntingCaptureTarget>();
+                var table = WildlifeTable.Parse(spawner.tableJson.text);
+                target.Configure(table.Animals["animal_rabbit"]);
                 mouse = InputSystem.AddDevice<Mouse>();
                 void Mouse(Vector2 p, bool down)
                 {
@@ -245,9 +267,8 @@ namespace ProjectZ.MapEdit.Editor
                 Check(target.IsBound && !capture.IsPulling, "Real mouse circle release leaves the animal roped");
                 Mouse(Center(a), true);
                 Check(capture.IsPulling, "Real mouse retouch starts pulling");
-                Mouse(PullPoint(a, 50), true);
-                for (int i = 0; i < 240; i++) capture.TickRope(1f / 60);
-                Check(target.IsExhausted && target.IsBound, "Held native pull reaches zero HP without repeated swipes or a 40 HP cap");
+                DragAtTautDistance(a, 400, p => Mouse(p, true));
+                Check(target.IsExhausted && target.IsBound, "Actual mouse dragging reduces HP to zero");
                 HuntingRopeValidation.Step(a, .05f); a.animator.Update(.4f);
                 Check(!a.IsMoving && a.animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Sleep"), "Exhausted animal rests");
                 Mouse(capture.PointerPosition, false); capture.SelectTool(HuntingCaptureTool.Hand);
@@ -267,21 +288,23 @@ namespace ProjectZ.MapEdit.Editor
                 Check(seaTarget.IsExhausted && sea.IsSwimming && capture.TryCollect(sea), "Sea exhaustion and collection remain functional");
                 var elephant = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Elephant"); fixtures.Add(elephant);
                 var elephantTarget = elephant.GetComponent<HuntingCaptureTarget>();
+                elephantTarget.Configure(table.Animals["animal_elephant"]);
                 capture.SelectTool(HuntingCaptureTool.Rope);
                 camera.transform.position = start + Vector3.up * .7f - camera.transform.forward * 30;
                 Circle(elephant);
                 Check(elephantTarget.captureStage == NdsCaptureStage.Rookie && elephantTarget.IsBound && capture.IsPulling,
-                    "One loop still marks the elephant and its grip uses the Rookie profile");
-                Hold(elephant, 50, 292);
+                    "One loop still marks the elephant with its species balance");
+                DragAtTautDistance(elephant, 610, input.MovePointer);
                 Check(elephantTarget.Hp > 0 && elephantTarget.Hp < elephantTarget.maxHp
                     && elephantTarget.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted,
                     "The basic rope wears out before one sustained pull exhausts the elephant");
-                Circle(elephant); Hold(elephant, 50, 240);
-                Check(elephantTarget.IsExhausted && elephantTarget.IsBound, "Another pull can finish exhausting the elephant");
-                File.WriteAllText("../Document/HuntingRope_Validation.txt", "PASS: " + checks.Count + " checks\n" + string.Join("\n", checks));
+                float afterBreak = elephantTarget.Hp;
+                Circle(elephant); DragAtTautDistance(elephant, 10, input.MovePointer);
+                Check(elephantTarget.IsBound && elephantTarget.Hp < afterBreak, "Rebinding continues from the elephant's remaining HP");
+                File.WriteAllText("../Document/Validation/HuntingRope_Validation.txt", "PASS: " + checks.Count + " checks\n" + string.Join("\n", checks));
                 Debug.Log("[NDS rope play] PASS " + checks.Count);
             }
-            catch (Exception e) { File.WriteAllText("../Document/HuntingRope_Validation.txt", "FAIL: " + e + "\n" + string.Join("\n", checks)); throw; }
+            catch (Exception e) { File.WriteAllText("../Document/Validation/HuntingRope_Validation.txt", "FAIL: " + e + "\n" + string.Join("\n", checks)); throw; }
             finally
             {
                 if (mouse != null) InputSystem.RemoveDevice(mouse); if (touch != null) InputSystem.RemoveDevice(touch);

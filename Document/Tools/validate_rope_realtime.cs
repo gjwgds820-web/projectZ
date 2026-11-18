@@ -1,3 +1,4 @@
+// Historical NDS-balance test. Current balance validation: ProjectZ > Wildlife > Validate Rope Capture / Validate Rope Integration Audit (Play Mode).
 // Run from the repository root while HuntingGround is in Play mode:
 // unity command 'script eval' --file ../Document/Tools/validate_rope_realtime.cs --json
 // Queues a virtual mouse through the normal player loop; never calls InputSystem.Update.
@@ -9,6 +10,8 @@ var spawner=UnityEngine.Object.FindFirstObjectByType<ProjectZ.MapEdit.HuntingWil
 var originals=input.area.Animals.ToArray(); var position=camera.transform.position; var zoom=camera.orthographicSize;
 var hour=clock.hour; var running=clock.timeRunning; var nav=navigation.enabled; var tool=capture.tool; var scale=UnityEngine.Time.timeScale;
 var grade=capture.ropeGrade; int recordsBefore=capture.Collected.Count;
+System.IO.Directory.CreateDirectory("../Document/Media");
+System.IO.Directory.CreateDirectory("../Document/Validation");
 foreach(var a in originals) input.area.Unregister(a);
 clock.hour=22; clock.timeRunning=false; navigation.enabled=false; UnityEngine.Time.timeScale=1;
 var spawn=input.area.GetSpawnPoints(ProjectZ.MapEdit.WildlifeHabitat.Land).OrderByDescending(p=>input.area.Refuges.Min(r=>(r.point-p).sqrMagnitude)).First();
@@ -55,7 +58,7 @@ callback=()=>{
             if(UnityEngine.Time.time-began<.7f)return;
             if(!target.IsBound||capture.IsPulling||target.Hp!=100)throw new System.Exception("Circle release failed to preserve marked waiting state");
             checks.Add("PASS: circle release marks the animal; waiting neither pulls nor damages it.");
-            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/HuntingRope_NdsMarked.png");
+            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/Media/HuntingRope_NdsMarked.png");
             began=UnityEngine.Time.time;phase=11;return;
         }
         if(phase==11){
@@ -74,7 +77,7 @@ callback=()=>{
             var displacement=UnityEngine.Vector3.Dot(animal.SurfacePosition-dragStart,-camera.transform.right);
             if(!capture.IsPulling||displacement<=.6f||!target.IsBeingDragged)throw new System.Exception("Strong pull did not move the actual animal toward the pointer: "+displacement);
             checks.Add("PASS: strong pull moves the actual animal left "+displacement.ToString("F2")+" world units in the player loop.");
-            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/HuntingRope_NdsDragging.png");
+            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/Media/HuntingRope_NdsDragging.png");
             wornHp=target.Hp;began=UnityEngine.Time.time;phase=4;return;
         }
         if(phase==4){
@@ -82,7 +85,7 @@ callback=()=>{
             if(UnityEngine.Time.time-began<.7f)return;
             if(!target.IsBound||capture.RopeState.remaining!=360||target.Hp<wornHp-3||target.IsBeingDragged)throw new System.Exception("Slack did not stop dragging and restore durability");
             checks.Add("PASS: slack stops forced movement and restores durability to 360; HP="+target.Hp+".");
-            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/HuntingRope_NdsRecovered.png");
+            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/Media/HuntingRope_NdsRecovered.png");
             queue(center,false);began=UnityEngine.Time.time;phase=5;return;
         }
         if(phase==5){
@@ -102,7 +105,7 @@ callback=()=>{
             if(target.IsBound||capture.IsPulling||target.LastReleaseReason!=ProjectZ.MapEdit.HuntingRopeReleaseReason.Overstretched)
                 throw new System.Exception("Real mouse release beyond the distance limit failed to snap");
             checks.Add("PASS: fast outward mouse release beyond the maximum world distance snaps and clears the target marker.");
-            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/HuntingRope_NdsBroken.png");
+            UnityEngine.ScreenCapture.CaptureScreenshot("../Document/Media/HuntingRope_NdsBroken.png");
             camera.transform.position=animal.SurfacePosition+UnityEngine.Vector3.up*.7f-camera.transform.forward*30;
             input.TryScreenBounds(animal,out var afterSnapBounds,out _);
             path=ProjectZ.MapEdit.Editor.HuntingRopeGestureValidation.Shape(afterSnapBounds.center,new UnityEngine.Vector2(120,90),325,35,true,true);
@@ -122,12 +125,12 @@ callback=()=>{
             if(UnityEngine.Time.time-began<.1f)return;
             if(!capture.IsPulling||capture.RopeState.remaining!=360)throw new System.Exception("Fresh rope after break failed");
             checks.Add("PASS: retouch after the new enclosure starts a fresh full-durability grip.");
-            began=UnityEngine.Time.time;phase=7;
+            step=0;began=UnityEngine.Time.time;phase=7;
         }
         if(phase==7){
-            if(UnityEngine.Time.time-began>7)throw new System.Exception("Held pull failed to exhaust the target");
+            if(UnityEngine.Time.time-began>10)throw new System.Exception("Active pull failed to exhaust the target");
             if(!target.IsBound)throw new System.Exception("Rope unexpectedly snapped: "+capture.Message);
-            queue(pullPoint(-50),true);
+            queue(pullPoint(-(45+step++%6*5)),true);
             if(!target.IsExhausted)return;
             checks.Add("PASS: sustained pulling reaches zero HP.");
             queue(center,false);began=UnityEngine.Time.time;phase=8;return;
@@ -160,9 +163,9 @@ callback=()=>{
             if(UnityEngine.Time.time-began<.1f)return;
             if(!target.IsCollected||capture.Collected.Count!=recordsBefore+1)throw new System.Exception("Real hand click did not collect target");
             checks.Add("PASS: HAND collects the exhausted animal exactly once.");
-            System.IO.File.WriteAllLines("../Document/HuntingRope_NdsRealtime_Validation.txt",checks);UnityEngine.Debug.Log("[NDS rope realtime] PASS");cleanup();
+            System.IO.File.WriteAllLines("../Document/Validation/HuntingRope_NdsRealtime_Validation.txt",checks);UnityEngine.Debug.Log("[NDS rope realtime] PASS");cleanup();
         }
-    }catch(System.Exception e){System.IO.File.WriteAllText("../Document/HuntingRope_NdsRealtime_Validation.txt","FAIL: "+e+"\n"+string.Join("\n",checks));cleanup();}
+    }catch(System.Exception e){System.IO.File.WriteAllText("../Document/Validation/HuntingRope_NdsRealtime_Validation.txt","FAIL: "+e+"\n"+string.Join("\n",checks));cleanup();}
 };
 UnityEditor.EditorApplication.update+=callback;
 return "Scheduled circle, physical dragging, recovery, snap feedback and collection checks.";

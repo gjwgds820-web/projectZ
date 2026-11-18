@@ -1,2 +1,0 @@
-PASS: map renamed/moved with GUID preserved; prefab linked in HuntingGround scene; map issues=0; camera bounds validated at landscape/portrait aspect ratios.
-Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity

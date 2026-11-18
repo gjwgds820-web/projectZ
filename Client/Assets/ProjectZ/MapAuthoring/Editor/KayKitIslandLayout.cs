@@ -58,7 +58,7 @@ namespace ProjectZ.MapAuthoring.Editor
                     "100x100 world-unit envelope using whole KayKit hexagons (edge is stepped).\n" +
                     $"Columns={columns}; blocks={blocks}; water columns={sea}; maximum level={maxLevel}; ValidateMap issues=0.\n" +
                     "All blocks retain MapTile coordinates, levels, source prefab, palette transforms and mesh colliders.\n";
-                File.WriteAllText("../Document/KayKit_Island_Result.txt", report);
+                File.WriteAllText("../Document/Validation/KayKit_Island_Result.txt", report);
                 if (!Application.isBatchMode)
                 {
                     var opened = PrefabStageUtility.OpenPrefab(KayKitHexSetup.StarterPath);

@@ -45,12 +45,12 @@ namespace ProjectZ.MapAuthoring.Editor
                     if(issues.Count>0) throw new Exception(string.Join("\n",issues.Select(i=>i.message)));
                     PrefabUtility.SaveAsPrefabAsset(root,KayKitHexSetup.StarterPath);
                     AssetDatabase.SaveAssets();
-                    File.WriteAllText("../Document/KayKit_Mountain_Revert.txt",$"PASS: reverted {count} slope tiles to original grass; map issues=0; coast preserved.\n");
+                    File.WriteAllText("../Document/Validation/KayKit_Mountain_Revert.txt",$"PASS: reverted {count} slope tiles to original grass; map issues=0; coast preserved.\n");
                     Selection.activeGameObject=root;
                 }
                 finally { if(!open) PrefabUtility.UnloadPrefabContents(root); }
             }
-            catch(Exception e) { File.WriteAllText("../Document/KayKit_Mountain_Revert.txt",e.ToString()); Debug.LogException(e); }
+            catch(Exception e) { File.WriteAllText("../Document/Validation/KayKit_Mountain_Revert.txt",e.ToString()); Debug.LogException(e); }
         }
     }
 }

@@ -133,7 +133,12 @@ namespace ProjectZ.MapEdit
                 agent.moveSpeed = data.Speed; agent.turnSpeed = data.TurnSpeed; agent.bodyRadius = data.Radius;
                 agent.restSeconds = new Vector2(data.RestMin, data.RestMax);
                 agent.surfaceOffset = data.SurfaceOffset; agent.randomSeed = choice.seed;
-                go.AddComponent<HuntingCaptureTarget>().captureStage = binding.captureStage;
+                var target = go.AddComponent<HuntingCaptureTarget>();
+                target.captureStage = binding.captureStage;
+                target.Configure(data);
+                if (logSpawnDetails) Debug.Log($"[Wildlife][Stats] {data.Id} | HP={data.MaxHp} | Strength={data.Strength}"
+                    + $" | Resistance={data.CaptureResistance} | RopeResistanceType={data.RopeResistanceType}"
+                    + $" | Move={data.Speed} | Flee={data.Speed * data.FleeMultiplier}", go);
                 Spawned.Add(agent);
                 if (logSpawnDetails) Debug.Log(FormatDrawLog(choice, SessionSeed), agent);
             }

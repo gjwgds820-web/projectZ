@@ -15,6 +15,8 @@ namespace ProjectZ.MapEdit.Editor
         public static void ValidatePlay()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter Play first.");
+            Directory.CreateDirectory("../Document/Validation");
+            var table = WildlifeTable.Parse(File.ReadAllText(WildlifeTableEditor.JsonSourcePath));
             var checks = new List<string>();
             void Check(bool pass, string description) { if (!pass) throw new Exception(description); checks.Add(description); }
             var input = UnityEngine.Object.FindFirstObjectByType<HuntingCaptureInput>();
@@ -48,7 +50,17 @@ namespace ProjectZ.MapEdit.Editor
                 float tileSpacing = map.transform.TransformVector(adjacentOffset).magnitude;
                 Check(Mathf.Abs(capture.RopeBreakDistance - 3 * tileSpacing) < .0001f,
                     "The distance limit equals three adjacent hex-center intervals");
-                foreach (var original in originals) input.area.Unregister(original);
+                Check(originals.Length == 10 && originals.Count(x => x.habitat == WildlifeHabitat.Land) == 7,
+                    "Runtime spawns 7 land and 3 sea animals");
+                foreach (var original in originals)
+                {
+                    var profile = original.GetComponent<HuntingCaptureTarget>();
+                    var row = table.Animals[original.animalId];
+                    Check(profile.maxHp == row.MaxHp && profile.strength == row.Strength
+                        && profile.captureResistance == row.CaptureResistance && profile.ropeResistanceType == row.RopeResistanceType
+                        && original.FleeSpeedMultiplier == row.FleeMultiplier, original.animalId + " runtime stats match JSON");
+                    input.area.Unregister(original);
+                }
                 var start = input.area.GetSpawnPoints(WildlifeHabitat.Land).OrderByDescending(p => input.area.Refuges.Min(r => (r.point-p).sqrMagnitude)).First();
                 var a = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Rabbit"); fixtures.Add(a);
                 input.area.TryGetNearest(start + Vector3.right * 4, WildlifeHabitat.Land, out var second);
@@ -70,7 +82,17 @@ namespace ProjectZ.MapEdit.Editor
                 input.BeginPointer(Center(a));
                 input.MovePointer(PullPoint(a, Vector2.right, 50));
                 capture.TickRope(2f/60);
-                Check(target.RopeFleeSpeedMultiplier == .5f, "Taut resistance command halves fleeing movement");
+                Check(target.RopeFleeSpeedMultiplier == .5f && a.FleeSpeedMultiplier == 2, "Taut movement is half of 2x fleeing, i.e. base movement speed");
+                var attached = target.AttachedRope; float worn = attached.remaining, hpAfterPull = target.Hp;
+                input.EndPointer(capture.PointerPosition);
+                capture.SelectTool(HuntingCaptureTool.Hand); capture.SelectTool(HuntingCaptureTool.Rope);
+                Draw(HuntingRopeValidation.Loop(input, a)); input.BeginPointer(Center(a));
+                Check(ReferenceEquals(attached, capture.RopeState) && capture.RopeState.remaining == worn && target.Hp == hpAfterPull, "Regrab, tool switch and redraw preserve rope durability and HP");
+                input.MovePointer(PullPoint(a, Vector2.right, 50));
+                input.MovePointer(PullPoint(a, Vector2.right, 20)); capture.TickRope(1f/60);
+                float recoveryStart=capture.RopeState.remaining;
+                capture.TickRope(.5f);
+                Check(capture.RopeState.remaining > recoveryStart && capture.RopeState.remaining-recoveryStart <= 18 && target.Hp == hpAfterPull, "Slack recovers at 10% per second without damaging HP");
                 input.EndPointer(capture.PointerPosition);
                 Check(target.RopeFleeSpeedMultiplier == 1, "Releasing restores normal fleeing speed");
                 input.BeginPointer(Center(a));
@@ -121,15 +143,16 @@ namespace ProjectZ.MapEdit.Editor
 
                 Draw(HuntingRopeValidation.Loop(input, a)); input.BeginPointer(Center(a));
                 input.MovePointer(PullPoint(a, Vector2.right, 50));
-                target.captureStage = NdsCaptureStage.Mega;
-                input.EndPointer(capture.PointerPosition); input.BeginPointer(Center(a));
-                input.MovePointer(PullPoint(a, Vector2.right, 50));
-                for (int i = 0; i < 292; i++) capture.TickRope(1f/60);
+                var hpBeforeHold = target.Hp;
+                for (int i = 0; i < 610 && capture.IsPulling; i++) capture.TickRope(1f/60);
                 Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted,
-                    "A real held grip depletes Digi Alpha on native tick 292");
+                    "A held grip can deplete Digi Alpha without continuous movement");
+                Check(target.Hp > hpBeforeHold - 3f && other.IsBound, "Stationary tension spends durability without continuous HP loss");
                 updateHud.Invoke(hud, null);
                 Check(status.gameObject.activeInHierarchy && status.text == "ROPE SNAPPED  |  DURABILITY 0%",
                     "A wear snap stays visible above the animal with its cause");
+                var fill = (UnityEngine.UI.Image)typeof(HuntingCaptureHUD).GetField("durability", Private).GetValue(hud);
+                Check(fill.rectTransform.anchorMax.x == 0, "A broken rope empties the durability gauge");
                 // Keep the second actor out of collision tests, preserving its marker.
                 input.area.Unregister(b);
                 foreach (int fps in new[] { 30, 60, 120, 144 })
@@ -169,9 +192,9 @@ namespace ProjectZ.MapEdit.Editor
                 Check(target.IsCollected && capture.Collected.Count == countBefore+1, "Hand collects on press without waiting for release or a hold timer");
                 input.EndPointer(Center(a));
                 Check(capture.Collected.Count == countBefore+1, "Hand release does not duplicate the collection");
-                File.WriteAllText("../Document/HuntingRope_IntegrationAudit_Validation.txt", "PASS: " + checks.Count + " checks\n" + string.Join("\n",checks));
+                File.WriteAllText("../Document/Validation/HuntingRope_IntegrationAudit_Validation.txt", "PASS: " + checks.Count + " checks\n" + string.Join("\n",checks));
             }
-            catch (Exception e) { File.WriteAllText("../Document/HuntingRope_IntegrationAudit_Validation.txt", "FAIL: " + e + "\n" + string.Join("\n",checks)); throw; }
+            catch (Exception e) { File.WriteAllText("../Document/Validation/HuntingRope_IntegrationAudit_Validation.txt", "FAIL: " + e + "\n" + string.Join("\n",checks)); throw; }
             finally
             {
                 input.CancelPointer(); capture.ReleaseRope(); capture.SelectTool(tool); capture.ropeGrade = grade;

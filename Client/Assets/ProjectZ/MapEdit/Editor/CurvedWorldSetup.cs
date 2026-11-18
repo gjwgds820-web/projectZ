@@ -24,7 +24,7 @@ namespace ProjectZ.MapEdit.Editor
                 throw new InvalidOperationException("Curved World shader is missing or has compile errors.");
             Directory.CreateDirectory(Root + "/Materials");
             AssetDatabase.Refresh();
-            string backup = Path.GetFullPath(Path.Combine(Application.dataPath, "../../Document/HuntingGround_BeforeCurvedWorld.unity.txt"));
+            string backup = Path.GetFullPath(Path.Combine(Application.dataPath, "../../Document/Archive/HuntingGround_BeforeCurvedWorld.unity.txt"));
             if (!File.Exists(backup)) File.Copy(scene.path, backup);
             var controller = camera.GetComponent<CurvedWorldController>();
             if (controller != null) controller.enabled = false;

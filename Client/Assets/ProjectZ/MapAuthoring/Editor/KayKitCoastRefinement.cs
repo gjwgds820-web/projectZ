@@ -87,7 +87,7 @@ namespace ProjectZ.MapAuthoring.Editor
                 if (issues.Count != 0) throw new InvalidOperationException(string.Join("\n", issues.Select(i => i.message)));
                 PrefabUtility.SaveAsPrefabAsset(root, KayKitHexSetup.StarterPath);
                 AssetDatabase.SaveAssets();
-                File.WriteAllText("../Document/KayKit_Coast_Result.txt", "PASS: shoreline edge masks match rotated KayKit coast meshes.\n" +
+                File.WriteAllText("../Document/Validation/KayKit_Coast_Result.txt", "PASS: shoreline edge masks match rotated KayKit coast meshes.\n" +
                     $"Coast tiles={changes.Count}; water level aligned={sea.Length}; total blocks={map.GetTiles().Length}; map issues=0.\n" +
                     string.Join("\n", changes.GroupBy(c => c.brush.label).Select(g => g.Key + ": " + g.Count())));
                 Selection.activeGameObject = root;

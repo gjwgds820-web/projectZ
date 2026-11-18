@@ -13,7 +13,8 @@ namespace ProjectZ.MapEdit
         [Serializable] public sealed class AnimalRow
         {
             public string AnimalId, NameKo, Habitat, PrefabKey, Scale, MoveSpeed, TurnSpeed,
-                BodyRadius, RestMinSeconds, RestMaxSeconds, SurfaceOffset, Enabled;
+                BodyRadius, RestMinSeconds, RestMaxSeconds, SurfaceOffset, Enabled,
+                MaxHP, Strength, CaptureResistance, FleeMultiplier, RopeResistanceType;
         }
         [Serializable] public sealed class GroupRow
         {
@@ -35,6 +36,8 @@ namespace ProjectZ.MapEdit
             public string Id, Name, PrefabKey;
             public WildlifeHabitat Habitat;
             public float Scale, Speed, TurnSpeed, Radius, RestMin, RestMax, SurfaceOffset;
+            public float MaxHp, Strength, CaptureResistance, FleeMultiplier;
+            public int RopeResistanceType = 1;
             public bool Enabled;
         }
         public sealed class Group
@@ -72,6 +75,11 @@ namespace ProjectZ.MapEdit
                     Id = id, Name = Required(r.NameKo, id + ".NameKo"), PrefabKey = Required(r.PrefabKey, id + ".PrefabKey"),
                     Habitat = Habitat(r.Habitat, id), Scale = Number(r.Scale, id + ".Scale", .1f, 4),
                     Speed = Number(r.MoveSpeed, id + ".MoveSpeed", .1f, 10),
+                    MaxHp = Number(r.MaxHP, id + ".MaxHP", 1, 10000),
+                    Strength = Number(r.Strength, id + ".Strength", .1f, 10),
+                    CaptureResistance = Number(r.CaptureResistance, id + ".CaptureResistance", .25f, 10),
+                    FleeMultiplier = Number(r.FleeMultiplier, id + ".FleeMultiplier", 1, 5),
+                    RopeResistanceType = Integer(r.RopeResistanceType, id + ".RopeResistanceType", 0, 2),
                     TurnSpeed = Number(r.TurnSpeed, id + ".TurnSpeed", 30, 720),
                     Radius = Number(r.BodyRadius, id + ".BodyRadius", .1f, 3),
                     RestMin = Number(r.RestMinSeconds, id + ".RestMinSeconds", 0, 60),

@@ -41,7 +41,8 @@ namespace ProjectZ.MapEdit.Editor
             Check("Loop beside the animal rejected", Shape(center + Vector2.right * 150, new Vector2(45, 45), 360, 30, false, true), false);
             Check("Tiny scribble inside animal rejected", Shape(center, new Vector2(4, 4), 360, 20, false, true), false);
             Check("Straight swipe rejected", new List<Vector2> { center + Vector2.left * 60, center + Vector2.left * 30, center, center + Vector2.right * 30, center + Vector2.right * 60 }, false);
-            File.WriteAllLines("../Document/HuntingRope_Freehand_Validation.txt", report);
+            Directory.CreateDirectory("../Document/Validation");
+            File.WriteAllLines("../Document/Validation/HuntingRope_Freehand_Validation.txt", report);
             Debug.Log("[Rope freehand] PASS " + report.Count + " shape checks.");
         }
     }
