@@ -134,7 +134,6 @@ namespace ProjectZ.MapEdit
                 agent.restSeconds = new Vector2(data.RestMin, data.RestMax);
                 agent.surfaceOffset = data.SurfaceOffset; agent.randomSeed = choice.seed;
                 var target = go.AddComponent<HuntingCaptureTarget>();
-                target.captureStage = binding.captureStage;
                 target.Configure(data);
                 if (logSpawnDetails) Debug.Log($"[Wildlife][Stats] {data.Id} | HP={data.MaxHp} | Strength={data.Strength}"
                     + $" | Resistance={data.CaptureResistance} | RopeResistanceType={data.RopeResistanceType}"

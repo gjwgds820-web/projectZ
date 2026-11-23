@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace ProjectZ.MapEdit
 {
@@ -22,10 +23,20 @@ namespace ProjectZ.MapEdit
             maximum = capacity = remaining = NdsRopeRules.Maximum(grade);
             damageRate = damagePerTickQ12;
         }
+        internal void BeginGrip()
+        {
+            // The same wire keeps its wear. Retouch starts a new damage accumulator.
+            damageCarry = 0;
+            phase = NdsRopePhase.Slack;
+            capacity = maximum;
+        }
         public int Step(int dxQ12, int dyQ12, int resistanceType, bool bracing)
-            => StepAtDistance(NdsRopeRules.SquaredLength(dxQ12, dyQ12), resistanceType, bracing);
+            => StepAtDistance(NdsRopeRules.SquaredLength(dxQ12, dyQ12), resistanceType, bracing, keepNativeDamageCarry: true);
 
-        internal int StepAtDistance(long squared, int resistanceType, bool bracing)
+        internal int StepAtWorldDistance(long squared, int resistanceType, bool bracing)
+            => StepAtDistance(squared, resistanceType, bracing, keepNativeDamageCarry: false);
+
+        int StepAtDistance(long squared, int resistanceType, bool bracing, bool keepNativeDamageCarry)
         {
             if (IsBroken) return 0;
             if (remaining > capacity) remaining -= (remaining - capacity) >> 4;
@@ -42,8 +53,10 @@ namespace ProjectZ.MapEdit
                 if (damageCarry >= 4096)
                 {
                     damage = damageCarry >> 12;
-                    // The ROM subtracts ONE Q12 unit, not damage * 4096.
-                    damageCarry -= 4096;
+                    // The ROM subtracts one Q12 unit. ProjectZ's higher HP can
+                    // produce several whole units per tick, so retain only the
+                    // fractional remainder to avoid counting spent damage again.
+                    damageCarry -= keepNativeDamageCarry ? 4096 : damage << 12;
                 }
             }
             if (squared > NdsRopeRules.BreakDistanceSquaredQ12) remaining = 0;
@@ -59,58 +72,23 @@ namespace ProjectZ.MapEdit
         }
     }
 
-    // ProjectZ balance uses species resistance and active input with the native reach bands.
-    public sealed class HuntingRopeState
-    {
-        const float BaseDamagePerSecond = 18f;
-        const float SlackRecoveryPerSecond = .1f;
-        const float TautWearPerTick = .6f;
-        readonly float damagePerTick;
-
-        public int maximum { get; }
-        public float remaining { get; private set; }
-        public NdsRopePhase phase { get; private set; } = NdsRopePhase.Slack;
-        public float DurabilityFraction => remaining / maximum;
-        public bool IsBroken => phase == NdsRopePhase.Broken;
-
-        public HuntingRopeState(NdsRopeGrade grade, float captureResistance)
-        {
-            maximum = NdsRopeRules.Maximum(grade);
-            remaining = maximum;
-            var gradeRate = NdsRopeRules.DamageRate(grade, NdsCaptureStage.InTraining, 1, 100);
-            var alphaRate = NdsRopeRules.DamageRate(NdsRopeGrade.DigiAlpha, NdsCaptureStage.InTraining, 1, 100);
-            damagePerTick = BaseDamagePerSecond * gradeRate / alphaRate / Math.Max(.25f, captureResistance) / NdsRopeRules.TicksPerSecond;
-        }
-
-        public float StepAtDistance(long squaredReach, int resistance, bool bracing, bool applyingPull)
-        {
-            if (IsBroken) return 0;
-            if (squaredReach > NdsRopeRules.BreakDistanceSquaredQ12)
-            {
-                remaining = 0;
-                phase = NdsRopePhase.Broken;
-                return 0;
-            }
-            if (squaredReach < NdsRopeRules.TautDistanceSquaredQ12)
-            {
-                phase = NdsRopePhase.Slack;
-                remaining = Math.Min(maximum, remaining + maximum * SlackRecoveryPerSecond / NdsRopeRules.TicksPerSecond);
-                return 0;
-            }
-            bool strong = squaredReach >= NdsRopeRules.StrongDistanceSquaredQ12;
-            float wear = strong ? 2f : 1f;
-            if (resistance == 2) wear += strong ? 2 : 1;
-            if (strong && bracing) wear++;
-            remaining = Math.Max(0, remaining - TautWearPerTick * wear);
-            phase = remaining <= 0 ? NdsRopePhase.Broken : strong ? NdsRopePhase.Strong : NdsRopePhase.Taut;
-            return applyingPull ? damagePerTick * (strong ? 2f : 1f) : 0;
-        }
-    }
-
     public static class NdsRopeRules
     {
-        internal const int ReferenceHeight = 192;
+        public static IReadOnlyList<NdsRopeGrade> Grades { get; } =
+            Array.AsReadOnly((NdsRopeGrade[])Enum.GetValues(typeof(NdsRopeGrade)));
+        static readonly string[] koreanFamilies = { "기본 로프", "중급 로프", "상급 로프", "최상급 로프" };
+        static readonly string[] englishFamilies = { "STANDARD ROPE", "ADVANCED ROPE", "EXPERT ROPE", "MASTER ROPE" };
+        const string GradeSuffixes = "αβγ";
+
+        public static string DisplayName(NdsRopeGrade grade, bool korean)
+        {
+            int index = (int)grade;
+            var families = korean ? koreanFamilies : englishFamilies;
+            return (uint)index < (uint)Grades.Count ? families[index / 3] + " " + GradeSuffixes[index % 3] : "";
+        }
+
         public const int TicksPerSecond = 60, TautDistance = 40, StrongDistance = 80, BreakDistance = 160;
+        internal const double CaptureRecoveryInterval = 361d / TicksPerSecond;
         internal const long TautDistanceSquaredQ12 = (long)TautDistance * TautDistance * 4096;
         internal const long StrongDistanceSquaredQ12 = (long)StrongDistance * StrongDistance * 4096;
         internal const long BreakDistanceSquaredQ12 = (long)BreakDistance * BreakDistance * 4096;

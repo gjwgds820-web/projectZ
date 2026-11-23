@@ -40,7 +40,6 @@ MonoBehaviour:
   - key: Elephant
     prefab: {fileID: 6217761584007469072, guid: f2471e07d670c5e4694db663baa1eb2b, type: 3}
     controller: {fileID: 9100000, guid: d36730116572ea74994b9d7f92fe63a2, type: 2}
-    captureStage: 2
   - key: Rhino
     prefab: {fileID: 7831257564192520707, guid: cad4a361a8b7b7f4c8d0108f65f55717, type: 3}
     controller: {fileID: 9100000, guid: 6459969889d01aa4c8e2ca4226a5928a, type: 2}

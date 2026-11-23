@@ -21,8 +21,6 @@ namespace ProjectZ.MapEdit
         public float navigationHeight = 1.8f;
         [Min(1)] public float fleeSpeedMultiplier = 2f;
         public Transform refugeRoot;
-        [Min(1)] public float hiddenCheckSeconds = 30;
-        [Range(0, 1)] public float hiddenReturnChance = .5f;
         public Bounds OriginalMapBounds { get; private set; }
         public Bounds ExpandedSeaBounds { get; private set; }
         public int ExteriorNodeCount { get; private set; }
@@ -52,9 +50,12 @@ namespace ProjectZ.MapEdit
         readonly List<int> candidates = new List<int>();
         readonly List<int> crossingCandidates = new List<int>();
         readonly List<Vector3> reversePath = new List<Vector3>();
+        static readonly float[] YieldAngles = { 70, -70, 35, -35, 0 };
+        const float AnimalClearance = .12f;
         int[] parents, depth;
         bool built;
         float waterHeight;
+        HuntingFieldGear fieldGear;
 
         void Awake() => Rebuild();
         public void Register(HuntingWildlifeAgent animal)
@@ -62,6 +63,13 @@ namespace ProjectZ.MapEdit
             if (!animals.Contains(animal)) animals.Add(animal);
         }
         public void Unregister(HuntingWildlifeAgent animal) => animals.Remove(animal);
+
+        public void RegisterFieldGear(HuntingFieldGear gear) => fieldGear = gear;
+
+        public void UnregisterFieldGear(HuntingFieldGear gear)
+        {
+            if (fieldGear == gear) fieldGear = null;
+        }
 
         public void Rebuild()
         {
@@ -238,7 +246,7 @@ namespace ProjectZ.MapEdit
             {
                 if (other == null || other == owner || !other.isActiveAndEnabled || other.IsHidden) continue;
                 Vector3 offset = from - other.transform.position; offset.y = 0;
-                float clearance = owner.bodyRadius + other.bodyRadius + .12f;
+                float clearance = owner.SeparationRadius + other.SeparationRadius + AnimalClearance;
                 float before = offset.sqrMagnitude;
                 float along = Vector3.Dot(offset, travel);
                 if (before < clearance * clearance && along >= 0) continue;
@@ -249,7 +257,12 @@ namespace ProjectZ.MapEdit
             return true;
         }
         bool CanTravel(Vector3 from, Vector3 to, HuntingWildlifeAgent owner)
-            => IsAnimalSegmentClear(from, to, owner, out _) && IsSegmentSafe(from, to);
+            => IsTravelSegmentClear(from, to, owner, out _) && IsSegmentSafe(from, to);
+
+        public bool IsTravelSegmentClear(Vector3 from, Vector3 to, HuntingWildlifeAgent owner,
+            out HuntingWildlifeAgent blocker)
+            => IsAnimalSegmentClear(from, to, owner, out blocker)
+                && (fieldGear == null || !fieldGear.BlocksMovement(from, to, owner != null ? owner.SeparationRadius : 0f));
 
         int AccessibleStart(Vector3 from, HuntingWildlifeAgent owner)
         {
@@ -267,31 +280,40 @@ namespace ProjectZ.MapEdit
             return best;
         }
 
-        public bool TryCreateYieldRoute(Vector3 from, HuntingWildlifeAgent owner, HuntingWildlifeAgent other, List<Vector3> route)
+        internal bool TryGetYieldPoint(Vector3 from, HuntingWildlifeAgent owner, HuntingWildlifeAgent other, out Vector3 point)
         {
-            route.Clear();
-            if (other == null) return false;
+            point = from;
             Vector3 away = from - other.transform.position; away.y = 0;
             if (away.sqrMagnitude < .0001f) away = owner.GetInstanceID() < other.GetInstanceID() ? Vector3.right : Vector3.left;
             away.Normalize();
+
+            // A shoulder can fit between tile centres. Check short continuous sidesteps first.
+            float clearance = owner.SeparationRadius + other.SeparationRadius + AnimalClearance;
+            foreach (float angle in YieldAngles)
+            {
+                Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * away;
+                Vector3 candidate = from + direction * (clearance + .25f);
+                if (!TrySampleSurface(candidate, out candidate, out _) || !Unoccupied(candidate, owner)
+                    || !CanTravel(from, candidate, owner)) continue;
+                point = candidate;
+                return true;
+            }
+
             Vector3 side = Vector3.Cross(Vector3.up, away);
             float best = float.NegativeInfinity;
-            int destination = -1;
             foreach (var node in nodes)
             {
                 Vector3 delta = node.point - from; delta.y = 0;
                 float distance = delta.magnitude;
-                if (distance < Mathf.Max(1.5f, owner.bodyRadius * 2) || distance > 6 || node.neighbours.Count == 0) continue;
+                if (distance < 1.5f || distance > 6 || node.neighbours.Count == 0) continue;
                 float retreat = Vector3.Dot(delta, away);
                 if (retreat < -.01f) continue;
                 float lateral = Mathf.Abs(Vector3.Dot(delta, side));
                 float score = lateral * 2 + retreat * .5f - distance * .35f;
                 if (score <= best || !Unoccupied(node.point, owner) || !CanTravel(from, node.point, owner)) continue;
-                best = score; destination = lookup[node.cell];
+                best = score; point = node.point;
             }
-            if (destination < 0) return false;
-            route.Add(nodes[destination].point);
-            return true;
+            return !float.IsNegativeInfinity(best);
         }
 
         public bool TryCreateRoute(Vector3 from, System.Random random, List<Vector3> route, HuntingWildlifeAgent owner = null)
@@ -314,7 +336,7 @@ namespace ProjectZ.MapEdit
                 }
                 if (depth[current] >= maxSteps) continue;
                 foreach (int next in nodes[current].neighbours)
-                    if (parents[next] == -1 && IsAnimalSegmentClear(nodes[current].point, nodes[next].point, owner, out _))
+                    if (parents[next] == -1 && IsTravelSegmentClear(nodes[current].point, nodes[next].point, owner, out _))
                     {
                         parents[next] = current; depth[next] = depth[current] + 1; frontier.Enqueue(next);
                     }
@@ -338,7 +360,7 @@ namespace ProjectZ.MapEdit
             {
                 int current = frontier.Dequeue();
                 foreach (int next in nodes[current].neighbours)
-                    if (parents[next] < 0 && IsAnimalSegmentClear(nodes[current].point, nodes[next].point, owner, out _))
+                    if (parents[next] < 0 && IsTravelSegmentClear(nodes[current].point, nodes[next].point, owner, out _))
                     { parents[next] = current; frontier.Enqueue(next); }
             }
             if (parents[destination] < 0 || !TrySampleSurface(target, out var arrival, out _) ||
@@ -609,8 +631,11 @@ namespace ProjectZ.MapEdit
         bool Unoccupied(Vector3 point, HuntingWildlifeAgent owner)
         {
             foreach (var other in animals)
-                if (other != null && other != owner && other.isActiveAndEnabled && !other.IsHidden
-                    && HorizontalDistanceSquared(point, other.transform.position) < Mathf.Pow(owner.bodyRadius + other.bodyRadius + .12f, 2)) return false;
+            {
+                if (other == null || other == owner || !other.isActiveAndEnabled || other.IsHidden) continue;
+                float clearance = owner.SeparationRadius + other.SeparationRadius + AnimalClearance;
+                if (HorizontalDistanceSquared(point, other.transform.position) < clearance * clearance) return false;
+            }
             return true;
         }
 

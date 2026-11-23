@@ -1162,6 +1162,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf3d7704211cdcf4898954ce0ecacf0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingCaptureInput
+  session: {fileID: 1176166191}
   area: {fileID: 1208133075}
   targetCamera: {fileID: 532971075}
   curvedWorld: {fileID: 532971078}
@@ -23075,6 +23076,7 @@ GameObject:
   - component: {fileID: 1176166187}
   - component: {fileID: 1176166189}
   - component: {fileID: 1176166190}
+  - component: {fileID: 1176166191}
   m_Layer: 0
   m_Name: Sun
   m_TagString: Untagged
@@ -23205,10 +23207,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingDayNightCycle
   sun: {fileID: 1176166187}
   worldCamera: {fileID: 532971075}
-  dayLengthSeconds: 300
+  dayLengthSeconds: 600
   hour: 12
   timeRunning: 1
   lightingInterval: 0.1
+--- !u!114 &1176166191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1176166186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9db31522148409a8292b74861937e4d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingSession
+  capture: {fileID: 532971082}
 --- !u!114 &1178507132
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23261,8 +23276,6 @@ MonoBehaviour:
   navigationHeight: 1.8
   fleeSpeedMultiplier: 2
   refugeRoot: {fileID: 630988641}
-  hiddenCheckSeconds: 30
-  hiddenReturnChance: 0.5
 --- !u!4 &1208133076
 Transform:
   m_ObjectHideFlags: 0

@@ -14,7 +14,7 @@ namespace ProjectZ.MapEdit
         {
             public string AnimalId, NameKo, Habitat, PrefabKey, Scale, MoveSpeed, TurnSpeed,
                 BodyRadius, RestMinSeconds, RestMaxSeconds, SurfaceOffset, Enabled,
-                MaxHP, Strength, CaptureResistance, FleeMultiplier, RopeResistanceType;
+                MaxHP, Strength, CaptureResistance, FleeMultiplier, RopeResistanceType, CaptureStage, CaptureRank;
         }
         [Serializable] public sealed class GroupRow
         {
@@ -38,6 +38,8 @@ namespace ProjectZ.MapEdit
             public float Scale, Speed, TurnSpeed, Radius, RestMin, RestMax, SurfaceOffset;
             public float MaxHp, Strength, CaptureResistance, FleeMultiplier;
             public int RopeResistanceType = 1;
+            public NdsCaptureStage CaptureStage = NdsCaptureStage.InTraining;
+            public int CaptureRank = 1;
             public bool Enabled;
         }
         public sealed class Group
@@ -80,6 +82,9 @@ namespace ProjectZ.MapEdit
                     CaptureResistance = Number(r.CaptureResistance, id + ".CaptureResistance", .25f, 10),
                     FleeMultiplier = Number(r.FleeMultiplier, id + ".FleeMultiplier", 1, 5),
                     RopeResistanceType = Integer(r.RopeResistanceType, id + ".RopeResistanceType", 0, 2),
+                    CaptureStage = (NdsCaptureStage)Integer(string.IsNullOrWhiteSpace(r.CaptureStage) ? "1" : r.CaptureStage,
+                        id + ".CaptureStage", 1, 5),
+                    CaptureRank = Integer(string.IsNullOrWhiteSpace(r.CaptureRank) ? "1" : r.CaptureRank, id + ".CaptureRank", 1, 3),
                     TurnSpeed = Number(r.TurnSpeed, id + ".TurnSpeed", 30, 720),
                     Radius = Number(r.BodyRadius, id + ".BodyRadius", .1f, 3),
                     RestMin = Number(r.RestMinSeconds, id + ".RestMinSeconds", 0, 60),

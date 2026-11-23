@@ -77,9 +77,10 @@ namespace ProjectZ.MapEdit.Editor
                 ui.slider.handleRect.gameObject.AddComponent<CanvasRenderer>();
             ui.slider.handleRect.sizeDelta = new Vector2(18, -18);
             ui.slider.handleRect.GetComponent<HuntingSliderDot>().SetAllDirty();
-            cycle.timeRunning = false; cycle.hour = 12; cycle.ApplyLighting();
-            ui.slider.SetValueWithoutNotify(.5f);
-            EditorUtility.SetDirty(cycle); EditorUtility.SetDirty(ui);
+            Undo.RecordObject(ui.slider, "Update hunting time slider");
+            cycle.ApplyLighting();
+            ui.slider.SetValueWithoutNotify(Mathf.Clamp(cycle.hour, 0, 24) / 24);
+            EditorUtility.SetDirty(ui.slider); EditorUtility.SetDirty(ui);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());

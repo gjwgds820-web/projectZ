@@ -1,4 +1,3 @@
-// Historical NDS-balance test. Current balance validation: ProjectZ > Wildlife > Validate Rope Capture / Validate Rope Integration Audit (Play Mode).
 // Run from the repository root while HuntingGround is in Play mode:
 // unity command 'script eval' --file ../Document/Tools/validate_rope_realtime.cs --json
 // Queues a virtual mouse through the normal player loop; never calls InputSystem.Update.
@@ -13,7 +12,7 @@ var grade=capture.ropeGrade; int recordsBefore=capture.Collected.Count;
 System.IO.Directory.CreateDirectory("../Document/Media");
 System.IO.Directory.CreateDirectory("../Document/Validation");
 foreach(var a in originals) input.area.Unregister(a);
-clock.hour=22; clock.timeRunning=false; navigation.enabled=false; UnityEngine.Time.timeScale=1;
+clock.hour=22; clock.timeRunning=false; clock.ApplyLighting(); navigation.enabled=false; UnityEngine.Time.timeScale=1;
 var spawn=input.area.GetSpawnPoints(ProjectZ.MapEdit.WildlifeHabitat.Land).OrderByDescending(p=>input.area.Refuges.Min(r=>(r.point-p).sqrMagnitude)).First();
 var flags=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
 var animal=(ProjectZ.MapEdit.HuntingWildlifeAgent)typeof(ProjectZ.MapEdit.Editor.HuntingRopeValidation).GetMethod("Create",flags).Invoke(null,new object[]{spawner,spawn,ProjectZ.MapEdit.WildlifeHabitat.Land,"Rabbit"});
@@ -29,7 +28,7 @@ var checks=new System.Collections.Generic.List<string>();
 double next=UnityEditor.EditorApplication.timeSinceStartup+.5;
 UnityEditor.EditorApplication.CallbackFunction callback=null;
 System.Func<float,UnityEngine.Vector2> pullPoint=distance=>input.ProjectCapturePoint(
-    animal.SurfacePosition+camera.transform.right*capture.WorldDistance(distance));
+    animal.SurfacePosition+camera.transform.right*capture.WorldDistance(distance))+capture.RopePointerProjectionOffset;
 System.Action<UnityEngine.Vector2,bool> queue=(p,down)=>{
     mouse.MakeCurrent(); UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,new UnityEngine.InputSystem.LowLevel.MouseState{position=p,buttons=(ushort)(down?1:0)});
 };
@@ -40,7 +39,7 @@ System.Action cleanup=()=>{
     records.RemoveRange(recordsBefore,records.Count-recordsBefore);
     if(animal!=null)UnityEngine.Object.DestroyImmediate(animal.gameObject);
     foreach(var a in originals)if(a!=null)input.area.Register(a);
-    camera.transform.position=position;camera.orthographicSize=zoom;clock.hour=hour;clock.timeRunning=running;navigation.enabled=nav;UnityEngine.Time.timeScale=scale;
+    camera.transform.position=position;camera.orthographicSize=zoom;clock.hour=hour;clock.timeRunning=running;clock.ApplyLighting();navigation.enabled=nav;UnityEngine.Time.timeScale=scale;
 };
 callback=()=>{
     if(!UnityEditor.EditorApplication.isPlaying){cleanup();return;}
@@ -56,7 +55,7 @@ callback=()=>{
         }
         if(phase==1){
             if(UnityEngine.Time.time-began<.7f)return;
-            if(!target.IsBound||capture.IsPulling||target.Hp!=100)throw new System.Exception("Circle release failed to preserve marked waiting state");
+            if(!target.IsBound||capture.IsPulling||target.Hp!=target.maxHp)throw new System.Exception("Circle release failed to preserve marked waiting state");
             checks.Add("PASS: circle release marks the animal; waiting neither pulls nor damages it.");
             UnityEngine.ScreenCapture.CaptureScreenshot("../Document/Media/HuntingRope_NdsMarked.png");
             began=UnityEngine.Time.time;phase=11;return;
@@ -128,9 +127,9 @@ callback=()=>{
             step=0;began=UnityEngine.Time.time;phase=7;
         }
         if(phase==7){
-            if(UnityEngine.Time.time-began>10)throw new System.Exception("Active pull failed to exhaust the target");
+            if(UnityEngine.Time.time-began>5)throw new System.Exception("Held tension failed to exhaust the target");
             if(!target.IsBound)throw new System.Exception("Rope unexpectedly snapped: "+capture.Message);
-            queue(pullPoint(-(45+step++%6*5)),true);
+            queue(pullPoint(-60),true);
             if(!target.IsExhausted)return;
             checks.Add("PASS: sustained pulling reaches zero HP.");
             queue(center,false);began=UnityEngine.Time.time;phase=8;return;
@@ -149,7 +148,8 @@ callback=()=>{
             var status=UnityEngine.GameObject.Find("Durability").GetComponent<UnityEngine.UI.Text>();
             if(!target.IsExhausted||target.IsBound||capture.IsPulling
                 ||target.LastReleaseReason!=ProjectZ.MapEdit.HuntingRopeReleaseReason.Overstretched
-                ||target.LastSnapLength<=capture.RopeBreakDistance||!status.text.StartsWith("ROPE SNAPPED  |  DIST"))
+                ||target.LastSnapLength<=capture.RopeBreakDistance
+                ||(!status.text.StartsWith("ROPE SNAPPED")&&!status.text.StartsWith("줄 끊김")))
                 throw new System.Exception("Exhausted target did not show the distance snap");
             checks.Add("PASS: the exhausted animal shows the distance snap at "+target.LastSnapLength.ToString("F2")+" world units.");
             queue(center,false);began=UnityEngine.Time.time;phase=18;return;

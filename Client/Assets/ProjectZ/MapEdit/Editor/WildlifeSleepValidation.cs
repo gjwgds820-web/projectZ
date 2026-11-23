@@ -32,6 +32,8 @@ namespace ProjectZ.MapEdit.Editor
                 {
                     ui.SetTime(hour / 24);
                     Require(Mathf.Abs(clock.hour - hour) < .00001f, "Slider cannot select hour " + hour);
+                    Require(ui.timeLabel != null && ui.timeLabel.text == hour.ToString("00") + ":00",
+                        "Slider time label disagrees at hour " + hour);
                 }
                 clock.hour = 20 + 59 / 60f;
                 Step(agents, .6f);

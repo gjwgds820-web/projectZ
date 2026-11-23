@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace ProjectZ.MapEdit
@@ -12,18 +13,32 @@ namespace ProjectZ.MapEdit
         [Min(.1f)] public float strength = 1;
         [Min(.25f)] public float captureResistance = 1;
         [Range(1, 5)] public float fleeMultiplier = 2;
-        public HuntingRopeState AttachedRope { get; private set; }
+        public NdsRopeState AttachedRope { get; private set; }
         public float PullSpeedMultiplier => IsExhausted ? 1 : Mathf.Clamp(1 / Mathf.Sqrt(Mathf.Max(.1f, strength)), .5f, 1.25f);
-        // Stage/rank remain for ROM damage-reference tooling; runtime HP uses the table stats.
         public NdsCaptureStage captureStage = NdsCaptureStage.InTraining;
         [Range(1, 3)] public int captureRank = 1;
+        [SerializeField, Min(0), Tooltip("0 uses the most common NDS capacity cost for this capture stage.")]
+        int captureCapacityCostOverride;
+        public int CaptureCapacityCost => captureCapacityCostOverride > 0 ? captureCapacityCostOverride : captureStage switch
+        {
+            NdsCaptureStage.Champion => 14,
+            NdsCaptureStage.Ultimate => 16,
+            NdsCaptureStage.Mega => 18,
+            _ => 12
+        };
+        public string CaptureDisplayName { get; private set; }
+        // ProjectZ wildlife use their authored strength in place of Digimon-only gear attributes.
+        internal int GearResistanceClass => Agent != null && Agent.IsFieldBlinded ? 0 : Mathf.Clamp(Mathf.FloorToInt(strength), 0, 3);
         [Range(0, 2), Tooltip("Native species byte +0x71. Value 2 increases durability loss; other values use the base rate.")]
         public int ropeResistanceType = 1;
         public bool IsBracingAgainstRope => braceTicks > 0;
         public bool IsBeingDragged { get; private set; }
         public float RopeFleeSpeedMultiplier { get; private set; } = 1;
         public float Hp { get; private set; }
-        public bool IsExhausted => Hp <= 0;
+        // Capture readiness persists during early HP recovery.
+        public bool IsExhausted { get; private set; }
+        public bool IsTrapHeld { get; private set; }
+        public bool IsReadyForCollection => IsExhausted || IsTrapHeld;
         public bool IsCollected { get; private set; }
         public bool IsBound => owner != null;
         public HuntingRopeReleaseReason LastReleaseReason { get; private set; }
@@ -32,7 +47,9 @@ namespace ProjectZ.MapEdit
         public float LastSnapLength { get; private set; }
         public HuntingWildlifeAgent Agent { get; private set; }
         HuntingRopeCapture owner;
+        NdsRopeGrade attachedGrade;
         int braceTicks;
+        double recoveryElapsed;
         System.Random resistanceRandom;
 
         void Awake() { Agent = GetComponent<HuntingWildlifeAgent>(); Hp = maxHp; }
@@ -40,13 +57,22 @@ namespace ProjectZ.MapEdit
         {
             maxHp = data.MaxHp; strength = data.Strength;
             captureResistance = data.CaptureResistance; fleeMultiplier = data.FleeMultiplier;
+            captureStage = data.CaptureStage; captureRank = data.CaptureRank;
+            CaptureDisplayName = data.Name;
             ropeResistanceType = data.RopeResistanceType;
             Hp = maxHp;
+            IsExhausted = IsTrapHeld = false;
+            recoveryElapsed = 0;
         }
-        public HuntingRopeState GetOrCreateRope(NdsRopeGrade grade)
+        public NdsRopeState GetOrCreateRope()
         {
             if (!IsBound) return null;
-            if (AttachedRope == null) AttachedRope = new HuntingRopeState(grade, captureResistance);
+            if (AttachedRope == null)
+            {
+                int rate = NdsRopeRules.DamageRate(attachedGrade, captureStage, captureRank, Mathf.RoundToInt(maxHp));
+                AttachedRope = new NdsRopeState(attachedGrade, Mathf.RoundToInt(rate / Mathf.Max(.25f, captureResistance)));
+            }
+            AttachedRope.BeginGrip();
             return AttachedRope;
         }
         void Update()
@@ -55,15 +81,20 @@ namespace ProjectZ.MapEdit
             if (Agent.IsHidden) Release(HuntingRopeReleaseReason.Escaped);
             else if (!Agent.isActiveAndEnabled) Release(HuntingRopeReleaseReason.TargetUnavailable);
         }
-        void OnDisable() { if (IsBound) Release(HuntingRopeReleaseReason.TargetUnavailable); }
+        void OnDisable()
+        {
+            IsTrapHeld = false;
+            if (IsBound) Release(HuntingRopeReleaseReason.TargetUnavailable);
+        }
         public bool Bind(HuntingRopeCapture source)
         {
-            if (source == null || !Application.isPlaying || Time.timeScale <= 0 || IsCollected || IsExhausted
+            if (source == null || !Application.isPlaying || Time.timeScale <= 0 || IsCollected || IsReadyForCollection
                 || Agent.IsHidden || !Agent.isActiveAndEnabled || (owner != null && owner != source)) return false;
             if (!Agent.IsCaptureAttemptActive && !Agent.BeginCaptureAttempt()) return false;
             Agent.ClearShotStop();
             if (owner == source) return true;
             owner = source; braceTicks = 0; AttachedRope = null; LastReleaseReason = HuntingRopeReleaseReason.None;
+            attachedGrade = source.ropeGrade;
             LastSnapLength = 0;
             source.RegisterMark(this);
             if (resistanceRandom == null) resistanceRandom = new System.Random(Agent.randomSeed ^ 0x52A9);
@@ -71,11 +102,39 @@ namespace ProjectZ.MapEdit
         }
         public float Pull(HuntingRopeCapture source, float damage)
         {
-            if (owner != source || source == null || Time.timeScale <= 0 || Agent.IsHidden || IsCollected
+            return source != null && owner == source ? ApplyDamage(damage) : 0;
+        }
+        public float ApplyFieldDamage(float damage)
+        {
+            if (!Application.isPlaying || IsExhausted) return 0;
+            float dealt = ApplyDamage(damage);
+            if (dealt > 0 && !IsExhausted && !Agent.IsCaptureAttemptActive) Agent.BeginCaptureAttempt();
+            return dealt;
+        }
+        float ApplyDamage(float damage)
+        {
+            if (Time.timeScale <= 0 || Agent.IsHidden || IsCollected
                 || !isActiveAndEnabled || float.IsNaN(damage) || float.IsInfinity(damage) || damage <= 0) return 0;
             float before = Hp;
             Hp = Mathf.Max(0, Hp - damage);
+            if (Hp <= 0) IsExhausted = true;
             return before - Hp;
+        }
+        internal void Recover(float seconds)
+        {
+            if (seconds <= 0) return;
+            recoveryElapsed += seconds;
+            double recoveries = Math.Floor(recoveryElapsed / NdsRopeRules.CaptureRecoveryInterval);
+            if (recoveries < 1) return;
+            recoveryElapsed -= recoveries * NdsRopeRules.CaptureRecoveryInterval;
+            if (Hp >= maxHp || Agent.IsFieldPoisoned) return;
+
+            // The native integer increments reach zero below 100 HP. ProjectZ has
+            // smaller species, so these retain the native 5%/50% proportions.
+            float increment = maxHp < 100 ? .05f * maxHp : 5f * Mathf.Floor(maxHp / 100);
+            float wakeAt = maxHp < 100 ? .5f * maxHp : 5f * Mathf.Floor(maxHp / 10);
+            Hp = (float)Math.Min(maxHp, Hp + increment * recoveries);
+            if (Hp + .00001f >= wakeAt) IsExhausted = false;
         }
         public void Release(HuntingRopeReleaseReason reason = HuntingRopeReleaseReason.Manual, float snapLength = 0)
         {
@@ -95,16 +154,32 @@ namespace ProjectZ.MapEdit
         public void TickRopeResistance(bool resisting)
         {
             RopeFleeSpeedMultiplier = resisting ? .5f : 1;
-            // Strength controls brace frequency and duration, using the animal's seeded stream.
             if (!IsBound || IsExhausted) { braceTicks = 0; return; }
-            double chance = 1 - System.Math.Exp(-(.2 + .35 * strength) / NdsRopeRules.TicksPerSecond);
-            if (resisting && braceTicks == 0 && resistanceRandom.NextDouble() < chance)
-                braceTicks = Mathf.RoundToInt((.35f + .25f * strength + (float)resistanceRandom.NextDouble() * .45f) * NdsRopeRules.TicksPerSecond);
+            // YDIK's resistance command rolls 80 for a brace and sets 30 + roll(60) ticks.
+            if (resisting && braceTicks == 0 && RollBrace(80) == 0)
+                braceTicks = 30 + RollBrace(60);
             if (braceTicks > 0) braceTicks--;
         }
+        int RollBrace(int range)
+        {
+            // Use ProjectZ's seeded stream with the ROM's bounded 0–102 conversion.
+            int sample = (int)(resistanceRandom.NextDouble() * 103);
+            return (range - 1) * sample / 102;
+        }
+        internal bool TryHoldInCaptureTrap()
+        {
+            if (!Application.isPlaying || Time.timeScale <= 0 || !isActiveAndEnabled || IsCollected || IsReadyForCollection
+                || Agent.IsHidden || !Agent.isActiveAndEnabled) return false;
+            IsTrapHeld = true;
+            if (IsBound) Release();
+            Agent.StopForCaptureTrap();
+            return true;
+        }
+        internal void ReleaseCaptureTrap() => IsTrapHeld = false;
+
         public bool Collect()
         {
-            if (!Application.isPlaying || Time.timeScale <= 0 || !isActiveAndEnabled || !IsExhausted
+            if (!Application.isPlaying || Time.timeScale <= 0 || !isActiveAndEnabled || !IsReadyForCollection
                 || IsCollected || Agent.IsHidden) return false;
             IsCollected = true; Release();
             gameObject.SetActive(false);

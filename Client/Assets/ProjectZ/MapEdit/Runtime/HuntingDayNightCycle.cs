@@ -3,15 +3,17 @@ using UnityEngine.Rendering;
 
 namespace ProjectZ.MapEdit
 {
+    [DefaultExecutionOrder(-100)]
     public sealed class HuntingDayNightCycle : MonoBehaviour
     {
         public Light sun;
         public Camera worldCamera;
-        [Min(30)] public float dayLengthSeconds = 300;
+        [Min(30)] public float dayLengthSeconds = 600;
         [Range(0,24)] public float hour = 10;
         public bool timeRunning = true;
         [Range(.05f,1)] public float lightingInterval = .1f;
         float elapsed;
+        public HuntingSession Session { get; private set; }
         public int LightingUpdates { get; private set; }
         public bool IsWildlifeSleepTime => IsWildlifeSleepHour(hour);
 
@@ -21,18 +23,27 @@ namespace ProjectZ.MapEdit
             float normalizedHour = Mathf.Repeat(value, 24);
             return normalizedHour >= 21 || normalizedHour < 7;
         }
+        void Awake() => Session = GetComponent<HuntingSession>();
         void Start() { ApplyLighting(); }
         void Update()
         {
-            if(!timeRunning) return;
-            Advance(Time.deltaTime);
+            if (!timeRunning) return;
+            if (Session != null && Session.isActiveAndEnabled) Session.Advance(Time.deltaTime);
+            else Advance(Time.deltaTime);
         }
         public void Advance(float seconds)
         {
-            hour=Mathf.Repeat(hour+seconds*24/Mathf.Max(30,dayLengthSeconds),24);
-            elapsed+=seconds;
-            if(elapsed<lightingInterval) return;
-            elapsed=0; ApplyLighting();
+            if (seconds <= 0) return;
+            AdvanceToHour(hour + seconds * 24 / Mathf.Max(30, dayLengthSeconds), seconds);
+        }
+        internal void AdvanceToHour(float nextHour, float seconds)
+        {
+            hour = Mathf.Repeat(nextHour, 24);
+            elapsed += seconds;
+            float interval = Mathf.Max(.05f, lightingInterval);
+            if (elapsed < interval) return;
+            elapsed %= interval;
+            ApplyLighting();
         }
         [ContextMenu("Apply current hour")]
         public void ApplyLighting()

@@ -92,9 +92,16 @@ for a in (0x02119128, 0x02119310, 0x0211949c):
 print('PASS: releasing any pulling state sends 0x12 and preserves the target marker.')
 n.held(True)
 n.input_events = {0x69}
+n.write(OBJ + 0x30, 75)
+n.write(OBJ + 0x34, 144)
+n.write(OBJ + 0x38, 360)
+n.write(OBJ + 0x40, 1200)
 assert n.call(0x02118c8c) == 2
+assert n.call(0x02119084) == 3
+n.call(0x021191f8)
+assert (n.get(OBJ + 0x30), n.get(OBJ + 0x34), n.get(OBJ + 0x40)) == (75, 360, 0)
 n.input_events.clear()
-print('PASS: the same marked target can be grabbed again without another circle.')
+print('PASS: retouch retains remaining durability, restores slack capacity, and resets fractional damage.')
 
 n.write(0x0212e240, 1)
 n.write(OBJ + 0x44, DEF)

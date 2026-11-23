@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 
 namespace ProjectZ.MapEdit
 {
-    public enum HuntingCaptureTool { Hand, Rope, Move, Gun }
+    public enum HuntingCaptureTool { Hand, Rope, Move, Gun, Bait, Wire }
+    public enum HuntingCollectionResult { None, Collected, CapacityFull }
 
     [DefaultExecutionOrder(20), DisallowMultipleComponent, RequireComponent(typeof(HuntingCaptureInput))]
     public sealed class HuntingRopeCapture : MonoBehaviour
@@ -14,49 +15,74 @@ namespace ProjectZ.MapEdit
         {
             public string animalId, name;
             public WildlifeHabitat habitat;
+            public int capacityCost;
         }
         public HuntingCaptureTool tool = HuntingCaptureTool.Rope;
         public NdsRopeGrade ropeGrade = NdsRopeGrade.DigiAlpha;
         public Sprite ropeIcon, handIcon;
         [SerializeField, Min(.01f)] float ropeBreakDistance = 5.1961524f;
         [SerializeField, Min(0)] int startingGunAmmo = 10;
-        // Preserve the authored movement speed and alert radius when tuning rope length.
-        const float WorldUnitsPerNativePixel = 12f / NdsRopeRules.BreakDistance;
-        const float GunCooldownSeconds = 1f;
-        const float GunStopSeconds = 1f;
-        double nextGunShotTime;
-        public int GunAmmo { get; private set; }
-        public float GunCooldownRemaining => (float)Math.Max(0, nextGunShotTime - Time.timeAsDouble);
+        public const int MaxEquippedItems = 5;
+        public static IReadOnlyList<int> CaptureCapacities { get; } = Array.AsReadOnly(new[] { 32, 64, 96 });
+        const string HandMessage = "Tap an animal marked READY to collect it.";
+        const string WireStartMessage = "Tap clear ground to set the wire start.";
+        const string WireAimMessage = "Tap beyond 0.6 tiles to set the wire endpoint.";
+        public HuntingGunKit Guns { get; private set; }
+        public HuntingFieldGear FieldGear { get; private set; }
+        public int GunAmmo => Guns?.Ammo ?? 0;
+        public float GunCooldownRemaining => Guns?.CooldownRemaining(Time.timeAsDouble) ?? 0;
+        public HuntingFieldItemKind BaitKind { get; private set; } = HuntingFieldItemKind.Meat;
+        public HuntingFieldItemKind WireKind { get; private set; } = HuntingFieldItemKind.NormalAlpha;
+        public bool IsAimingWire => tool == HuntingCaptureTool.Wire && wireStart.HasValue;
+        public HuntingFieldPlacementResult? LastPlacement { get; private set; }
+        public HuntingGunFireState? LastGunState { get; private set; }
         public HuntingCaptureTarget BoundTarget { get; private set; }
         public HuntingCaptureTarget SelectedTarget { get; private set; }
         public IReadOnlyList<CaptureRecord> Collected => collected;
+        public int CaptureCapacity { get; private set; } = CaptureCapacities[0];
+        public bool CaptureCapacityLocked { get; private set; }
+        public bool IsLoadoutLocked { get; private set; }
+        public int EquippedItemCount => equippedItems.Count;
+        public int UsedCaptureCapacity
+        {
+            get
+            {
+                int used = 0;
+                foreach (var record in collected) used += record.capacityCost;
+                return used;
+            }
+        }
+        public int RemainingCaptureCapacity => CaptureCapacity - UsedCaptureCapacity;
+        public HuntingCollectionResult LastCollectionResult { get; private set; }
         public IReadOnlyList<HuntingCaptureTarget> MarkedTargets => marked;
         public IReadOnlyList<Vector2> Stroke => points;
         public bool OwnsPointer { get; private set; }
         public bool IsPulling { get; private set; }
-        public bool IsApplyingPull => IsPulling && pullInputSeconds > .0001f;
-        public bool IsRecovering => IsPulling && RopeState != null && RopeState.phase == NdsRopePhase.Slack;
+        public bool IsApplyingPull => IsPulling && (RopeState?.phase == NdsRopePhase.Taut || RopeState?.phase == NdsRopePhase.Strong);
+        public bool IsRecovering => IsPulling && RopeState != null && RopeState.phase == NdsRopePhase.Slack
+            && RopeState.remaining < RopeState.maximum;
         public Vector2 PointerPosition { get; private set; }
         public Vector2 RopeAnchor => BoundTarget == null ? PointerPosition
             : input.ProjectCapturePoint(BoundTarget.Agent.transform.position) + anchorOffset * input.targetCamera.pixelHeight;
+        public Vector2 RopePointerProjectionOffset => IsPulling ? pointerProjectionOffset * input.targetCamera.pixelHeight : Vector2.zero;
         public float RopeLength { get; private set; }
         public float RopeBreakDistance => Mathf.Max(.01f, ropeBreakDistance);
         public float WorldDistance(float nativeDistance) => RopeBreakDistance * (nativeDistance / NdsRopeRules.BreakDistance);
-        public float RopePullSpeed => NdsRopeRules.PullPixelsPerTick * NdsRopeRules.TicksPerSecond * WorldUnitsPerNativePixel;
-        public HuntingRopeState RopeState { get; private set; }
+        public float RopePullSpeed => WorldDistance(NdsRopeRules.PullPixelsPerTick) * NdsRopeRules.TicksPerSecond;
+        public NdsRopeState RopeState { get; private set; }
         public string Message { get; private set; } = "Circle and release. Then touch the roped animal again and drag.";
         public event Action<CaptureRecord> Captured;
         readonly List<Vector2> points = new List<Vector2>();
         readonly List<CaptureRecord> collected = new List<CaptureRecord>();
         readonly List<HuntingCaptureTarget> marked = new List<HuntingCaptureTarget>();
+        readonly List<(HuntingCaptureTool tool, int variant)> equippedItems = new List<(HuntingCaptureTool, int)>(MaxEquippedItems);
         HuntingCaptureInput input;
         double tickSecondsRemaining;
         Vector2 anchorOffset;
-        Vector2 lastMotionPointer;
-        // Bridge input samples without turning a stationary hold into an automatic pull.
-        const float PullInputGraceSeconds = .1f, PointerMotionThreshold = .5f;
-        float pullInputSeconds;
+        Vector2 pointerProjectionOffset;
         Vector3 worldPointer;
+        Vector3? wireStart;
+        Vector3 wireEnd;
         long squaredReachQ12;
         bool tooLong;
         float PixelScale => Mathf.Max(.5f, Screen.height / 720f);
@@ -64,12 +90,30 @@ namespace ProjectZ.MapEdit
         void Awake()
         {
             input = GetComponent<HuntingCaptureInput>();
-            GunAmmo = Mathf.Max(0, startingGunAmmo);
+            Guns = new HuntingGunKit(startingGunAmmo);
+            FieldGear = GetComponent<HuntingFieldGear>();
+            if (FieldGear == null) FieldGear = gameObject.AddComponent<HuntingFieldGear>();
+            FieldGear.Initialize(input.area, input.curvedWorld);
+            if (!IsEquipmentVariant(HuntingCaptureTool.Rope, (int)ropeGrade)) ropeGrade = NdsRopeGrade.DigiAlpha;
+            equippedItems.Add((HuntingCaptureTool.Rope, (int)ropeGrade));
+            equippedItems.Add((HuntingCaptureTool.Gun, (int)Guns.Selected));
+            equippedItems.Add((HuntingCaptureTool.Bait, (int)BaitKind));
+            equippedItems.Add((HuntingCaptureTool.Wire, (int)WireKind));
         }
-        void OnDisable() { CancelGesture(); ReleaseRope(); }
+        void OnDisable()
+        {
+            Guns?.CancelPending();
+            CancelPlacement();
+            ReleaseRope();
+        }
         void OnApplicationFocus(bool focus) { if (!focus) CancelGesture(); }
         void Update()
         {
+            if (Time.timeScale > 0 && Guns.Tick(input, Time.timeAsDouble) is HuntingCaptureTarget hit)
+            {
+                SelectedTarget = hit;
+                if (tool == HuntingCaptureTool.Gun) Message = "Hit.";
+            }
             if (BoundTarget != null && (!BoundTarget.IsBound || !BoundTarget.isActiveAndEnabled || BoundTarget.Agent.IsHidden))
             {
                 bool escaped = BoundTarget.Agent.IsHidden || BoundTarget.LastReleaseReason == HuntingRopeReleaseReason.Escaped;
@@ -77,45 +121,237 @@ namespace ProjectZ.MapEdit
                 Message = escaped ? "The animal reached an escape route. Rope released." : "The target is unavailable. Rope released.";
             }
             var keys = Keyboard.current;
-            if (keys == null) return;
+            if (!input.AcceptsPlayerInput || keys == null) return;
             if (keys.digit1Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Hand);
             if (keys.digit2Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Rope);
             if (keys.digit3Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Move);
             if (keys.digit4Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Gun);
+            if (keys.digit5Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Bait);
+            if (keys.digit6Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Wire);
             if (keys.escapeKey.wasPressedThisFrame) { input.CancelPointer(); ReleaseRope(); }
         }
         void LateUpdate() => TickRope(Time.deltaTime);
         public void SelectTool(HuntingCaptureTool value)
         {
+            if (IsLoadoutLocked)
+            {
+                if (!IsToolAvailable(value)) return;
+                NormalizeToolSelection(value);
+            }
             input.CancelPointer(); tool = value;
+            LastPlacement = null;
+            LastGunState = null;
+            LastCollectionResult = HuntingCollectionResult.None;
             Message = value switch
             {
                 HuntingCaptureTool.Rope => "Circle and release. Then touch the roped animal again and drag.",
-                HuntingCaptureTool.Hand => "Tap an animal with 0 HP to collect it.",
+                HuntingCaptureTool.Hand => HandMessage,
                 HuntingCaptureTool.Gun => GunAmmo > 0 ? "Tap an animal to briefly stop it. Switch to ROPE to capture." : "No ammo left.",
+                HuntingCaptureTool.Bait => "Tap clear ground to place the selected lure.",
+                HuntingCaptureTool.Wire => WireStartMessage,
                 _ => "Drag to move. Pinch or scroll to zoom."
             };
         }
+        public void SelectRopeGrade(NdsRopeGrade grade)
+        {
+            if (!CanUseVariant(HuntingCaptureTool.Rope, (int)grade)) return;
+            ropeGrade = grade;
+            SelectTool(HuntingCaptureTool.Rope);
+        }
+        public void SelectGun(HuntingGunId gun)
+        {
+            if (!CanUseVariant(HuntingCaptureTool.Gun, (int)gun)) return;
+            Guns.Select(gun);
+            SelectTool(HuntingCaptureTool.Gun);
+        }
+        public void SelectFieldItem(HuntingFieldItemKind item)
+        {
+            var itemTool = HuntingFieldGear.IsWire(item) ? HuntingCaptureTool.Wire : HuntingCaptureTool.Bait;
+            if (!CanUseVariant(itemTool, (int)item)) return;
+            if (itemTool == HuntingCaptureTool.Wire) WireKind = item;
+            else BaitKind = item;
+            SelectTool(itemTool);
+        }
+
+        public bool IsEquipped(HuntingCaptureTool itemTool, int variant) => equippedItems.Contains((itemTool, variant));
+
+        public bool IsToolAvailable(HuntingCaptureTool itemTool)
+        {
+            if (itemTool == HuntingCaptureTool.Hand || itemTool == HuntingCaptureTool.Move) return true;
+            foreach (var item in equippedItems)
+                if (item.tool == itemTool) return true;
+            return false;
+        }
+
+        public bool TryToggleEquipment(HuntingCaptureTool itemTool, int variant)
+        {
+            if (IsLoadoutLocked || !IsEquipmentVariant(itemTool, variant)) return false;
+            if (equippedItems.Remove((itemTool, variant))) return true;
+            if (equippedItems.Count >= MaxEquippedItems) return false;
+            equippedItems.Add((itemTool, variant));
+            return true;
+        }
+
+        public void LockLoadout()
+        {
+            if (IsLoadoutLocked) return;
+            IsLoadoutLocked = true;
+            NormalizeToolSelection(HuntingCaptureTool.Rope);
+            NormalizeToolSelection(HuntingCaptureTool.Gun);
+            NormalizeToolSelection(HuntingCaptureTool.Bait);
+            NormalizeToolSelection(HuntingCaptureTool.Wire);
+            SelectTool(IsToolAvailable(tool) ? tool : HuntingCaptureTool.Hand);
+        }
+
+        static bool IsEquipmentVariant(HuntingCaptureTool itemTool, int variant)
+        {
+            switch (itemTool)
+            {
+                case HuntingCaptureTool.Rope: return (uint)variant < (uint)NdsRopeRules.Grades.Count;
+                case HuntingCaptureTool.Gun: return (uint)variant < (uint)HuntingGunKit.All.Count;
+                case HuntingCaptureTool.Bait:
+                    foreach (var kind in HuntingFieldGear.BaitKinds)
+                        if ((int)kind == variant) return true;
+                    return false;
+                case HuntingCaptureTool.Wire: return HuntingFieldGear.IsWire((HuntingFieldItemKind)variant);
+                default: return false;
+            }
+        }
+
+        bool CanUseVariant(HuntingCaptureTool itemTool, int variant)
+            => IsEquipmentVariant(itemTool, variant) && (!IsLoadoutLocked || IsEquipped(itemTool, variant));
+
+        void NormalizeToolSelection(HuntingCaptureTool value)
+        {
+            int current = value switch
+            {
+                HuntingCaptureTool.Rope => (int)ropeGrade,
+                HuntingCaptureTool.Gun => (int)Guns.Selected,
+                HuntingCaptureTool.Bait => (int)BaitKind,
+                HuntingCaptureTool.Wire => (int)WireKind,
+                _ => -1
+            };
+            if (IsEquipped(value, current)) return;
+            foreach (var item in equippedItems)
+            {
+                if (item.tool != value) continue;
+                switch (value)
+                {
+                    case HuntingCaptureTool.Rope: ropeGrade = (NdsRopeGrade)item.variant; break;
+                    case HuntingCaptureTool.Gun: Guns.Select((HuntingGunId)item.variant); break;
+                    case HuntingCaptureTool.Bait: BaitKind = (HuntingFieldItemKind)item.variant; break;
+                    case HuntingCaptureTool.Wire: WireKind = (HuntingFieldItemKind)item.variant; break;
+                }
+                return;
+            }
+        }
         internal void FireGun(Vector2 position)
         {
-            if (GunAmmo == 0)
+            if (!CanUseVariant(HuntingCaptureTool.Gun, (int)Guns.Selected)) return;
+            var shot = Guns.Fire(input, position, Time.timeAsDouble);
+            LastGunState = shot.State;
+            if (shot.Fired) SelectedTarget = shot.Target;
+            Message = shot.Message;
+        }
+        internal void PlaceBait(Vector2 position)
+        {
+            if (!CanUseVariant(HuntingCaptureTool.Bait, (int)BaitKind)) return;
+            if (!input.TryGetFieldPoint(position, out var point, out _)) { SetInvalidGround(); return; }
+            FieldGear.TryPlace(BaitKind, point, point, out var result);
+            ReportPlacement(result);
+        }
+        bool TryGetWireAimPoint(Vector2 position, Vector3 start, out Vector3 point)
+        {
+            point = default;
+            return input.targetCamera != null && input.targetCamera.pixelRect.Contains(position) && !input.IsOverUI(position)
+                && input.TryRopeWorldPoint(position, start.y, out point);
+        }
+
+        internal bool TapWire(Vector2 position)
+        {
+            if (!CanUseVariant(HuntingCaptureTool.Wire, (int)WireKind)) return false;
+            if (FieldGear.Remaining(WireKind) == 0)
             {
-                Message = "No ammo left.";
-                return;
+                CancelPlacement();
+                ReportPlacement(HuntingFieldPlacementResult.NoStock);
+                return false;
             }
-            if (GunCooldownRemaining > 0)
+            if (!wireStart.HasValue)
             {
-                Message = "Wait for the gun to be ready.";
-                return;
+                if (!input.TryGetFieldPoint(position, out var point, out var habitat) || habitat != WildlifeHabitat.Land)
+                {
+                    SetInvalidGround();
+                    return false;
+                }
+                if (FieldGear.IsWireStartOccupied(point))
+                {
+                    ReportPlacement(HuntingFieldPlacementResult.Overlap);
+                    return false;
+                }
+                wireStart = wireEnd = point;
+                LastPlacement = null;
+                Message = WireAimMessage;
+                return false;
             }
 
-            GunAmmo--;
-            nextGunShotTime = Time.timeAsDouble + GunCooldownSeconds;
-            var animal = input.FindTarget(position);
-            var target = animal != null ? animal.GetComponent<HuntingCaptureTarget>() : null;
-            bool hit = target != null && !target.IsExhausted && !target.IsCollected && animal.ApplyShotStop(GunStopSeconds);
-            SelectedTarget = hit ? target : null;
-            Message = hit ? "Hit! Switch to ROPE to capture." : "Missed.";
+            var start = wireStart.Value;
+            if (!TryGetWireAimPoint(position, start, out var end))
+            {
+                SetInvalidGround();
+                return false;
+            }
+            if (FieldGear.IsWireStartOccupied(start))
+            {
+                wireStart = null;
+                ReportPlacement(HuntingFieldPlacementResult.Overlap);
+                return false;
+            }
+            bool placed = FieldGear.TryPlace(WireKind, start, end, out var result);
+            if (placed) wireStart = null;
+            ReportPlacement(result);
+            return placed;
+        }
+        internal void AimWire(Vector2 position)
+        {
+            if (!IsAimingWire) return;
+            var start = wireStart.Value;
+            wireEnd = start;
+            if (TryGetWireAimPoint(position, start, out var point))
+                FieldGear.TryPreviewWire(WireKind, start, point, out wireEnd);
+        }
+        internal void CancelPlacement()
+        {
+            if (!wireStart.HasValue) return;
+            wireStart = null;
+            LastPlacement = null;
+            if (tool == HuntingCaptureTool.Wire) Message = WireStartMessage;
+        }
+        public bool TryGetWirePreview(out Vector2 start, out Vector2 end)
+        {
+            start = end = default;
+            if (!IsAimingWire) return false;
+            start = input.ProjectCapturePoint(wireStart.Value);
+            end = input.ProjectCapturePoint(wireEnd);
+            return true;
+        }
+        void SetInvalidGround()
+        {
+            ReportPlacement(HuntingFieldPlacementResult.InvalidSurface);
+        }
+        void ReportPlacement(HuntingFieldPlacementResult result)
+        {
+            LastPlacement = result;
+            Message = result switch
+            {
+                HuntingFieldPlacementResult.Placed => "Placed.",
+                HuntingFieldPlacementResult.NoStock => "You are out of this item.",
+                HuntingFieldPlacementResult.Overlap => tool == HuntingCaptureTool.Wire
+                    ? "Choose a path clear of animals and equipment." : "Another item is already placed here.",
+                HuntingFieldPlacementResult.InvalidSurface => "Choose a clear spot on land.",
+                HuntingFieldPlacementResult.NightOnly => "Lights can be placed only at night.",
+                HuntingFieldPlacementResult.WireTooShort => WireAimMessage,
+                _ => "This item cannot be placed."
+            };
         }
         public void ReleaseRope()
         {
@@ -137,8 +373,9 @@ namespace ProjectZ.MapEdit
         public bool BeginGesture(Vector2 position)
         {
             CancelGesture();
-            if (tool != HuntingCaptureTool.Rope || Time.timeScale <= 0 || !input.targetCamera.pixelRect.Contains(position)) return false;
-            OwnsPointer = true; PointerPosition = lastMotionPointer = position;
+            if (tool != HuntingCaptureTool.Rope || !CanUseVariant(HuntingCaptureTool.Rope, (int)ropeGrade)
+                || Time.timeScale <= 0 || !input.targetCamera.pixelRect.Contains(position)) return false;
+            OwnsPointer = true; PointerPosition = position;
             // Enclosure (0x23) and retouch (0x69) are separate native input events.
             var touched = input.FindTarget(position);
             var markedTarget = touched != null ? touched.GetComponent<HuntingCaptureTarget>() : null;
@@ -149,7 +386,9 @@ namespace ProjectZ.MapEdit
                 IsPulling = true;
                 input.TryScreenBounds(touched, out var body, out _);
                 anchorOffset = (body.center - input.ProjectCapturePoint(touched.transform.position)) / input.targetCamera.pixelHeight;
-                RopeState = BoundTarget.GetOrCreateRope(ropeGrade);
+                // A tap on the visible body must start slack even on a tall animal.
+                pointerProjectionOffset = (position - input.ProjectCapturePoint(touched.SurfacePosition)) / input.targetCamera.pixelHeight;
+                RopeState = BoundTarget.GetOrCreateRope();
                 MeasureRope();
                 Message = "Drag to pull. Move closer to recover rope durability.";
                 return true;
@@ -161,36 +400,19 @@ namespace ProjectZ.MapEdit
         {
             if (!OwnsPointer || Time.timeScale <= 0) return;
             PointerPosition = position;
-            if (IsPulling)
-            {
-                UpdatePullInput(position);
-                CheckRopeReach();
-                return;
-            }
+            if (IsPulling) { CheckRopeReach(); return; }
             if (!input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position))
             { Message = "Stroke cancelled outside the play area or over a button."; CancelGesture(); return; }
             if (points.Count > 0 && Vector2.Distance(points[points.Count - 1], position) < 2 * PixelScale) return;
             if (points.Count >= 512) { tooLong = true; return; }
             points.Add(position);
         }
-        void UpdatePullInput(Vector2 position)
-        {
-            float scale = (float)NdsRopeRules.ReferenceHeight / Mathf.Max(1, input.targetCamera.pixelHeight);
-            if ((position - lastMotionPointer).magnitude * scale < PointerMotionThreshold) return;
-            // Both distances use the CURRENT animal anchor: animal motion cannot count as finger motion.
-            float radial = (Vector2.Distance(position, RopeAnchor) - Vector2.Distance(lastMotionPointer, RopeAnchor)) * scale;
-            if (radial > PointerMotionThreshold * .5f)
-            { pullInputSeconds = PullInputGraceSeconds; }
-            else if (radial < -PointerMotionThreshold * .5f)
-            { pullInputSeconds = 0; BoundTarget.SetRopeDragging(false); }
-            lastMotionPointer = position;
-        }
         bool MeasureRope()
         {
             if (BoundTarget == null || !BoundTarget.IsBound || BoundTarget.Agent.IsHidden)
             { CancelGesture(); return false; }
             var anchor = BoundTarget.Agent.SurfacePosition;
-            if (!input.TryRopeWorldPoint(PointerPosition, anchor.y, out worldPointer)) return false;
+            if (!input.TryRopeWorldPoint(PointerPosition - RopePointerProjectionOffset, anchor.y, out worldPointer)) return false;
             RopeLength = Vector3.Distance(anchor, worldPointer);
             // The rule only needs distance. Convert the world length to the original Q12 scale.
             float reach = Mathf.Min(2f, RopeLength / RopeBreakDistance);
@@ -204,7 +426,7 @@ namespace ProjectZ.MapEdit
             if (squaredReachQ12 <= NdsRopeRules.BreakDistanceSquaredQ12)
                 return true;
 
-            // Apply the distance break before a release or a remaining slice of pull movement.
+            // Resolve the final damage tick before snapping, without applying pull movement.
             StepRope();
             return false;
         }
@@ -223,12 +445,9 @@ namespace ProjectZ.MapEdit
                     tickSecondsRemaining = 1.0 / NdsRopeRules.TicksPerSecond;
                 }
                 float dt = (float)Math.Min(left, tickSecondsRemaining);
-                if (IsApplyingPull) dt = Mathf.Min(dt, pullInputSeconds);
-                if (BoundTarget.IsBeingDragged && IsApplyingPull)
+                if (BoundTarget.IsBeingDragged)
                     PullTowardPointer(BoundTarget.Agent, dt);
                 left -= dt; tickSecondsRemaining -= dt;
-                pullInputSeconds = Mathf.Max(0, pullInputSeconds - dt);
-                if (!IsApplyingPull) BoundTarget.SetRopeDragging(false);
             }
             if (IsPulling) CheckRopeReach();
         }
@@ -246,26 +465,31 @@ namespace ProjectZ.MapEdit
             if (RopeState == null || BoundTarget == null) return false;
             var target = BoundTarget;
             bool bracing = target.IsBracingAgainstRope;
-            bool resistanceEvent = squaredReachQ12 >= NdsRopeRules.TautDistanceSquaredQ12;
-            float damage = RopeState.StepAtDistance(squaredReachQ12, target.ropeResistanceType, bracing, IsApplyingPull);
+            int damage = RopeState.StepAtWorldDistance(squaredReachQ12, target.ropeResistanceType, bracing);
             target.Pull(this, damage);
             if (RopeState.IsBroken)
             {
-                bool distance = squaredReachQ12 > NdsRopeRules.BreakDistanceSquaredQ12;
-                target.Release(distance ? HuntingRopeReleaseReason.Overstretched : HuntingRopeReleaseReason.DurabilityDepleted, RopeLength);
-                string reason = distance ? "Rope snapped: stretched too far." : "Rope snapped: durability ran out.";
-                Message = reason + (target.IsExhausted ? " Select HAND to collect." : " Draw another loop.");
+                SnapRope(squaredReachQ12 > NdsRopeRules.BreakDistanceSquaredQ12
+                    ? HuntingRopeReleaseReason.Overstretched : HuntingRopeReleaseReason.DurabilityDepleted);
                 return false;
             }
-            bool drag = IsApplyingPull && RopeState.phase == NdsRopePhase.Strong && !bracing;
-            target.SetRopeDragging(drag);
-            target.TickRopeResistance(resistanceEvent);
+            bool strong = RopeState.phase == NdsRopePhase.Strong;
+            target.SetRopeDragging(strong && !bracing);
+            target.TickRopeResistance(RopeState.phase == NdsRopePhase.Taut || (strong && bracing));
             Message = target.IsExhausted ? "Ready! Release, select HAND, then tap the animal."
                 : IsRecovering ? "Rope recovering. Drag outward to pull."
-                : !IsApplyingPull ? "Holding only. Drag outward to pull; the animal can still escape."
-                : RopeState.phase == NdsRopePhase.Strong ? "Strong pull! Move closer before the rope runs out."
+                : !IsApplyingPull ? "Drag outward to pull."
+                : RopeState.damageRate == 0 ? "This rope cannot damage the target. Snap it and bind with another grade."
+                : strong ? "Strong pull! Move closer before the rope runs out."
                 : "Pulling. Move closer to recover rope durability.";
             return true;
+        }
+        void SnapRope(HuntingRopeReleaseReason reason)
+        {
+            var target = BoundTarget;
+            target.Release(reason, RopeLength);
+            Message = (reason == HuntingRopeReleaseReason.Overstretched ? "Rope snapped: stretched too far." : "Rope snapped: durability ran out.")
+                + (target.IsExhausted ? " Select HAND to collect." : " Draw another loop.");
         }
         public bool EndGesture(Vector2 position)
         {
@@ -313,8 +537,8 @@ namespace ProjectZ.MapEdit
                 : input.curvedWorld != null ? input.curvedWorld.groundHeight : 0;
             if (!input.TryRopeWorldPoint(screenCenter, height, out var center)) return;
             bool hit = enclosed != null;
-            float awakeRadius = (hit ? NdsRopeRules.BindAlertDistance : NdsRopeRules.MissAlertDistance) * WorldUnitsPerNativePixel;
-            float sleepingRadius = (hit ? NdsRopeRules.MissAlertDistance : NdsRopeRules.QuietAlertDistance) * WorldUnitsPerNativePixel;
+            float awakeRadius = WorldDistance(hit ? NdsRopeRules.BindAlertDistance : NdsRopeRules.MissAlertDistance);
+            float sleepingRadius = WorldDistance(hit ? NdsRopeRules.MissAlertDistance : NdsRopeRules.QuietAlertDistance);
             // The enclosure broadcasts once on release. The receiver tests the
             // distance from the stroke center and reacts without getting roped.
             foreach (var animal in input.area.Animals)
@@ -331,17 +555,50 @@ namespace ProjectZ.MapEdit
             if (BoundTarget != null) BoundTarget.EndRopePull();
             OwnsPointer = IsPulling = tooLong = false;
             RopeLength = 0; points.Clear(); RopeState = null; tickSecondsRemaining = 0;
-            pullInputSeconds = 0;
         }
+        public bool TrySelectCaptureCapacity(int capacity)
+        {
+            if (CaptureCapacityLocked || capacity < UsedCaptureCapacity) return false;
+            foreach (int choice in CaptureCapacities)
+            {
+                if (choice != capacity) continue;
+                CaptureCapacity = choice;
+                return true;
+            }
+            return false;
+        }
+
+        public void LockCaptureCapacity() => CaptureCapacityLocked = true;
+
         public bool TryCollect(HuntingWildlifeAgent animal)
         {
-            if (tool != HuntingCaptureTool.Hand || animal == null) return false;
+            if (tool != HuntingCaptureTool.Hand || !Application.isPlaying || Time.timeScale <= 0 || animal == null)
+                return false;
+            LastCollectionResult = HuntingCollectionResult.None;
+            Message = HandMessage;
             var target = animal.GetComponent<HuntingCaptureTarget>();
             SelectedTarget = target;
-            if (target == null || !target.IsExhausted || target.IsCollected) return false;
-            var record = new CaptureRecord { animalId = animal.animalId, name = animal.name, habitat = animal.habitat };
+            if (target == null || !target.isActiveAndEnabled || animal.IsHidden || !target.IsReadyForCollection || target.IsCollected)
+                return false;
+
+            int cost = target.CaptureCapacityCost;
+            if (cost > RemainingCaptureCapacity)
+            {
+                LastCollectionResult = HuntingCollectionResult.CapacityFull;
+                Message = $"Not enough capture storage. Need {cost}G, {RemainingCaptureCapacity}G available.";
+                return false;
+            }
+
+            var record = new CaptureRecord
+            {
+                animalId = animal.animalId,
+                name = string.IsNullOrWhiteSpace(target.CaptureDisplayName) ? animal.name : target.CaptureDisplayName,
+                habitat = animal.habitat,
+                capacityCost = cost
+            };
             if (!target.Collect()) return false;
             collected.Add(record); SelectedTarget = null;
+            LastCollectionResult = HuntingCollectionResult.Collected;
             Message = "Collected " + record.animalId + "! Total: " + collected.Count;
             Debug.Log("[Wildlife][Collected] " + record.animalId + " | Session total=" + collected.Count, this);
             Captured?.Invoke(record);

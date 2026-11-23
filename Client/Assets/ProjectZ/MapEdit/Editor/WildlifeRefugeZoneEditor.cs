@@ -43,7 +43,7 @@ namespace ProjectZ.MapEdit.Editor
             var a = (HuntingWildlifeAgent)target;
             EditorGUILayout.LabelField("포획 상태", a.CaptureState);
             EditorGUILayout.LabelField("은신처", a.RefugeKind.ToString());
-            EditorGUILayout.LabelField("재등장 추첨까지", a.HiddenSecondsRemaining.ToString("F1") + " s");
+            EditorGUILayout.LabelField("다음 복귀 확인까지", a.HiddenSecondsRemaining.ToString("F1") + " s");
             using (new EditorGUI.DisabledScope(a.IsHidden || a.IsCaptureAttemptActive))
                 if (GUILayout.Button("이 동물 포획 시도")) a.BeginCaptureAttempt();
             Repaint();

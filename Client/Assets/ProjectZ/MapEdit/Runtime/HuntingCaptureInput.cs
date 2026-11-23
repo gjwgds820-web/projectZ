@@ -12,13 +12,15 @@ namespace ProjectZ.MapEdit
         public HuntingWildlifeArea area;
         public Camera targetCamera;
         public CurvedWorldController curvedWorld;
+        [SerializeField] HuntingSession session;
         [Min(1)] public float dragThresholdPixels = 12;
         [Min(0)] public float pickPaddingPixels = 5;
         public HuntingWildlifeAgent LastTarget { get; private set; }
         HuntingRopeCapture ropeCapture;
         HuntingRopeCapture Rope => ropeCapture != null ? ropeCapture : ropeCapture = GetComponent<HuntingRopeCapture>();
-        public bool IsPointerCaptured => gunPointer || (Rope != null && Rope.OwnsPointer) || (tracking && !cancelled && pressedTarget != null);
-        bool gunPointer, tracking, cancelled, touchGesture, waitForAllTouches, mouseDown;
+        internal bool AcceptsPlayerInput => session == null || !session.isActiveAndEnabled || session.Phase == HuntingSessionPhase.Hunting;
+        public bool IsPointerCaptured => toolPointer || (Rope != null && Rope.OwnsPointer) || (tracking && !cancelled && pressedTarget != null);
+        bool toolPointer, tracking, cancelled, touchGesture, waitForAllTouches, mouseDown;
         int fingerId;
         Vector2 pressPosition;
         HuntingWildlifeAgent pressedTarget;
@@ -71,35 +73,64 @@ namespace ProjectZ.MapEdit
         public bool IsOverUI(Vector2 position) => OverUI(position);
         public void BeginPointer(Vector2 position)
         {
-            CancelPointer();
-            if (Time.timeScale <= 0 || OverUI(position)) return;
+            ResetPointer();
+            if (Time.timeScale <= 0 || targetCamera == null || OverUI(position)) return;
             if (Rope != null)
             {
                 if (Rope.tool == HuntingCaptureTool.Move) return;
                 if (Rope.tool == HuntingCaptureTool.Gun)
                 {
-                    if (targetCamera == null || !targetCamera.pixelRect.Contains(position)) return;
-                    gunPointer = true;
+                    if (!targetCamera.pixelRect.Contains(position)) return;
+                    toolPointer = true;
                     Rope.FireGun(position);
                     return;
                 }
-                if (Rope.BeginGesture(position)) return;
+                if (Rope.tool == HuntingCaptureTool.Bait || Rope.tool == HuntingCaptureTool.Wire)
+                {
+                    if (!targetCamera.pixelRect.Contains(position)) return;
+                    toolPointer = true;
+                    pressPosition = position;
+                    if (Rope.tool == HuntingCaptureTool.Bait) Rope.PlaceBait(position);
+                    return;
+                }
+                if (Rope.tool == HuntingCaptureTool.Rope)
+                {
+                    Rope.BeginGesture(position);
+                    return;
+                }
+                var animal = FindTarget(position);
+                if (animal == null) return;
+                toolPointer = true;
+                // NDS hand dispatches collection or disturbance as soon as the target is pressed.
+                if (Rope.TryCollect(animal) || animal.BeginCaptureAttempt()) LastTarget = animal;
+                return;
             }
             tracking = true; pressPosition = position;
             pressedTarget = FindTarget(position);
-            // Native hand state 0x02116FD8 dispatches collection on target press.
-            if (Rope != null && Rope.TryCollect(pressedTarget))
-            { LastTarget = pressedTarget; tracking = false; pressedTarget = null; }
         }
         public void MovePointer(Vector2 position)
         {
             if (Rope != null && Rope.OwnsPointer) { Rope.MoveGesture(position); return; }
+            if (Rope != null && Rope.tool == HuntingCaptureTool.Wire && (toolPointer || Rope.IsAimingWire))
+            {
+                if (toolPointer && (position - pressPosition).sqrMagnitude > dragThresholdPixels * dragThresholdPixels)
+                    cancelled = true;
+                Rope.AimWire(position);
+                return;
+            }
             if (tracking && (position - pressPosition).sqrMagnitude > dragThresholdPixels * dragThresholdPixels)
                 cancelled = true;
         }
         public bool EndPointer(Vector2 position)
         {
             if (Time.timeScale <= 0) { CancelPointer(); return false; }
+            if (toolPointer && Rope != null && Rope.tool == HuntingCaptureTool.Wire)
+            {
+                MovePointer(position);
+                bool isTap = !cancelled;
+                ResetPointer();
+                return isTap && Rope.TapWire(position);
+            }
             if (Rope != null && Rope.OwnsPointer)
             {
                 bool result = Rope.EndGesture(position);
@@ -108,21 +139,31 @@ namespace ProjectZ.MapEdit
             MovePointer(position);
             var target = pressedTarget;
             bool tap = IsPointerCaptured && !OverUI(position);
-            CancelPointer();
+            ResetPointer();
             if (!tap || target == null) return false;
-            if (Rope != null && Rope.TryCollect(target)) { LastTarget = target; return true; }
             if (!target.BeginCaptureAttempt()) return false;
             LastTarget = target; return true;
         }
         public void CancelPointer()
         {
-            gunPointer = tracking = cancelled = false;
+            ResetPointer();
+            if (Rope != null) Rope.CancelPlacement();
+        }
+        void ResetPointer()
+        {
+            toolPointer = tracking = cancelled = false;
             pressedTarget = null;
             if (Rope != null) Rope.CancelGesture();
         }
         void Update()
         {
-            if (Time.timeScale <= 0) { CancelPointer(); return; }
+            if (!AcceptsPlayerInput || Time.timeScale <= 0)
+            {
+                if (IsPointerCaptured || touchGesture || (Rope != null && Rope.IsAimingWire)) CancelPointer();
+                touchGesture = waitForAllTouches = false;
+                mouseDown = Mouse.current != null && Mouse.current.leftButton.isPressed;
+                return;
+            }
             int count = 0; TouchControl first = null, tracked = null;
             if (Touchscreen.current != null)
                 foreach (var touch in Touchscreen.current.touches)
@@ -158,13 +199,18 @@ namespace ProjectZ.MapEdit
             Vector2 p = mouse.position.ReadValue();
             bool down = mouse.leftButton.isPressed;
             if (down && !mouseDown) BeginPointer(p);
-            if (down) MovePointer(p);
+            if (down || (Rope != null && Rope.IsAimingWire && mouse.delta.ReadValue().sqrMagnitude > 0)) MovePointer(p);
             if (!down && mouseDown) EndPointer(p);
             mouseDown = down;
         }
-        public HuntingWildlifeAgent FindTarget(Vector2 screen)
+        public HuntingWildlifeAgent FindTarget(Vector2 screen) => FindTarget(screen, true);
+
+        // An already-fired burst or pellet can travel behind HUD panels.
+        internal HuntingWildlifeAgent FindProjectileTarget(Vector2 screen) => FindTarget(screen, false);
+
+        HuntingWildlifeAgent FindTarget(Vector2 screen, bool respectUI)
         {
-            if (area == null || targetCamera == null || !targetCamera.pixelRect.Contains(screen) || OverUI(screen)) return null;
+            if (area == null || targetCamera == null || !targetCamera.pixelRect.Contains(screen) || (respectUI && OverUI(screen))) return null;
             HuntingWildlifeAgent best = null; float nearest = float.PositiveInfinity;
             foreach (var animal in area.Animals)
             {
@@ -178,6 +224,14 @@ namespace ProjectZ.MapEdit
         }
         public Vector2 ProjectCapturePoint(Vector3 world)
             => targetCamera.WorldToScreenPoint(curvedWorld != null && curvedWorld.isActiveAndEnabled ? curvedWorld.BendPoint(world) : world);
+        internal bool TryGetFieldPoint(Vector2 pointer, out Vector3 surface, out WildlifeHabitat habitat)
+        {
+            surface = default;
+            habitat = default;
+            return area != null && targetCamera != null && targetCamera.pixelRect.Contains(pointer) && !OverUI(pointer)
+                && TryRopeWorldPoint(pointer, area.map != null ? area.map.transform.position.y : 0, out var point)
+                && area.TrySampleSurface(point, out surface, out habitat);
+        }
         public bool TryRopeWorldPoint(Vector2 pointer, float anchorHeight, out Vector3 point)
         {
             point = default;

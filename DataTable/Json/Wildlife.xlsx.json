@@ -17,7 +17,9 @@
       "Strength": "0.6",
       "CaptureResistance": "1",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_fox",
@@ -36,7 +38,9 @@
       "Strength": "0.9",
       "CaptureResistance": "1.1",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_raccoon",
@@ -55,7 +59,9 @@
       "Strength": "0.8",
       "CaptureResistance": "1.1",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_hog",
@@ -74,7 +80,9 @@
       "Strength": "1.8",
       "CaptureResistance": "1.2",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_gazelle",
@@ -93,7 +101,9 @@
       "Strength": "1",
       "CaptureResistance": "1",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_zebra",
@@ -112,7 +122,9 @@
       "Strength": "1.4",
       "CaptureResistance": "1.15",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_wolf",
@@ -131,7 +143,9 @@
       "Strength": "1.7",
       "CaptureResistance": "1.2",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_cheetah",
@@ -150,7 +164,9 @@
       "Strength": "1.2",
       "CaptureResistance": "1.05",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_elephant",
@@ -169,7 +185,9 @@
       "Strength": "3",
       "CaptureResistance": "1.45",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "2",
+      "CaptureRank": "2"
     },
     {
       "AnimalId": "animal_rhino",
@@ -188,7 +206,9 @@
       "Strength": "2.8",
       "CaptureResistance": "1.4",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_hippo",
@@ -207,7 +227,9 @@
       "Strength": "2.7",
       "CaptureResistance": "1.35",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_reindeer",
@@ -226,7 +248,9 @@
       "Strength": "1.5",
       "CaptureResistance": "1.15",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_penguin",
@@ -245,7 +269,9 @@
       "Strength": "0.7",
       "CaptureResistance": "1",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_sea_lion",
@@ -264,7 +290,9 @@
       "Strength": "1.4",
       "CaptureResistance": "1.15",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     },
     {
       "AnimalId": "animal_walrus",
@@ -283,7 +311,9 @@
       "Strength": "2.4",
       "CaptureResistance": "1.3",
       "FleeMultiplier": "2",
-      "RopeResistanceType": "1"
+      "RopeResistanceType": "1",
+      "CaptureStage": "1",
+      "CaptureRank": "1"
     }
   ],
   "SpawnGroup": [

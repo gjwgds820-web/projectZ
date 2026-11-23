@@ -15,12 +15,20 @@ namespace ProjectZ.MapEdit
         [Min(.1f)] public float moveSpeed = 1.1f;
         [Min(30)] public float turnSpeed = 180;
         [Min(.1f)] public float bodyRadius = .65f;
+        internal float SeparationRadius => Mathf.Max(bodyRadius, capsuleRadius);
         public Vector2 restSeconds = new Vector2(2, 5);
         [Tooltip("Marine species' root offset while swimming. Land species use -0.18 in water.")]
         public float surfaceOffset;
         public int randomSeed = 1;
         public bool IsMoving { get; private set; }
         public bool IsShotStopped => Time.timeAsDouble < shotStoppedUntil;
+        public bool IsFieldSleeping => fieldSleep > 0;
+        public bool IsFieldStunned => fieldStun > 0;
+        public bool IsFieldHeld => fieldHold > 0 || (captureTarget != null && captureTarget.IsTrapHeld);
+        public bool IsFieldBlinded => fieldBlind > 0;
+        public bool IsFieldPoisoned => fieldPoison > 0 && poisonDelay <= 0;
+        public bool IsFieldLured => fieldLure > 0;
+        public bool IsImmobilized => IsShotStopped || IsFieldSleeping || IsFieldStunned || IsFieldHeld;
         public Vector3 SurfacePosition => surfacePoint;
         public bool IsSleeping { get; private set; }
         public bool IsHidden { get; private set; }
@@ -28,14 +36,15 @@ namespace ProjectZ.MapEdit
         public int CaptureAttemptCount { get; private set; }
         public float FleeSpeedMultiplier => captureTarget != null ? captureTarget.fleeMultiplier : area.fleeSpeedMultiplier;
         public string CaptureState => captureTarget != null && captureTarget.IsCollected ? "Collected"
-            : captureTarget != null && captureTarget.IsExhausted ? "ReadyToCollect"
+            : captureTarget != null && captureTarget.IsReadyForCollection ? "ReadyToCollect"
+            : IsHidden ? "Hidden"
             : captureTarget != null && captureTarget.IsBound ? "Roped"
-            : IsHidden ? "Hidden" : IsCaptureAttemptActive ? "Escaping" : "None";
+            : IsFieldSleeping ? "SleepDart" : IsFieldStunned ? "Stunned" : IsFieldHeld ? "Held"
+            : IsFieldPoisoned ? "Poisoned" : IsFieldLured ? "Lured" : IsCaptureAttemptActive ? "Escaping" : "None";
         public bool IsSeekingRefuge => seekingRefuge;
         public WildlifeRefugeKind RefugeKind => IsHidden || seekingRefuge ? currentRefuge.kind : WildlifeRefugeKind.None;
         public int HiddenCheckCount { get; private set; }
-        public double LastReturnRoll { get; private set; }
-        public float HiddenSecondsRemaining => IsHidden && area != null ? Mathf.Max(0, area.hiddenCheckSeconds - hiddenElapsed) : 0;
+        public float HiddenSecondsRemaining => IsHidden ? Mathf.Max(0, (float)hiddenReturnTimeLeft) : 0;
         public WildlifeHabitat CurrentHabitat { get; private set; }
         public bool IsSwimming => CurrentHabitat == WildlifeHabitat.Sea;
         public int SurfaceTransitions { get; private set; }
@@ -46,12 +55,13 @@ namespace ProjectZ.MapEdit
         public int RemainingWaypoints => Mathf.Max(0, route.Count - waypoint);
 
         readonly List<Vector3> route = new List<Vector3>();
-        System.Random random, hidingRandom;
+        System.Random random, gearRandom;
         WildlifeRefuge currentRefuge;
         bool seekingRefuge;
         HuntingWildlifeAgent blockingAnimal;
         HuntingCaptureTarget captureTarget;
-        float hiddenElapsed, refugeRetry;
+        double hiddenReturnTimeLeft;
+        float refugeRetry;
         Vector3 hiddenEntryPoint;
         WildlifeHabitat hiddenHabitat;
         Renderer[] hiddenRenderers;
@@ -60,6 +70,20 @@ namespace ProjectZ.MapEdit
         bool[] colliderEnabled;
         Vector3 surfacePoint;
         double shotStoppedUntil;
+        float fieldSleep, fieldStun, fieldHold, fieldPoison, fieldLure, fieldBlind;
+        bool wakingLightLure;
+        const float PoisonTickInterval = 3f;
+        float poisonDelay, poisonTickElapsed;
+        static readonly int[] FullnessByStage = { 1, 6, 8, 10, 14, 18 };
+        static readonly int[] BiteByStage = { 0, 1, 1, 1, 2, 3 };
+        double hungerElapsed;
+        int fullness;
+        int FoodStage => Mathf.Clamp((int)(captureTarget?.captureStage ?? NdsCaptureStage.InTraining), 0, FullnessByStage.Length - 1);
+        internal bool CanEatHuntingFood => fullness <= FullnessByStage[FoodStage] / 2;
+        float capsuleRadius;
+        Vector3 lurePoint;
+        const float LureReplanDistance = .1f;
+        const float LureArrivalDistance = .45f;
         int waypoint, currentAnimation;
         float wait, blockedTime, tripSpeed, phase, displayedHeight, currentSpeed, stationaryTime;
         static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
@@ -70,12 +94,28 @@ namespace ProjectZ.MapEdit
         static readonly int Blink = Animator.StringToHash("Eyes.Blink");
         static readonly int BodySpeed = Animator.StringToHash("BodySpeed");
 
-        void OnEnable() { if (area != null) area.Register(this); }
+        void OnEnable()
+        {
+            // Prefab capsules extend forward of the root, especially on long-bodied animals.
+            if (TryGetComponent<CapsuleCollider>(out var capsule))
+            {
+                Vector3 center = capsule.center; center.y = 0;
+                Vector3 axis = capsule.direction == 0 ? Vector3.right
+                    : capsule.direction == 2 ? Vector3.forward : Vector3.zero;
+                Vector3 end = axis * Mathf.Max(0, capsule.height * .5f - capsule.radius);
+                float reach = Mathf.Max(transform.TransformVector(center - end).magnitude,
+                    transform.TransformVector(center + end).magnitude);
+                var scale = transform.lossyScale;
+                capsuleRadius = reach + capsule.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+            }
+            if (area != null) area.Register(this);
+        }
         void OnDisable()
         {
             RestoreHiddenVisibility();
             ClearShotStop();
-            IsHidden = false; IsCaptureAttemptActive = false; seekingRefuge = false; hiddenElapsed = 0;
+            ClearFieldEffects();
+            IsHidden = false; IsCaptureAttemptActive = false; seekingRefuge = false; hiddenReturnTimeLeft = 0;
             IsYielding = false; blockingAnimal = null;
             if (area != null) area.Unregister(this);
         }
@@ -97,7 +137,8 @@ namespace ProjectZ.MapEdit
             if (area.TrySampleSurface(surfacePoint, out var surface, out var current))
             { surfacePoint = surface; CurrentHabitat = current; }
             random = new System.Random(randomSeed);
-            hidingRandom = new System.Random(randomSeed ^ 0x5F3759DF);
+            gearRandom = new System.Random(randomSeed ^ 0x35485A7);
+            fullness = FullnessByStage[FoodStage] / 2;
             phase = (float)random.NextDouble() * Mathf.PI * 2;
             wait = .2f + (float)random.NextDouble() * 1.4f;
             tripSpeed = moveSpeed;
@@ -116,26 +157,38 @@ namespace ProjectZ.MapEdit
             ApplyPosition(0);
             UpdateSleepState(true);
         }
-        void Update() => Tick(Time.deltaTime);
+        void Update()
+        {
+            var session = dayNightCycle != null ? dayNightCycle.Session : null;
+            Tick(session != null && session.isActiveAndEnabled && session.Phase != HuntingSessionPhase.Hunting ? 0f : Time.deltaTime);
+        }
 
         // Deterministic time step shared by the player loop and editor regression checks.
         internal void Tick(float deltaTime)
         {
             if (random == null) return;
+            float elapsed = Mathf.Max(0, deltaTime);
+            if (IsHidden) { UpdateSleepState(false); TickHidden(elapsed); return; }
+            if (captureTarget != null) captureTarget.Recover(elapsed);
+            TickHunger(elapsed);
+            TickFieldEffects(elapsed);
             // Read the clock even at timeScale=0 so manually scrubbing time updates sleep.
             UpdateSleepState(false);
-            float elapsed = Mathf.Max(0, deltaTime);
-            if (IsHidden) { TickHidden(elapsed); return; }
-            if (IsSleeping) return; // Keep position AND facing, including sea bobbing, unchanged.
+            if (IsSleeping) { ClearFieldLure(); return; } // Keep position, facing and sea bobbing unchanged.
             if (captureTarget != null && captureTarget.IsExhausted)
             { IsMoving = false; currentSpeed = 0; SetAnimation(false); return; }
-            if (IsShotStopped) return;
+            if (IsImmobilized) { SetAnimation(false); return; }
             // Strong rope commands own locomotion for this native tick. Fleeing
             // resumes when the rope slackens, the animal braces, or the grip ends.
             if (captureTarget != null && captureTarget.IsBeingDragged) return;
             float dt = Mathf.Clamp(deltaTime, 0, .08f);
             if (dt <= 0) return;
             IsMoving = false;
+            if (IsFieldLured && !IsYielding && HuntingWildlifeArea.HorizontalDistanceSquared(surfacePoint, lurePoint) <= LureArrivalDistance * LureArrivalDistance)
+            {
+                currentSpeed = 0;
+                SetAnimation(false); ApplyPosition(dt); return;
+            }
             if (IsCaptureAttemptActive && !seekingRefuge && !IsYielding)
             {
                 refugeRetry -= dt;
@@ -192,7 +245,7 @@ namespace ProjectZ.MapEdit
                 float step = Mathf.Min(distance, budget);
                 Vector3 next = surfacePoint + direction * (step / distance);
                 if (!area.TrySampleSurface(next, out next, out var nextHabitat) ||
-                    Mathf.Abs(next.y - surfacePoint.y) > area.maxStepHeight || BlockedByAnimal(next))
+                    Mathf.Abs(next.y - surfacePoint.y) > area.maxStepHeight || BlockedByMovement(next))
                 { blocked = true; break; }
 
                 travelledThisFrame += step;
@@ -210,7 +263,7 @@ namespace ProjectZ.MapEdit
             {
                 currentSpeed = 0;
                 blockedTime += dt;
-                if (blockedTime >= .6f) RecoverNavigation();
+                if (blockedTime >= (blockingAnimal != null ? .15f : .6f)) RecoverNavigation();
             }
             else
             {
@@ -229,15 +282,16 @@ namespace ProjectZ.MapEdit
 
         bool TryPlanRoute()
             => seekingRefuge ? area.TryCreateRefugeRoute(surfacePoint, currentRefuge, route, this)
+                : IsFieldLured ? area.TryCreateRouteTo(surfacePoint, lurePoint, route, this)
                 : area.TryCreateRoute(surfacePoint, random, route, this);
 
         void RecoverNavigation()
         {
             route.Clear(); waypoint = 0; currentSpeed = blockedTime = stationaryTime = 0;
             IsYielding = false;
-            // Replan around live bodies, not just the static trees/rocks.
-            if (TryPlanRoute()) { NavigationRecoveryCount++; wait = 0; return; }
             var other = blockingAnimal;
+            if (other != null && TryResolveAnimalBlock(other)) return;
+            if (TryPlanRoute()) { NavigationRecoveryCount++; wait = 0; return; }
             if (other == null || !other.isActiveAndEnabled || other.IsHidden)
             {
                 other = null;
@@ -246,39 +300,36 @@ namespace ProjectZ.MapEdit
                 {
                     if (candidate == null || candidate == this || !candidate.isActiveAndEnabled || candidate.IsHidden) continue;
                     float d = HuntingWildlifeArea.HorizontalDistanceSquared(surfacePoint, candidate.transform.position);
-                    float range = bodyRadius + candidate.bodyRadius + 2;
+                    float range = SeparationRadius + candidate.SeparationRadius + 2;
                     if (d < range * range && d < closest) { closest = d; other = candidate; }
                 }
+                if (other != null && TryResolveAnimalBlock(other)) return;
             }
-            if (other != null && !other.IsYielding)
-            {
-                if (!other.CanYield && IsCaptureAttemptActive && FindEscapeRoute())
-                { NavigationRecoveryCount++; return; }
-                if (other.waypoint >= other.route.Count && !other.IsCaptureAttemptActive && other.TryYieldTo(this))
-                { wait = .3f; return; }
-                // Stable priority prevents both animals from mirroring the same retreat.
-                // If the preferred side cannot move, the other side may yield instead.
-                bool ownPriority = GetInstanceID() < other.GetInstanceID();
-                if (ownPriority && TryYieldTo(other)) return;
-                if (other.TryYieldTo(this)) { wait = .3f; return; }
-                if (!ownPriority && TryYieldTo(other)) return;
-            }
-            if (other == null && IsCaptureAttemptActive && FindEscapeRoute())
+            if (IsCaptureAttemptActive && FindEscapeRoute())
             { NavigationRecoveryCount++; return; }
             // A sleeping/exhausted animal or temporarily occupied HidePoint may not move.
             // Retain the escape goal and retry; do not switch to a long wandering rest.
             wait = .3f;
         }
 
-        bool CanYield => random != null && isActiveAndEnabled && !IsHidden && !IsSleeping && !IsYielding
+        bool TryResolveAnimalBlock(HuntingWildlifeAgent other)
+        {
+            if (!other.isActiveAndEnabled || other.IsHidden || other.IsYielding) return false;
+            // Give escape routes priority. Stable ordering breaks ties in head-on encounters.
+            bool yieldFirst = IsCaptureAttemptActive != other.IsCaptureAttemptActive
+                ? !IsCaptureAttemptActive : GetInstanceID() < other.GetInstanceID();
+            if (yieldFirst && TryYieldTo(other)) return true;
+            if (other.TryYieldTo(this)) { wait = .3f; return true; }
+            return !yieldFirst && TryYieldTo(other);
+        }
+
+        bool CanYield => random != null && isActiveAndEnabled && !IsHidden && !IsSleeping && !IsImmobilized && !IsYielding
             && (captureTarget == null || (!captureTarget.IsExhausted && !captureTarget.IsBeingDragged));
 
         bool TryYieldTo(HuntingWildlifeAgent other)
         {
-            if (!CanYield) return false;
-            var detour = new List<Vector3>();
-            if (!area.TryCreateYieldRoute(surfacePoint, this, other, detour)) return false;
-            route.Clear(); route.AddRange(detour); waypoint = 0;
+            if (!CanYield || !area.TryGetYieldPoint(surfacePoint, this, other, out var detour)) return false;
+            route.Clear(); route.Add(detour); waypoint = 0;
             wait = blockedTime = stationaryTime = currentSpeed = 0;
             tripSpeed = moveSpeed * (IsCaptureAttemptActive ? FleeSpeedMultiplier : 1);
             IsYielding = true; NavigationRecoveryCount++;
@@ -287,11 +338,11 @@ namespace ProjectZ.MapEdit
         public bool ApplyRopePull(Vector3 requested, float dt)
         {
             if (captureTarget == null || !captureTarget.IsBound || !captureTarget.IsBeingDragged
-                || IsHidden || !isActiveAndEnabled || dt <= 0 || Time.timeScale <= 0) return false;
+                || IsHidden || IsFieldHeld || !isActiveAndEnabled || dt <= 0 || Time.timeScale <= 0) return false;
             IsMoving = false;
             if (area.TrySampleSurface(requested, out var next, out var nextHabitat)
                 && Mathf.Abs(next.y - surfacePoint.y) <= area.maxStepHeight
-                && area.IsSegmentSafe(surfacePoint, next) && !BlockedByAnimal(next))
+                && area.IsSegmentSafe(surfacePoint, next) && !BlockedByMovement(next))
             {
                 var direction = next - surfacePoint; direction.y = 0;
                 float distance = direction.magnitude;
@@ -315,14 +366,14 @@ namespace ProjectZ.MapEdit
         public void ResumeAfterRopePull()
         {
             if (!Application.isPlaying || random == null || !isActiveAndEnabled || IsHidden) return;
-            route.Clear(); waypoint = 0; wait = currentSpeed = blockedTime = stationaryTime = 0;
-            IsYielding = false; blockingAnimal = null;
+            ResetRoute();
             if (IsCaptureAttemptActive && captureTarget != null && !captureTarget.IsExhausted)
             { seekingRefuge = false; FindEscapeRoute(); refugeRetry = 1; }
         }
         void UpdateSleepState(bool immediate)
         {
-            bool shouldSleep = dayNightCycle != null && dayNightCycle.IsWildlifeSleepTime && (!IsCaptureAttemptActive || IsHidden);
+            bool shouldSleep = dayNightCycle != null && dayNightCycle.IsWildlifeSleepTime
+                && (!IsCaptureAttemptActive || IsHidden) && !(IsFieldLured && wakingLightLure);
             if (shouldSleep == IsSleeping) return;
             IsSleeping = shouldSleep;
             if (shouldSleep) seekingRefuge = false;
@@ -353,21 +404,168 @@ namespace ProjectZ.MapEdit
 
         internal bool ApplyShotStop(float seconds)
         {
-            if (!IsCaptureAttemptActive && !BeginCaptureAttempt()) return false;
-            shotStoppedUntil = Time.timeAsDouble + seconds;
-            IsMoving = false;
-            currentSpeed = 0;
-            SetAnimation(false);
+            if (!StartFieldCaptureAttempt(seconds)) return false;
+            double now = Time.timeAsDouble;
+            shotStoppedUntil = System.Math.Min(now + 15, System.Math.Max(shotStoppedUntil, now) + seconds);
+            StopFieldMovement();
             return true;
         }
 
         internal void ClearShotStop() => shotStoppedUntil = 0;
+
+        public bool ApplyFieldSleep(float seconds) => ApplyFieldStop(ref fieldSleep, seconds);
+        public bool ApplyFieldStun(float seconds) => ApplyFieldStop(ref fieldStun, seconds);
+        public bool ApplyFieldHold(float seconds) => ApplyFieldStop(ref fieldHold, seconds);
+        internal bool ApplyFieldBlind(float seconds)
+        {
+            if (!CanAcceptFieldEffect(seconds) || IsFieldBlinded) return false;
+            fieldBlind = seconds;
+            return true;
+        }
+        internal void StopForCaptureTrap()
+        {
+            ClearFieldLure();
+            UpdateSleepState(false);
+            StopFieldMovement();
+        }
+
+        bool ApplyFieldStop(ref float remaining, float seconds)
+        {
+            if (!StartFieldCaptureAttempt(seconds)) return false;
+            remaining = Mathf.Max(remaining, seconds);
+            StopFieldMovement();
+            return true;
+        }
+
+        void StopFieldMovement()
+        {
+            IsMoving = false;
+            currentSpeed = 0;
+            SetAnimation(false);
+        }
+
+        internal int RollGearEffect(int upperExclusive) => gearRandom.Next(upperExclusive);
+
+        internal void EatHuntingFood()
+        {
+            fullness = Mathf.Min(FullnessByStage[FoodStage], fullness + BiteByStage[FoodStage]);
+            ClearFieldLure();
+        }
+
+        internal void FollowHuntingFood(Vector3 source, float seconds)
+        {
+            int chance = captureTarget != null && captureTarget.GearResistanceClass >= 2 ? 50 : 90;
+            if (IsFieldLured || RollGearEffect(100) < chance) ApplyFieldLure(source, seconds);
+        }
+
+        void TickHunger(float elapsed)
+        {
+            hungerElapsed += elapsed;
+            var interval = NdsRopeRules.CaptureRecoveryInterval;
+            double ticks = System.Math.Floor(hungerElapsed / interval);
+            if (ticks < 1) return;
+            hungerElapsed -= ticks * interval;
+            fullness = (int)System.Math.Max(0, fullness - ticks);
+        }
+
+        public bool EatPoisonMeat()
+        {
+            if (captureTarget == null || fieldPoison > 0 || !CanAcceptFieldEffect(4)) return false;
+            int resistance = captureTarget.GearResistanceClass;
+            if (resistance >= 2 || (resistance == 1 && RollGearEffect(2) == 0)) return false;
+            poisonDelay = 4;
+            poisonTickElapsed = 0;
+            fieldPoison = 10 + RollGearEffect(50);
+            return true;
+        }
+
+        public bool ApplyFieldLure(Vector3 source, float seconds) => ApplySupportLure(source, seconds, false);
+
+        internal bool ApplySupportLure(Vector3 source, float seconds, bool wakesFromNightSleep)
+        {
+            float magnitude = source.sqrMagnitude;
+            if (!CanAcceptFieldEffect(seconds) || IsCaptureAttemptActive || IsImmobilized || (IsSleeping && !wakesFromNightSleep)
+                || float.IsNaN(magnitude) || float.IsInfinity(magnitude)) return false;
+            bool changed = !IsFieldLured || wakingLightLure != wakesFromNightSleep
+                || HuntingWildlifeArea.HorizontalDistanceSquared(lurePoint, source)
+                >= LureReplanDistance * LureReplanDistance;
+            if (!area.TrySampleSurface(source, out source, out _)) return false;
+            fieldLure = Mathf.Max(fieldLure, seconds);
+            wakingLightLure = wakesFromNightSleep;
+            if (!changed) return true;
+            lurePoint = source;
+            if (wakesFromNightSleep) UpdateSleepState(false);
+            ResetRoute();
+            return true;
+        }
+
+        bool CanAcceptFieldEffect(float seconds)
+            => Application.isPlaying && Time.timeScale > 0 && random != null && area != null && isActiveAndEnabled
+                && !IsHidden && PositiveFinite(seconds) && (captureTarget == null || (!captureTarget.IsReadyForCollection && !captureTarget.IsCollected));
+
+        bool StartFieldCaptureAttempt(float seconds)
+            => CanAcceptFieldEffect(seconds) && (IsCaptureAttemptActive || BeginCaptureAttempt());
+
+        static bool PositiveFinite(float value) => value > 0 && !float.IsInfinity(value);
+
+        void TickFieldEffects(float elapsed)
+        {
+            if (elapsed <= 0) return;
+            fieldSleep = Mathf.Max(0, fieldSleep - elapsed);
+            fieldStun = Mathf.Max(0, fieldStun - elapsed);
+            fieldHold = Mathf.Max(0, fieldHold - elapsed);
+            fieldBlind = Mathf.Max(0, fieldBlind - elapsed);
+            if (fieldLure > 0)
+            {
+                fieldLure = Mathf.Max(0, fieldLure - elapsed);
+                if (fieldLure <= 0)
+                {
+                    wakingLightLure = false;
+                    ResetRoute();
+                }
+            }
+            if (fieldPoison <= 0) return;
+            float delayed = Mathf.Min(elapsed, poisonDelay);
+            poisonDelay -= delayed;
+            float active = Mathf.Min(fieldPoison, elapsed - delayed);
+            fieldPoison -= active;
+            poisonTickElapsed += active;
+            while (poisonTickElapsed >= PoisonTickInterval && !captureTarget.IsExhausted)
+            {
+                poisonTickElapsed -= PoisonTickInterval;
+                float maxHp = captureTarget.maxHp;
+                captureTarget.ApplyFieldDamage(maxHp < 100 ? .03f * maxHp : 3 * Mathf.Floor(maxHp / 100));
+            }
+            if (captureTarget.IsExhausted) fieldPoison = 0;
+        }
+
+        void ResetRoute()
+        {
+            route.Clear(); waypoint = 0;
+            wait = currentSpeed = blockedTime = stationaryTime = 0;
+            IsYielding = false; blockingAnimal = null;
+        }
+
+        void ClearFieldLure()
+        {
+            wakingLightLure = false;
+            if (!IsFieldLured) return;
+            fieldLure = 0;
+            ResetRoute();
+        }
+
+        void ClearFieldEffects()
+        {
+            fieldSleep = fieldStun = fieldHold = fieldPoison = fieldBlind = poisonDelay = poisonTickElapsed = 0;
+            ClearFieldLure();
+        }
 
         // Shared by direct capture attempts and the nearby reaction to a rope loop.
         public bool BeginCaptureAttempt()
         {
             if (captureTarget != null && (captureTarget.IsExhausted || captureTarget.IsCollected)) return false;
             if (!Application.isPlaying || random == null || !isActiveAndEnabled || IsHidden || area == null || IsCaptureAttemptActive) return false;
+            ClearFieldLure();
             IsCaptureAttemptActive = true; CaptureAttemptCount++;
             UpdateSleepState(false);
             bool found = FindEscapeRoute(); refugeRetry = 1;
@@ -382,6 +580,7 @@ namespace ProjectZ.MapEdit
         {
             if (!Application.isPlaying || random == null || IsHidden || area == null) return false;
             if (!area.TryGetNearestRefuge(surfacePoint, kind, out var refuge)) return false;
+            ClearFieldLure();
             IsCaptureAttemptActive = true;
             UpdateSleepState(false);
             if (BeginSeeking(refuge)) return true;
@@ -400,8 +599,10 @@ namespace ProjectZ.MapEdit
         void EnterHidden()
         {
             if (captureTarget != null && captureTarget.IsBound) captureTarget.Release(HuntingRopeReleaseReason.Escaped);
+            ClearFieldEffects();
             hiddenEntryPoint = currentRefuge.exit; hiddenHabitat = CurrentHabitat;
-            hiddenElapsed = 0; HiddenCheckCount = 0; LastReturnRoll = -1;
+            var stage = captureTarget != null ? captureTarget.captureStage : NdsCaptureStage.InTraining;
+            hiddenReturnTimeLeft = WildlifeRefuge.ReturnDelaySeconds(stage); HiddenCheckCount = 0;
             IsHidden = true; IsMoving = false; seekingRefuge = false;
             IsYielding = false; blockingAnimal = null;
             currentSpeed = 0; route.Clear(); waypoint = 0;
@@ -416,37 +617,30 @@ namespace ProjectZ.MapEdit
             for (int i = 0; i < hiddenColliders.Length; i++)
             { colliderEnabled[i] = hiddenColliders[i].enabled; hiddenColliders[i].enabled = false; }
             Debug.Log("[Wildlife][Hide] " + name + " | Hidden=" + currentRefuge.id
-                + " | CheckEvery=" + area.hiddenCheckSeconds + "s | ReturnChance=" + area.hiddenReturnChance.ToString("P0"), this);
+                + " | ReturnIn=" + hiddenReturnTimeLeft.ToString("0.##") + "s", this);
         }
 
         void TickHidden(float elapsed)
         {
-            hiddenElapsed += elapsed;
-            float interval = Mathf.Max(1, area.hiddenCheckSeconds);
-            while (IsHidden && hiddenElapsed >= interval)
+            hiddenReturnTimeLeft -= elapsed;
+            if (hiddenReturnTimeLeft > 0) return;
+            HiddenCheckCount++;
+            if (!area.TryRevealPoint(hiddenEntryPoint, hiddenHabitat, this, out var point))
             {
-                hiddenElapsed -= interval; HiddenCheckCount++;
-                LastReturnRoll = hidingRandom.NextDouble();
-                bool success = LastReturnRoll < area.hiddenReturnChance;
-                Vector3 point = hiddenEntryPoint;
-                bool returned = success && area.TryRevealPoint(hiddenEntryPoint, hiddenHabitat, this, out point);
-                // Only a successful roll AND an unoccupied local surface can reveal an animal.
-                if (returned)
-                {
-                    surfacePoint = point; CurrentHabitat = hiddenHabitat;
-                    displayedHeight = TargetHeight();
-                    ApplyPosition(0);
-                    RestoreHiddenVisibility(); IsHidden = false;
-                    IsCaptureAttemptActive = false; refugeRetry = 0;
-                    UpdateSleepState(false);
-                    hiddenElapsed = 0; wait = .45f; currentSpeed = 0; route.Clear(); waypoint = 0;
-                    if (!IsSleeping) SetAnimation(false);
-                }
-                Debug.Log("[Wildlife][Return] " + name + " | Refuge=" + currentRefuge.id
-                    + " | Check=" + HiddenCheckCount + " | Roll=" + LastReturnRoll.ToString("F3")
-                    + " < " + area.hiddenReturnChance.ToString("F2") + " | "
-                    + (returned ? "Returned" : (success ? "Exit occupied" : "Still hidden") + "; retry in " + interval.ToString("0.##") + "s"), this);
+                // Occupied exits stay hidden and retry independently of the original delay.
+                hiddenReturnTimeLeft = .5;
+                return;
             }
+
+            surfacePoint = point; CurrentHabitat = hiddenHabitat;
+            displayedHeight = TargetHeight();
+            ApplyPosition(0);
+            RestoreHiddenVisibility(); IsHidden = false;
+            IsCaptureAttemptActive = false; refugeRetry = 0;
+            UpdateSleepState(false);
+            hiddenReturnTimeLeft = 0; wait = .45f; currentSpeed = 0; route.Clear(); waypoint = 0;
+            if (!IsSleeping) SetAnimation(false);
+            Debug.Log("[Wildlife][Return] " + name + " | Refuge=" + currentRefuge.id + " | Attempts=" + HiddenCheckCount, this);
         }
         void RestoreHiddenVisibility()
         {
@@ -473,14 +667,14 @@ namespace ProjectZ.MapEdit
             }
             return from;
         }
-        bool BlockedByAnimal(Vector3 next)
-            => !area.IsAnimalSegmentClear(surfacePoint, next, this, out blockingAnimal);
+        bool BlockedByMovement(Vector3 next)
+            => !area.IsTravelSegmentClear(surfacePoint, next, this, out blockingAnimal);
         void SetAnimation(bool moving)
         {
             if (animator == null) return;
             // Reuse the body pose without changing the night-sleep state or eye layer.
-            bool resting = IsShotStopped || (captureTarget != null && captureTarget.IsExhausted);
-            int state = resting ? Sleep : IsSwimming ? Swim : moving ? Move : Idle;
+            bool resting = IsShotStopped || IsFieldSleeping || (captureTarget != null && captureTarget.IsExhausted);
+            int state = resting ? Sleep : IsFieldStunned || IsFieldHeld ? Idle : IsSwimming ? Swim : moving ? Move : Idle;
             if (currentAnimation != state)
             { animator.CrossFadeInFixedTime(state, .18f, 0); currentAnimation = state; }
             // Slow only Walk/Idle by 0.2. The independent blink layer stays at normal speed.
