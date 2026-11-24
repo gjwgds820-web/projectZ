@@ -39,7 +39,7 @@ namespace ProjectZ.MapEdit
             foreach (var a in input.area.Animals)
             {
                 var capture = a != null ? a.GetComponent<HuntingCaptureTarget>() : null;
-                if (capture != null && (capture.IsBound || capture.IsExhausted)) continue;
+                if (capture != null && (!capture.IsAvailableForCapture || capture.IsBound || capture.IsReadyForCollection)) continue;
                 if (a == null || !a.isActiveAndEnabled || !a.IsCaptureAttemptActive || a.IsHidden
                     || !input.TryScreenBounds(a, out var rect, out _) || !rect.Overlaps(input.targetCamera.pixelRect)) continue;
                 if (canvas == null)

@@ -175,9 +175,11 @@ namespace ProjectZ.MapEdit
             // Read the clock even at timeScale=0 so manually scrubbing time updates sleep.
             UpdateSleepState(false);
             if (IsSleeping) { ClearFieldLure(); return; } // Keep position, facing and sea bobbing unchanged.
-            if (captureTarget != null && captureTarget.IsExhausted)
-            { IsMoving = false; currentSpeed = 0; SetAnimation(false); return; }
-            if (IsImmobilized) { SetAnimation(false); return; }
+            if (IsImmobilized || (captureTarget != null && captureTarget.IsExhausted))
+            {
+                StopFieldMovement();
+                return;
+            }
             // Strong rope commands own locomotion for this native tick. Fleeing
             // resumes when the rope slackens, the animal braces, or the grip ends.
             if (captureTarget != null && captureTarget.IsBeingDragged) return;
@@ -367,7 +369,7 @@ namespace ProjectZ.MapEdit
         {
             if (!Application.isPlaying || random == null || !isActiveAndEnabled || IsHidden) return;
             ResetRoute();
-            if (IsCaptureAttemptActive && captureTarget != null && !captureTarget.IsExhausted)
+            if (IsCaptureAttemptActive && captureTarget != null && captureTarget.CanReceiveFieldEffects)
             { seekingRefuge = false; FindEscapeRoute(); refugeRetry = 1; }
         }
         void UpdateSleepState(bool immediate)
@@ -501,7 +503,7 @@ namespace ProjectZ.MapEdit
 
         bool CanAcceptFieldEffect(float seconds)
             => Application.isPlaying && Time.timeScale > 0 && random != null && area != null && isActiveAndEnabled
-                && !IsHidden && PositiveFinite(seconds) && (captureTarget == null || (!captureTarget.IsReadyForCollection && !captureTarget.IsCollected));
+                && !IsHidden && PositiveFinite(seconds) && (captureTarget == null || captureTarget.CanReceiveFieldEffects);
 
         bool StartFieldCaptureAttempt(float seconds)
             => CanAcceptFieldEffect(seconds) && (IsCaptureAttemptActive || BeginCaptureAttempt());
@@ -517,26 +519,28 @@ namespace ProjectZ.MapEdit
             fieldBlind = Mathf.Max(0, fieldBlind - elapsed);
             if (fieldLure > 0)
             {
-                fieldLure = Mathf.Max(0, fieldLure - elapsed);
-                if (fieldLure <= 0)
-                {
-                    wakingLightLure = false;
-                    ResetRoute();
-                }
+                if (elapsed >= fieldLure) ClearFieldLure();
+                else fieldLure -= elapsed;
             }
             if (fieldPoison <= 0) return;
+            if (captureTarget == null || !captureTarget.CanReceiveFieldEffects)
+            {
+                ClearPoison();
+                return;
+            }
+
             float delayed = Mathf.Min(elapsed, poisonDelay);
             poisonDelay -= delayed;
             float active = Mathf.Min(fieldPoison, elapsed - delayed);
             fieldPoison -= active;
             poisonTickElapsed += active;
-            while (poisonTickElapsed >= PoisonTickInterval && !captureTarget.IsExhausted)
+            while (poisonTickElapsed >= PoisonTickInterval && captureTarget.CanReceiveFieldEffects)
             {
                 poisonTickElapsed -= PoisonTickInterval;
                 float maxHp = captureTarget.maxHp;
                 captureTarget.ApplyFieldDamage(maxHp < 100 ? .03f * maxHp : 3 * Mathf.Floor(maxHp / 100));
             }
-            if (captureTarget.IsExhausted) fieldPoison = 0;
+            if (fieldPoison <= 0 || !captureTarget.CanReceiveFieldEffects) ClearPoison();
         }
 
         void ResetRoute()
@@ -556,14 +560,17 @@ namespace ProjectZ.MapEdit
 
         void ClearFieldEffects()
         {
-            fieldSleep = fieldStun = fieldHold = fieldPoison = fieldBlind = poisonDelay = poisonTickElapsed = 0;
+            fieldSleep = fieldStun = fieldHold = fieldBlind = 0;
+            ClearPoison();
             ClearFieldLure();
         }
+
+        void ClearPoison() => fieldPoison = poisonDelay = poisonTickElapsed = 0;
 
         // Shared by direct capture attempts and the nearby reaction to a rope loop.
         public bool BeginCaptureAttempt()
         {
-            if (captureTarget != null && (captureTarget.IsExhausted || captureTarget.IsCollected)) return false;
+            if (captureTarget != null && !captureTarget.CanReceiveFieldEffects) return false;
             if (!Application.isPlaying || random == null || !isActiveAndEnabled || IsHidden || area == null || IsCaptureAttemptActive) return false;
             ClearFieldLure();
             IsCaptureAttemptActive = true; CaptureAttemptCount++;
@@ -578,7 +585,8 @@ namespace ProjectZ.MapEdit
 
         public bool SeekRefuge(WildlifeRefugeKind kind)
         {
-            if (!Application.isPlaying || random == null || IsHidden || area == null) return false;
+            if (!Application.isPlaying || random == null || IsHidden || area == null || !isActiveAndEnabled
+                || (captureTarget != null && !captureTarget.CanReceiveFieldEffects)) return false;
             if (!area.TryGetNearestRefuge(surfacePoint, kind, out var refuge)) return false;
             ClearFieldLure();
             IsCaptureAttemptActive = true;

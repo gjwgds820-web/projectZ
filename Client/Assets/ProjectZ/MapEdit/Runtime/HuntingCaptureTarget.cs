@@ -38,7 +38,7 @@ namespace ProjectZ.MapEdit
         // Capture readiness persists during early HP recovery.
         public bool IsExhausted { get; private set; }
         public bool IsTrapHeld { get; private set; }
-        public bool IsReadyForCollection => IsExhausted || IsTrapHeld;
+        public bool IsReadyForCollection => !IsCollected && (IsExhausted || IsTrapHeld);
         public bool IsCollected { get; private set; }
         public bool IsBound => owner != null;
         public HuntingRopeReleaseReason LastReleaseReason { get; private set; }
@@ -46,18 +46,29 @@ namespace ProjectZ.MapEdit
             || LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted;
         public float LastSnapLength { get; private set; }
         public HuntingWildlifeAgent Agent { get; private set; }
+        internal bool IsAvailableForCapture => !IsCollected && isActiveAndEnabled
+            && Agent != null && Agent.isActiveAndEnabled && !Agent.IsHidden;
+        internal bool CanReceiveFieldEffects => IsAvailableForCapture && !IsReadyForCollection;
         HuntingRopeCapture owner;
         NdsRopeGrade attachedGrade;
         int braceTicks;
         double recoveryElapsed;
         System.Random resistanceRandom;
 
-        void Awake() { Agent = GetComponent<HuntingWildlifeAgent>(); Hp = maxHp; }
+        void Awake()
+        {
+            Agent = GetComponent<HuntingWildlifeAgent>();
+            Hp = maxHp;
+        }
+
         public void Configure(WildlifeTable.Animal data)
         {
-            maxHp = data.MaxHp; strength = data.Strength;
-            captureResistance = data.CaptureResistance; fleeMultiplier = data.FleeMultiplier;
-            captureStage = data.CaptureStage; captureRank = data.CaptureRank;
+            maxHp = data.MaxHp;
+            strength = data.Strength;
+            captureResistance = data.CaptureResistance;
+            fleeMultiplier = data.FleeMultiplier;
+            captureStage = data.CaptureStage;
+            captureRank = data.CaptureRank;
             CaptureDisplayName = data.Name;
             ropeResistanceType = data.RopeResistanceType;
             Hp = maxHp;
@@ -78,8 +89,8 @@ namespace ProjectZ.MapEdit
         void Update()
         {
             if (!IsBound) return;
-            if (Agent.IsHidden) Release(HuntingRopeReleaseReason.Escaped);
-            else if (!Agent.isActiveAndEnabled) Release(HuntingRopeReleaseReason.TargetUnavailable);
+            if (Agent != null && Agent.IsHidden) Release(HuntingRopeReleaseReason.Escaped);
+            else if (!IsAvailableForCapture) Release(HuntingRopeReleaseReason.TargetUnavailable);
         }
         void OnDisable()
         {
@@ -88,16 +99,19 @@ namespace ProjectZ.MapEdit
         }
         public bool Bind(HuntingRopeCapture source)
         {
-            if (source == null || !Application.isPlaying || Time.timeScale <= 0 || IsCollected || IsReadyForCollection
-                || Agent.IsHidden || !Agent.isActiveAndEnabled || (owner != null && owner != source)) return false;
+            if (source == null || !Application.isPlaying || Time.timeScale <= 0 || !CanReceiveFieldEffects
+                || (IsBound && owner != source)) return false;
             if (!Agent.IsCaptureAttemptActive && !Agent.BeginCaptureAttempt()) return false;
             Agent.ClearShotStop();
             if (owner == source) return true;
-            owner = source; braceTicks = 0; AttachedRope = null; LastReleaseReason = HuntingRopeReleaseReason.None;
+            owner = source;
             attachedGrade = source.ropeGrade;
+            braceTicks = 0;
+            AttachedRope = null;
+            LastReleaseReason = HuntingRopeReleaseReason.None;
             LastSnapLength = 0;
             source.RegisterMark(this);
-            if (resistanceRandom == null) resistanceRandom = new System.Random(Agent.randomSeed ^ 0x52A9);
+            resistanceRandom ??= new System.Random(Agent.randomSeed ^ 0x52A9);
             return true;
         }
         public float Pull(HuntingRopeCapture source, float damage)
@@ -106,15 +120,16 @@ namespace ProjectZ.MapEdit
         }
         public float ApplyFieldDamage(float damage)
         {
-            if (!Application.isPlaying || IsExhausted) return 0;
+            if (!CanReceiveFieldEffects) return 0;
             float dealt = ApplyDamage(damage);
-            if (dealt > 0 && !IsExhausted && !Agent.IsCaptureAttemptActive) Agent.BeginCaptureAttempt();
+            if (dealt > 0 && !IsReadyForCollection && !Agent.IsCaptureAttemptActive)
+                Agent.BeginCaptureAttempt();
             return dealt;
         }
         float ApplyDamage(float damage)
         {
-            if (Time.timeScale <= 0 || Agent.IsHidden || IsCollected
-                || !isActiveAndEnabled || float.IsNaN(damage) || float.IsInfinity(damage) || damage <= 0) return 0;
+            if (!Application.isPlaying || Time.timeScale <= 0 || !IsAvailableForCapture
+                || !(damage > 0) || float.IsInfinity(damage)) return 0;
             float before = Hp;
             Hp = Mathf.Max(0, Hp - damage);
             if (Hp <= 0) IsExhausted = true;
@@ -122,7 +137,7 @@ namespace ProjectZ.MapEdit
         }
         internal void Recover(float seconds)
         {
-            if (seconds <= 0) return;
+            if (seconds <= 0 || !IsAvailableForCapture) return;
             recoveryElapsed += seconds;
             double recoveries = Math.Floor(recoveryElapsed / NdsRopeRules.CaptureRecoveryInterval);
             if (recoveries < 1) return;
@@ -138,13 +153,23 @@ namespace ProjectZ.MapEdit
         }
         public void Release(HuntingRopeReleaseReason reason = HuntingRopeReleaseReason.Manual, float snapLength = 0)
         {
-            EndRopePull(); var previous = owner; owner = null; AttachedRope = null; LastReleaseReason = reason;
+            var previous = owner;
+            owner = null;
+            AttachedRope = null;
+            LastReleaseReason = reason;
             LastSnapLength = snapLength;
+            EndRopePull();
             if (RopeSnapped)
-                Debug.Log($"[Wildlife][RopeBreak] {Agent.animalId} | Reason={reason} | HP={Hp:F1}/{maxHp}", this);
+                Debug.Log($"[Wildlife][RopeBreak] {(Agent != null ? Agent.animalId : name)} | Reason={reason} | HP={Hp:F1}/{maxHp}", this);
             if (previous != null) previous.UnregisterMark(this);
         }
-        public void EndRopePull() { SetRopeDragging(false); braceTicks = 0; RopeFleeSpeedMultiplier = 1; }
+
+        public void EndRopePull()
+        {
+            braceTicks = 0;
+            RopeFleeSpeedMultiplier = 1;
+            SetRopeDragging(false);
+        }
         public void SetRopeDragging(bool value)
         {
             if (value == IsBeingDragged) return;
@@ -153,8 +178,13 @@ namespace ProjectZ.MapEdit
         }
         public void TickRopeResistance(bool resisting)
         {
+            if (!IsBound || IsExhausted)
+            {
+                braceTicks = 0;
+                RopeFleeSpeedMultiplier = 1;
+                return;
+            }
             RopeFleeSpeedMultiplier = resisting ? .5f : 1;
-            if (!IsBound || IsExhausted) { braceTicks = 0; return; }
             // YDIK's resistance command rolls 80 for a brace and sets 30 + roll(60) ticks.
             if (resisting && braceTicks == 0 && RollBrace(80) == 0)
                 braceTicks = 30 + RollBrace(60);
@@ -168,8 +198,7 @@ namespace ProjectZ.MapEdit
         }
         internal bool TryHoldInCaptureTrap()
         {
-            if (!Application.isPlaying || Time.timeScale <= 0 || !isActiveAndEnabled || IsCollected || IsReadyForCollection
-                || Agent.IsHidden || !Agent.isActiveAndEnabled) return false;
+            if (!Application.isPlaying || Time.timeScale <= 0 || !CanReceiveFieldEffects) return false;
             IsTrapHeld = true;
             if (IsBound) Release();
             Agent.StopForCaptureTrap();
@@ -179,9 +208,9 @@ namespace ProjectZ.MapEdit
 
         public bool Collect()
         {
-            if (!Application.isPlaying || Time.timeScale <= 0 || !isActiveAndEnabled || !IsReadyForCollection
-                || IsCollected || Agent.IsHidden) return false;
-            IsCollected = true; Release();
+            if (!Application.isPlaying || Time.timeScale <= 0 || !IsAvailableForCapture || !IsReadyForCollection) return false;
+            IsCollected = true;
+            Release();
             gameObject.SetActive(false);
             return true;
         }

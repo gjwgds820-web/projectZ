@@ -63,6 +63,11 @@ namespace ProjectZ.MapEdit
         }
         void LateUpdate()
         {
+            if (captureInput != null && !captureInput.AcceptsPlayerInput)
+            {
+                ResetGesture();
+                return;
+            }
             var keys=Keyboard.current;
             if(keys!=null && !CaptureOwnsPointer)
             {
