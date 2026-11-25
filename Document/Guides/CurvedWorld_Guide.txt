@@ -1,0 +1,74 @@
+ProjectZ - Curved World 적용 안내
+
+적용 완료
+- 씬: Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity
+- 원본: https://github.com/anzy03/Curved-World-Shader---Unity
+- 고정한 원본 버전: 0204d3452220f929461032494976abd4bd3342c6
+- 원본 기반 곡률 계산을 Unity 6.3 / URP 17.3에 맞추고 화면 앞뒤 방향에만 적용했습니다.
+- 좌우 곡률은 제거했습니다. 기존 양방향 곡률 모드는 남기지 않았습니다.
+- 지형, 바다, 나무, 동굴과 랜덤 생성되는 동물에 적용했습니다.
+- 편집 상태의 렌더러 4,182개, 재질 연결 19개입니다.
+- 원본 에셋의 재질/셰이더/메시는 수정하지 않고 ProjectZ 전용 재질을 만들었습니다.
+
+조절 방법
+1. Hierarchy에서 Main Camera를 선택합니다.
+2. Curved World Controller 컴포넌트를 찾습니다.
+3. Curvature로 강도를 조절합니다.
+   - 현재 값: 0.004
+   - 0: 평평한 화면
+   - 0.002: 약한 곡률
+   - 0.006: 현재보다 강한 곡률
+4. 컴포넌트의 체크를 끄면 원래 재질과 평평한 화면으로 돌아갑니다.
+5. Preview In Scene View를 켜면 Scene 화면에도 곡률이 표시됩니다.
+   - 기본값은 꺼짐입니다. Game 화면에는 곡률이 적용됩니다.
+6. 새 장식을 배치한 뒤에는 컴포넌트 메뉴의 Refresh Scene Renderers를 실행합니다.
+   - 새로운 재질을 추가했다면 ProjectZ > Rendering > Apply Curved World로 재질 연결을 갱신합니다.
+   - 현재 자동 변환 대상은 URP Lit과 Quirky SoftSurfaceGraph입니다.
+   - 이 메뉴를 다시 실행하면 곡률은 기본값 0.004로 설정됩니다.
+
+현재 화면 설정
+- 기존 카메라 위치 (24, 24, 8), 회전 (41.16, 270, 0), Orthographic Size 7을 유지했습니다.
+- 카메라가 바라보는 바닥 중심과 앞뒤 방향을 기준으로 화면이 휩니다.
+- 좌우 이동 시 같은 지형의 기울기가 바뀌지 않으며, 앞뒤 이동 시에만 곡률 중심이 따라갑니다.
+- CurvedWorld_Overview.png는 확인을 위해 줌아웃한 Play 검수 화면입니다.
+- Play는 종료했으며 씬은 저장했습니다.
+
+게임 동작
+- 실제 Transform, 충돌체, 동물 이동 경로는 평평한 좌표를 유지합니다.
+- 셰이더가 화면상의 위치를 휘게 합니다.
+- 카메라 드래그/줌의 바닥 좌표 계산에는 곡률 역산을 연결했습니다.
+- 앞으로 동물 클릭/포획 판정을 추가할 때에도 화면 위치와 실제 위치의 차이를 처리해야 합니다.
+  CurvedWorldController.BendPoint는 실제 위치를 화면용 곡면 위치로 변환합니다.
+  TryGroundPoint는 곡면 바닥의 화면 Ray를 실제 바닥 좌표로 역산합니다.
+
+검수
+- Play에서 육지 7마리, 바다 3마리 생성 및 모든 동물의 이동 확인.
+- 모든 동물 렌더러에 곡률 재질 적용 확인.
+- 카메라 방향 270/225/0도에서 좌우 이동 ±5/±20 유닛 검사:
+  같은 월드 지점의 높이 변화는 최대 0.000000477 유닛 (부동소수점 오차 수준).
+- 줌 6/7/16/22, 카메라 방향 3개에서 화면 좌표 역산 총 300점 검사:
+  최대 뷰포트 오차 약 0.00000153.
+- 위 카메라 방향에서 렌더러 경계 검사: 실패 0개.
+- 실제 GPU 렌더에서 좌우 4유닛 이동 전후를 90픽셀 정렬하여 비교:
+  RGB 채널 평균 차이 0.117 / 255. 화면이 옆으로 이동하며 추가적인 좌우 휨이 발생하지 않음.
+- 현재 셰이더 오류 0개.
+- PC Unity Editor 검수이며 모바일 기기 성능 측정은 포함하지 않았습니다.
+- 상세 결과: Document/Validation/CurvedWorld_Validation.json
+
+구현 파일
+- Runtime/CurvedWorldController.cs: 곡률, 카메라 추적, 재질 적용/복원, 컬링 Bounds, 바닥 역산.
+- CurvedWorld/Shaders/CurvedWorldLit.shader: URP Lit의 색상/조명/그림자/깊이 패스.
+- CurvedWorld/Shaders/CurvedWorldDeformation.hlsl: 원본 기반 곡률과 법선/접선 보정.
+- CurvedWorld/Shaders/CurvedWorldMotionVectors.hlsl: 현재/이전 프레임 곡률을 반영한 모션 패스.
+- Editor/CurvedWorldSetup.cs: 적용 메뉴와 재질 생성.
+- HuntingWildlifeSpawner.cs: 생성되는 동물에 곡률 재질 자동 적용.
+- HuntingCameraController.cs: 곡률을 반영한 드래그/줌 좌표 계산.
+위 상대 경로의 기준: Client/Assets/ProjectZ/MapEdit/
+
+출처 및 백업
+- 원본 셰이더와 MIT 라이선스:
+  Client/Assets/ProjectZ/MapEdit/CurvedWorld/ThirdParty/CurvedWorld/
+- URP 파생 셰이더의 Unity 라이선스 고지:
+  Client/Assets/ProjectZ/MapEdit/CurvedWorld/ThirdParty/Unity-URP-LICENSE.txt
+- 적용 전 씬 백업: Document/Archive/HuntingGround_BeforeCurvedWorld.unity.txt
+- 커밋하지 않았습니다.

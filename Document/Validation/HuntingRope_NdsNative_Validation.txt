@@ -1,0 +1,21 @@
+ROM SHA-256: 2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234
+Native function: overlay 0, 0x021184C8..0x021187F0
+grade 0 native maximum 360
+grade 1 native maximum 720
+grade 2 native maximum 1020
+grade 3 native maximum 360
+grade 4 native maximum 720
+grade 5 native maximum 1020
+grade 6 native maximum 360
+grade 7 native maximum 720
+grade 8 native maximum 1020
+grade 9 native maximum 360
+grade 10 native maximum 720
+grade 11 native maximum 1020
+PASS: 360 native damage-rate initializations, including zero denominators (DS hardware division emulated).
+PASS: 12 native initializations + 1800 native ARM single-step cases equal the translated formula.
+distance 39 break ticks never in 1200 remaining 360
+distance 40 break ticks 292 remaining 0
+distance 80 break ticks 195 remaining 0
+distance 160 break ticks 195 remaining 0
+distance 161 break ticks 1 remaining 0

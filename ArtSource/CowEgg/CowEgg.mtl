@@ -1,0 +1,40 @@
+# CowEgg - sRGB colors. In Unity URP, use Universal Render Pipeline/Lit.
+newmtl Cow_Spots_Charcoal
+Ka 0 0 0
+Kd 0.18823530 0.21568628 0.26274510
+Ks 0.04 0.04 0.04
+Ns 1.5556
+Pr 0.7500
+Pm 0
+d 1
+illum 2
+
+newmtl Cow_Nose_Rose
+Ka 0 0 0
+Kd 0.91372549 0.59607843 0.61176469
+Ks 0.04 0.04 0.04
+Ns 1.5556
+Pr 0.7500
+Pm 0
+d 1
+illum 2
+
+newmtl Cow_Shell_Ivory
+Ka 0 0 0
+Kd 0.94901961 0.93333334 0.86274508
+Ks 0.04 0.04 0.04
+Ns 1.5556
+Pr 0.7500
+Pm 0
+d 1
+illum 2
+
+newmtl Cow_Horns_Cream
+Ka 0 0 0
+Kd 0.85490196 0.74901960 0.51372549
+Ks 0.04 0.04 0.04
+Ns 1.5556
+Pr 0.7500
+Pm 0
+d 1
+illum 2

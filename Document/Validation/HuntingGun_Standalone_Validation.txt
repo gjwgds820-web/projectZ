@@ -1,0 +1,4 @@
+Assembly: C:\Users\PC1\AppData\Local\Temp\ProjectZ_Compile_zf9qvrad\Assembly-CSharp.dll
+SHA-256: aefae06459cc7bc3b159f1424689344101f4a4b7244deca733293671687c3722
+PASS: 139 production gun inventory, cadence and native rule assertions.
+Scope: managed cartridge and native-rule formulas. Native effects were traced statically; Unity targeting/visuals were not executed.

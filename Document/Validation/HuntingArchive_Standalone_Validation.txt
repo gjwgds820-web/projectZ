@@ -1,0 +1,4 @@
+Assembly: C:\Users\PC1\AppData\Local\Temp\ProjectZ_Compile_9i0_v0s_\Assembly-CSharp.dll
+SHA-256: c510b6377ecec72d774b36562228e314725e40379417ea355709b43d6ba639e9
+PASS: 16 production archive assertions with real temporary files.
+Scope: persistence service only, not Unity session integration or NDS save-file format.

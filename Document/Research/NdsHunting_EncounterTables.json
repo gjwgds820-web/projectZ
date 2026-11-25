@@ -1,0 +1,8157 @@
+{
+  "romSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "evidenceKind": "static table extraction and verified ARM instruction words; not full emulation",
+  "clock": {
+    "seasonsPerYear": 4,
+    "daysPerSeason": 8,
+    "hoursPerDay": 24,
+    "minutesPerHour": 60,
+    "nativeClockInterval": 400,
+    "clockIntervalUnitStatus": "Raw timer conversion traced separately; help rounds day to 10 minutes",
+    "seasonExpression": "floor(totalGameMinutes / 11520) % 4",
+    "dayWithinSeasonExpression": "floor(totalGameMinutes / 1440) % 8"
+  },
+  "huntDeadline": {
+    "expression": "min(departureMinuteOfDay + 480, 1320)",
+    "initializer": "0x0211a238",
+    "endCheck": "0x0211a6bc"
+  },
+  "encounters": {
+    "selector": "mapVariantId * 4 + seasonIndex",
+    "pointerTable": "0x020cba20",
+    "populationFrequency": {
+      "6": 28,
+      "8": 32,
+      "10": 32,
+      "12": 36
+    },
+    "variantMeaning": "Map variants pair by floor(id/2); exact variant labels need gate-selection trace",
+    "weightAdjustment": "max(baseWeight - (regionalSpeciesPressureByte >> 1), 0)",
+    "weightFunction": "0x0211eea4",
+    "rows": [
+      {
+        "tableIndex": 0,
+        "mapVariantId": 0,
+        "regionPairIndex": 0,
+        "seasonIndex": 0,
+        "mapResource": "field_hm01_01",
+        "recordAddress": "0x209ff90",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 4,
+            "rawPacked": 16394
+          },
+          {
+            "speciesId": 13,
+            "baseWeight": 3,
+            "rawPacked": 12301
+          },
+          {
+            "speciesId": 23,
+            "baseWeight": 3,
+            "rawPacked": 12311
+          },
+          {
+            "speciesId": 25,
+            "baseWeight": 1,
+            "rawPacked": 4121
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 2,
+            "rawPacked": 8219
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 38,
+            "baseWeight": 2,
+            "rawPacked": 8230
+          },
+          {
+            "speciesId": 44,
+            "baseWeight": 3,
+            "rawPacked": 12332
+          }
+        ]
+      },
+      {
+        "tableIndex": 1,
+        "mapVariantId": 0,
+        "regionPairIndex": 0,
+        "seasonIndex": 1,
+        "mapResource": "field_hm01_01",
+        "recordAddress": "0x20a00ee",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 4,
+            "rawPacked": 16394
+          },
+          {
+            "speciesId": 13,
+            "baseWeight": 2,
+            "rawPacked": 8205
+          },
+          {
+            "speciesId": 23,
+            "baseWeight": 2,
+            "rawPacked": 8215
+          },
+          {
+            "speciesId": 25,
+            "baseWeight": 1,
+            "rawPacked": 4121
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 2,
+            "rawPacked": 8219
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 38,
+            "baseWeight": 1,
+            "rawPacked": 4134
+          },
+          {
+            "speciesId": 44,
+            "baseWeight": 2,
+            "rawPacked": 8236
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          }
+        ]
+      },
+      {
+        "tableIndex": 2,
+        "mapVariantId": 0,
+        "regionPairIndex": 0,
+        "seasonIndex": 2,
+        "mapResource": "field_hm01_01",
+        "recordAddress": "0x209feb6",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 4,
+            "rawPacked": 16399
+          },
+          {
+            "speciesId": 24,
+            "baseWeight": 2,
+            "rawPacked": 8216
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 93,
+            "baseWeight": 3,
+            "rawPacked": 12381
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          }
+        ]
+      },
+      {
+        "tableIndex": 3,
+        "mapVariantId": 0,
+        "regionPairIndex": 0,
+        "seasonIndex": 3,
+        "mapResource": "field_hm01_01",
+        "recordAddress": "0x209fd82",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 3,
+            "rawPacked": 12303
+          },
+          {
+            "speciesId": 24,
+            "baseWeight": 2,
+            "rawPacked": 8216
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 93,
+            "baseWeight": 1,
+            "rawPacked": 4189
+          }
+        ]
+      },
+      {
+        "tableIndex": 4,
+        "mapVariantId": 1,
+        "regionPairIndex": 0,
+        "seasonIndex": 0,
+        "mapResource": "field_hm01_02",
+        "recordAddress": "0x209fe14",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 4,
+            "rawPacked": 16394
+          },
+          {
+            "speciesId": 13,
+            "baseWeight": 3,
+            "rawPacked": 12301
+          },
+          {
+            "speciesId": 23,
+            "baseWeight": 3,
+            "rawPacked": 12311
+          },
+          {
+            "speciesId": 25,
+            "baseWeight": 1,
+            "rawPacked": 4121
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 2,
+            "rawPacked": 8219
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 38,
+            "baseWeight": 2,
+            "rawPacked": 8230
+          }
+        ]
+      },
+      {
+        "tableIndex": 5,
+        "mapVariantId": 1,
+        "regionPairIndex": 0,
+        "seasonIndex": 1,
+        "mapResource": "field_hm01_02",
+        "recordAddress": "0x209ff68",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 4,
+            "rawPacked": 16394
+          },
+          {
+            "speciesId": 13,
+            "baseWeight": 2,
+            "rawPacked": 8205
+          },
+          {
+            "speciesId": 23,
+            "baseWeight": 2,
+            "rawPacked": 8215
+          },
+          {
+            "speciesId": 25,
+            "baseWeight": 1,
+            "rawPacked": 4121
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 2,
+            "rawPacked": 8219
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 38,
+            "baseWeight": 1,
+            "rawPacked": 4134
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          }
+        ]
+      },
+      {
+        "tableIndex": 6,
+        "mapVariantId": 1,
+        "regionPairIndex": 0,
+        "seasonIndex": 2,
+        "mapResource": "field_hm01_02",
+        "recordAddress": "0x209fdf0",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 4,
+            "rawPacked": 16399
+          },
+          {
+            "speciesId": 24,
+            "baseWeight": 2,
+            "rawPacked": 8216
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 93,
+            "baseWeight": 3,
+            "rawPacked": 12381
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          }
+        ]
+      },
+      {
+        "tableIndex": 7,
+        "mapVariantId": 1,
+        "regionPairIndex": 0,
+        "seasonIndex": 3,
+        "mapResource": "field_hm01_02",
+        "recordAddress": "0x209fda0",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 3,
+            "rawPacked": 12303
+          },
+          {
+            "speciesId": 18,
+            "baseWeight": 1,
+            "rawPacked": 4114
+          },
+          {
+            "speciesId": 24,
+            "baseWeight": 2,
+            "rawPacked": 8216
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 93,
+            "baseWeight": 1,
+            "rawPacked": 4189
+          }
+        ]
+      },
+      {
+        "tableIndex": 8,
+        "mapVariantId": 2,
+        "regionPairIndex": 1,
+        "seasonIndex": 0,
+        "mapResource": "field_hm02_01",
+        "recordAddress": "0x20a06bc",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 14,
+            "baseWeight": 1,
+            "rawPacked": 4110
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 1,
+            "rawPacked": 4117
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 1,
+            "rawPacked": 4130
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 1,
+            "rawPacked": 4131
+          },
+          {
+            "speciesId": 48,
+            "baseWeight": 3,
+            "rawPacked": 12336
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 79,
+            "baseWeight": 2,
+            "rawPacked": 8271
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 1,
+            "rawPacked": 4177
+          },
+          {
+            "speciesId": 85,
+            "baseWeight": 2,
+            "rawPacked": 8277
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      },
+      {
+        "tableIndex": 9,
+        "mapVariantId": 2,
+        "regionPairIndex": 1,
+        "seasonIndex": 1,
+        "mapResource": "field_hm02_01",
+        "recordAddress": "0x20a06da",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 2,
+            "rawPacked": 8201
+          },
+          {
+            "speciesId": 10,
+            "baseWeight": 3,
+            "rawPacked": 12298
+          },
+          {
+            "speciesId": 14,
+            "baseWeight": 1,
+            "rawPacked": 4110
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 1,
+            "rawPacked": 4117
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 48,
+            "baseWeight": 2,
+            "rawPacked": 8240
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 79,
+            "baseWeight": 2,
+            "rawPacked": 8271
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 1,
+            "rawPacked": 4177
+          },
+          {
+            "speciesId": 85,
+            "baseWeight": 2,
+            "rawPacked": 8277
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 2,
+            "rawPacked": 8311
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      },
+      {
+        "tableIndex": 10,
+        "mapVariantId": 2,
+        "regionPairIndex": 1,
+        "seasonIndex": 2,
+        "mapResource": "field_hm02_01",
+        "recordAddress": "0x20a0848",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 14,
+            "baseWeight": 2,
+            "rawPacked": 8206
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 1,
+            "rawPacked": 4117
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 2,
+            "rawPacked": 8226
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 48,
+            "baseWeight": 3,
+            "rawPacked": 12336
+          },
+          {
+            "speciesId": 51,
+            "baseWeight": 1,
+            "rawPacked": 4147
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 1,
+            "rawPacked": 4177
+          },
+          {
+            "speciesId": 85,
+            "baseWeight": 2,
+            "rawPacked": 8277
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 2,
+            "rawPacked": 8311
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      },
+      {
+        "tableIndex": 11,
+        "mapVariantId": 2,
+        "regionPairIndex": 1,
+        "seasonIndex": 3,
+        "mapResource": "field_hm02_01",
+        "recordAddress": "0x20a0280",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 14,
+            "baseWeight": 2,
+            "rawPacked": 8206
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 1,
+            "rawPacked": 4117
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 48,
+            "baseWeight": 1,
+            "rawPacked": 4144
+          },
+          {
+            "speciesId": 51,
+            "baseWeight": 1,
+            "rawPacked": 4147
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 1,
+            "rawPacked": 4166
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 1,
+            "rawPacked": 4177
+          },
+          {
+            "speciesId": 85,
+            "baseWeight": 1,
+            "rawPacked": 4181
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 1,
+            "rawPacked": 4211
+          }
+        ]
+      },
+      {
+        "tableIndex": 12,
+        "mapVariantId": 3,
+        "regionPairIndex": 1,
+        "seasonIndex": 0,
+        "mapResource": "field_hm02_02",
+        "recordAddress": "0x20a06f8",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 14,
+            "baseWeight": 1,
+            "rawPacked": 4110
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 1,
+            "rawPacked": 4117
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 1,
+            "rawPacked": 4130
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 1,
+            "rawPacked": 4131
+          },
+          {
+            "speciesId": 48,
+            "baseWeight": 3,
+            "rawPacked": 12336
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 79,
+            "baseWeight": 2,
+            "rawPacked": 8271
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 1,
+            "rawPacked": 4177
+          },
+          {
+            "speciesId": 85,
+            "baseWeight": 2,
+            "rawPacked": 8277
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      },
+      {
+        "tableIndex": 13,
+        "mapVariantId": 3,
+        "regionPairIndex": 1,
+        "seasonIndex": 1,
+        "mapResource": "field_hm02_02",
+        "recordAddress": "0x20a0716",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 2,
+            "rawPacked": 8201
+          },
+          {
+            "speciesId": 10,
+            "baseWeight": 3,
+            "rawPacked": 12298
+          },
+          {
+            "speciesId": 14,
+            "baseWeight": 1,
+            "rawPacked": 4110
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 1,
+            "rawPacked": 4117
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 48,
+            "baseWeight": 2,
+            "rawPacked": 8240
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 79,
+            "baseWeight": 2,
+            "rawPacked": 8271
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 1,
+            "rawPacked": 4177
+          },
+          {
+            "speciesId": 85,
+            "baseWeight": 2,
+            "rawPacked": 8277
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 2,
+            "rawPacked": 8311
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      },
+      {
+        "tableIndex": 14,
+        "mapVariantId": 3,
+        "regionPairIndex": 1,
+        "seasonIndex": 2,
+        "mapResource": "field_hm02_02",
+        "recordAddress": "0x20a0734",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 14,
+            "baseWeight": 2,
+            "rawPacked": 8206
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 1,
+            "rawPacked": 4117
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 2,
+            "rawPacked": 8226
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 48,
+            "baseWeight": 3,
+            "rawPacked": 12336
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 1,
+            "rawPacked": 4177
+          },
+          {
+            "speciesId": 85,
+            "baseWeight": 2,
+            "rawPacked": 8277
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 2,
+            "rawPacked": 8311
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      },
+      {
+        "tableIndex": 15,
+        "mapVariantId": 3,
+        "regionPairIndex": 1,
+        "seasonIndex": 3,
+        "mapResource": "field_hm02_02",
+        "recordAddress": "0x20a0250",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 14,
+            "baseWeight": 2,
+            "rawPacked": 8206
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 1,
+            "rawPacked": 4117
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 48,
+            "baseWeight": 1,
+            "rawPacked": 4144
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 1,
+            "rawPacked": 4166
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 1,
+            "rawPacked": 4177
+          },
+          {
+            "speciesId": 85,
+            "baseWeight": 1,
+            "rawPacked": 4181
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 1,
+            "rawPacked": 4211
+          }
+        ]
+      },
+      {
+        "tableIndex": 16,
+        "mapVariantId": 4,
+        "regionPairIndex": 2,
+        "seasonIndex": 0,
+        "mapResource": "field_hm03_01",
+        "recordAddress": "0x20a0454",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 4,
+            "rawPacked": 16394
+          },
+          {
+            "speciesId": 22,
+            "baseWeight": 4,
+            "rawPacked": 16406
+          },
+          {
+            "speciesId": 25,
+            "baseWeight": 2,
+            "rawPacked": 8217
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 39,
+            "baseWeight": 1,
+            "rawPacked": 4135
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 1,
+            "rawPacked": 4150
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 3,
+            "rawPacked": 12348
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 2,
+            "rawPacked": 8270
+          },
+          {
+            "speciesId": 111,
+            "baseWeight": 1,
+            "rawPacked": 4207
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          },
+          {
+            "speciesId": 156,
+            "baseWeight": 2,
+            "rawPacked": 8348
+          }
+        ]
+      },
+      {
+        "tableIndex": 17,
+        "mapVariantId": 4,
+        "regionPairIndex": 2,
+        "seasonIndex": 1,
+        "mapResource": "field_hm03_01",
+        "recordAddress": "0x20a05d6",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 3,
+            "rawPacked": 12298
+          },
+          {
+            "speciesId": 22,
+            "baseWeight": 3,
+            "rawPacked": 12310
+          },
+          {
+            "speciesId": 25,
+            "baseWeight": 1,
+            "rawPacked": 4121
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 39,
+            "baseWeight": 1,
+            "rawPacked": 4135
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 1,
+            "rawPacked": 4150
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 2,
+            "rawPacked": 8248
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 1,
+            "rawPacked": 4156
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 2,
+            "rawPacked": 8270
+          },
+          {
+            "speciesId": 111,
+            "baseWeight": 3,
+            "rawPacked": 12399
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          },
+          {
+            "speciesId": 156,
+            "baseWeight": 2,
+            "rawPacked": 8348
+          }
+        ]
+      },
+      {
+        "tableIndex": 18,
+        "mapVariantId": 4,
+        "regionPairIndex": 2,
+        "seasonIndex": 2,
+        "mapResource": "field_hm03_01",
+        "recordAddress": "0x209ff54",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 44,
+            "baseWeight": 3,
+            "rawPacked": 12332
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 2,
+            "rawPacked": 8248
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 4,
+            "rawPacked": 16444
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 3,
+            "rawPacked": 12366
+          },
+          {
+            "speciesId": 111,
+            "baseWeight": 3,
+            "rawPacked": 12399
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          }
+        ]
+      },
+      {
+        "tableIndex": 19,
+        "mapVariantId": 4,
+        "regionPairIndex": 2,
+        "seasonIndex": 3,
+        "mapResource": "field_hm03_01",
+        "recordAddress": "0x209fd74",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 44,
+            "baseWeight": 2,
+            "rawPacked": 8236
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 2,
+            "rawPacked": 8270
+          },
+          {
+            "speciesId": 111,
+            "baseWeight": 1,
+            "rawPacked": 4207
+          }
+        ]
+      },
+      {
+        "tableIndex": 20,
+        "mapVariantId": 5,
+        "regionPairIndex": 2,
+        "seasonIndex": 0,
+        "mapResource": "field_hm03_02",
+        "recordAddress": "0x20a05f2",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 4,
+            "rawPacked": 16394
+          },
+          {
+            "speciesId": 22,
+            "baseWeight": 4,
+            "rawPacked": 16406
+          },
+          {
+            "speciesId": 25,
+            "baseWeight": 2,
+            "rawPacked": 8217
+          },
+          {
+            "speciesId": 26,
+            "baseWeight": 2,
+            "rawPacked": 8218
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 39,
+            "baseWeight": 1,
+            "rawPacked": 4135
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 1,
+            "rawPacked": 4150
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 3,
+            "rawPacked": 12348
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 2,
+            "rawPacked": 8270
+          },
+          {
+            "speciesId": 111,
+            "baseWeight": 1,
+            "rawPacked": 4207
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          },
+          {
+            "speciesId": 156,
+            "baseWeight": 2,
+            "rawPacked": 8348
+          }
+        ]
+      },
+      {
+        "tableIndex": 21,
+        "mapVariantId": 5,
+        "regionPairIndex": 2,
+        "seasonIndex": 1,
+        "mapResource": "field_hm03_02",
+        "recordAddress": "0x20a0752",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 3,
+            "rawPacked": 12298
+          },
+          {
+            "speciesId": 22,
+            "baseWeight": 3,
+            "rawPacked": 12310
+          },
+          {
+            "speciesId": 25,
+            "baseWeight": 1,
+            "rawPacked": 4121
+          },
+          {
+            "speciesId": 26,
+            "baseWeight": 2,
+            "rawPacked": 8218
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 39,
+            "baseWeight": 1,
+            "rawPacked": 4135
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 1,
+            "rawPacked": 4150
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 2,
+            "rawPacked": 8248
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 1,
+            "rawPacked": 4156
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 2,
+            "rawPacked": 8270
+          },
+          {
+            "speciesId": 111,
+            "baseWeight": 3,
+            "rawPacked": 12399
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          },
+          {
+            "speciesId": 156,
+            "baseWeight": 2,
+            "rawPacked": 8348
+          }
+        ]
+      },
+      {
+        "tableIndex": 22,
+        "mapVariantId": 5,
+        "regionPairIndex": 2,
+        "seasonIndex": 2,
+        "mapResource": "field_hm03_02",
+        "recordAddress": "0x209ff18",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 18,
+            "baseWeight": 3,
+            "rawPacked": 12306
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 2,
+            "rawPacked": 8248
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 4,
+            "rawPacked": 16444
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 3,
+            "rawPacked": 12366
+          },
+          {
+            "speciesId": 111,
+            "baseWeight": 3,
+            "rawPacked": 12399
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          }
+        ]
+      },
+      {
+        "tableIndex": 23,
+        "mapVariantId": 5,
+        "regionPairIndex": 2,
+        "seasonIndex": 3,
+        "mapResource": "field_hm03_02",
+        "recordAddress": "0x209fe4a",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 18,
+            "baseWeight": 3,
+            "rawPacked": 12306
+          },
+          {
+            "speciesId": 55,
+            "baseWeight": 2,
+            "rawPacked": 8247
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 2,
+            "rawPacked": 8270
+          },
+          {
+            "speciesId": 111,
+            "baseWeight": 1,
+            "rawPacked": 4207
+          },
+          {
+            "speciesId": 159,
+            "baseWeight": 1,
+            "rawPacked": 4255
+          }
+        ]
+      },
+      {
+        "tableIndex": 24,
+        "mapVariantId": 6,
+        "regionPairIndex": 3,
+        "seasonIndex": 0,
+        "mapResource": "field_hm04_01",
+        "recordAddress": "0x20a09c8",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 22,
+            "baseWeight": 3,
+            "rawPacked": 12310
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 49,
+            "baseWeight": 1,
+            "rawPacked": 4145
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 1,
+            "rawPacked": 4150
+          },
+          {
+            "speciesId": 59,
+            "baseWeight": 2,
+            "rawPacked": 8251
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 68,
+            "baseWeight": 2,
+            "rawPacked": 8260
+          },
+          {
+            "speciesId": 75,
+            "baseWeight": 2,
+            "rawPacked": 8267
+          },
+          {
+            "speciesId": 80,
+            "baseWeight": 1,
+            "rawPacked": 4176
+          },
+          {
+            "speciesId": 89,
+            "baseWeight": 1,
+            "rawPacked": 4185
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 1,
+            "rawPacked": 4204
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 3,
+            "rawPacked": 12410
+          },
+          {
+            "speciesId": 150,
+            "baseWeight": 1,
+            "rawPacked": 4246
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          },
+          {
+            "speciesId": 158,
+            "baseWeight": 1,
+            "rawPacked": 4254
+          },
+          {
+            "speciesId": 175,
+            "baseWeight": 1,
+            "rawPacked": 4271
+          }
+        ]
+      },
+      {
+        "tableIndex": 25,
+        "mapVariantId": 6,
+        "regionPairIndex": 3,
+        "seasonIndex": 1,
+        "mapResource": "field_hm04_01",
+        "recordAddress": "0x20a097a",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 22,
+            "baseWeight": 3,
+            "rawPacked": 12310
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 1,
+            "rawPacked": 4126
+          },
+          {
+            "speciesId": 49,
+            "baseWeight": 3,
+            "rawPacked": 12337
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 1,
+            "rawPacked": 4150
+          },
+          {
+            "speciesId": 59,
+            "baseWeight": 2,
+            "rawPacked": 8251
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 68,
+            "baseWeight": 2,
+            "rawPacked": 8260
+          },
+          {
+            "speciesId": 75,
+            "baseWeight": 3,
+            "rawPacked": 12363
+          },
+          {
+            "speciesId": 80,
+            "baseWeight": 3,
+            "rawPacked": 12368
+          },
+          {
+            "speciesId": 89,
+            "baseWeight": 3,
+            "rawPacked": 12377
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 1,
+            "rawPacked": 4204
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 3,
+            "rawPacked": 12410
+          },
+          {
+            "speciesId": 141,
+            "baseWeight": 2,
+            "rawPacked": 8333
+          },
+          {
+            "speciesId": 150,
+            "baseWeight": 1,
+            "rawPacked": 4246
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          }
+        ]
+      },
+      {
+        "tableIndex": 26,
+        "mapVariantId": 6,
+        "regionPairIndex": 3,
+        "seasonIndex": 2,
+        "mapResource": "field_hm04_01",
+        "recordAddress": "0x20a0932",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 22,
+            "baseWeight": 2,
+            "rawPacked": 8214
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 1,
+            "rawPacked": 4126
+          },
+          {
+            "speciesId": 44,
+            "baseWeight": 1,
+            "rawPacked": 4140
+          },
+          {
+            "speciesId": 49,
+            "baseWeight": 2,
+            "rawPacked": 8241
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 3,
+            "rawPacked": 12342
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 2,
+            "rawPacked": 8248
+          },
+          {
+            "speciesId": 59,
+            "baseWeight": 1,
+            "rawPacked": 4155
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 68,
+            "baseWeight": 2,
+            "rawPacked": 8260
+          },
+          {
+            "speciesId": 75,
+            "baseWeight": 3,
+            "rawPacked": 12363
+          },
+          {
+            "speciesId": 80,
+            "baseWeight": 3,
+            "rawPacked": 12368
+          },
+          {
+            "speciesId": 89,
+            "baseWeight": 3,
+            "rawPacked": 12377
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 2,
+            "rawPacked": 8314
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          },
+          {
+            "speciesId": 150,
+            "baseWeight": 1,
+            "rawPacked": 4246
+          }
+        ]
+      },
+      {
+        "tableIndex": 27,
+        "mapVariantId": 6,
+        "regionPairIndex": 3,
+        "seasonIndex": 3,
+        "mapResource": "field_hm04_01",
+        "recordAddress": "0x20a08ca",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 46,
+            "baseWeight": 3,
+            "rawPacked": 12334
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 3,
+            "rawPacked": 12342
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 1,
+            "rawPacked": 4152
+          },
+          {
+            "speciesId": 59,
+            "baseWeight": 1,
+            "rawPacked": 4155
+          },
+          {
+            "speciesId": 62,
+            "baseWeight": 2,
+            "rawPacked": 8254
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 68,
+            "baseWeight": 2,
+            "rawPacked": 8260
+          },
+          {
+            "speciesId": 75,
+            "baseWeight": 1,
+            "rawPacked": 4171
+          },
+          {
+            "speciesId": 80,
+            "baseWeight": 1,
+            "rawPacked": 4176
+          },
+          {
+            "speciesId": 89,
+            "baseWeight": 1,
+            "rawPacked": 4185
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 2,
+            "rawPacked": 8314
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          },
+          {
+            "speciesId": 150,
+            "baseWeight": 1,
+            "rawPacked": 4246
+          }
+        ]
+      },
+      {
+        "tableIndex": 28,
+        "mapVariantId": 7,
+        "regionPairIndex": 3,
+        "seasonIndex": 0,
+        "mapResource": "field_hm04_02",
+        "recordAddress": "0x20a0770",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 22,
+            "baseWeight": 3,
+            "rawPacked": 12310
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 1,
+            "rawPacked": 4150
+          },
+          {
+            "speciesId": 59,
+            "baseWeight": 2,
+            "rawPacked": 8251
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 68,
+            "baseWeight": 2,
+            "rawPacked": 8260
+          },
+          {
+            "speciesId": 75,
+            "baseWeight": 2,
+            "rawPacked": 8267
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 1,
+            "rawPacked": 4204
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 3,
+            "rawPacked": 12410
+          },
+          {
+            "speciesId": 150,
+            "baseWeight": 1,
+            "rawPacked": 4246
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          }
+        ]
+      },
+      {
+        "tableIndex": 29,
+        "mapVariantId": 7,
+        "regionPairIndex": 3,
+        "seasonIndex": 1,
+        "mapResource": "field_hm04_02",
+        "recordAddress": "0x20a078e",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 22,
+            "baseWeight": 3,
+            "rawPacked": 12310
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 1,
+            "rawPacked": 4126
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 1,
+            "rawPacked": 4150
+          },
+          {
+            "speciesId": 59,
+            "baseWeight": 2,
+            "rawPacked": 8251
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 68,
+            "baseWeight": 2,
+            "rawPacked": 8260
+          },
+          {
+            "speciesId": 75,
+            "baseWeight": 3,
+            "rawPacked": 12363
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 1,
+            "rawPacked": 4204
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 3,
+            "rawPacked": 12410
+          },
+          {
+            "speciesId": 150,
+            "baseWeight": 1,
+            "rawPacked": 4246
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          }
+        ]
+      },
+      {
+        "tableIndex": 30,
+        "mapVariantId": 7,
+        "regionPairIndex": 3,
+        "seasonIndex": 2,
+        "mapResource": "field_hm04_02",
+        "recordAddress": "0x20a062a",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 22,
+            "baseWeight": 2,
+            "rawPacked": 8214
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 1,
+            "rawPacked": 4126
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 3,
+            "rawPacked": 12342
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 2,
+            "rawPacked": 8248
+          },
+          {
+            "speciesId": 59,
+            "baseWeight": 1,
+            "rawPacked": 4155
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 68,
+            "baseWeight": 2,
+            "rawPacked": 8260
+          },
+          {
+            "speciesId": 75,
+            "baseWeight": 3,
+            "rawPacked": 12363
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 2,
+            "rawPacked": 8314
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          },
+          {
+            "speciesId": 150,
+            "baseWeight": 1,
+            "rawPacked": 4246
+          }
+        ]
+      },
+      {
+        "tableIndex": 31,
+        "mapVariantId": 7,
+        "regionPairIndex": 3,
+        "seasonIndex": 3,
+        "mapResource": "field_hm04_02",
+        "recordAddress": "0x20a0888",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 18,
+            "baseWeight": 2,
+            "rawPacked": 8210
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 46,
+            "baseWeight": 3,
+            "rawPacked": 12334
+          },
+          {
+            "speciesId": 54,
+            "baseWeight": 3,
+            "rawPacked": 12342
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 1,
+            "rawPacked": 4152
+          },
+          {
+            "speciesId": 59,
+            "baseWeight": 1,
+            "rawPacked": 4155
+          },
+          {
+            "speciesId": 62,
+            "baseWeight": 2,
+            "rawPacked": 8254
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 68,
+            "baseWeight": 2,
+            "rawPacked": 8260
+          },
+          {
+            "speciesId": 75,
+            "baseWeight": 1,
+            "rawPacked": 4171
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 2,
+            "rawPacked": 8314
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          },
+          {
+            "speciesId": 150,
+            "baseWeight": 1,
+            "rawPacked": 4246
+          }
+        ]
+      },
+      {
+        "tableIndex": 32,
+        "mapVariantId": 8,
+        "regionPairIndex": 4,
+        "seasonIndex": 0,
+        "mapResource": "field_hm05_01",
+        "recordAddress": "0x20a0488",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 2,
+            "rawPacked": 8207
+          },
+          {
+            "speciesId": 22,
+            "baseWeight": 2,
+            "rawPacked": 8214
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 1,
+            "rawPacked": 4126
+          },
+          {
+            "speciesId": 37,
+            "baseWeight": 3,
+            "rawPacked": 12325
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 2,
+            "rawPacked": 8234
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 90,
+            "baseWeight": 1,
+            "rawPacked": 4186
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 2,
+            "rawPacked": 8321
+          }
+        ]
+      },
+      {
+        "tableIndex": 33,
+        "mapVariantId": 8,
+        "regionPairIndex": 4,
+        "seasonIndex": 1,
+        "mapResource": "field_hm05_01",
+        "recordAddress": "0x20a07ac",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 2,
+            "rawPacked": 8207
+          },
+          {
+            "speciesId": 22,
+            "baseWeight": 2,
+            "rawPacked": 8214
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 1,
+            "rawPacked": 4126
+          },
+          {
+            "speciesId": 37,
+            "baseWeight": 4,
+            "rawPacked": 16421
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 2,
+            "rawPacked": 8233
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 2,
+            "rawPacked": 8234
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 90,
+            "baseWeight": 2,
+            "rawPacked": 8282
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 2,
+            "rawPacked": 8321
+          },
+          {
+            "speciesId": 151,
+            "baseWeight": 1,
+            "rawPacked": 4247
+          }
+        ]
+      },
+      {
+        "tableIndex": 34,
+        "mapVariantId": 8,
+        "regionPairIndex": 4,
+        "seasonIndex": 2,
+        "mapResource": "field_hm05_01",
+        "recordAddress": "0x20a0646",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 11,
+            "baseWeight": 3,
+            "rawPacked": 12299
+          },
+          {
+            "speciesId": 12,
+            "baseWeight": 3,
+            "rawPacked": 12300
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 2,
+            "rawPacked": 8207
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 37,
+            "baseWeight": 1,
+            "rawPacked": 4133
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 2,
+            "rawPacked": 8233
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 1,
+            "rawPacked": 4138
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 1,
+            "rawPacked": 4156
+          },
+          {
+            "speciesId": 90,
+            "baseWeight": 3,
+            "rawPacked": 12378
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          },
+          {
+            "speciesId": 151,
+            "baseWeight": 1,
+            "rawPacked": 4247
+          }
+        ]
+      },
+      {
+        "tableIndex": 35,
+        "mapVariantId": 8,
+        "regionPairIndex": 4,
+        "seasonIndex": 3,
+        "mapResource": "field_hm05_01",
+        "recordAddress": "0x20a0104",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 11,
+            "baseWeight": 3,
+            "rawPacked": 12299
+          },
+          {
+            "speciesId": 12,
+            "baseWeight": 3,
+            "rawPacked": 12300
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 3,
+            "rawPacked": 12303
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 37,
+            "baseWeight": 1,
+            "rawPacked": 4133
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 1,
+            "rawPacked": 4138
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 1,
+            "rawPacked": 4156
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          }
+        ]
+      },
+      {
+        "tableIndex": 36,
+        "mapVariantId": 9,
+        "regionPairIndex": 4,
+        "seasonIndex": 0,
+        "mapResource": "field_hm05_02",
+        "recordAddress": "0x20a043a",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 2,
+            "rawPacked": 8207
+          },
+          {
+            "speciesId": 22,
+            "baseWeight": 2,
+            "rawPacked": 8214
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 1,
+            "rawPacked": 4126
+          },
+          {
+            "speciesId": 37,
+            "baseWeight": 3,
+            "rawPacked": 12325
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 2,
+            "rawPacked": 8234
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 90,
+            "baseWeight": 1,
+            "rawPacked": 4186
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 2,
+            "rawPacked": 8321
+          }
+        ]
+      },
+      {
+        "tableIndex": 37,
+        "mapVariantId": 9,
+        "regionPairIndex": 4,
+        "seasonIndex": 1,
+        "mapResource": "field_hm05_02",
+        "recordAddress": "0x20a0662",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 11,
+            "baseWeight": 2,
+            "rawPacked": 8203
+          },
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 2,
+            "rawPacked": 8207
+          },
+          {
+            "speciesId": 22,
+            "baseWeight": 2,
+            "rawPacked": 8214
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 1,
+            "rawPacked": 4126
+          },
+          {
+            "speciesId": 37,
+            "baseWeight": 4,
+            "rawPacked": 16421
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 2,
+            "rawPacked": 8233
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 2,
+            "rawPacked": 8234
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 90,
+            "baseWeight": 2,
+            "rawPacked": 8282
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 2,
+            "rawPacked": 8321
+          },
+          {
+            "speciesId": 151,
+            "baseWeight": 1,
+            "rawPacked": 4247
+          }
+        ]
+      },
+      {
+        "tableIndex": 38,
+        "mapVariantId": 9,
+        "regionPairIndex": 4,
+        "seasonIndex": 2,
+        "mapResource": "field_hm05_02",
+        "recordAddress": "0x20a04be",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 11,
+            "baseWeight": 3,
+            "rawPacked": 12299
+          },
+          {
+            "speciesId": 12,
+            "baseWeight": 3,
+            "rawPacked": 12300
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 2,
+            "rawPacked": 8207
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 37,
+            "baseWeight": 1,
+            "rawPacked": 4133
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 2,
+            "rawPacked": 8233
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 1,
+            "rawPacked": 4138
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 1,
+            "rawPacked": 4156
+          },
+          {
+            "speciesId": 90,
+            "baseWeight": 3,
+            "rawPacked": 12378
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          },
+          {
+            "speciesId": 151,
+            "baseWeight": 1,
+            "rawPacked": 4247
+          }
+        ]
+      },
+      {
+        "tableIndex": 39,
+        "mapVariantId": 9,
+        "regionPairIndex": 4,
+        "seasonIndex": 3,
+        "mapResource": "field_hm05_02",
+        "recordAddress": "0x20a011a",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 11,
+            "baseWeight": 3,
+            "rawPacked": 12299
+          },
+          {
+            "speciesId": 12,
+            "baseWeight": 3,
+            "rawPacked": 12300
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 3,
+            "rawPacked": 12303
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 30,
+            "baseWeight": 2,
+            "rawPacked": 8222
+          },
+          {
+            "speciesId": 37,
+            "baseWeight": 1,
+            "rawPacked": 4133
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 1,
+            "rawPacked": 4138
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 1,
+            "rawPacked": 4156
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          }
+        ]
+      },
+      {
+        "tableIndex": 40,
+        "mapVariantId": 10,
+        "regionPairIndex": 5,
+        "seasonIndex": 0,
+        "mapResource": "field_hm08_01",
+        "recordAddress": "0x20a029a",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 1,
+            "rawPacked": 4112
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 46,
+            "baseWeight": 2,
+            "rawPacked": 8238
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 2,
+            "rawPacked": 8245
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 3,
+            "rawPacked": 12344
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 1,
+            "rawPacked": 4166
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 2,
+            "rawPacked": 8284
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 1,
+            "rawPacked": 4206
+          },
+          {
+            "speciesId": 131,
+            "baseWeight": 1,
+            "rawPacked": 4227
+          },
+          {
+            "speciesId": 139,
+            "baseWeight": 1,
+            "rawPacked": 4235
+          }
+        ]
+      },
+      {
+        "tableIndex": 41,
+        "mapVariantId": 10,
+        "regionPairIndex": 5,
+        "seasonIndex": 1,
+        "mapResource": "field_hm08_01",
+        "recordAddress": "0x20a0238",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 1,
+            "rawPacked": 4112
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 1,
+            "rawPacked": 4123
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 46,
+            "baseWeight": 2,
+            "rawPacked": 8238
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 2,
+            "rawPacked": 8245
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 1,
+            "rawPacked": 4166
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 2,
+            "rawPacked": 8284
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 2,
+            "rawPacked": 8302
+          },
+          {
+            "speciesId": 131,
+            "baseWeight": 1,
+            "rawPacked": 4227
+          },
+          {
+            "speciesId": 139,
+            "baseWeight": 1,
+            "rawPacked": 4235
+          }
+        ]
+      },
+      {
+        "tableIndex": 42,
+        "mapVariantId": 10,
+        "regionPairIndex": 5,
+        "seasonIndex": 2,
+        "mapResource": "field_hm08_01",
+        "recordAddress": "0x20a02b4",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 1,
+            "rawPacked": 4112
+          },
+          {
+            "speciesId": 24,
+            "baseWeight": 1,
+            "rawPacked": 4120
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 46,
+            "baseWeight": 2,
+            "rawPacked": 8238
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 2,
+            "rawPacked": 8245
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 1,
+            "rawPacked": 4188
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 2,
+            "rawPacked": 8302
+          },
+          {
+            "speciesId": 112,
+            "baseWeight": 1,
+            "rawPacked": 4208
+          },
+          {
+            "speciesId": 131,
+            "baseWeight": 2,
+            "rawPacked": 8323
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          },
+          {
+            "speciesId": 156,
+            "baseWeight": 1,
+            "rawPacked": 4252
+          }
+        ]
+      },
+      {
+        "tableIndex": 43,
+        "mapVariantId": 10,
+        "regionPairIndex": 5,
+        "seasonIndex": 3,
+        "mapResource": "field_hm08_01",
+        "recordAddress": "0x209ffa4",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 1,
+            "rawPacked": 4112
+          },
+          {
+            "speciesId": 24,
+            "baseWeight": 1,
+            "rawPacked": 4120
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 2,
+            "rawPacked": 8219
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 2,
+            "rawPacked": 8248
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 1,
+            "rawPacked": 4188
+          },
+          {
+            "speciesId": 112,
+            "baseWeight": 1,
+            "rawPacked": 4208
+          },
+          {
+            "speciesId": 131,
+            "baseWeight": 2,
+            "rawPacked": 8323
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          },
+          {
+            "speciesId": 156,
+            "baseWeight": 1,
+            "rawPacked": 4252
+          }
+        ]
+      },
+      {
+        "tableIndex": 44,
+        "mapVariantId": 11,
+        "regionPairIndex": 5,
+        "seasonIndex": 0,
+        "mapResource": "field_hm08_02",
+        "recordAddress": "0x20a02ce",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 1,
+            "rawPacked": 4112
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 46,
+            "baseWeight": 2,
+            "rawPacked": 8238
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 2,
+            "rawPacked": 8245
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 3,
+            "rawPacked": 12344
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 1,
+            "rawPacked": 4166
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 2,
+            "rawPacked": 8284
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 1,
+            "rawPacked": 4206
+          },
+          {
+            "speciesId": 131,
+            "baseWeight": 1,
+            "rawPacked": 4227
+          },
+          {
+            "speciesId": 139,
+            "baseWeight": 1,
+            "rawPacked": 4235
+          }
+        ]
+      },
+      {
+        "tableIndex": 45,
+        "mapVariantId": 11,
+        "regionPairIndex": 5,
+        "seasonIndex": 1,
+        "mapResource": "field_hm08_02",
+        "recordAddress": "0x20a0268",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 1,
+            "rawPacked": 4112
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 1,
+            "rawPacked": 4123
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 46,
+            "baseWeight": 2,
+            "rawPacked": 8238
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 2,
+            "rawPacked": 8245
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 1,
+            "rawPacked": 4166
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 2,
+            "rawPacked": 8284
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 2,
+            "rawPacked": 8302
+          },
+          {
+            "speciesId": 131,
+            "baseWeight": 1,
+            "rawPacked": 4227
+          },
+          {
+            "speciesId": 139,
+            "baseWeight": 1,
+            "rawPacked": 4235
+          }
+        ]
+      },
+      {
+        "tableIndex": 46,
+        "mapVariantId": 11,
+        "regionPairIndex": 5,
+        "seasonIndex": 2,
+        "mapResource": "field_hm08_02",
+        "recordAddress": "0x20a02e8",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 1,
+            "rawPacked": 4112
+          },
+          {
+            "speciesId": 24,
+            "baseWeight": 1,
+            "rawPacked": 4120
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 46,
+            "baseWeight": 2,
+            "rawPacked": 8238
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 2,
+            "rawPacked": 8245
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 1,
+            "rawPacked": 4188
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 2,
+            "rawPacked": 8302
+          },
+          {
+            "speciesId": 112,
+            "baseWeight": 1,
+            "rawPacked": 4208
+          },
+          {
+            "speciesId": 131,
+            "baseWeight": 2,
+            "rawPacked": 8323
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          },
+          {
+            "speciesId": 156,
+            "baseWeight": 1,
+            "rawPacked": 4252
+          }
+        ]
+      },
+      {
+        "tableIndex": 47,
+        "mapVariantId": 11,
+        "regionPairIndex": 5,
+        "seasonIndex": 3,
+        "mapResource": "field_hm08_02",
+        "recordAddress": "0x20a0302",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 1,
+            "rawPacked": 4112
+          },
+          {
+            "speciesId": 24,
+            "baseWeight": 1,
+            "rawPacked": 4120
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 2,
+            "rawPacked": 8219
+          },
+          {
+            "speciesId": 55,
+            "baseWeight": 1,
+            "rawPacked": 4151
+          },
+          {
+            "speciesId": 56,
+            "baseWeight": 2,
+            "rawPacked": 8248
+          },
+          {
+            "speciesId": 69,
+            "baseWeight": 2,
+            "rawPacked": 8261
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 1,
+            "rawPacked": 4188
+          },
+          {
+            "speciesId": 112,
+            "baseWeight": 1,
+            "rawPacked": 4208
+          },
+          {
+            "speciesId": 131,
+            "baseWeight": 2,
+            "rawPacked": 8323
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          },
+          {
+            "speciesId": 156,
+            "baseWeight": 1,
+            "rawPacked": 4252
+          }
+        ]
+      },
+      {
+        "tableIndex": 48,
+        "mapVariantId": 12,
+        "regionPairIndex": 6,
+        "seasonIndex": 0,
+        "mapResource": "field_hm06_01",
+        "recordAddress": "0x209fe80",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 1,
+            "rawPacked": 4124
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 2,
+            "rawPacked": 8233
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 1,
+            "rawPacked": 4187
+          },
+          {
+            "speciesId": 95,
+            "baseWeight": 1,
+            "rawPacked": 4191
+          },
+          {
+            "speciesId": 151,
+            "baseWeight": 2,
+            "rawPacked": 8343
+          },
+          {
+            "speciesId": 155,
+            "baseWeight": 2,
+            "rawPacked": 8347
+          }
+        ]
+      },
+      {
+        "tableIndex": 49,
+        "mapVariantId": 12,
+        "regionPairIndex": 6,
+        "seasonIndex": 1,
+        "mapResource": "field_hm06_01",
+        "recordAddress": "0x209fe5c",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 1,
+            "rawPacked": 4124
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 3,
+            "rawPacked": 12329
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 1,
+            "rawPacked": 4187
+          },
+          {
+            "speciesId": 95,
+            "baseWeight": 1,
+            "rawPacked": 4191
+          },
+          {
+            "speciesId": 148,
+            "baseWeight": 1,
+            "rawPacked": 4244
+          },
+          {
+            "speciesId": 155,
+            "baseWeight": 2,
+            "rawPacked": 8347
+          }
+        ]
+      },
+      {
+        "tableIndex": 50,
+        "mapVariantId": 12,
+        "regionPairIndex": 6,
+        "seasonIndex": 2,
+        "mapResource": "field_hm06_01",
+        "recordAddress": "0x209fedc",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 3,
+            "rawPacked": 12379
+          },
+          {
+            "speciesId": 95,
+            "baseWeight": 3,
+            "rawPacked": 12383
+          },
+          {
+            "speciesId": 148,
+            "baseWeight": 1,
+            "rawPacked": 4244
+          },
+          {
+            "speciesId": 155,
+            "baseWeight": 1,
+            "rawPacked": 4251
+          },
+          {
+            "speciesId": 161,
+            "baseWeight": 1,
+            "rawPacked": 4257
+          }
+        ]
+      },
+      {
+        "tableIndex": 51,
+        "mapVariantId": 12,
+        "regionPairIndex": 6,
+        "seasonIndex": 3,
+        "mapResource": "field_hm06_01",
+        "recordAddress": "0x209fe92",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 4,
+            "rawPacked": 16475
+          },
+          {
+            "speciesId": 95,
+            "baseWeight": 2,
+            "rawPacked": 8287
+          },
+          {
+            "speciesId": 155,
+            "baseWeight": 1,
+            "rawPacked": 4251
+          },
+          {
+            "speciesId": 161,
+            "baseWeight": 1,
+            "rawPacked": 4257
+          }
+        ]
+      },
+      {
+        "tableIndex": 52,
+        "mapVariantId": 13,
+        "regionPairIndex": 6,
+        "seasonIndex": 0,
+        "mapResource": "field_hm06_02",
+        "recordAddress": "0x20a01d8",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 1,
+            "rawPacked": 4124
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 2,
+            "rawPacked": 8233
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 1,
+            "rawPacked": 4187
+          },
+          {
+            "speciesId": 95,
+            "baseWeight": 1,
+            "rawPacked": 4191
+          },
+          {
+            "speciesId": 97,
+            "baseWeight": 2,
+            "rawPacked": 8289
+          },
+          {
+            "speciesId": 120,
+            "baseWeight": 1,
+            "rawPacked": 4216
+          },
+          {
+            "speciesId": 151,
+            "baseWeight": 2,
+            "rawPacked": 8343
+          },
+          {
+            "speciesId": 155,
+            "baseWeight": 2,
+            "rawPacked": 8347
+          },
+          {
+            "speciesId": 166,
+            "baseWeight": 1,
+            "rawPacked": 4262
+          }
+        ]
+      },
+      {
+        "tableIndex": 53,
+        "mapVariantId": 13,
+        "regionPairIndex": 6,
+        "seasonIndex": 1,
+        "mapResource": "field_hm06_02",
+        "recordAddress": "0x20a0148",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 1,
+            "rawPacked": 4124
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 3,
+            "rawPacked": 12329
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 1,
+            "rawPacked": 4187
+          },
+          {
+            "speciesId": 95,
+            "baseWeight": 1,
+            "rawPacked": 4191
+          },
+          {
+            "speciesId": 97,
+            "baseWeight": 2,
+            "rawPacked": 8289
+          },
+          {
+            "speciesId": 120,
+            "baseWeight": 1,
+            "rawPacked": 4216
+          },
+          {
+            "speciesId": 148,
+            "baseWeight": 1,
+            "rawPacked": 4244
+          },
+          {
+            "speciesId": 155,
+            "baseWeight": 2,
+            "rawPacked": 8347
+          },
+          {
+            "speciesId": 166,
+            "baseWeight": 1,
+            "rawPacked": 4262
+          }
+        ]
+      },
+      {
+        "tableIndex": 54,
+        "mapVariantId": 13,
+        "regionPairIndex": 6,
+        "seasonIndex": 2,
+        "mapResource": "field_hm06_02",
+        "recordAddress": "0x20a0160",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 3,
+            "rawPacked": 12379
+          },
+          {
+            "speciesId": 95,
+            "baseWeight": 3,
+            "rawPacked": 12383
+          },
+          {
+            "speciesId": 97,
+            "baseWeight": 1,
+            "rawPacked": 4193
+          },
+          {
+            "speciesId": 120,
+            "baseWeight": 1,
+            "rawPacked": 4216
+          },
+          {
+            "speciesId": 148,
+            "baseWeight": 1,
+            "rawPacked": 4244
+          },
+          {
+            "speciesId": 155,
+            "baseWeight": 1,
+            "rawPacked": 4251
+          },
+          {
+            "speciesId": 161,
+            "baseWeight": 1,
+            "rawPacked": 4257
+          }
+        ]
+      },
+      {
+        "tableIndex": 55,
+        "mapVariantId": 13,
+        "regionPairIndex": 6,
+        "seasonIndex": 3,
+        "mapResource": "field_hm06_02",
+        "recordAddress": "0x209ffd0",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 12,
+            "baseWeight": 2,
+            "rawPacked": 8204
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 4,
+            "rawPacked": 16475
+          },
+          {
+            "speciesId": 95,
+            "baseWeight": 2,
+            "rawPacked": 8287
+          },
+          {
+            "speciesId": 97,
+            "baseWeight": 1,
+            "rawPacked": 4193
+          },
+          {
+            "speciesId": 120,
+            "baseWeight": 1,
+            "rawPacked": 4216
+          },
+          {
+            "speciesId": 155,
+            "baseWeight": 1,
+            "rawPacked": 4251
+          },
+          {
+            "speciesId": 161,
+            "baseWeight": 1,
+            "rawPacked": 4257
+          }
+        ]
+      },
+      {
+        "tableIndex": 56,
+        "mapVariantId": 14,
+        "regionPairIndex": 7,
+        "seasonIndex": 0,
+        "mapResource": "field_hm09_01",
+        "recordAddress": "0x209fd90",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 2,
+            "rawPacked": 8237
+          },
+          {
+            "speciesId": 50,
+            "baseWeight": 2,
+            "rawPacked": 8242
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 101,
+            "baseWeight": 2,
+            "rawPacked": 8293
+          }
+        ]
+      },
+      {
+        "tableIndex": 57,
+        "mapVariantId": 14,
+        "regionPairIndex": 7,
+        "seasonIndex": 1,
+        "mapResource": "field_hm09_01",
+        "recordAddress": "0x209ff7c",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 1,
+            "rawPacked": 4132
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 2,
+            "rawPacked": 8237
+          },
+          {
+            "speciesId": 50,
+            "baseWeight": 2,
+            "rawPacked": 8242
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 101,
+            "baseWeight": 2,
+            "rawPacked": 8293
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 1,
+            "rawPacked": 4204
+          },
+          {
+            "speciesId": 170,
+            "baseWeight": 1,
+            "rawPacked": 4266
+          }
+        ]
+      },
+      {
+        "tableIndex": 58,
+        "mapVariantId": 14,
+        "regionPairIndex": 7,
+        "seasonIndex": 2,
+        "mapResource": "field_hm09_01",
+        "recordAddress": "0x209fef0",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 2,
+            "rawPacked": 8208
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 39,
+            "baseWeight": 2,
+            "rawPacked": 8231
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 2,
+            "rawPacked": 8237
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 2,
+            "rawPacked": 8270
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 1,
+            "rawPacked": 4204
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 2,
+            "rawPacked": 8307
+          },
+          {
+            "speciesId": 170,
+            "baseWeight": 1,
+            "rawPacked": 4266
+          }
+        ]
+      },
+      {
+        "tableIndex": 59,
+        "mapVariantId": 14,
+        "regionPairIndex": 7,
+        "seasonIndex": 3,
+        "mapResource": "field_hm09_01",
+        "recordAddress": "0x209fea4",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 2,
+            "rawPacked": 8208
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 1,
+            "rawPacked": 4132
+          },
+          {
+            "speciesId": 39,
+            "baseWeight": 2,
+            "rawPacked": 8231
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 2,
+            "rawPacked": 8237
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 2,
+            "rawPacked": 8270
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 2,
+            "rawPacked": 8307
+          },
+          {
+            "speciesId": 170,
+            "baseWeight": 1,
+            "rawPacked": 4266
+          }
+        ]
+      },
+      {
+        "tableIndex": 60,
+        "mapVariantId": 15,
+        "regionPairIndex": 7,
+        "seasonIndex": 0,
+        "mapResource": "field_hm09_01",
+        "recordAddress": "0x209fec8",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 2,
+            "rawPacked": 8237
+          },
+          {
+            "speciesId": 55,
+            "baseWeight": 1,
+            "rawPacked": 4151
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 101,
+            "baseWeight": 2,
+            "rawPacked": 8293
+          },
+          {
+            "speciesId": 132,
+            "baseWeight": 2,
+            "rawPacked": 8324
+          },
+          {
+            "speciesId": 146,
+            "baseWeight": 2,
+            "rawPacked": 8338
+          }
+        ]
+      },
+      {
+        "tableIndex": 61,
+        "mapVariantId": 15,
+        "regionPairIndex": 7,
+        "seasonIndex": 1,
+        "mapResource": "field_hm09_01",
+        "recordAddress": "0x20a0178",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 1,
+            "rawPacked": 4132
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 2,
+            "rawPacked": 8237
+          },
+          {
+            "speciesId": 55,
+            "baseWeight": 1,
+            "rawPacked": 4151
+          },
+          {
+            "speciesId": 60,
+            "baseWeight": 2,
+            "rawPacked": 8252
+          },
+          {
+            "speciesId": 101,
+            "baseWeight": 2,
+            "rawPacked": 8293
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 1,
+            "rawPacked": 4204
+          },
+          {
+            "speciesId": 109,
+            "baseWeight": 4,
+            "rawPacked": 16493
+          },
+          {
+            "speciesId": 132,
+            "baseWeight": 2,
+            "rawPacked": 8324
+          },
+          {
+            "speciesId": 170,
+            "baseWeight": 1,
+            "rawPacked": 4266
+          }
+        ]
+      },
+      {
+        "tableIndex": 62,
+        "mapVariantId": 15,
+        "regionPairIndex": 7,
+        "seasonIndex": 2,
+        "mapResource": "field_hm09_01",
+        "recordAddress": "0x20a00c2",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 2,
+            "rawPacked": 8208
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 39,
+            "baseWeight": 2,
+            "rawPacked": 8231
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 2,
+            "rawPacked": 8237
+          },
+          {
+            "speciesId": 66,
+            "baseWeight": 1,
+            "rawPacked": 4162
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 2,
+            "rawPacked": 8270
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 1,
+            "rawPacked": 4204
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 2,
+            "rawPacked": 8307
+          },
+          {
+            "speciesId": 170,
+            "baseWeight": 1,
+            "rawPacked": 4266
+          }
+        ]
+      },
+      {
+        "tableIndex": 63,
+        "mapVariantId": 15,
+        "regionPairIndex": 7,
+        "seasonIndex": 3,
+        "mapResource": "field_hm09_01",
+        "recordAddress": "0x20a0012",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 2,
+            "rawPacked": 8208
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 1,
+            "rawPacked": 4132
+          },
+          {
+            "speciesId": 39,
+            "baseWeight": 2,
+            "rawPacked": 8231
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 2,
+            "rawPacked": 8237
+          },
+          {
+            "speciesId": 78,
+            "baseWeight": 2,
+            "rawPacked": 8270
+          },
+          {
+            "speciesId": 104,
+            "baseWeight": 1,
+            "rawPacked": 4200
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 2,
+            "rawPacked": 8307
+          },
+          {
+            "speciesId": 159,
+            "baseWeight": 1,
+            "rawPacked": 4255
+          },
+          {
+            "speciesId": 170,
+            "baseWeight": 1,
+            "rawPacked": 4266
+          }
+        ]
+      },
+      {
+        "tableIndex": 64,
+        "mapVariantId": 16,
+        "regionPairIndex": 8,
+        "seasonIndex": 0,
+        "mapResource": "field_hm10_01",
+        "recordAddress": "0x20a0336",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 2,
+            "rawPacked": 8201
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 50,
+            "baseWeight": 2,
+            "rawPacked": 8242
+          },
+          {
+            "speciesId": 52,
+            "baseWeight": 3,
+            "rawPacked": 12340
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 1,
+            "rawPacked": 4180
+          },
+          {
+            "speciesId": 99,
+            "baseWeight": 1,
+            "rawPacked": 4195
+          },
+          {
+            "speciesId": 138,
+            "baseWeight": 1,
+            "rawPacked": 4234
+          },
+          {
+            "speciesId": 164,
+            "baseWeight": 2,
+            "rawPacked": 8356
+          },
+          {
+            "speciesId": 170,
+            "baseWeight": 1,
+            "rawPacked": 4266
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 2,
+            "rawPacked": 8363
+          }
+        ]
+      },
+      {
+        "tableIndex": 65,
+        "mapVariantId": 16,
+        "regionPairIndex": 8,
+        "seasonIndex": 1,
+        "mapResource": "field_hm10_01",
+        "recordAddress": "0x20a0190",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 2,
+            "rawPacked": 8201
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 50,
+            "baseWeight": 2,
+            "rawPacked": 8242
+          },
+          {
+            "speciesId": 52,
+            "baseWeight": 3,
+            "rawPacked": 12340
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 1,
+            "rawPacked": 4180
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 1,
+            "rawPacked": 4184
+          },
+          {
+            "speciesId": 138,
+            "baseWeight": 1,
+            "rawPacked": 4234
+          },
+          {
+            "speciesId": 164,
+            "baseWeight": 1,
+            "rawPacked": 4260
+          },
+          {
+            "speciesId": 170,
+            "baseWeight": 1,
+            "rawPacked": 4266
+          }
+        ]
+      },
+      {
+        "tableIndex": 66,
+        "mapVariantId": 16,
+        "regionPairIndex": 8,
+        "seasonIndex": 2,
+        "mapResource": "field_hm10_01",
+        "recordAddress": "0x20a01a8",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 2,
+            "rawPacked": 8201
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 43,
+            "baseWeight": 1,
+            "rawPacked": 4139
+          },
+          {
+            "speciesId": 50,
+            "baseWeight": 2,
+            "rawPacked": 8242
+          },
+          {
+            "speciesId": 52,
+            "baseWeight": 1,
+            "rawPacked": 4148
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 1,
+            "rawPacked": 4180
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 1,
+            "rawPacked": 4184
+          },
+          {
+            "speciesId": 94,
+            "baseWeight": 3,
+            "rawPacked": 12382
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 1,
+            "rawPacked": 4267
+          },
+          {
+            "speciesId": 184,
+            "baseWeight": 2,
+            "rawPacked": 8376
+          }
+        ]
+      },
+      {
+        "tableIndex": 67,
+        "mapVariantId": 16,
+        "regionPairIndex": 8,
+        "seasonIndex": 3,
+        "mapResource": "field_hm10_01",
+        "recordAddress": "0x20a0350",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 2,
+            "rawPacked": 8201
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 43,
+            "baseWeight": 1,
+            "rawPacked": 4139
+          },
+          {
+            "speciesId": 50,
+            "baseWeight": 2,
+            "rawPacked": 8242
+          },
+          {
+            "speciesId": 52,
+            "baseWeight": 1,
+            "rawPacked": 4148
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 1,
+            "rawPacked": 4184
+          },
+          {
+            "speciesId": 94,
+            "baseWeight": 3,
+            "rawPacked": 12382
+          },
+          {
+            "speciesId": 99,
+            "baseWeight": 1,
+            "rawPacked": 4195
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 2,
+            "rawPacked": 8325
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 1,
+            "rawPacked": 4267
+          },
+          {
+            "speciesId": 184,
+            "baseWeight": 2,
+            "rawPacked": 8376
+          }
+        ]
+      },
+      {
+        "tableIndex": 68,
+        "mapVariantId": 17,
+        "regionPairIndex": 8,
+        "seasonIndex": 0,
+        "mapResource": "field_hm10_01",
+        "recordAddress": "0x20a01f0",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 2,
+            "rawPacked": 8201
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 52,
+            "baseWeight": 3,
+            "rawPacked": 12340
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 1,
+            "rawPacked": 4180
+          },
+          {
+            "speciesId": 99,
+            "baseWeight": 1,
+            "rawPacked": 4195
+          },
+          {
+            "speciesId": 138,
+            "baseWeight": 1,
+            "rawPacked": 4234
+          },
+          {
+            "speciesId": 164,
+            "baseWeight": 2,
+            "rawPacked": 8356
+          },
+          {
+            "speciesId": 170,
+            "baseWeight": 1,
+            "rawPacked": 4266
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 2,
+            "rawPacked": 8363
+          }
+        ]
+      },
+      {
+        "tableIndex": 69,
+        "mapVariantId": 17,
+        "regionPairIndex": 8,
+        "seasonIndex": 1,
+        "mapResource": "field_hm10_01",
+        "recordAddress": "0x20a036a",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 2,
+            "rawPacked": 8201
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 36,
+            "baseWeight": 2,
+            "rawPacked": 8228
+          },
+          {
+            "speciesId": 52,
+            "baseWeight": 3,
+            "rawPacked": 12340
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 1,
+            "rawPacked": 4180
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 1,
+            "rawPacked": 4184
+          },
+          {
+            "speciesId": 109,
+            "baseWeight": 4,
+            "rawPacked": 16493
+          },
+          {
+            "speciesId": 120,
+            "baseWeight": 1,
+            "rawPacked": 4216
+          },
+          {
+            "speciesId": 138,
+            "baseWeight": 1,
+            "rawPacked": 4234
+          },
+          {
+            "speciesId": 164,
+            "baseWeight": 1,
+            "rawPacked": 4260
+          },
+          {
+            "speciesId": 170,
+            "baseWeight": 1,
+            "rawPacked": 4266
+          }
+        ]
+      },
+      {
+        "tableIndex": 70,
+        "mapVariantId": 17,
+        "regionPairIndex": 8,
+        "seasonIndex": 2,
+        "mapResource": "field_hm10_01",
+        "recordAddress": "0x20a003e",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 2,
+            "rawPacked": 8201
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 52,
+            "baseWeight": 1,
+            "rawPacked": 4148
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 1,
+            "rawPacked": 4180
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 1,
+            "rawPacked": 4184
+          },
+          {
+            "speciesId": 94,
+            "baseWeight": 3,
+            "rawPacked": 12382
+          },
+          {
+            "speciesId": 120,
+            "baseWeight": 1,
+            "rawPacked": 4216
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 1,
+            "rawPacked": 4267
+          },
+          {
+            "speciesId": 184,
+            "baseWeight": 2,
+            "rawPacked": 8376
+          }
+        ]
+      },
+      {
+        "tableIndex": 71,
+        "mapVariantId": 17,
+        "regionPairIndex": 8,
+        "seasonIndex": 3,
+        "mapResource": "field_hm10_01",
+        "recordAddress": "0x20a01c0",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 9,
+            "baseWeight": 2,
+            "rawPacked": 8201
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 52,
+            "baseWeight": 1,
+            "rawPacked": 4148
+          },
+          {
+            "speciesId": 74,
+            "baseWeight": 2,
+            "rawPacked": 8266
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 1,
+            "rawPacked": 4184
+          },
+          {
+            "speciesId": 94,
+            "baseWeight": 3,
+            "rawPacked": 12382
+          },
+          {
+            "speciesId": 99,
+            "baseWeight": 1,
+            "rawPacked": 4195
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 2,
+            "rawPacked": 8325
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 1,
+            "rawPacked": 4267
+          },
+          {
+            "speciesId": 184,
+            "baseWeight": 2,
+            "rawPacked": 8376
+          }
+        ]
+      },
+      {
+        "tableIndex": 72,
+        "mapVariantId": 18,
+        "regionPairIndex": 9,
+        "seasonIndex": 0,
+        "mapResource": "field_hm11_01",
+        "recordAddress": "0x20a0512",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 2,
+            "rawPacked": 8207
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 3,
+            "rawPacked": 12308
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 2,
+            "rawPacked": 8234
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 2,
+            "rawPacked": 8280
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 2,
+            "rawPacked": 8283
+          },
+          {
+            "speciesId": 98,
+            "baseWeight": 3,
+            "rawPacked": 12386
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 1,
+            "rawPacked": 4225
+          },
+          {
+            "speciesId": 143,
+            "baseWeight": 1,
+            "rawPacked": 4239
+          },
+          {
+            "speciesId": 160,
+            "baseWeight": 1,
+            "rawPacked": 4256
+          }
+        ]
+      },
+      {
+        "tableIndex": 73,
+        "mapVariantId": 18,
+        "regionPairIndex": 9,
+        "seasonIndex": 1,
+        "mapResource": "field_hm11_01",
+        "recordAddress": "0x20a052e",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 2,
+            "rawPacked": 8207
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 2,
+            "rawPacked": 8233
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 2,
+            "rawPacked": 8280
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 2,
+            "rawPacked": 8283
+          },
+          {
+            "speciesId": 98,
+            "baseWeight": 3,
+            "rawPacked": 12386
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 1,
+            "rawPacked": 4225
+          },
+          {
+            "speciesId": 143,
+            "baseWeight": 1,
+            "rawPacked": 4239
+          },
+          {
+            "speciesId": 160,
+            "baseWeight": 1,
+            "rawPacked": 4256
+          }
+        ]
+      },
+      {
+        "tableIndex": 74,
+        "mapVariantId": 18,
+        "regionPairIndex": 9,
+        "seasonIndex": 2,
+        "mapResource": "field_hm11_01",
+        "recordAddress": "0x20a054a",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 3,
+            "rawPacked": 12296
+          },
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 3,
+            "rawPacked": 12303
+          },
+          {
+            "speciesId": 37,
+            "baseWeight": 3,
+            "rawPacked": 12325
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 2,
+            "rawPacked": 8233
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 2,
+            "rawPacked": 8280
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 2,
+            "rawPacked": 8283
+          },
+          {
+            "speciesId": 98,
+            "baseWeight": 1,
+            "rawPacked": 4194
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 1,
+            "rawPacked": 4225
+          },
+          {
+            "speciesId": 143,
+            "baseWeight": 1,
+            "rawPacked": 4239
+          },
+          {
+            "speciesId": 160,
+            "baseWeight": 1,
+            "rawPacked": 4256
+          }
+        ]
+      },
+      {
+        "tableIndex": 75,
+        "mapVariantId": 18,
+        "regionPairIndex": 9,
+        "seasonIndex": 3,
+        "mapResource": "field_hm11_01",
+        "recordAddress": "0x20a039e",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 3,
+            "rawPacked": 12296
+          },
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 3,
+            "rawPacked": 12303
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 2,
+            "rawPacked": 8234
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 2,
+            "rawPacked": 8280
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 2,
+            "rawPacked": 8283
+          },
+          {
+            "speciesId": 98,
+            "baseWeight": 1,
+            "rawPacked": 4194
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 1,
+            "rawPacked": 4225
+          },
+          {
+            "speciesId": 143,
+            "baseWeight": 1,
+            "rawPacked": 4239
+          },
+          {
+            "speciesId": 160,
+            "baseWeight": 1,
+            "rawPacked": 4256
+          }
+        ]
+      },
+      {
+        "tableIndex": 76,
+        "mapVariantId": 19,
+        "regionPairIndex": 9,
+        "seasonIndex": 0,
+        "mapResource": "field_hm11_01",
+        "recordAddress": "0x20a07e8",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 2,
+            "rawPacked": 8207
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 3,
+            "rawPacked": 12308
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 2,
+            "rawPacked": 8234
+          },
+          {
+            "speciesId": 69,
+            "baseWeight": 2,
+            "rawPacked": 8261
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 2,
+            "rawPacked": 8280
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 2,
+            "rawPacked": 8283
+          },
+          {
+            "speciesId": 98,
+            "baseWeight": 3,
+            "rawPacked": 12386
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          },
+          {
+            "speciesId": 120,
+            "baseWeight": 2,
+            "rawPacked": 8312
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 1,
+            "rawPacked": 4225
+          },
+          {
+            "speciesId": 143,
+            "baseWeight": 1,
+            "rawPacked": 4239
+          },
+          {
+            "speciesId": 160,
+            "baseWeight": 1,
+            "rawPacked": 4256
+          }
+        ]
+      },
+      {
+        "tableIndex": 77,
+        "mapVariantId": 19,
+        "regionPairIndex": 9,
+        "seasonIndex": 1,
+        "mapResource": "field_hm11_01",
+        "recordAddress": "0x20a08a8",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 2,
+            "rawPacked": 8207
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 2,
+            "rawPacked": 8233
+          },
+          {
+            "speciesId": 69,
+            "baseWeight": 1,
+            "rawPacked": 4165
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 2,
+            "rawPacked": 8280
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 2,
+            "rawPacked": 8283
+          },
+          {
+            "speciesId": 98,
+            "baseWeight": 3,
+            "rawPacked": 12386
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          },
+          {
+            "speciesId": 109,
+            "baseWeight": 4,
+            "rawPacked": 16493
+          },
+          {
+            "speciesId": 120,
+            "baseWeight": 2,
+            "rawPacked": 8312
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 1,
+            "rawPacked": 4225
+          },
+          {
+            "speciesId": 143,
+            "baseWeight": 1,
+            "rawPacked": 4239
+          },
+          {
+            "speciesId": 160,
+            "baseWeight": 1,
+            "rawPacked": 4256
+          }
+        ]
+      },
+      {
+        "tableIndex": 78,
+        "mapVariantId": 19,
+        "regionPairIndex": 9,
+        "seasonIndex": 2,
+        "mapResource": "field_hm11_01",
+        "recordAddress": "0x20a0808",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 3,
+            "rawPacked": 12296
+          },
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 3,
+            "rawPacked": 12303
+          },
+          {
+            "speciesId": 37,
+            "baseWeight": 3,
+            "rawPacked": 12325
+          },
+          {
+            "speciesId": 41,
+            "baseWeight": 2,
+            "rawPacked": 8233
+          },
+          {
+            "speciesId": 55,
+            "baseWeight": 2,
+            "rawPacked": 8247
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 2,
+            "rawPacked": 8280
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 2,
+            "rawPacked": 8283
+          },
+          {
+            "speciesId": 98,
+            "baseWeight": 1,
+            "rawPacked": 4194
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          },
+          {
+            "speciesId": 120,
+            "baseWeight": 2,
+            "rawPacked": 8312
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 1,
+            "rawPacked": 4225
+          },
+          {
+            "speciesId": 143,
+            "baseWeight": 1,
+            "rawPacked": 4239
+          },
+          {
+            "speciesId": 160,
+            "baseWeight": 1,
+            "rawPacked": 4256
+          }
+        ]
+      },
+      {
+        "tableIndex": 79,
+        "mapVariantId": 19,
+        "regionPairIndex": 9,
+        "seasonIndex": 3,
+        "mapResource": "field_hm11_01",
+        "recordAddress": "0x20a0828",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 3,
+            "rawPacked": 12296
+          },
+          {
+            "speciesId": 9,
+            "baseWeight": 1,
+            "rawPacked": 4105
+          },
+          {
+            "speciesId": 15,
+            "baseWeight": 3,
+            "rawPacked": 12303
+          },
+          {
+            "speciesId": 42,
+            "baseWeight": 2,
+            "rawPacked": 8234
+          },
+          {
+            "speciesId": 55,
+            "baseWeight": 2,
+            "rawPacked": 8247
+          },
+          {
+            "speciesId": 88,
+            "baseWeight": 2,
+            "rawPacked": 8280
+          },
+          {
+            "speciesId": 91,
+            "baseWeight": 2,
+            "rawPacked": 8283
+          },
+          {
+            "speciesId": 98,
+            "baseWeight": 1,
+            "rawPacked": 4194
+          },
+          {
+            "speciesId": 108,
+            "baseWeight": 2,
+            "rawPacked": 8300
+          },
+          {
+            "speciesId": 120,
+            "baseWeight": 2,
+            "rawPacked": 8312
+          },
+          {
+            "speciesId": 129,
+            "baseWeight": 1,
+            "rawPacked": 4225
+          },
+          {
+            "speciesId": 143,
+            "baseWeight": 1,
+            "rawPacked": 4239
+          },
+          {
+            "speciesId": 159,
+            "baseWeight": 1,
+            "rawPacked": 4255
+          },
+          {
+            "speciesId": 160,
+            "baseWeight": 1,
+            "rawPacked": 4256
+          }
+        ]
+      },
+      {
+        "tableIndex": 80,
+        "mapVariantId": 20,
+        "regionPairIndex": 10,
+        "seasonIndex": 0,
+        "mapResource": "field_hm13_01",
+        "recordAddress": "0x20a03d2",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 23,
+            "baseWeight": 1,
+            "rawPacked": 4119
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 40,
+            "baseWeight": 2,
+            "rawPacked": 8232
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 61,
+            "baseWeight": 1,
+            "rawPacked": 4157
+          },
+          {
+            "speciesId": 83,
+            "baseWeight": 1,
+            "rawPacked": 4179
+          },
+          {
+            "speciesId": 116,
+            "baseWeight": 1,
+            "rawPacked": 4212
+          },
+          {
+            "speciesId": 128,
+            "baseWeight": 2,
+            "rawPacked": 8320
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 2,
+            "rawPacked": 8325
+          },
+          {
+            "speciesId": 165,
+            "baseWeight": 2,
+            "rawPacked": 8357
+          },
+          {
+            "speciesId": 179,
+            "baseWeight": 2,
+            "rawPacked": 8371
+          }
+        ]
+      },
+      {
+        "tableIndex": 81,
+        "mapVariantId": 20,
+        "regionPairIndex": 10,
+        "seasonIndex": 1,
+        "mapResource": "field_hm13_01",
+        "recordAddress": "0x20a0096",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 23,
+            "baseWeight": 1,
+            "rawPacked": 4119
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 40,
+            "baseWeight": 2,
+            "rawPacked": 8232
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 83,
+            "baseWeight": 2,
+            "rawPacked": 8275
+          },
+          {
+            "speciesId": 128,
+            "baseWeight": 2,
+            "rawPacked": 8320
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 1,
+            "rawPacked": 4229
+          },
+          {
+            "speciesId": 165,
+            "baseWeight": 1,
+            "rawPacked": 4261
+          },
+          {
+            "speciesId": 179,
+            "baseWeight": 1,
+            "rawPacked": 4275
+          }
+        ]
+      },
+      {
+        "tableIndex": 82,
+        "mapVariantId": 20,
+        "regionPairIndex": 10,
+        "seasonIndex": 2,
+        "mapResource": "field_hm13_01",
+        "recordAddress": "0x20a03ec",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 17,
+            "baseWeight": 3,
+            "rawPacked": 12305
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 1,
+            "rawPacked": 4124
+          },
+          {
+            "speciesId": 40,
+            "baseWeight": 2,
+            "rawPacked": 8232
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 61,
+            "baseWeight": 1,
+            "rawPacked": 4157
+          },
+          {
+            "speciesId": 73,
+            "baseWeight": 2,
+            "rawPacked": 8265
+          },
+          {
+            "speciesId": 82,
+            "baseWeight": 2,
+            "rawPacked": 8274
+          },
+          {
+            "speciesId": 116,
+            "baseWeight": 2,
+            "rawPacked": 8308
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 2,
+            "rawPacked": 8325
+          },
+          {
+            "speciesId": 165,
+            "baseWeight": 1,
+            "rawPacked": 4261
+          },
+          {
+            "speciesId": 178,
+            "baseWeight": 1,
+            "rawPacked": 4274
+          }
+        ]
+      },
+      {
+        "tableIndex": 83,
+        "mapVariantId": 20,
+        "regionPairIndex": 10,
+        "seasonIndex": 3,
+        "mapResource": "field_hm13_01",
+        "recordAddress": "0x20a0566",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 17,
+            "baseWeight": 3,
+            "rawPacked": 12305
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 1,
+            "rawPacked": 4124
+          },
+          {
+            "speciesId": 40,
+            "baseWeight": 2,
+            "rawPacked": 8232
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 61,
+            "baseWeight": 2,
+            "rawPacked": 8253
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 2,
+            "rawPacked": 8259
+          },
+          {
+            "speciesId": 73,
+            "baseWeight": 2,
+            "rawPacked": 8265
+          },
+          {
+            "speciesId": 82,
+            "baseWeight": 1,
+            "rawPacked": 4178
+          },
+          {
+            "speciesId": 116,
+            "baseWeight": 3,
+            "rawPacked": 12404
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 3,
+            "rawPacked": 12421
+          },
+          {
+            "speciesId": 165,
+            "baseWeight": 2,
+            "rawPacked": 8357
+          },
+          {
+            "speciesId": 178,
+            "baseWeight": 2,
+            "rawPacked": 8370
+          }
+        ]
+      },
+      {
+        "tableIndex": 84,
+        "mapVariantId": 21,
+        "regionPairIndex": 10,
+        "seasonIndex": 0,
+        "mapResource": "field_hm13_02",
+        "recordAddress": "0x20a0582",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 18,
+            "baseWeight": 3,
+            "rawPacked": 12306
+          },
+          {
+            "speciesId": 23,
+            "baseWeight": 1,
+            "rawPacked": 4119
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 40,
+            "baseWeight": 2,
+            "rawPacked": 8232
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 83,
+            "baseWeight": 1,
+            "rawPacked": 4179
+          },
+          {
+            "speciesId": 114,
+            "baseWeight": 2,
+            "rawPacked": 8306
+          },
+          {
+            "speciesId": 116,
+            "baseWeight": 1,
+            "rawPacked": 4212
+          },
+          {
+            "speciesId": 128,
+            "baseWeight": 2,
+            "rawPacked": 8320
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 2,
+            "rawPacked": 8325
+          },
+          {
+            "speciesId": 165,
+            "baseWeight": 2,
+            "rawPacked": 8357
+          },
+          {
+            "speciesId": 179,
+            "baseWeight": 2,
+            "rawPacked": 8371
+          }
+        ]
+      },
+      {
+        "tableIndex": 85,
+        "mapVariantId": 21,
+        "regionPairIndex": 10,
+        "seasonIndex": 1,
+        "mapResource": "field_hm13_02",
+        "recordAddress": "0x20a0420",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 18,
+            "baseWeight": 3,
+            "rawPacked": 12306
+          },
+          {
+            "speciesId": 23,
+            "baseWeight": 1,
+            "rawPacked": 4119
+          },
+          {
+            "speciesId": 28,
+            "baseWeight": 2,
+            "rawPacked": 8220
+          },
+          {
+            "speciesId": 40,
+            "baseWeight": 2,
+            "rawPacked": 8232
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 83,
+            "baseWeight": 2,
+            "rawPacked": 8275
+          },
+          {
+            "speciesId": 114,
+            "baseWeight": 2,
+            "rawPacked": 8306
+          },
+          {
+            "speciesId": 128,
+            "baseWeight": 2,
+            "rawPacked": 8320
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 1,
+            "rawPacked": 4229
+          },
+          {
+            "speciesId": 165,
+            "baseWeight": 1,
+            "rawPacked": 4261
+          },
+          {
+            "speciesId": 179,
+            "baseWeight": 1,
+            "rawPacked": 4275
+          }
+        ]
+      },
+      {
+        "tableIndex": 86,
+        "mapVariantId": 21,
+        "regionPairIndex": 10,
+        "seasonIndex": 2,
+        "mapResource": "field_hm13_02",
+        "recordAddress": "0x20a0208",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 28,
+            "baseWeight": 1,
+            "rawPacked": 4124
+          },
+          {
+            "speciesId": 40,
+            "baseWeight": 2,
+            "rawPacked": 8232
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 73,
+            "baseWeight": 2,
+            "rawPacked": 8265
+          },
+          {
+            "speciesId": 82,
+            "baseWeight": 2,
+            "rawPacked": 8274
+          },
+          {
+            "speciesId": 114,
+            "baseWeight": 2,
+            "rawPacked": 8306
+          },
+          {
+            "speciesId": 116,
+            "baseWeight": 2,
+            "rawPacked": 8308
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 2,
+            "rawPacked": 8325
+          },
+          {
+            "speciesId": 165,
+            "baseWeight": 1,
+            "rawPacked": 4261
+          },
+          {
+            "speciesId": 178,
+            "baseWeight": 1,
+            "rawPacked": 4274
+          }
+        ]
+      },
+      {
+        "tableIndex": 87,
+        "mapVariantId": 21,
+        "regionPairIndex": 10,
+        "seasonIndex": 3,
+        "mapResource": "field_hm13_02",
+        "recordAddress": "0x20a046e",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 28,
+            "baseWeight": 1,
+            "rawPacked": 4124
+          },
+          {
+            "speciesId": 40,
+            "baseWeight": 2,
+            "rawPacked": 8232
+          },
+          {
+            "speciesId": 47,
+            "baseWeight": 2,
+            "rawPacked": 8239
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 2,
+            "rawPacked": 8259
+          },
+          {
+            "speciesId": 73,
+            "baseWeight": 2,
+            "rawPacked": 8265
+          },
+          {
+            "speciesId": 82,
+            "baseWeight": 1,
+            "rawPacked": 4178
+          },
+          {
+            "speciesId": 114,
+            "baseWeight": 2,
+            "rawPacked": 8306
+          },
+          {
+            "speciesId": 116,
+            "baseWeight": 3,
+            "rawPacked": 12404
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 3,
+            "rawPacked": 12421
+          },
+          {
+            "speciesId": 165,
+            "baseWeight": 2,
+            "rawPacked": 8357
+          },
+          {
+            "speciesId": 178,
+            "baseWeight": 2,
+            "rawPacked": 8370
+          }
+        ]
+      },
+      {
+        "tableIndex": 88,
+        "mapVariantId": 22,
+        "regionPairIndex": 11,
+        "seasonIndex": 0,
+        "mapResource": "field_hm14_01",
+        "recordAddress": "0x209fffc",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 2,
+            "rawPacked": 8245
+          },
+          {
+            "speciesId": 57,
+            "baseWeight": 3,
+            "rawPacked": 12345
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 2,
+            "rawPacked": 8268
+          },
+          {
+            "speciesId": 87,
+            "baseWeight": 2,
+            "rawPacked": 8279
+          },
+          {
+            "speciesId": 112,
+            "baseWeight": 2,
+            "rawPacked": 8304
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 2,
+            "rawPacked": 8309
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          }
+        ]
+      },
+      {
+        "tableIndex": 89,
+        "mapVariantId": 22,
+        "regionPairIndex": 11,
+        "seasonIndex": 1,
+        "mapResource": "field_hm14_01",
+        "recordAddress": "0x20a05ba",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 24,
+            "baseWeight": 2,
+            "rawPacked": 8216
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 2,
+            "rawPacked": 8219
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 2,
+            "rawPacked": 8245
+          },
+          {
+            "speciesId": 57,
+            "baseWeight": 1,
+            "rawPacked": 4153
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 2,
+            "rawPacked": 8268
+          },
+          {
+            "speciesId": 87,
+            "baseWeight": 2,
+            "rawPacked": 8279
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 2,
+            "rawPacked": 8302
+          },
+          {
+            "speciesId": 112,
+            "baseWeight": 2,
+            "rawPacked": 8304
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 3,
+            "rawPacked": 12405
+          },
+          {
+            "speciesId": 139,
+            "baseWeight": 1,
+            "rawPacked": 4235
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          }
+        ]
+      },
+      {
+        "tableIndex": 90,
+        "mapVariantId": 22,
+        "regionPairIndex": 11,
+        "seasonIndex": 2,
+        "mapResource": "field_hm14_01",
+        "recordAddress": "0x209ff2c",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 24,
+            "baseWeight": 2,
+            "rawPacked": 8216
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 1,
+            "rawPacked": 4123
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 1,
+            "rawPacked": 4149
+          },
+          {
+            "speciesId": 57,
+            "baseWeight": 1,
+            "rawPacked": 4153
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 1,
+            "rawPacked": 4172
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 2,
+            "rawPacked": 8302
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 1,
+            "rawPacked": 4213
+          }
+        ]
+      },
+      {
+        "tableIndex": 91,
+        "mapVariantId": 22,
+        "regionPairIndex": 11,
+        "seasonIndex": 3,
+        "mapResource": "field_hm14_01",
+        "recordAddress": "0x209fe26",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 24,
+            "baseWeight": 3,
+            "rawPacked": 12312
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 1,
+            "rawPacked": 4123
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 1,
+            "rawPacked": 4149
+          },
+          {
+            "speciesId": 61,
+            "baseWeight": 1,
+            "rawPacked": 4157
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 1,
+            "rawPacked": 4172
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 1,
+            "rawPacked": 4213
+          }
+        ]
+      },
+      {
+        "tableIndex": 92,
+        "mapVariantId": 23,
+        "regionPairIndex": 11,
+        "seasonIndex": 0,
+        "mapResource": "field_hm14_02",
+        "recordAddress": "0x20a0080",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 27,
+            "baseWeight": 3,
+            "rawPacked": 12315
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 2,
+            "rawPacked": 8245
+          },
+          {
+            "speciesId": 57,
+            "baseWeight": 3,
+            "rawPacked": 12345
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 2,
+            "rawPacked": 8268
+          },
+          {
+            "speciesId": 87,
+            "baseWeight": 2,
+            "rawPacked": 8279
+          },
+          {
+            "speciesId": 112,
+            "baseWeight": 2,
+            "rawPacked": 8304
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 2,
+            "rawPacked": 8309
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          }
+        ]
+      },
+      {
+        "tableIndex": 93,
+        "mapVariantId": 23,
+        "regionPairIndex": 11,
+        "seasonIndex": 1,
+        "mapResource": "field_hm14_02",
+        "recordAddress": "0x20a060e",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 24,
+            "baseWeight": 2,
+            "rawPacked": 8216
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 2,
+            "rawPacked": 8219
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 2,
+            "rawPacked": 8245
+          },
+          {
+            "speciesId": 57,
+            "baseWeight": 1,
+            "rawPacked": 4153
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 2,
+            "rawPacked": 8268
+          },
+          {
+            "speciesId": 87,
+            "baseWeight": 2,
+            "rawPacked": 8279
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 2,
+            "rawPacked": 8302
+          },
+          {
+            "speciesId": 112,
+            "baseWeight": 2,
+            "rawPacked": 8304
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 3,
+            "rawPacked": 12405
+          },
+          {
+            "speciesId": 139,
+            "baseWeight": 1,
+            "rawPacked": 4235
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 1,
+            "rawPacked": 4250
+          }
+        ]
+      },
+      {
+        "tableIndex": 94,
+        "mapVariantId": 23,
+        "regionPairIndex": 11,
+        "seasonIndex": 2,
+        "mapResource": "field_hm14_02",
+        "recordAddress": "0x20a00d8",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 24,
+            "baseWeight": 2,
+            "rawPacked": 8216
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 1,
+            "rawPacked": 4123
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 1,
+            "rawPacked": 4149
+          },
+          {
+            "speciesId": 57,
+            "baseWeight": 1,
+            "rawPacked": 4153
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 1,
+            "rawPacked": 4172
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 2,
+            "rawPacked": 8302
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 1,
+            "rawPacked": 4213
+          },
+          {
+            "speciesId": 132,
+            "baseWeight": 2,
+            "rawPacked": 8324
+          }
+        ]
+      },
+      {
+        "tableIndex": 95,
+        "mapVariantId": 23,
+        "regionPairIndex": 11,
+        "seasonIndex": 3,
+        "mapResource": "field_hm14_02",
+        "recordAddress": "0x209fe38",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 24,
+            "baseWeight": 3,
+            "rawPacked": 12312
+          },
+          {
+            "speciesId": 27,
+            "baseWeight": 1,
+            "rawPacked": 4123
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 53,
+            "baseWeight": 1,
+            "rawPacked": 4149
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 1,
+            "rawPacked": 4172
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 1,
+            "rawPacked": 4213
+          },
+          {
+            "speciesId": 132,
+            "baseWeight": 2,
+            "rawPacked": 8324
+          }
+        ]
+      },
+      {
+        "tableIndex": 96,
+        "mapVariantId": 24,
+        "regionPairIndex": 12,
+        "seasonIndex": 0,
+        "mapResource": "field_hm15_01",
+        "recordAddress": "0x20a08ec",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 14,
+            "baseWeight": 2,
+            "rawPacked": 8206
+          },
+          {
+            "speciesId": 16,
+            "baseWeight": 4,
+            "rawPacked": 16400
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 2,
+            "rawPacked": 8213
+          },
+          {
+            "speciesId": 29,
+            "baseWeight": 2,
+            "rawPacked": 8221
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 2,
+            "rawPacked": 8226
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 64,
+            "baseWeight": 2,
+            "rawPacked": 8256
+          },
+          {
+            "speciesId": 71,
+            "baseWeight": 1,
+            "rawPacked": 4167
+          },
+          {
+            "speciesId": 96,
+            "baseWeight": 4,
+            "rawPacked": 16480
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 113,
+            "baseWeight": 2,
+            "rawPacked": 8305
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 3,
+            "rawPacked": 12407
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 1,
+            "rawPacked": 4218
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          },
+          {
+            "speciesId": 168,
+            "baseWeight": 1,
+            "rawPacked": 4264
+          }
+        ]
+      },
+      {
+        "tableIndex": 97,
+        "mapVariantId": 24,
+        "regionPairIndex": 12,
+        "seasonIndex": 1,
+        "mapResource": "field_hm15_01",
+        "recordAddress": "0x20a0956",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 14,
+            "baseWeight": 2,
+            "rawPacked": 8206
+          },
+          {
+            "speciesId": 16,
+            "baseWeight": 4,
+            "rawPacked": 16400
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 4,
+            "rawPacked": 16405
+          },
+          {
+            "speciesId": 29,
+            "baseWeight": 4,
+            "rawPacked": 16413
+          },
+          {
+            "speciesId": 32,
+            "baseWeight": 1,
+            "rawPacked": 4128
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 2,
+            "rawPacked": 8226
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 64,
+            "baseWeight": 2,
+            "rawPacked": 8256
+          },
+          {
+            "speciesId": 71,
+            "baseWeight": 2,
+            "rawPacked": 8263
+          },
+          {
+            "speciesId": 96,
+            "baseWeight": 2,
+            "rawPacked": 8288
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 113,
+            "baseWeight": 4,
+            "rawPacked": 16497
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 3,
+            "rawPacked": 12407
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 1,
+            "rawPacked": 4218
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          },
+          {
+            "speciesId": 168,
+            "baseWeight": 1,
+            "rawPacked": 4264
+          }
+        ]
+      },
+      {
+        "tableIndex": 98,
+        "mapVariantId": 24,
+        "regionPairIndex": 12,
+        "seasonIndex": 2,
+        "mapResource": "field_hm15_01",
+        "recordAddress": "0x20a07ca",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 2,
+            "rawPacked": 8208
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 3,
+            "rawPacked": 12309
+          },
+          {
+            "speciesId": 29,
+            "baseWeight": 2,
+            "rawPacked": 8221
+          },
+          {
+            "speciesId": 32,
+            "baseWeight": 1,
+            "rawPacked": 4128
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 2,
+            "rawPacked": 8226
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 64,
+            "baseWeight": 1,
+            "rawPacked": 4160
+          },
+          {
+            "speciesId": 96,
+            "baseWeight": 1,
+            "rawPacked": 4192
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 1,
+            "rawPacked": 4206
+          },
+          {
+            "speciesId": 113,
+            "baseWeight": 2,
+            "rawPacked": 8305
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 1,
+            "rawPacked": 4218
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          }
+        ]
+      },
+      {
+        "tableIndex": 99,
+        "mapVariantId": 24,
+        "regionPairIndex": 12,
+        "seasonIndex": 3,
+        "mapResource": "field_hm15_01",
+        "recordAddress": "0x209ff40",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 2,
+            "rawPacked": 8208
+          },
+          {
+            "speciesId": 29,
+            "baseWeight": 2,
+            "rawPacked": 8221
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 1,
+            "rawPacked": 4130
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 1,
+            "rawPacked": 4206
+          },
+          {
+            "speciesId": 113,
+            "baseWeight": 1,
+            "rawPacked": 4209
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          }
+        ]
+      },
+      {
+        "tableIndex": 100,
+        "mapVariantId": 25,
+        "regionPairIndex": 12,
+        "seasonIndex": 0,
+        "mapResource": "field_hm15_02",
+        "recordAddress": "0x20a04a2",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 14,
+            "baseWeight": 2,
+            "rawPacked": 8206
+          },
+          {
+            "speciesId": 16,
+            "baseWeight": 4,
+            "rawPacked": 16400
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 2,
+            "rawPacked": 8213
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 2,
+            "rawPacked": 8226
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 71,
+            "baseWeight": 1,
+            "rawPacked": 4167
+          },
+          {
+            "speciesId": 96,
+            "baseWeight": 4,
+            "rawPacked": 16480
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 3,
+            "rawPacked": 12407
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 1,
+            "rawPacked": 4218
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          },
+          {
+            "speciesId": 168,
+            "baseWeight": 1,
+            "rawPacked": 4264
+          }
+        ]
+      },
+      {
+        "tableIndex": 101,
+        "mapVariantId": 25,
+        "regionPairIndex": 12,
+        "seasonIndex": 1,
+        "mapResource": "field_hm15_02",
+        "recordAddress": "0x20a04da",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 14,
+            "baseWeight": 2,
+            "rawPacked": 8206
+          },
+          {
+            "speciesId": 16,
+            "baseWeight": 4,
+            "rawPacked": 16400
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 4,
+            "rawPacked": 16405
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 2,
+            "rawPacked": 8226
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 71,
+            "baseWeight": 2,
+            "rawPacked": 8263
+          },
+          {
+            "speciesId": 96,
+            "baseWeight": 2,
+            "rawPacked": 8288
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 3,
+            "rawPacked": 12407
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 1,
+            "rawPacked": 4218
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          },
+          {
+            "speciesId": 168,
+            "baseWeight": 1,
+            "rawPacked": 4264
+          }
+        ]
+      },
+      {
+        "tableIndex": 102,
+        "mapVariantId": 25,
+        "regionPairIndex": 12,
+        "seasonIndex": 2,
+        "mapResource": "field_hm15_02",
+        "recordAddress": "0x20a00ac",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 2,
+            "rawPacked": 8208
+          },
+          {
+            "speciesId": 21,
+            "baseWeight": 3,
+            "rawPacked": 12309
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 2,
+            "rawPacked": 8226
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 96,
+            "baseWeight": 1,
+            "rawPacked": 4192
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 1,
+            "rawPacked": 4206
+          },
+          {
+            "speciesId": 122,
+            "baseWeight": 1,
+            "rawPacked": 4218
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          }
+        ]
+      },
+      {
+        "tableIndex": 103,
+        "mapVariantId": 25,
+        "regionPairIndex": 12,
+        "seasonIndex": 3,
+        "mapResource": "field_hm15_02",
+        "recordAddress": "0x209fde0",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 16,
+            "baseWeight": 2,
+            "rawPacked": 8208
+          },
+          {
+            "speciesId": 34,
+            "baseWeight": 1,
+            "rawPacked": 4130
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 102,
+            "baseWeight": 2,
+            "rawPacked": 8294
+          },
+          {
+            "speciesId": 110,
+            "baseWeight": 1,
+            "rawPacked": 4206
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          }
+        ]
+      },
+      {
+        "tableIndex": 104,
+        "mapVariantId": 26,
+        "regionPairIndex": 13,
+        "seasonIndex": 0,
+        "mapResource": "field_hm16_01",
+        "recordAddress": "0x20a0028",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 13,
+            "baseWeight": 2,
+            "rawPacked": 8205
+          },
+          {
+            "speciesId": 16,
+            "baseWeight": 1,
+            "rawPacked": 4112
+          },
+          {
+            "speciesId": 23,
+            "baseWeight": 1,
+            "rawPacked": 4119
+          },
+          {
+            "speciesId": 29,
+            "baseWeight": 1,
+            "rawPacked": 4125
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 43,
+            "baseWeight": 2,
+            "rawPacked": 8235
+          },
+          {
+            "speciesId": 51,
+            "baseWeight": 1,
+            "rawPacked": 4147
+          },
+          {
+            "speciesId": 106,
+            "baseWeight": 4,
+            "rawPacked": 16490
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 3,
+            "rawPacked": 12407
+          }
+        ]
+      },
+      {
+        "tableIndex": 105,
+        "mapVariantId": 26,
+        "regionPairIndex": 13,
+        "seasonIndex": 1,
+        "mapResource": "field_hm16_01",
+        "recordAddress": "0x20a0130",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 13,
+            "baseWeight": 3,
+            "rawPacked": 12301
+          },
+          {
+            "speciesId": 16,
+            "baseWeight": 4,
+            "rawPacked": 16400
+          },
+          {
+            "speciesId": 29,
+            "baseWeight": 4,
+            "rawPacked": 16413
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 43,
+            "baseWeight": 3,
+            "rawPacked": 12331
+          },
+          {
+            "speciesId": 51,
+            "baseWeight": 1,
+            "rawPacked": 4147
+          },
+          {
+            "speciesId": 64,
+            "baseWeight": 2,
+            "rawPacked": 8256
+          },
+          {
+            "speciesId": 106,
+            "baseWeight": 3,
+            "rawPacked": 12394
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 1,
+            "rawPacked": 4211
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 2,
+            "rawPacked": 8311
+          }
+        ]
+      },
+      {
+        "tableIndex": 106,
+        "mapVariantId": 26,
+        "regionPairIndex": 13,
+        "seasonIndex": 2,
+        "mapResource": "field_hm16_01",
+        "recordAddress": "0x209ffba",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 29,
+            "baseWeight": 2,
+            "rawPacked": 8221
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 2,
+            "rawPacked": 8237
+          },
+          {
+            "speciesId": 57,
+            "baseWeight": 2,
+            "rawPacked": 8249
+          },
+          {
+            "speciesId": 64,
+            "baseWeight": 1,
+            "rawPacked": 4160
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 2,
+            "rawPacked": 8268
+          },
+          {
+            "speciesId": 106,
+            "baseWeight": 1,
+            "rawPacked": 4202
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 2,
+            "rawPacked": 8307
+          }
+        ]
+      },
+      {
+        "tableIndex": 107,
+        "mapVariantId": 26,
+        "regionPairIndex": 13,
+        "seasonIndex": 3,
+        "mapResource": "field_hm16_01",
+        "recordAddress": "0x209fe02",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 23,
+            "baseWeight": 1,
+            "rawPacked": 4119
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 57,
+            "baseWeight": 1,
+            "rawPacked": 4153
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 1,
+            "rawPacked": 4172
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 2,
+            "rawPacked": 8307
+          }
+        ]
+      },
+      {
+        "tableIndex": 108,
+        "mapVariantId": 27,
+        "regionPairIndex": 13,
+        "seasonIndex": 0,
+        "mapResource": "field_hm16_02",
+        "recordAddress": "0x209fdd0",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 13,
+            "baseWeight": 2,
+            "rawPacked": 8205
+          },
+          {
+            "speciesId": 16,
+            "baseWeight": 1,
+            "rawPacked": 4112
+          },
+          {
+            "speciesId": 23,
+            "baseWeight": 1,
+            "rawPacked": 4119
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 106,
+            "baseWeight": 4,
+            "rawPacked": 16490
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 3,
+            "rawPacked": 12407
+          }
+        ]
+      },
+      {
+        "tableIndex": 109,
+        "mapVariantId": 27,
+        "regionPairIndex": 13,
+        "seasonIndex": 1,
+        "mapResource": "field_hm16_02",
+        "recordAddress": "0x209fdc0",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 13,
+            "baseWeight": 3,
+            "rawPacked": 12301
+          },
+          {
+            "speciesId": 16,
+            "baseWeight": 4,
+            "rawPacked": 16400
+          },
+          {
+            "speciesId": 35,
+            "baseWeight": 2,
+            "rawPacked": 8227
+          },
+          {
+            "speciesId": 106,
+            "baseWeight": 3,
+            "rawPacked": 12394
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 1,
+            "rawPacked": 4211
+          },
+          {
+            "speciesId": 119,
+            "baseWeight": 2,
+            "rawPacked": 8311
+          }
+        ]
+      },
+      {
+        "tableIndex": 110,
+        "mapVariantId": 27,
+        "regionPairIndex": 13,
+        "seasonIndex": 2,
+        "mapResource": "field_hm16_02",
+        "recordAddress": "0x209ffe6",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 33,
+            "baseWeight": 1,
+            "rawPacked": 4129
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 2,
+            "rawPacked": 8237
+          },
+          {
+            "speciesId": 57,
+            "baseWeight": 2,
+            "rawPacked": 8249
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 2,
+            "rawPacked": 8268
+          },
+          {
+            "speciesId": 106,
+            "baseWeight": 1,
+            "rawPacked": 4202
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 2,
+            "rawPacked": 8307
+          },
+          {
+            "speciesId": 146,
+            "baseWeight": 1,
+            "rawPacked": 4242
+          }
+        ]
+      },
+      {
+        "tableIndex": 111,
+        "mapVariantId": 27,
+        "regionPairIndex": 13,
+        "seasonIndex": 3,
+        "mapResource": "field_hm16_02",
+        "recordAddress": "0x20a04f6",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 8,
+            "baseWeight": 2,
+            "rawPacked": 8200
+          },
+          {
+            "speciesId": 18,
+            "baseWeight": 2,
+            "rawPacked": 8210
+          },
+          {
+            "speciesId": 20,
+            "baseWeight": 2,
+            "rawPacked": 8212
+          },
+          {
+            "speciesId": 23,
+            "baseWeight": 1,
+            "rawPacked": 4119
+          },
+          {
+            "speciesId": 33,
+            "baseWeight": 1,
+            "rawPacked": 4129
+          },
+          {
+            "speciesId": 45,
+            "baseWeight": 1,
+            "rawPacked": 4141
+          },
+          {
+            "speciesId": 57,
+            "baseWeight": 1,
+            "rawPacked": 4153
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 1,
+            "rawPacked": 4172
+          },
+          {
+            "speciesId": 105,
+            "baseWeight": 1,
+            "rawPacked": 4201
+          },
+          {
+            "speciesId": 115,
+            "baseWeight": 2,
+            "rawPacked": 8307
+          },
+          {
+            "speciesId": 146,
+            "baseWeight": 1,
+            "rawPacked": 4242
+          },
+          {
+            "speciesId": 159,
+            "baseWeight": 1,
+            "rawPacked": 4255
+          }
+        ]
+      },
+      {
+        "tableIndex": 112,
+        "mapVariantId": 28,
+        "regionPairIndex": 14,
+        "seasonIndex": 0,
+        "mapResource": "field_hm17_01",
+        "recordAddress": "0x20a0680",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 2,
+            "rawPacked": 8273
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 2,
+            "rawPacked": 8284
+          },
+          {
+            "speciesId": 113,
+            "baseWeight": 2,
+            "rawPacked": 8305
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 2,
+            "rawPacked": 8309
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          },
+          {
+            "speciesId": 148,
+            "baseWeight": 2,
+            "rawPacked": 8340
+          },
+          {
+            "speciesId": 151,
+            "baseWeight": 2,
+            "rawPacked": 8343
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          },
+          {
+            "speciesId": 158,
+            "baseWeight": 1,
+            "rawPacked": 4254
+          },
+          {
+            "speciesId": 175,
+            "baseWeight": 1,
+            "rawPacked": 4271
+          },
+          {
+            "speciesId": 184,
+            "baseWeight": 2,
+            "rawPacked": 8376
+          }
+        ]
+      },
+      {
+        "tableIndex": 113,
+        "mapVariantId": 28,
+        "regionPairIndex": 14,
+        "seasonIndex": 1,
+        "mapResource": "field_hm17_01",
+        "recordAddress": "0x20a031c",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 2,
+            "rawPacked": 8273
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 2,
+            "rawPacked": 8284
+          },
+          {
+            "speciesId": 113,
+            "baseWeight": 2,
+            "rawPacked": 8305
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 2,
+            "rawPacked": 8309
+          },
+          {
+            "speciesId": 148,
+            "baseWeight": 2,
+            "rawPacked": 8340
+          },
+          {
+            "speciesId": 151,
+            "baseWeight": 2,
+            "rawPacked": 8343
+          },
+          {
+            "speciesId": 158,
+            "baseWeight": 1,
+            "rawPacked": 4254
+          },
+          {
+            "speciesId": 175,
+            "baseWeight": 1,
+            "rawPacked": 4271
+          },
+          {
+            "speciesId": 184,
+            "baseWeight": 2,
+            "rawPacked": 8376
+          }
+        ]
+      },
+      {
+        "tableIndex": 114,
+        "mapVariantId": 28,
+        "regionPairIndex": 14,
+        "seasonIndex": 2,
+        "mapResource": "field_hm17_01",
+        "recordAddress": "0x209fdb0",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 2,
+            "rawPacked": 8268
+          },
+          {
+            "speciesId": 107,
+            "baseWeight": 2,
+            "rawPacked": 8299
+          },
+          {
+            "speciesId": 139,
+            "baseWeight": 1,
+            "rawPacked": 4235
+          },
+          {
+            "speciesId": 158,
+            "baseWeight": 1,
+            "rawPacked": 4254
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 1,
+            "rawPacked": 4267
+          }
+        ]
+      },
+      {
+        "tableIndex": 115,
+        "mapVariantId": 28,
+        "regionPairIndex": 14,
+        "seasonIndex": 3,
+        "mapResource": "field_hm17_01",
+        "recordAddress": "0x209fe6e",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 2,
+            "rawPacked": 8268
+          },
+          {
+            "speciesId": 107,
+            "baseWeight": 2,
+            "rawPacked": 8299
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 2,
+            "rawPacked": 8337
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          },
+          {
+            "speciesId": 158,
+            "baseWeight": 1,
+            "rawPacked": 4254
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 1,
+            "rawPacked": 4267
+          }
+        ]
+      },
+      {
+        "tableIndex": 116,
+        "mapVariantId": 29,
+        "regionPairIndex": 14,
+        "seasonIndex": 0,
+        "mapResource": "field_hm17_02",
+        "recordAddress": "0x20a0384",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 33,
+            "baseWeight": 2,
+            "rawPacked": 8225
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 2,
+            "rawPacked": 8273
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 2,
+            "rawPacked": 8284
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 2,
+            "rawPacked": 8309
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 1,
+            "rawPacked": 4241
+          },
+          {
+            "speciesId": 148,
+            "baseWeight": 2,
+            "rawPacked": 8340
+          },
+          {
+            "speciesId": 151,
+            "baseWeight": 2,
+            "rawPacked": 8343
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          },
+          {
+            "speciesId": 184,
+            "baseWeight": 2,
+            "rawPacked": 8376
+          }
+        ]
+      },
+      {
+        "tableIndex": 117,
+        "mapVariantId": 29,
+        "regionPairIndex": 14,
+        "seasonIndex": 1,
+        "mapResource": "field_hm17_02",
+        "recordAddress": "0x20a0054",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 33,
+            "baseWeight": 2,
+            "rawPacked": 8225
+          },
+          {
+            "speciesId": 72,
+            "baseWeight": 2,
+            "rawPacked": 8264
+          },
+          {
+            "speciesId": 81,
+            "baseWeight": 2,
+            "rawPacked": 8273
+          },
+          {
+            "speciesId": 92,
+            "baseWeight": 2,
+            "rawPacked": 8284
+          },
+          {
+            "speciesId": 117,
+            "baseWeight": 2,
+            "rawPacked": 8309
+          },
+          {
+            "speciesId": 148,
+            "baseWeight": 2,
+            "rawPacked": 8340
+          },
+          {
+            "speciesId": 151,
+            "baseWeight": 2,
+            "rawPacked": 8343
+          },
+          {
+            "speciesId": 184,
+            "baseWeight": 2,
+            "rawPacked": 8376
+          }
+        ]
+      },
+      {
+        "tableIndex": 118,
+        "mapVariantId": 29,
+        "regionPairIndex": 14,
+        "seasonIndex": 2,
+        "mapResource": "field_hm17_02",
+        "recordAddress": "0x209ff04",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 2,
+            "rawPacked": 8268
+          },
+          {
+            "speciesId": 97,
+            "baseWeight": 2,
+            "rawPacked": 8289
+          },
+          {
+            "speciesId": 104,
+            "baseWeight": 2,
+            "rawPacked": 8296
+          },
+          {
+            "speciesId": 107,
+            "baseWeight": 2,
+            "rawPacked": 8299
+          },
+          {
+            "speciesId": 139,
+            "baseWeight": 1,
+            "rawPacked": 4235
+          },
+          {
+            "speciesId": 166,
+            "baseWeight": 1,
+            "rawPacked": 4262
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 1,
+            "rawPacked": 4267
+          }
+        ]
+      },
+      {
+        "tableIndex": 119,
+        "mapVariantId": 29,
+        "regionPairIndex": 14,
+        "seasonIndex": 3,
+        "mapResource": "field_hm17_02",
+        "recordAddress": "0x20a006a",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 10,
+            "baseWeight": 2,
+            "rawPacked": 8202
+          },
+          {
+            "speciesId": 76,
+            "baseWeight": 2,
+            "rawPacked": 8268
+          },
+          {
+            "speciesId": 97,
+            "baseWeight": 2,
+            "rawPacked": 8289
+          },
+          {
+            "speciesId": 104,
+            "baseWeight": 2,
+            "rawPacked": 8296
+          },
+          {
+            "speciesId": 107,
+            "baseWeight": 2,
+            "rawPacked": 8299
+          },
+          {
+            "speciesId": 145,
+            "baseWeight": 2,
+            "rawPacked": 8337
+          },
+          {
+            "speciesId": 152,
+            "baseWeight": 1,
+            "rawPacked": 4248
+          },
+          {
+            "speciesId": 166,
+            "baseWeight": 1,
+            "rawPacked": 4262
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 1,
+            "rawPacked": 4267
+          }
+        ]
+      },
+      {
+        "tableIndex": 120,
+        "mapVariantId": 30,
+        "regionPairIndex": 15,
+        "seasonIndex": 0,
+        "mapResource": "field_hm18_01",
+        "recordAddress": "0x20a03b8",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 32,
+            "baseWeight": 2,
+            "rawPacked": 8224
+          },
+          {
+            "speciesId": 58,
+            "baseWeight": 2,
+            "rawPacked": 8250
+          },
+          {
+            "speciesId": 64,
+            "baseWeight": 2,
+            "rawPacked": 8256
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 1,
+            "rawPacked": 4166
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 2,
+            "rawPacked": 8276
+          },
+          {
+            "speciesId": 137,
+            "baseWeight": 1,
+            "rawPacked": 4233
+          },
+          {
+            "speciesId": 153,
+            "baseWeight": 1,
+            "rawPacked": 4249
+          },
+          {
+            "speciesId": 158,
+            "baseWeight": 1,
+            "rawPacked": 4254
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          },
+          {
+            "speciesId": 175,
+            "baseWeight": 1,
+            "rawPacked": 4271
+          }
+        ]
+      },
+      {
+        "tableIndex": 121,
+        "mapVariantId": 30,
+        "regionPairIndex": 15,
+        "seasonIndex": 1,
+        "mapResource": "field_hm18_01",
+        "recordAddress": "0x20a069e",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 32,
+            "baseWeight": 2,
+            "rawPacked": 8224
+          },
+          {
+            "speciesId": 58,
+            "baseWeight": 2,
+            "rawPacked": 8250
+          },
+          {
+            "speciesId": 64,
+            "baseWeight": 2,
+            "rawPacked": 8256
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 2,
+            "rawPacked": 8262
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 2,
+            "rawPacked": 8276
+          },
+          {
+            "speciesId": 137,
+            "baseWeight": 1,
+            "rawPacked": 4233
+          },
+          {
+            "speciesId": 153,
+            "baseWeight": 1,
+            "rawPacked": 4249
+          },
+          {
+            "speciesId": 158,
+            "baseWeight": 1,
+            "rawPacked": 4254
+          },
+          {
+            "speciesId": 168,
+            "baseWeight": 2,
+            "rawPacked": 8360
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 2,
+            "rawPacked": 8363
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          },
+          {
+            "speciesId": 175,
+            "baseWeight": 1,
+            "rawPacked": 4271
+          }
+        ]
+      },
+      {
+        "tableIndex": 122,
+        "mapVariantId": 30,
+        "regionPairIndex": 15,
+        "seasonIndex": 2,
+        "mapResource": "field_hm18_01",
+        "recordAddress": "0x20a090e",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 32,
+            "baseWeight": 2,
+            "rawPacked": 8224
+          },
+          {
+            "speciesId": 51,
+            "baseWeight": 3,
+            "rawPacked": 12339
+          },
+          {
+            "speciesId": 58,
+            "baseWeight": 2,
+            "rawPacked": 8250
+          },
+          {
+            "speciesId": 61,
+            "baseWeight": 2,
+            "rawPacked": 8253
+          },
+          {
+            "speciesId": 64,
+            "baseWeight": 2,
+            "rawPacked": 8256
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 3,
+            "rawPacked": 12358
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 2,
+            "rawPacked": 8276
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 2,
+            "rawPacked": 8325
+          },
+          {
+            "speciesId": 137,
+            "baseWeight": 2,
+            "rawPacked": 8329
+          },
+          {
+            "speciesId": 153,
+            "baseWeight": 1,
+            "rawPacked": 4249
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 2,
+            "rawPacked": 8346
+          },
+          {
+            "speciesId": 158,
+            "baseWeight": 2,
+            "rawPacked": 8350
+          },
+          {
+            "speciesId": 168,
+            "baseWeight": 2,
+            "rawPacked": 8360
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          },
+          {
+            "speciesId": 175,
+            "baseWeight": 1,
+            "rawPacked": 4271
+          }
+        ]
+      },
+      {
+        "tableIndex": 123,
+        "mapVariantId": 30,
+        "regionPairIndex": 15,
+        "seasonIndex": 3,
+        "mapResource": "field_hm18_01",
+        "recordAddress": "0x20a0406",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 17,
+            "baseWeight": 2,
+            "rawPacked": 8209
+          },
+          {
+            "speciesId": 51,
+            "baseWeight": 2,
+            "rawPacked": 8243
+          },
+          {
+            "speciesId": 58,
+            "baseWeight": 2,
+            "rawPacked": 8250
+          },
+          {
+            "speciesId": 61,
+            "baseWeight": 2,
+            "rawPacked": 8253
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 2,
+            "rawPacked": 8276
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 2,
+            "rawPacked": 8325
+          },
+          {
+            "speciesId": 137,
+            "baseWeight": 2,
+            "rawPacked": 8329
+          },
+          {
+            "speciesId": 153,
+            "baseWeight": 1,
+            "rawPacked": 4249
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 2,
+            "rawPacked": 8346
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      },
+      {
+        "tableIndex": 124,
+        "mapVariantId": 31,
+        "regionPairIndex": 15,
+        "seasonIndex": 0,
+        "mapResource": "field_hm18_02",
+        "recordAddress": "0x20a0220",
+        "basePopulation": 10,
+        "entries": [
+          {
+            "speciesId": 58,
+            "baseWeight": 2,
+            "rawPacked": 8250
+          },
+          {
+            "speciesId": 66,
+            "baseWeight": 2,
+            "rawPacked": 8258
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 1,
+            "rawPacked": 4166
+          },
+          {
+            "speciesId": 74,
+            "baseWeight": 1,
+            "rawPacked": 4170
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 2,
+            "rawPacked": 8276
+          },
+          {
+            "speciesId": 104,
+            "baseWeight": 1,
+            "rawPacked": 4200
+          },
+          {
+            "speciesId": 137,
+            "baseWeight": 1,
+            "rawPacked": 4233
+          },
+          {
+            "speciesId": 153,
+            "baseWeight": 1,
+            "rawPacked": 4249
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      },
+      {
+        "tableIndex": 125,
+        "mapVariantId": 31,
+        "regionPairIndex": 15,
+        "seasonIndex": 1,
+        "mapResource": "field_hm18_02",
+        "recordAddress": "0x20a059e",
+        "basePopulation": 8,
+        "entries": [
+          {
+            "speciesId": 58,
+            "baseWeight": 2,
+            "rawPacked": 8250
+          },
+          {
+            "speciesId": 66,
+            "baseWeight": 2,
+            "rawPacked": 8258
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 2,
+            "rawPacked": 8262
+          },
+          {
+            "speciesId": 74,
+            "baseWeight": 1,
+            "rawPacked": 4170
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 2,
+            "rawPacked": 8276
+          },
+          {
+            "speciesId": 104,
+            "baseWeight": 1,
+            "rawPacked": 4200
+          },
+          {
+            "speciesId": 137,
+            "baseWeight": 1,
+            "rawPacked": 4233
+          },
+          {
+            "speciesId": 153,
+            "baseWeight": 1,
+            "rawPacked": 4249
+          },
+          {
+            "speciesId": 168,
+            "baseWeight": 2,
+            "rawPacked": 8360
+          },
+          {
+            "speciesId": 171,
+            "baseWeight": 2,
+            "rawPacked": 8363
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      },
+      {
+        "tableIndex": 126,
+        "mapVariantId": 31,
+        "regionPairIndex": 15,
+        "seasonIndex": 2,
+        "mapResource": "field_hm18_02",
+        "recordAddress": "0x20a09a0",
+        "basePopulation": 12,
+        "entries": [
+          {
+            "speciesId": 18,
+            "baseWeight": 2,
+            "rawPacked": 8210
+          },
+          {
+            "speciesId": 19,
+            "baseWeight": 1,
+            "rawPacked": 4115
+          },
+          {
+            "speciesId": 33,
+            "baseWeight": 2,
+            "rawPacked": 8225
+          },
+          {
+            "speciesId": 58,
+            "baseWeight": 2,
+            "rawPacked": 8250
+          },
+          {
+            "speciesId": 65,
+            "baseWeight": 2,
+            "rawPacked": 8257
+          },
+          {
+            "speciesId": 66,
+            "baseWeight": 2,
+            "rawPacked": 8258
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 70,
+            "baseWeight": 3,
+            "rawPacked": 12358
+          },
+          {
+            "speciesId": 74,
+            "baseWeight": 1,
+            "rawPacked": 4170
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 2,
+            "rawPacked": 8276
+          },
+          {
+            "speciesId": 104,
+            "baseWeight": 1,
+            "rawPacked": 4200
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 2,
+            "rawPacked": 8325
+          },
+          {
+            "speciesId": 137,
+            "baseWeight": 2,
+            "rawPacked": 8329
+          },
+          {
+            "speciesId": 153,
+            "baseWeight": 1,
+            "rawPacked": 4249
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 2,
+            "rawPacked": 8346
+          },
+          {
+            "speciesId": 159,
+            "baseWeight": 2,
+            "rawPacked": 8351
+          },
+          {
+            "speciesId": 168,
+            "baseWeight": 2,
+            "rawPacked": 8360
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      },
+      {
+        "tableIndex": 127,
+        "mapVariantId": 31,
+        "regionPairIndex": 15,
+        "seasonIndex": 3,
+        "mapResource": "field_hm18_02",
+        "recordAddress": "0x20a0868",
+        "basePopulation": 6,
+        "entries": [
+          {
+            "speciesId": 18,
+            "baseWeight": 2,
+            "rawPacked": 8210
+          },
+          {
+            "speciesId": 33,
+            "baseWeight": 2,
+            "rawPacked": 8225
+          },
+          {
+            "speciesId": 58,
+            "baseWeight": 2,
+            "rawPacked": 8250
+          },
+          {
+            "speciesId": 65,
+            "baseWeight": 2,
+            "rawPacked": 8257
+          },
+          {
+            "speciesId": 66,
+            "baseWeight": 2,
+            "rawPacked": 8258
+          },
+          {
+            "speciesId": 67,
+            "baseWeight": 1,
+            "rawPacked": 4163
+          },
+          {
+            "speciesId": 74,
+            "baseWeight": 1,
+            "rawPacked": 4170
+          },
+          {
+            "speciesId": 84,
+            "baseWeight": 2,
+            "rawPacked": 8276
+          },
+          {
+            "speciesId": 104,
+            "baseWeight": 1,
+            "rawPacked": 4200
+          },
+          {
+            "speciesId": 133,
+            "baseWeight": 2,
+            "rawPacked": 8325
+          },
+          {
+            "speciesId": 137,
+            "baseWeight": 2,
+            "rawPacked": 8329
+          },
+          {
+            "speciesId": 153,
+            "baseWeight": 1,
+            "rawPacked": 4249
+          },
+          {
+            "speciesId": 154,
+            "baseWeight": 2,
+            "rawPacked": 8346
+          },
+          {
+            "speciesId": 174,
+            "baseWeight": 1,
+            "rawPacked": 4270
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Species-to-ProjectZ-animal mapping is not present in the ROM.",
+    "Stored base weights are modified by runtime regional ecology before drawing.",
+    "No full emulator, RNG-distribution measurement, or elapsed-time replenishment trace was run."
+  ]
+}

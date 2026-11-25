@@ -1,0 +1,7 @@
+UTC: 2026-11-25T11:57:27.334417+00:00
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsEncounterRules.cs SHA-256: b7a8b7023322ec26fbde8c2e5f6b13dbf7bce57d1182262b963dfeeda7f57d6f
+Document\Tools\NdsEncounterStandaloneValidation.cs SHA-256: b279c6ba7c94f2c5f49f5f52077f40e03bf372c20cbf36db90a211217fd859ae
+Document\Research\NdsHunting_EncounterTables.json SHA-256: a5e75fcd175265e3dcf8b6cbe29c16e74bf41845109b53a4cd506052838a7cc2
+Build directory: C:\Users\PC1\AppData\Local\Temp\ProjectZ_EncounterValidation_cievw18_
+PASS: 8131 assertions; 2472 duplicate branch contract cases; all 128 extracted native encounter rows.
+Scope: production pure C# rules, JSON parsing, numeric table data, season boundaries, ecology weights and duplicate branch. No fresh ARM execution, Unity scene, prefab mapping, ecology mutation, or full spawn scheduler validation.

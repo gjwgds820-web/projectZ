@@ -1,0 +1,81 @@
+PASS: 67 checks
+animal_rabbit at 30 FPS starts marked hold
+animal_rabbit / 30 FPS: animal motion never generates a player pull
+animal_rabbit / 30 FPS: stationary pointer never automatically damages HP
+animal_rabbit / 30 FPS: this continuously fleeing route never returns to slack
+animal_rabbit / 30 FPS: holding ends by rope break or refuge escape
+animal_wolf at 30 FPS starts marked hold
+animal_wolf / 30 FPS: animal motion never generates a player pull
+animal_wolf / 30 FPS: stationary pointer never automatically damages HP
+animal_wolf / 30 FPS: this continuously fleeing route never returns to slack
+animal_wolf / 30 FPS: holding ends by rope break or refuge escape
+animal_elephant at 30 FPS starts marked hold
+animal_elephant / 30 FPS: animal motion never generates a player pull
+animal_elephant / 30 FPS: stationary pointer never automatically damages HP
+animal_elephant / 30 FPS: this continuously fleeing route never returns to slack
+animal_elephant / 30 FPS: holding ends by rope break or refuge escape
+animal_rabbit at 60 FPS starts marked hold
+animal_rabbit / 60 FPS: animal motion never generates a player pull
+animal_rabbit / 60 FPS: stationary pointer never automatically damages HP
+animal_rabbit / 60 FPS: this continuously fleeing route never returns to slack
+animal_rabbit / 60 FPS: holding ends by rope break or refuge escape
+animal_wolf at 60 FPS starts marked hold
+animal_wolf / 60 FPS: animal motion never generates a player pull
+animal_wolf / 60 FPS: stationary pointer never automatically damages HP
+animal_wolf / 60 FPS: this continuously fleeing route never returns to slack
+animal_wolf / 60 FPS: holding ends by rope break or refuge escape
+animal_elephant at 60 FPS starts marked hold
+animal_elephant / 60 FPS: animal motion never generates a player pull
+animal_elephant / 60 FPS: stationary pointer never automatically damages HP
+animal_elephant / 60 FPS: this continuously fleeing route never returns to slack
+animal_elephant / 60 FPS: holding ends by rope break or refuge escape
+animal_rabbit at 120 FPS starts marked hold
+animal_rabbit / 120 FPS: animal motion never generates a player pull
+animal_rabbit / 120 FPS: stationary pointer never automatically damages HP
+animal_rabbit / 120 FPS: this continuously fleeing route never returns to slack
+animal_rabbit / 120 FPS: holding ends by rope break or refuge escape
+animal_wolf at 120 FPS starts marked hold
+animal_wolf / 120 FPS: animal motion never generates a player pull
+animal_wolf / 120 FPS: stationary pointer never automatically damages HP
+animal_wolf / 120 FPS: this continuously fleeing route never returns to slack
+animal_wolf / 120 FPS: holding ends by rope break or refuge escape
+animal_elephant at 120 FPS starts marked hold
+animal_elephant / 120 FPS: animal motion never generates a player pull
+animal_elephant / 120 FPS: stationary pointer never automatically damages HP
+animal_elephant / 120 FPS: this continuously fleeing route never returns to slack
+animal_elephant / 120 FPS: holding ends by rope break or refuge escape
+animal_rabbit at 144 FPS starts marked hold
+animal_rabbit / 144 FPS: animal motion never generates a player pull
+animal_rabbit / 144 FPS: stationary pointer never automatically damages HP
+animal_rabbit / 144 FPS: this continuously fleeing route never returns to slack
+animal_rabbit / 144 FPS: holding ends by rope break or refuge escape
+animal_wolf at 144 FPS starts marked hold
+animal_wolf / 144 FPS: animal motion never generates a player pull
+animal_wolf / 144 FPS: stationary pointer never automatically damages HP
+animal_wolf / 144 FPS: this continuously fleeing route never returns to slack
+animal_wolf / 144 FPS: holding ends by rope break or refuge escape
+animal_elephant at 144 FPS starts marked hold
+animal_elephant / 144 FPS: animal motion never generates a player pull
+animal_elephant / 144 FPS: stationary pointer never automatically damages HP
+animal_elephant / 144 FPS: this continuously fleeing route never returns to slack
+animal_elephant / 144 FPS: holding ends by rope break or refuge escape
+Outward pointer motion still pulls and damages the animal
+Stopping after a drag stops forced movement and HP damage
+Tension continues to wear rope after finger stops
+Regrab jitter does not pull; slack recovers at the slower rate
+Deliberately moving closer recovers slack rope without HP damage
+HUD reports deliberate recovery
+HUD distinguishes stationary holding from pulling
+
+animal_rabbit / 30 FPS | 5.600 sec | HP=90 | rope=0.00 | DurabilityDepleted
+animal_wolf / 30 FPS | 5.200 sec | HP=230 | rope=0.00 | DurabilityDepleted
+animal_elephant / 30 FPS | 5.933 sec | HP=420 | rope=0.00 | DurabilityDepleted
+animal_rabbit / 60 FPS | 5.650 sec | HP=90 | rope=0.00 | DurabilityDepleted
+animal_wolf / 60 FPS | 5.200 sec | HP=230 | rope=0.00 | DurabilityDepleted
+animal_elephant / 60 FPS | 5.933 sec | HP=420 | rope=0.00 | DurabilityDepleted
+animal_rabbit / 120 FPS | 5.625 sec | HP=90 | rope=0.00 | DurabilityDepleted
+animal_wolf / 120 FPS | 5.208 sec | HP=230 | rope=0.00 | DurabilityDepleted
+animal_elephant / 120 FPS | 5.942 sec | HP=420 | rope=0.00 | DurabilityDepleted
+animal_rabbit / 144 FPS | 5.618 sec | HP=90 | rope=0.00 | DurabilityDepleted
+animal_wolf / 144 FPS | 5.201 sec | HP=230 | rope=0.00 | DurabilityDepleted
+animal_elephant / 144 FPS | 5.951 sec | HP=420 | rope=0.00 | DurabilityDepleted

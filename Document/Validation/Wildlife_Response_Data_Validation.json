@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "animals": 15,
+  "added_columns": [
+    "GunResistanceClass",
+    "BombResistanceClass",
+    "NativeResistance74",
+    "FoodResistanceClass",
+    "LightResistanceClass",
+    "DecoyResistanceClass",
+    "MineResistanceClass",
+    "SleepResistanceClass",
+    "PoisonResistanceClass",
+    "StunResistanceClass",
+    "BlindResistanceClass",
+    "MagnetResistanceClass"
+  ],
+  "default_value": 1,
+  "mapping": "Authored ProjectZ assignments; not a mapping to native Digimon species.",
+  "existing_values_preserved": true,
+  "spawn_tables_preserved": true,
+  "converter": "DataTable/xlcsToJson/Build/JSONConverter.exe",
+  "runtime_equals_converter_bytes": true,
+  "json_sha256": "b087252fd64baacd6413136bac07c5f0df5bf959177994a2292d69bf9c7791d3"
+}

@@ -1,0 +1,88 @@
+{
+  "updated_utc": "2026-11-25T11:59:33.673321+00:00",
+  "updated_kst": "2026-11-25T20:59:33.673321+09:00",
+  "task": "NDS hunting/capture parity. User requested stop and handoff for leaving work. No commits.",
+  "work_stopped": true,
+  "root": "D:\\project\\projectZ",
+  "rom": {
+    "path": "C:\\Users\\PC1\\Desktop\\3150 Digimon Championship (KS).nds",
+    "sha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+    "hash_verified_this_session": true
+  },
+  "source_hashes": {
+    "Client/Assets/ProjectZ/MapEdit/Runtime/NdsRopeRules.cs": "318f4c2992d5fb7c3d9d205d83bd830cf47a809a1985e5977e61eebed05b3570",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSessionTimeline.cs": "2b04c6b1460872c7fc018569b1049571f0cfc6d3fd9bfc162e3024f574df6457",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSession.cs": "c0aa6eca632371d532f6c44b5f7bc5d54246d302318f1120da8888a483848151",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs": "39f19d14327e9f95c0a7f4557ab3efbec8a95b7d79f27be3e1b375a631ba1d5b",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingFieldGear.cs": "1d612afda1a0148ca739825fa99a32eb8a6be6756401face9507d05dbd5431ad",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/NdsEnclosureRules.cs": "37505b4e03c9cdd6828a6b975bd3c15828e1489410b308514df31be6450c978f",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/NdsWildlifeFatigue.cs": "88da72fa3a27d79b6e2328b6336f9e97f6a51fec7c5e6d4a0a8755688304d353",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/NdsEncounterRules.cs": "b7a8b7023322ec26fbde8c2e5f6b13dbf7bce57d1182262b963dfeeda7f57d6f",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureInput.cs": "a142bf29f02da09358a6c7da09a1def6c0e02204bf2d2a07cfb82505ef6b667c",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingRopeCapture.cs": "1e145e6d8a7d3529cf2842b9a83d16469b453b3c91bb35d4a2b34368b3971a10",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeAgent.cs": "fcea3b0204a4c7c3410dbf572f0f842bc3de846342c816f87e5476dec1c299fa",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureTarget.cs": "a51484f6ba633c75429a539128e38c3e1d65b123f117468f88545e52c248d50c",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/WildlifeTable.cs": "a3791b10a9f9126b827fa222dd083ea6acb24ec58c80e7852eef95280de359b3",
+    "DataTable/Excel/Wildlife.xlsx": "5ff9c749d5482522bf37ccac81226f089e41324c1e1044c791f7f6db5e0242f6",
+    "DataTable/Json/Wildlife.xlsx.json": "b087252fd64baacd6413136bac07c5f0df5bf959177994a2292d69bf9c7791d3",
+    "Client/Assets/ProjectZ/Data/Tables/Wildlife.json": "b087252fd64baacd6413136bac07c5f0df5bf959177994a2292d69bf9c7791d3",
+    "Document/Research/HuntingRope_EnclosureOracle.json": "bf792a906c62e2183771115f0b69e4a2dc482929651f98ef02a31e9c64782f65",
+    "Document/Research/NdsHunting_EncounterTables.json": "a5e75fcd175265e3dcf8b6cbe29c16e74bf41845109b53a4cd506052838a7cc2"
+  },
+  "validated_now": {
+    "runtime_and_editor_managed_compilation": "PASS; installed Unity Roslyn, not Unity scene execution",
+    "rope_stored_arm_cases": 1800,
+    "rope_world_entry_cases": 1800,
+    "rope_damage_rate_cases": 360,
+    "additional_path_agreement_ticks": 12000,
+    "session_timeline_cases": 34,
+    "gun_production_assertions": 139,
+    "encounter_production_assertions": 8131,
+    "encounter_duplicate_contract_vectors": 2472,
+    "encounter_rows": 128,
+    "enclosure_original_instruction_interpreter_cases_generated": 1004,
+    "enclosure_csharp_comparison": "NOT RUN",
+    "json_converter": "PASS;15animals12newcolumns, previousvaluespreserved, generatedJSONmatchesruntime",
+    "git_diff_check": "PASS; line-ending advisories only"
+  },
+  "prior_validation_not_rerun": {
+    "archive_real_file_cases": 16,
+    "full_unity_play_mode": "NOT VERIFIED"
+  },
+  "pending": [
+    "Existing Unity Editor Pipeline connection and actual Play Mode input/targeting/rest/navigation/UI tests.",
+    "Enclosure: write/run pure C# runner against1004 limited ARM-interpreter outputs; integer-truncate notification center; notify geometric candidates before Bind; include exhausted actor in query; first-touch dispatch timing.",
+    "Rest: save/run pure89-case fatigue runner and rewrite old21-07 Unity validator; cache fatigue roll delegate; ensure OnDisable clears rest.",
+    "Agent effects: ApplyNativeGunSleep/Stun bool return and immediate followup when no shot stop; food chance90/50/0; paralysis meat2-second delay then20-29seconds stun.",
+    "Field gear: replace food scent authored6/12 with native128/256 pixels in WorldDistance; flash family11 chance70/0/0 and10-29seconds; connect native sleep/stun bomb followups. Several fuse/trigger/radius/stock parameters remain provisional.",
+    "Gun: native weapon-switch cooldown/global firing details, scatter third payload byte, visual pool and real collision parity remain unverified.",
+    "Spawn: pure rules/catalog validated but Spawner still authoredLand7+Sea3. Wire native seasonal base12/10/8/6 plus same-species duplicate branch explicitly; do not claim authored15species weights equal original roster.",
+    "Calendar: total game minutes/season/day persistence and actual spawn wiring are not implemented. Raw400 native interval vs documented600-second day needs timer conversion verification.",
+    "Native drowsy/poison speed factor at0x02111564..0x021115A4 and free-wander fast-state transitions need inspection.",
+    "Update historical guides with superseding notes, maintain fixed rubric, and only issue95/100 based on evidence plus integration tests."
+  ],
+  "editor": "User agreed to open existing Client Editor; Editor.log showed imports. Last CLI query returned No Pipeline instance. Do not launch another Editor/batch because earlier licensing client crash dialogs.",
+  "execution": "Windows sandbox helper intermittently fails before process launch. Serializing standard PC calls worked at wrap-up; do not auto-escalate. No interactivePython/pip retry after telemetry review rejection.",
+  "next_step": "Read Document/Guides/Hunting_Resume_2026-11-25.md, verify current code/hashes, connect existing Editor, finish listed integration fixes and test. User says continue until95then100; no invented score.",
+  "compile_manifest": {
+    "kind": "managed_compilation_only",
+    "output": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_zf9qvrad",
+    "results": [
+      {
+        "assembly": "Assembly-CSharp",
+        "exit_code": 0,
+        "sources": 42,
+        "log": "D:\\project\\projectZ\\Document\\Validation\\NdsParity_Assembly-CSharp_Compile.log",
+        "response": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_zf9qvrad\\Assembly-CSharp.rsp"
+      },
+      {
+        "assembly": "Assembly-CSharp-Editor",
+        "exit_code": 0,
+        "sources": 42,
+        "log": "D:\\project\\projectZ\\Document\\Validation\\NdsParity_Assembly-CSharp-Editor_Compile.log",
+        "response": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_zf9qvrad\\Assembly-CSharp-Editor.rsp"
+      }
+    ],
+    "passed": true
+  }
+}

@@ -1,0 +1,40 @@
+# PenguinEgg - sRGB colors. In Unity URP, use Universal Render Pipeline/Lit.
+newmtl Egg_Beak_Amber
+Ka 0 0 0
+Kd 0.96078431 0.65882353 0.27843137
+Ks 0.04 0.04 0.04
+Ns 1.5556
+Pr 0.7500
+Pm 0
+d 1
+illum 2
+
+newmtl Egg_Shell_DeepTeal
+Ka 0 0 0
+Kd 0.13725490 0.26274510 0.30588236
+Ks 0.04 0.04 0.04
+Ns 1.5556
+Pr 0.7500
+Pm 0
+d 1
+illum 2
+
+newmtl Egg_Belly_Ivory
+Ka 0 0 0
+Kd 0.93725490 0.95686275 0.91372549
+Ks 0.04 0.04 0.04
+Ns 1.5556
+Pr 0.7500
+Pm 0
+d 1
+illum 2
+
+newmtl Egg_Wings_Teal
+Ka 0 0 0
+Kd 0.18823530 0.34509804 0.38823530
+Ks 0.04 0.04 0.04
+Ns 1.5556
+Pr 0.7500
+Pm 0
+d 1
+illum 2

@@ -14,7 +14,8 @@ namespace ProjectZ.MapEdit
         {
             public string AnimalId, NameKo, Habitat, PrefabKey, Scale, MoveSpeed, TurnSpeed,
                 BodyRadius, RestMinSeconds, RestMaxSeconds, SurfaceOffset, Enabled,
-                MaxHP, Strength, CaptureResistance, FleeMultiplier, RopeResistanceType, CaptureStage, CaptureRank;
+                MaxHP, Strength, CaptureResistance, FleeMultiplier, RopeResistanceType, CaptureStage, CaptureRank,
+                GunResistanceClass, BombResistanceClass, NativeResistance74, FoodResistanceClass, LightResistanceClass, DecoyResistanceClass, MineResistanceClass, SleepResistanceClass, PoisonResistanceClass, StunResistanceClass, BlindResistanceClass, MagnetResistanceClass;
         }
         [Serializable] public sealed class GroupRow
         {
@@ -37,6 +38,19 @@ namespace ProjectZ.MapEdit
             public WildlifeHabitat Habitat;
             public float Scale, Speed, TurnSpeed, Radius, RestMin, RestMax, SurfaceOffset;
             public float MaxHp, Strength, CaptureResistance, FleeMultiplier;
+            // Native per-family class domains; default1 is authored ProjectZ mapping, not a decoded species assignment.
+            public int GunResistanceClass = 1;
+            public int BombResistanceClass = 1;
+            public int NativeResistance74 = 1;
+            public int FoodResistanceClass = 1;
+            public int LightResistanceClass = 1;
+            public int DecoyResistanceClass = 1;
+            public int MineResistanceClass = 1;
+            public int SleepResistanceClass = 1;
+            public int PoisonResistanceClass = 1;
+            public int StunResistanceClass = 1;
+            public int BlindResistanceClass = 1;
+            public int MagnetResistanceClass = 1;
             public int RopeResistanceType = 1;
             public NdsCaptureStage CaptureStage = NdsCaptureStage.InTraining;
             public int CaptureRank = 1;
@@ -82,6 +96,18 @@ namespace ProjectZ.MapEdit
                     CaptureResistance = Number(r.CaptureResistance, id + ".CaptureResistance", .25f, 10),
                     FleeMultiplier = Number(r.FleeMultiplier, id + ".FleeMultiplier", 1, 5),
                     RopeResistanceType = Integer(r.RopeResistanceType, id + ".RopeResistanceType", 0, 2),
+                    GunResistanceClass = Integer(string.IsNullOrWhiteSpace(r.GunResistanceClass) ? "1" : r.GunResistanceClass, id + ".GunResistanceClass", 0, 3),
+                    BombResistanceClass = Integer(string.IsNullOrWhiteSpace(r.BombResistanceClass) ? "1" : r.BombResistanceClass, id + ".BombResistanceClass", 0, 3),
+                    NativeResistance74 = Integer(string.IsNullOrWhiteSpace(r.NativeResistance74) ? "1" : r.NativeResistance74, id + ".NativeResistance74", 0, 3),
+                    FoodResistanceClass = Integer(string.IsNullOrWhiteSpace(r.FoodResistanceClass) ? "1" : r.FoodResistanceClass, id + ".FoodResistanceClass", 0, 3),
+                    LightResistanceClass = Integer(string.IsNullOrWhiteSpace(r.LightResistanceClass) ? "1" : r.LightResistanceClass, id + ".LightResistanceClass", 0, 3),
+                    DecoyResistanceClass = Integer(string.IsNullOrWhiteSpace(r.DecoyResistanceClass) ? "1" : r.DecoyResistanceClass, id + ".DecoyResistanceClass", 0, 3),
+                    MineResistanceClass = Integer(string.IsNullOrWhiteSpace(r.MineResistanceClass) ? "1" : r.MineResistanceClass, id + ".MineResistanceClass", 0, 3),
+                    SleepResistanceClass = Integer(string.IsNullOrWhiteSpace(r.SleepResistanceClass) ? "1" : r.SleepResistanceClass, id + ".SleepResistanceClass", 0, 3),
+                    PoisonResistanceClass = Integer(string.IsNullOrWhiteSpace(r.PoisonResistanceClass) ? "1" : r.PoisonResistanceClass, id + ".PoisonResistanceClass", 0, 3),
+                    StunResistanceClass = Integer(string.IsNullOrWhiteSpace(r.StunResistanceClass) ? "1" : r.StunResistanceClass, id + ".StunResistanceClass", 0, 3),
+                    BlindResistanceClass = Integer(string.IsNullOrWhiteSpace(r.BlindResistanceClass) ? "1" : r.BlindResistanceClass, id + ".BlindResistanceClass", 0, 3),
+                    MagnetResistanceClass = Integer(string.IsNullOrWhiteSpace(r.MagnetResistanceClass) ? "1" : r.MagnetResistanceClass, id + ".MagnetResistanceClass", 0, 3),
                     CaptureStage = (NdsCaptureStage)Integer(string.IsNullOrWhiteSpace(r.CaptureStage) ? "1" : r.CaptureStage,
                         id + ".CaptureStage", 1, 5),
                     CaptureRank = Integer(string.IsNullOrWhiteSpace(r.CaptureRank) ? "1" : r.CaptureRank, id + ".CaptureRank", 1, 3),

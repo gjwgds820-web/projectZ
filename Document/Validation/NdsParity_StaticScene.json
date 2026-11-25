@@ -1,0 +1,24 @@
+{
+  "missing_cs_meta": [],
+  "duplicate_script_guids": {},
+  "projectz_scene_scripts": {
+    "c029a8a28cbe4a649b58fbfa76079bb0": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\WildlifeRefugeZone.cs",
+    "5d342b48762bec041a81af356526aa65": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingSliderDot.cs",
+    "b1f40a95825897b47a453d13eea8d35e": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingCameraController.cs",
+    "9abaa5a370ebc0f45a5693c030270fa8": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\CurvedWorldController.cs",
+    "cf3d7704211cdcf4898954ce0ecacf0e": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingCaptureInput.cs",
+    "7fa4b8259437741448fbcaedd180c036": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingCaptureIndicator.cs",
+    "d50b8ba71a960d944bc01d314ee2aa39": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingCaptureHUD.cs",
+    "9a8b17227c5f5b94aafbe80f39b6a63e": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingRopeCapture.cs",
+    "a6c455c9782d77829f84b55a0fe1e8da": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapAuthoring\\Runtime\\ZooMap.cs",
+    "e72e98d3922d0e84d85fa7b2aa2455f3": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapAuthoring\\Runtime\\BuriedMapTiles.cs",
+    "f2d72d6ca0aef3a449b896565b95ab8c": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingDayNightCycle.cs",
+    "b9db31522148409a8292b74861937e4d": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingSession.cs",
+    "1855d8aefa79a554eabd064d19e20ff4": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingWildlifeArea.cs",
+    "b5d4f3e541cb81e458390ab363ac453a": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingWildlifeSpawner.cs",
+    "fe5e9782506a187408f43bae612db1fb": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingDayNightUI.cs",
+    "66b51acacfdc4e27964f2cd88ce6dbe7": "D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Runtime\\HuntingOceanSurface.cs"
+  },
+  "generated_json_matches_runtime": true,
+  "scope": "ProjectZ script references and converted table consistency only; not full scene import or native spawn parity."
+}

@@ -31,6 +31,11 @@ namespace ProjectZ.MapEdit
         public bool IsImmobilized => IsShotStopped || IsFieldSleeping || IsFieldStunned || IsFieldHeld;
         public Vector3 SurfacePosition => surfacePoint;
         public bool IsSleeping { get; private set; }
+        public bool IsDrowsy => fatigue != null && fatigue.IsDrowsy;
+        public int FatigueTicks => fatigue != null ? fatigue.Value : 0;
+        public int FatigueMaximumTicks => fatigue != null ? fatigue.Maximum : 0;
+        public int RestTicksRemaining => fatigue != null ? fatigue.RestTicksRemaining : 0;
+        public bool IsLightLured => IsFieldLured && wakingLightLure;
         public bool IsHidden { get; private set; }
         public bool IsCaptureAttemptActive { get; private set; }
         public int CaptureAttemptCount { get; private set; }
@@ -55,7 +60,10 @@ namespace ProjectZ.MapEdit
         public int RemainingWaypoints => Mathf.Max(0, route.Count - waypoint);
 
         readonly List<Vector3> route = new List<Vector3>();
-        System.Random random, gearRandom;
+        System.Random random, gearRandom, fatigueRandom;
+        NdsWildlifeFatigue fatigue;
+        float pendingGunStun;
+        bool pendingGunReturnToIdle;
         WildlifeRefuge currentRefuge;
         bool seekingRefuge;
         HuntingWildlifeAgent blockingAnimal;
@@ -138,6 +146,8 @@ namespace ProjectZ.MapEdit
             { surfacePoint = surface; CurrentHabitat = current; }
             random = new System.Random(randomSeed);
             gearRandom = new System.Random(randomSeed ^ 0x35485A7);
+            fatigueRandom = new System.Random(randomSeed ^ 0x6B5F1A3);
+            fatigue = new NdsWildlifeFatigue((int)(captureTarget?.captureStage ?? NdsCaptureStage.InTraining));
             fullness = FullnessByStage[FoodStage] / 2;
             phase = (float)random.NextDouble() * Mathf.PI * 2;
             wait = .2f + (float)random.NextDouble() * 1.4f;
@@ -172,7 +182,10 @@ namespace ProjectZ.MapEdit
             if (captureTarget != null) captureTarget.Recover(elapsed);
             TickHunger(elapsed);
             TickFieldEffects(elapsed);
-            // Read the clock even at timeScale=0 so manually scrubbing time updates sleep.
+            var fatigueActivity = IsImmobilized || (captureTarget != null && captureTarget.IsExhausted)
+                ? NdsFatigueActivity.Paused : IsCaptureAttemptActive ? NdsFatigueActivity.Flee
+                : IsMoving ? NdsFatigueActivity.Walk : NdsFatigueActivity.Idle;
+            fatigue.Advance(elapsed, fatigueActivity, fullness >= FullnessByStage[FoodStage], () => fatigueRandom.Next(20));
             UpdateSleepState(false);
             if (IsSleeping) { ClearFieldLure(); return; } // Keep position, facing and sea bobbing unchanged.
             if (captureTarget != null && captureTarget.IsExhausted)
@@ -366,14 +379,14 @@ namespace ProjectZ.MapEdit
         public void ResumeAfterRopePull()
         {
             if (!Application.isPlaying || random == null || !isActiveAndEnabled || IsHidden) return;
+            CancelGunFollowup();
             ResetRoute();
             if (IsCaptureAttemptActive && captureTarget != null && !captureTarget.IsExhausted)
             { seekingRefuge = false; FindEscapeRoute(); refugeRetry = 1; }
         }
         void UpdateSleepState(bool immediate)
         {
-            bool shouldSleep = dayNightCycle != null && dayNightCycle.IsWildlifeSleepTime
-                && (!IsCaptureAttemptActive || IsHidden) && !(IsFieldLured && wakingLightLure);
+            bool shouldSleep = fatigue != null && fatigue.IsResting && !IsHidden;
             if (shouldSleep == IsSleeping) return;
             IsSleeping = shouldSleep;
             if (shouldSleep) seekingRefuge = false;
@@ -399,7 +412,8 @@ namespace ProjectZ.MapEdit
             }
             Debug.Log("[Wildlife][Sleep] " + (string.IsNullOrEmpty(animalId) ? name : animalId)
                 + " | " + (shouldSleep ? "Sleeping" : "Awake")
-                + " | Hour=" + (dayNightCycle != null ? dayNightCycle.hour.ToString("F2") : "No clock") + " | Position=" + transform.position.ToString("F2"), this);
+                + " | Fatigue=" + FatigueTicks + "/" + FatigueMaximumTicks
+                + " | RestTicks=" + RestTicksRemaining + " | Position=" + transform.position.ToString("F2"), this);
         }
 
         internal bool ApplyShotStop(float seconds)
@@ -413,6 +427,48 @@ namespace ProjectZ.MapEdit
 
         internal void ClearShotStop() => shotStoppedUntil = 0;
 
+        internal void ApplyNativeGunSleep()
+        {
+            if (CanAcceptFieldEffect(1)) fatigue?.ApplySleepAmmunition();
+        }
+        internal void ApplyNativeGunStun(float seconds)
+        {
+            if (!CanAcceptFieldEffect(seconds)) return;
+            pendingGunStun = Mathf.Max(pendingGunStun, seconds);
+            pendingGunReturnToIdle = true;
+        }
+        internal void ScheduleNativeGunReturnToIdle() => pendingGunReturnToIdle = true;
+
+        void InterruptNaturalRest()
+        {
+            fatigue?.InterruptRest();
+            UpdateSleepState(false);
+        }
+        void CancelGunFollowup()
+        {
+            pendingGunStun = 0;
+            pendingGunReturnToIdle = false;
+        }
+        void TickGunFollowup(float elapsed)
+        {
+            if (IsShotStopped || !pendingGunReturnToIdle) return;
+            if (captureTarget != null && (captureTarget.IsBound || captureTarget.IsCollected || captureTarget.IsExhausted))
+            { CancelGunFollowup(); return; }
+            if (pendingGunStun > 0)
+            {
+                // The preceding shot stop owns the first part of a boundary frame.
+                float afterStop = Mathf.Min(elapsed, Mathf.Max(0, (float)(Time.timeAsDouble - shotStoppedUntil)));
+                fieldStun = Mathf.Max(fieldStun, pendingGunStun - afterStop);
+                pendingGunStun = 0;
+                StopFieldMovement();
+            }
+            if (fieldStun > 0) return;
+            pendingGunReturnToIdle = false;
+            IsCaptureAttemptActive = false;
+            seekingRefuge = false;
+            ResetRoute();
+        }
+
         public bool ApplyFieldSleep(float seconds) => ApplyFieldStop(ref fieldSleep, seconds);
         public bool ApplyFieldStun(float seconds) => ApplyFieldStop(ref fieldStun, seconds);
         public bool ApplyFieldHold(float seconds) => ApplyFieldStop(ref fieldHold, seconds);
@@ -425,7 +481,8 @@ namespace ProjectZ.MapEdit
         internal void StopForCaptureTrap()
         {
             ClearFieldLure();
-            UpdateSleepState(false);
+            InterruptNaturalRest();
+            CancelGunFollowup();
             StopFieldMovement();
         }
 
@@ -454,7 +511,7 @@ namespace ProjectZ.MapEdit
 
         internal void FollowHuntingFood(Vector3 source, float seconds)
         {
-            int chance = captureTarget != null && captureTarget.GearResistanceClass >= 2 ? 50 : 90;
+            int chance = captureTarget != null && captureTarget.GetGearResistanceClass(4) >= 2 ? 50 : 90;
             if (IsFieldLured || RollGearEffect(100) < chance) ApplyFieldLure(source, seconds);
         }
 
@@ -471,8 +528,8 @@ namespace ProjectZ.MapEdit
         public bool EatPoisonMeat()
         {
             if (captureTarget == null || fieldPoison > 0 || !CanAcceptFieldEffect(4)) return false;
-            int resistance = captureTarget.GearResistanceClass;
-            if (resistance >= 2 || (resistance == 1 && RollGearEffect(2) == 0)) return false;
+            int resistance = captureTarget.GetGearResistanceClass(9);
+            if (resistance >= 3 || (resistance == 2 && RollGearEffect(2) != 0)) return false;
             poisonDelay = 4;
             poisonTickElapsed = 0;
             fieldPoison = 10 + RollGearEffect(50);
@@ -481,20 +538,20 @@ namespace ProjectZ.MapEdit
 
         public bool ApplyFieldLure(Vector3 source, float seconds) => ApplySupportLure(source, seconds, false);
 
-        internal bool ApplySupportLure(Vector3 source, float seconds, bool wakesFromNightSleep)
+        internal bool ApplySupportLure(Vector3 source, float seconds, bool wakesFromRest)
         {
             float magnitude = source.sqrMagnitude;
-            if (!CanAcceptFieldEffect(seconds) || IsCaptureAttemptActive || IsImmobilized || (IsSleeping && !wakesFromNightSleep)
+            if (!CanAcceptFieldEffect(seconds) || IsCaptureAttemptActive || IsImmobilized || (IsSleeping && !wakesFromRest)
                 || float.IsNaN(magnitude) || float.IsInfinity(magnitude)) return false;
-            bool changed = !IsFieldLured || wakingLightLure != wakesFromNightSleep
+            bool changed = !IsFieldLured || wakingLightLure != wakesFromRest
                 || HuntingWildlifeArea.HorizontalDistanceSquared(lurePoint, source)
                 >= LureReplanDistance * LureReplanDistance;
             if (!area.TrySampleSurface(source, out source, out _)) return false;
             fieldLure = Mathf.Max(fieldLure, seconds);
-            wakingLightLure = wakesFromNightSleep;
+            wakingLightLure = wakesFromRest;
             if (!changed) return true;
             lurePoint = source;
-            if (wakesFromNightSleep) UpdateSleepState(false);
+            if (wakesFromRest) InterruptNaturalRest();
             ResetRoute();
             return true;
         }
@@ -515,6 +572,7 @@ namespace ProjectZ.MapEdit
             fieldStun = Mathf.Max(0, fieldStun - elapsed);
             fieldHold = Mathf.Max(0, fieldHold - elapsed);
             fieldBlind = Mathf.Max(0, fieldBlind - elapsed);
+            TickGunFollowup(elapsed);
             if (fieldLure > 0)
             {
                 fieldLure = Mathf.Max(0, fieldLure - elapsed);
@@ -534,7 +592,7 @@ namespace ProjectZ.MapEdit
             {
                 poisonTickElapsed -= PoisonTickInterval;
                 float maxHp = captureTarget.maxHp;
-                captureTarget.ApplyFieldDamage(maxHp < 100 ? .03f * maxHp : 3 * Mathf.Floor(maxHp / 100));
+                captureTarget.ApplyFieldDamage(3 * Mathf.Floor(maxHp / 100));
             }
             if (captureTarget.IsExhausted) fieldPoison = 0;
         }
@@ -557,6 +615,7 @@ namespace ProjectZ.MapEdit
         void ClearFieldEffects()
         {
             fieldSleep = fieldStun = fieldHold = fieldPoison = fieldBlind = poisonDelay = poisonTickElapsed = 0;
+            CancelGunFollowup();
             ClearFieldLure();
         }
 
@@ -567,7 +626,8 @@ namespace ProjectZ.MapEdit
             if (!Application.isPlaying || random == null || !isActiveAndEnabled || IsHidden || area == null || IsCaptureAttemptActive) return false;
             ClearFieldLure();
             IsCaptureAttemptActive = true; CaptureAttemptCount++;
-            UpdateSleepState(false);
+            CancelGunFollowup();
+            InterruptNaturalRest();
             bool found = FindEscapeRoute(); refugeRetry = 1;
             Debug.Log("[Wildlife][Capture] Target=" + name + " | Attempt=" + CaptureAttemptCount
                 + " | " + (found ? "Escaping to " + currentRefuge.id : "No reachable refuge; will retry"), this);
@@ -582,7 +642,8 @@ namespace ProjectZ.MapEdit
             if (!area.TryGetNearestRefuge(surfacePoint, kind, out var refuge)) return false;
             ClearFieldLure();
             IsCaptureAttemptActive = true;
-            UpdateSleepState(false);
+            CancelGunFollowup();
+            InterruptNaturalRest();
             if (BeginSeeking(refuge)) return true;
             IsCaptureAttemptActive = false; UpdateSleepState(false); return false;
         }
@@ -600,6 +661,7 @@ namespace ProjectZ.MapEdit
         {
             if (captureTarget != null && captureTarget.IsBound) captureTarget.Release(HuntingRopeReleaseReason.Escaped);
             ClearFieldEffects();
+            fatigue?.InterruptRest();
             hiddenEntryPoint = currentRefuge.exit; hiddenHabitat = CurrentHabitat;
             var stage = captureTarget != null ? captureTarget.captureStage : NdsCaptureStage.InTraining;
             hiddenReturnTimeLeft = WildlifeRefuge.ReturnDelaySeconds(stage); HiddenCheckCount = 0;
@@ -672,8 +734,8 @@ namespace ProjectZ.MapEdit
         void SetAnimation(bool moving)
         {
             if (animator == null) return;
-            // Reuse the body pose without changing the night-sleep state or eye layer.
-            bool resting = IsShotStopped || IsFieldSleeping || (captureTarget != null && captureTarget.IsExhausted);
+            // Natural rest updates the eye layer separately; shot and equipment poses reuse the body.
+            bool resting = IsSleeping || IsShotStopped || IsFieldSleeping || (captureTarget != null && captureTarget.IsExhausted);
             int state = resting ? Sleep : IsFieldStunned || IsFieldHeld ? Idle : IsSwimming ? Swim : moving ? Move : Idle;
             if (currentAnimation != state)
             { animator.CrossFadeInFixedTime(state, .18f, 0); currentAnimation = state; }

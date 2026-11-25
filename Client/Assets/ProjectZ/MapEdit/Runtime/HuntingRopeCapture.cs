@@ -84,8 +84,26 @@ namespace ProjectZ.MapEdit
         Vector3? wireStart;
         Vector3 wireEnd;
         long squaredReachQ12;
-        bool tooLong;
-        float PixelScale => Mathf.Max(.5f, Screen.height / 720f);
+        readonly NdsEnclosureStroke nativeStroke = new NdsEnclosureStroke();
+        double nextStrokeTick;
+        float NativePixelScale => input.targetCamera.pixelHeight / 192f;
+        Vector2 NativePoint(Vector2 screen) => new Vector2((screen.x - input.targetCamera.pixelRect.xMin) / NativePixelScale,
+            (input.targetCamera.pixelRect.yMax - screen.y) / NativePixelScale);
+        Vector2 ScreenPoint(NdsEnclosurePoint point) => new Vector2(input.targetCamera.pixelRect.xMin + point.X / 4096f * NativePixelScale,
+            input.targetCamera.pixelRect.yMax - point.Y / 4096f * NativePixelScale);
+        void SampleStroke(Vector2 position)
+        {
+            var point = NativePoint(position);
+            nativeStroke.AdvanceFrame(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.y));
+            points.Clear();
+            // Draw the still-live samples in chronological order; classification
+            // below intentionally reads the original physical slot order instead.
+            for (int n = 0; n < NdsEnclosureRules.SlotCount; n++)
+            {
+                var slot = nativeStroke.Slots[(nativeStroke.NextSlot + n) % NdsEnclosureRules.SlotCount];
+                if (slot.Active) points.Add(ScreenPoint(slot.Point));
+            }
+        }
 
         void Awake()
         {
@@ -210,7 +228,7 @@ namespace ProjectZ.MapEdit
                 case HuntingCaptureTool.Rope: return (uint)variant < (uint)NdsRopeRules.Grades.Count;
                 case HuntingCaptureTool.Gun: return (uint)variant < (uint)HuntingGunKit.All.Count;
                 case HuntingCaptureTool.Bait:
-                    foreach (var kind in HuntingFieldGear.BaitKinds)
+                    foreach (var kind in HuntingFieldGear.DeployableKinds)
                         if ((int)kind == variant) return true;
                     return false;
                 case HuntingCaptureTool.Wire: return HuntingFieldGear.IsWire((HuntingFieldItemKind)variant);
@@ -393,7 +411,8 @@ namespace ProjectZ.MapEdit
                 Message = "Drag to pull. Move closer to recover rope durability.";
                 return true;
             }
-            points.Add(position);
+            SampleStroke(position);
+            nextStrokeTick = Time.timeAsDouble + 1d / NdsRopeRules.TicksPerSecond;
             return true;
         }
         public void MoveGesture(Vector2 position)
@@ -403,9 +422,11 @@ namespace ProjectZ.MapEdit
             if (IsPulling) { CheckRopeReach(); return; }
             if (!input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position))
             { Message = "Stroke cancelled outside the play area or over a button."; CancelGesture(); return; }
-            if (points.Count > 0 && Vector2.Distance(points[points.Count - 1], position) < 2 * PixelScale) return;
-            if (points.Count >= 512) { tooLong = true; return; }
-            points.Add(position);
+            while (Time.timeAsDouble + 1e-9 >= nextStrokeTick)
+            {
+                SampleStroke(position);
+                nextStrokeTick += 1d / NdsRopeRules.TicksPerSecond;
+            }
         }
         bool MeasureRope()
         {
@@ -494,7 +515,14 @@ namespace ProjectZ.MapEdit
         public bool EndGesture(Vector2 position)
         {
             if (!OwnsPointer) return false;
-            MoveGesture(position);
+            if (IsPulling) MoveGesture(position);
+            else
+            {
+                // Release classifies the existing trail; NDS does not append a
+                // release point or advance sample animations before this check.
+                PointerPosition = position;
+                if (!input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position)) CancelGesture();
+            }
             if (!OwnsPointer) return false;
             bool success = IsPulling;
             if (!IsPulling)
@@ -509,19 +537,28 @@ namespace ProjectZ.MapEdit
         }
         bool TryBindLoop()
         {
-            if (tooLong || input.area == null || !IsClosedLoop(points, 18 * PixelScale, 48 * PixelScale, out var center)) return false;
-            HuntingCaptureTarget best = null; float nearest = float.PositiveInfinity;
+            if (input.area == null || !NdsEnclosureRules.Classify(nativeStroke.Slots, nativeStroke.SampleCounter, out var nativeCenter)) return false;
+            var center = ScreenPoint(nativeCenter);
+            int centerX = nativeCenter.X >> 12, centerY = nativeCenter.Y >> 12;
+            HuntingCaptureTarget best = null;
+            int greatestY = -4096, slotIndex = 0;
+            // 0x02065818: scan 32 actor slots and append each overlapping actor
+            // that establishes a new Y maximum. Every appended actor is marked.
             foreach (var animal in input.area.Animals)
             {
+                if (slotIndex++ >= 32) break;
                 if (animal == null || !animal.isActiveAndEnabled || animal.IsHidden
-                    || !input.TryScreenBounds(animal, out var rect, out float depth)) continue;
+                    || !input.TryScreenBounds(animal, out var rect, out _)) continue;
                 var target = animal.GetComponent<HuntingCaptureTarget>();
                 if (target == null || target.IsExhausted || target.IsCollected) continue;
-                // Judge enclosure, not how closely the stroke resembles a perfect circle.
-                // 270 degrees accepts a modest gap, but a swipe or half-circle cannot catch.
-                if (!EnclosesBody(points, rect)) continue;
-                if (!target.Bind(this)) continue;
-                if (depth < nearest) { best = target; nearest = depth; }
+                var topLeft = NativePoint(new Vector2(rect.xMin, rect.yMax));
+                var bottomRight = NativePoint(new Vector2(rect.xMax, rect.yMin));
+                if (!NdsEnclosureRules.Overlaps(centerX, centerY, Mathf.FloorToInt(topLeft.x), Mathf.FloorToInt(topLeft.y),
+                    Mathf.FloorToInt(bottomRight.x), Mathf.FloorToInt(bottomRight.y))) continue;
+                int y = Mathf.FloorToInt(NativePoint(input.ProjectCapturePoint(animal.SurfacePosition)).y * 4096);
+                if (y <= greatestY) continue;
+                greatestY = y;
+                if (target.Bind(this)) best = target;
             }
             AlertNearby(center, best);
             if (best == null) return false;
@@ -544,7 +581,7 @@ namespace ProjectZ.MapEdit
             foreach (var animal in input.area.Animals)
             {
                 if (animal == null || animal.IsCaptureAttemptActive || animal.IsHidden || animal.IsShotStopped) continue;
-                float radius = animal.IsSleeping ? sleepingRadius : awakeRadius;
+                float radius = animal.IsDrowsy ? sleepingRadius : awakeRadius;
                 if (HuntingWildlifeArea.HorizontalDistanceSquared(center, animal.SurfacePosition) < radius * radius)
                     animal.BeginCaptureAttempt();
             }
@@ -553,7 +590,8 @@ namespace ProjectZ.MapEdit
         {
             // End the grip; the target retains its marker and remaining rope durability.
             if (BoundTarget != null) BoundTarget.EndRopePull();
-            OwnsPointer = IsPulling = tooLong = false;
+            OwnsPointer = IsPulling = false;
+            nativeStroke.Clear(); nextStrokeTick = 0;
             RopeLength = 0; points.Clear(); RopeState = null; tickSecondsRemaining = 0;
         }
         public bool TrySelectCaptureCapacity(int capacity)
@@ -603,52 +641,6 @@ namespace ProjectZ.MapEdit
             Debug.Log("[Wildlife][Collected] " + record.animalId + " | Session total=" + collected.Count, this);
             Captured?.Invoke(record);
             return true;
-        }
-        public static bool IsClosedLoop(IReadOnlyList<Vector2> polygon, float closeDistance, float minimumLength)
-            => IsClosedLoop(polygon, closeDistance, minimumLength, out _);
-
-        static bool IsClosedLoop(IReadOnlyList<Vector2> polygon, float closeDistance, float minimumLength, out Vector2 center)
-        {
-            center = default;
-            if (polygon.Count < 5) return false;
-            float length = 0, twiceArea = 0;
-            Vector2 min = polygon[0], max = polygon[0];
-            for (int i = 0; i < polygon.Count; i++)
-            {
-                var a = polygon[i]; var b = polygon[(i + 1) % polygon.Count];
-                if (i + 1 < polygon.Count) length += Vector2.Distance(a, b);
-                twiceArea += a.x * b.y - b.x * a.y;
-                min = Vector2.Min(min, a); max = Vector2.Max(max, a);
-            }
-            center = (min + max) * .5f;
-            float gap = Vector2.Distance(polygon[0], polygon[polygon.Count - 1]);
-            float allowedGap = Mathf.Max(closeDistance, Mathf.Max(max.x - min.x, max.y - min.y) * .75f);
-            return length >= minimumLength && gap <= Mathf.Min(allowedGap, length * .32f)
-                && Mathf.Abs(twiceArea) >= minimumLength * minimumLength * .035f;
-        }
-        public static bool EnclosesBody(IReadOnlyList<Vector2> polygon, Rect body)
-        {
-            if (!Contains(polygon, body.center)) return false;
-            float sweep = 0;
-            for (int i = 1; i < polygon.Count; i++)
-                sweep += Vector2.SignedAngle(polygon[i - 1] - body.center, polygon[i] - body.center);
-            if (Mathf.Abs(sweep) < 270) return false;
-            int contained = 0;
-            if (Contains(polygon, body.center + Vector2.right * body.width * .2f)) contained++;
-            if (Contains(polygon, body.center - Vector2.right * body.width * .2f)) contained++;
-            if (Contains(polygon, body.center + Vector2.up * body.height * .2f)) contained++;
-            if (Contains(polygon, body.center - Vector2.up * body.height * .2f)) contained++;
-            return contained >= 3;
-        }
-        public static bool Contains(IReadOnlyList<Vector2> polygon, Vector2 p)
-        {
-            bool inside = false;
-            for (int i = 0, j = polygon.Count - 1; i < polygon.Count; j = i++)
-            {
-                var a = polygon[i]; var b = polygon[j];
-                if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
-            }
-            return inside;
         }
     }
 }

@@ -1,0 +1,3 @@
+PASS: Real player-loop touch input; freehand circle -> release -> retouch -> fixed position.
+HP=90/90; reason=DurabilityDepleted; seconds=5.504; observed samples=250.
+No manual Tick or InputSystem.Update calls. No automatic damage or forced dragging.

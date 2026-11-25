@@ -19,31 +19,38 @@ namespace ProjectZ.MapEdit.Editor
             }
             return result;
         }
-        [MenuItem("ProjectZ/Wildlife/Validate Freehand Rope Shapes")]
+        [MenuItem("ProjectZ/Wildlife/Validate Native Rope Shapes")]
         public static void Validate()
         {
             var report = new List<string>();
-            var center = new Vector2(500, 400); var body = new Rect(486, 388, 28, 24);
-            void Check(string name, List<Vector2> shape, bool expected)
+            bool Classify(int[,] coordinates, int count, out NdsEnclosurePoint center)
             {
-                bool actual = HuntingRopeCapture.IsClosedLoop(shape, 27, 72) && HuntingRopeCapture.EnclosesBody(shape, body);
-                if (actual != expected) throw new InvalidOperationException("Freehand rope: " + name);
+                var slots = new NdsEnclosureSlot[20];
+                for (int i = 0; i < coordinates.GetLength(0); i++)
+                    slots[i] = new NdsEnclosureSlot(NdsEnclosurePoint.Pixels(coordinates[i, 0], coordinates[i, 1]));
+                return NdsEnclosureRules.Classify(slots, count, out center);
+            }
+            void Check(string name, bool condition)
+            {
+                if (!condition) throw new InvalidOperationException("Native enclosure: " + name);
                 report.Add("PASS " + name);
             }
-            Check("Small circle below old minimum length", Shape(center, new Vector2(28, 28), 360, 20, false, false), true);
-            Check("Rough clockwise ellipse", Shape(center, new Vector2(75, 40), 360, 35, true, true), true);
-            Check("Rough counterclockwise ellipse", Shape(center, new Vector2(75, 40), 360, 35, false, true), true);
-            Check("Uneven circle with a 60-degree gap", Shape(center, new Vector2(65, 65), 300, 23, false, true), true);
-            Check("Oval with a 40-degree gap", Shape(center, new Vector2(90, 40), 320, 22, true, true), true);
-            Check("Sparse six-segment circle", Shape(center, new Vector2(40, 40), 360, 6, false, false), true);
-            Check("Half-circle rejected", Shape(center, new Vector2(70, 70), 180, 30, false, false), false);
-            Check("Short arc rejected", Shape(center, new Vector2(70, 70), 90, 20, false, false), false);
-            Check("Loop beside the animal rejected", Shape(center + Vector2.right * 150, new Vector2(45, 45), 360, 30, false, true), false);
-            Check("Tiny scribble inside animal rejected", Shape(center, new Vector2(4, 4), 360, 20, false, true), false);
-            Check("Straight swipe rejected", new List<Vector2> { center + Vector2.left * 60, center + Vector2.left * 30, center, center + Vector2.right * 30, center + Vector2.right * 60 }, false);
+            int[,] open = { {10,50}, {20,20}, {50,10}, {80,20}, {90,50}, {50,90} };
+            Check("Ordered extrema accept an open six-point arc", Classify(open, 6, out var center));
+            Check("Native center is not bounding-box center", center.X < 40 * 4096 && center.Y < 40 * 4096);
+            Check("Counter below six rejected", !Classify(open, 5, out _));
+            Check("Scrambled extrema rejected", !Classify(new int[,] { {10,50}, {50,10}, {50,90}, {90,50}, {70,60}, {40,70} }, 6, out _));
+            Check("96-pixel box includes edge", NdsEnclosureRules.Overlaps(100, 100, 148, 99, 150, 101));
+            Check("96-pixel box excludes beyond edge", !NdsEnclosureRules.Overlaps(100, 100, 149, 99, 150, 101));
+            var stroke = new NdsEnclosureStroke();
+            stroke.AdvanceFrame(100, 100);
+            for (int i = 1; i < 19; i++) stroke.AdvanceFrame(100, 100);
+            Check("Sample remains active through tick19", stroke.Slots[0].Active);
+            stroke.AdvanceFrame(100, 100);
+            Check("Sample expires on tick20", !stroke.Slots[0].Active && stroke.SampleCounter == 0);
             Directory.CreateDirectory("../Document/Validation");
             File.WriteAllLines("../Document/Validation/HuntingRope_Freehand_Validation.txt", report);
-            Debug.Log("[Rope freehand] PASS " + report.Count + " shape checks.");
+            Debug.Log("[Native rope gesture] PASS " + report.Count + " static-derived checks.");
         }
     }
 }

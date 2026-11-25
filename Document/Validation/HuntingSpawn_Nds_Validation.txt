@@ -1,0 +1,6 @@
+ROM SHA-256: 2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234
+PASS: 128 normal encounter records; base population frequencies: {6: 28, 8: 32, 10: 32, 12: 36}
+First region, four condition indices: [12, 10, 8, 6]
+PASS: 2472 native duplicate-spawn branch cases: RNG % 3 == 0, remaining base slots, species != 0x13; both population limit and created count increment.
+PASS: native capture completion appends one record to catch inventory; no replacement creature creation in this path.
+Limit: no full emulator playthrough, elapsed-time replenishment trace or release/tutorial exception sweep.

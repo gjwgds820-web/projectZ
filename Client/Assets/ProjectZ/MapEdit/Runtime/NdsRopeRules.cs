@@ -31,12 +31,12 @@ namespace ProjectZ.MapEdit
             capacity = maximum;
         }
         public int Step(int dxQ12, int dyQ12, int resistanceType, bool bracing)
-            => StepAtDistance(NdsRopeRules.SquaredLength(dxQ12, dyQ12), resistanceType, bracing, keepNativeDamageCarry: true);
+            => StepAtDistance(NdsRopeRules.SquaredLength(dxQ12, dyQ12), resistanceType, bracing);
 
         internal int StepAtWorldDistance(long squared, int resistanceType, bool bracing)
-            => StepAtDistance(squared, resistanceType, bracing, keepNativeDamageCarry: false);
+            => StepAtDistance(squared, resistanceType, bracing);
 
-        int StepAtDistance(long squared, int resistanceType, bool bracing, bool keepNativeDamageCarry)
+        int StepAtDistance(long squared, int resistanceType, bool bracing)
         {
             if (IsBroken) return 0;
             if (remaining > capacity) remaining -= (remaining - capacity) >> 4;
@@ -53,10 +53,9 @@ namespace ProjectZ.MapEdit
                 if (damageCarry >= 4096)
                 {
                     damage = damageCarry >> 12;
-                    // The ROM subtracts one Q12 unit. ProjectZ's higher HP can
-                    // produce several whole units per tick, so retain only the
-                    // fractional remainder to avoid counting spent damage again.
-                    damageCarry -= keepNativeDamageCarry ? 4096 : damage << 12;
+                    // The ROM subtracts exactly one Q12 unit, including when the
+                    // quotient exceeds one. Gameplay and the ARM oracle share this rule.
+                    damageCarry -= 4096;
                 }
             }
             if (squared > NdsRopeRules.BreakDistanceSquaredQ12) remaining = 0;

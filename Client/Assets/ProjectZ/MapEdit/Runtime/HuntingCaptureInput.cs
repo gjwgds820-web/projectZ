@@ -74,7 +74,7 @@ namespace ProjectZ.MapEdit
         public void BeginPointer(Vector2 position)
         {
             ResetPointer();
-            if (Time.timeScale <= 0 || targetCamera == null || OverUI(position)) return;
+            if (!AcceptsPlayerInput || Time.timeScale <= 0 || targetCamera == null || OverUI(position)) return;
             if (Rope != null)
             {
                 if (Rope.tool == HuntingCaptureTool.Move) return;
@@ -110,6 +110,7 @@ namespace ProjectZ.MapEdit
         }
         public void MovePointer(Vector2 position)
         {
+            if (!AcceptsPlayerInput || Time.timeScale <= 0) { CancelPointer(); return; }
             if (Rope != null && Rope.OwnsPointer) { Rope.MoveGesture(position); return; }
             if (Rope != null && Rope.tool == HuntingCaptureTool.Wire && (toolPointer || Rope.IsAimingWire))
             {
@@ -123,7 +124,7 @@ namespace ProjectZ.MapEdit
         }
         public bool EndPointer(Vector2 position)
         {
-            if (Time.timeScale <= 0) { CancelPointer(); return false; }
+            if (!AcceptsPlayerInput || Time.timeScale <= 0) { CancelPointer(); return false; }
             if (toolPointer && Rope != null && Rope.tool == HuntingCaptureTool.Wire)
             {
                 MovePointer(position);
@@ -250,6 +251,7 @@ namespace ProjectZ.MapEdit
                     break;
                 }
                 if (!TryRopePlane(ray, surface.y, out candidate)) break;
+                point = candidate; // Keep the last valid intersection if the iteration limit is reached.
             }
             return true;
         }

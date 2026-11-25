@@ -1,0 +1,122 @@
+{
+  "meshes": [
+    {
+      "object": "Egg_Beak_Emblem",
+      "export_vertices": 24,
+      "triangles": 8,
+      "material": "Egg_Beak_Amber",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Egg_Shell",
+      "export_vertices": 851,
+      "triangles": 297,
+      "material": "Egg_Shell_DeepTeal",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Egg_Shell",
+      "export_vertices": 269,
+      "triangles": 101,
+      "material": "Egg_Belly_Ivory",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Egg_Wing_Left",
+      "export_vertices": 190,
+      "triangles": 64,
+      "material": "Egg_Wings_Teal",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Egg_Wing_Right",
+      "export_vertices": 190,
+      "triangles": 64,
+      "material": "Egg_Wings_Teal",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    }
+  ],
+  "total_triangles": 534,
+  "bounds_Y_up_meters": {
+    "min": [
+      -0.6354724764823914,
+      0.0,
+      -0.5729355216026306
+    ],
+    "max": [
+      0.6354724764823914,
+      1.5499999523162842,
+      0.5751412510871887
+    ]
+  },
+  "model_nodes": 5,
+  "materials": 4,
+  "external_textures": 0,
+  "studio_nodes_in_glb": 0,
+  "checks": {
+    "indices_in_range": true,
+    "positions_normals_uvs_finite": true,
+    "all_triangles_non_degenerate": true
+  },
+  "all_exported_triangles_flat": true,
+  "unity_editor_import_tested": false,
+  "blender_audit": {
+    "asset": "PenguinEgg",
+    "audit": [
+      {
+        "name": "Egg_Shell",
+        "vertices": 201,
+        "triangles": 398,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      },
+      {
+        "name": "Egg_Wing_Left",
+        "vertices": 34,
+        "triangles": 64,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      },
+      {
+        "name": "Egg_Wing_Right",
+        "vertices": 34,
+        "triangles": 64,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      },
+      {
+        "name": "Egg_Beak_Emblem",
+        "vertices": 6,
+        "triangles": 8,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      }
+    ],
+    "total_triangles": 534,
+    "shell_dimensions": [
+      1.1483135223388672,
+      1.1479812860488892,
+      1.5499999523162842
+    ],
+    "render_camera": "CAM_PenguinEgg",
+    "wireframe_modifiers": 0
+  },
+  "revision": 3,
+  "render_review": {
+    "three_quarter": "passed",
+    "side": "passed"
+  }
+}

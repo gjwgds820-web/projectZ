@@ -1,0 +1,110 @@
+PASS: 109 checks
+All 15 animal stat rows load
+animal_rabbit has valid capture stats and 2x fleeing
+animal_fox has valid capture stats and 2x fleeing
+animal_raccoon has valid capture stats and 2x fleeing
+animal_hog has valid capture stats and 2x fleeing
+animal_gazelle has valid capture stats and 2x fleeing
+animal_zebra has valid capture stats and 2x fleeing
+animal_wolf has valid capture stats and 2x fleeing
+animal_cheetah has valid capture stats and 2x fleeing
+animal_elephant has valid capture stats and 2x fleeing
+animal_rhino has valid capture stats and 2x fleeing
+animal_hippo has valid capture stats and 2x fleeing
+animal_reindeer has valid capture stats and 2x fleeing
+animal_penguin has valid capture stats and 2x fleeing
+animal_sea_lion has valid capture stats and 2x fleeing
+animal_walrus has valid capture stats and 2x fleeing
+Normal pull deals 18 HP per second independently of target maximum HP
+Double capture resistance halves damage
+Test HP 100 can be exhausted
+Test HP 200 can be exhausted
+Doubling HP doubles capture time, never accelerates damage
+Native resistance type 2 and strong bracing increase durability loss
+Slack tick 0 has no HP damage
+Slack tick 1 has no HP damage
+Slack tick 2 has no HP damage
+Slack tick 3 has no HP damage
+Slack tick 4 has no HP damage
+Slack tick 5 has no HP damage
+Slack tick 6 has no HP damage
+Slack tick 7 has no HP damage
+Slack tick 8 has no HP damage
+Slack tick 9 has no HP damage
+Slack tick 10 has no HP damage
+Slack tick 11 has no HP damage
+Slack tick 12 has no HP damage
+Slack tick 13 has no HP damage
+Slack tick 14 has no HP damage
+Slack tick 15 has no HP damage
+Slack tick 16 has no HP damage
+Slack tick 17 has no HP damage
+Slack tick 18 has no HP damage
+Slack tick 19 has no HP damage
+Slack tick 20 has no HP damage
+Slack tick 21 has no HP damage
+Slack tick 22 has no HP damage
+Slack tick 23 has no HP damage
+Slack tick 24 has no HP damage
+Slack tick 25 has no HP damage
+Slack tick 26 has no HP damage
+Slack tick 27 has no HP damage
+Slack tick 28 has no HP damage
+Slack tick 29 has no HP damage
+Half second slack recovers 5% of Alpha maximum, not 300 durability
+Slow recovery clamps at full maximum
+DigiAlpha restores exactly 10% in one second
+DigiAlpha does not instantly refill
+DigiBeta restores exactly 10% in one second
+DigiBeta does not instantly refill
+DigiGamma restores exactly 10% in one second
+DigiGamma does not instantly refill
+NDS wear/capacity trace (recovery separately tested): grade 0, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 0, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 0, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 1, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 1, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 1, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 2, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 2, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 2, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 3, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 3, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 3, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 4, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 4, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 4, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 5, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 5, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 5, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 6, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 6, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 6, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 7, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 7, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 7, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 8, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 8, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 8, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 9, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 9, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 9, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 10, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 10, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 10, resistance 2
+NDS wear/capacity trace (recovery separately tested): grade 11, resistance 0
+NDS wear/capacity trace (recovery separately tested): grade 11, resistance 1
+NDS wear/capacity trace (recovery separately tested): grade 11, resistance 2
+Distance boundary 39
+Distance boundary 40
+Distance boundary 79
+Distance boundary 80
+Distance boundary 160
+Distance boundary 161
+animal_rabbit continuous strong pull: exhausted before break
+animal_elephant continuous strong pull: rope breaks before exhaustion
+Invalid HP rejected: 
+Invalid HP rejected: NaN
+Invalid HP rejected: 0
+Invalid HP rejected: -1
+Invalid HP rejected: 10001

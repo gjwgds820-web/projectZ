@@ -407,13 +407,13 @@ namespace ProjectZ.MapEdit.Editor
                 gunProperty.SetValue(capture, testGuns);
                 double shotTime = Time.timeAsDouble;
                 input.BeginPointer(gunTarget);
-                Check(capture.GunAmmo == 1 && capture.GunCooldownRemaining > .99f && b.IsShotStopped && other.Hp == hpBeforeShot,
-                    "A loaded gun hit stops the animal for one second without loss of HP");
+                Check(capture.GunAmmo == 1 && capture.GunCooldownRemaining > .4999f && b.IsShotStopped && other.Hp == hpBeforeShot,
+                    "A loaded gun starts the native 30-tick cooldown and applies a stop without loss of HP");
                 input.EndPointer(gunTarget);
                 input.BeginPointer(gunTarget);
                 Check(capture.GunAmmo == 1, "The cooldown blocks a second shot");
                 input.EndPointer(gunTarget);
-                Check(testGuns.Fire(input, gunTarget, shotTime + 1).Fired && capture.GunAmmo == 0,
+                Check(testGuns.Fire(input, gunTarget, shotTime + .5).Fired && capture.GunAmmo == 0,
                     "The last cartridge fires after the cooldown");
                 Check(testGuns.Fire(input, gunTarget, shotTime + 2).State == HuntingGunFireState.Empty
                     && testGuns.CooldownRemaining(shotTime + 2) == 0, "An empty gun cannot fire or restart the cooldown");

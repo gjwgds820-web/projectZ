@@ -1,0 +1,20 @@
+Compiled unmodified production rope rules and session timeline with Unity bundled Roslyn/.NET; Unity Editor was not launched.
+Runner build: C:\Users\PC1\AppData\Local\Temp\projectz-nds-rope-2db8ce573fd54117bf9d06a64dd70920
+UTC: 2026-11-25T11:42:56.8152628Z
+Production source: D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Runtime\NdsRopeRules.cs
+Production SHA-256: 318f4c2992d5fb7c3d9d205d83bd830cf47a809a1985e5977e61eebed05b3570
+Saved ARM oracle: D:\project\projectZ\Document\Research\HuntingRope_NdsOracle.json
+Oracle SHA-256: e624723ca358bd51858557c2faadbc3a965f6b9800034bb7b46517221f0033fd
+Production timeline: D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Runtime\HuntingSessionTimeline.cs
+Timeline SHA-256: 2b04c6b1460872c7fc018569b1049571f0cfc6d3fd9bfc162e3024f574df6457
+PASS: 1800 production Step cases match saved native ARM outputs (damage, remaining, capacity, carry, phase).
+PASS: 1800 production StepAtWorldDistance cases match the same saved native ARM outputs.
+Coverage: 1155 oracle cases produce damage > 1, exercising native single-unit Q12 carry subtraction.
+PASS: 360 production DamageRate initializations match saved native ARM outputs.
+PASS: 10 sustained boundary traces (5 distances through both production entry points).
+PASS: 12 grade capacity initializations.
+PASS: 12000 additional stateful entry-point agreement ticks (not extra native oracle cases).
+PASS: 34 production session-timeline checks, including 30/60/120/144 FPS.
+Timeline: native deadline statically verified at YDIK 0x0211A238; scene integration and persistent storage were not executed by this suite.
+RESULT: PASS. No Unity Editor, scene, input, physics, animation or full NDS emulator was executed.
+

@@ -1,0 +1,152 @@
+{
+  "romSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "scope": "static catalog data only; firing and hit handlers not executed",
+  "tableAddress": "0x020C90CC",
+  "rowSize": 16,
+  "rows": [
+    {
+      "id": 0,
+      "projectZName": "HandAlpha",
+      "address": "0x20c90cc",
+      "mode": 0,
+      "powerFactor": 1,
+      "effect": 0,
+      "titleTextId": 350,
+      "descriptionTextId": 396,
+      "displayName": "핸드 건α",
+      "assetName": "e002_hunt_bullet_nomal"
+    },
+    {
+      "id": 1,
+      "projectZName": "HandBeta",
+      "address": "0x20c90dc",
+      "mode": 0,
+      "powerFactor": 2,
+      "effect": 0,
+      "titleTextId": 351,
+      "descriptionTextId": 397,
+      "displayName": "핸드 건β",
+      "assetName": "e002_hunt_bullet_nomal"
+    },
+    {
+      "id": 2,
+      "projectZName": "RapidAlpha",
+      "address": "0x20c90ec",
+      "mode": 1,
+      "powerFactor": 1,
+      "effect": 0,
+      "titleTextId": 352,
+      "descriptionTextId": 398,
+      "displayName": "래피드 건α",
+      "assetName": "e002_hunt_bullet_nomal"
+    },
+    {
+      "id": 3,
+      "projectZName": "RapidBeta",
+      "address": "0x20c90fc",
+      "mode": 1,
+      "powerFactor": 2,
+      "effect": 0,
+      "titleTextId": 353,
+      "descriptionTextId": 399,
+      "displayName": "래피드 건β",
+      "assetName": "e002_hunt_bullet_nomal"
+    },
+    {
+      "id": 4,
+      "projectZName": "SleepAlpha",
+      "address": "0x20c910c",
+      "mode": 0,
+      "powerFactor": 1,
+      "effect": 1,
+      "titleTextId": 354,
+      "descriptionTextId": 400,
+      "displayName": "슬립 라이플α",
+      "assetName": "e002_hunt_bullet_sleep"
+    },
+    {
+      "id": 5,
+      "projectZName": "SleepBeta",
+      "address": "0x20c911c",
+      "mode": 0,
+      "powerFactor": 2,
+      "effect": 1,
+      "titleTextId": 355,
+      "descriptionTextId": 401,
+      "displayName": "슬립 라이플β",
+      "assetName": "e002_hunt_bullet_sleep"
+    },
+    {
+      "id": 6,
+      "projectZName": "StunAlpha",
+      "address": "0x20c912c",
+      "mode": 0,
+      "powerFactor": 1,
+      "effect": 2,
+      "titleTextId": 356,
+      "descriptionTextId": 402,
+      "displayName": "스턴 라이플α",
+      "assetName": "e002_hunt_bullet_stun"
+    },
+    {
+      "id": 7,
+      "projectZName": "StunBeta",
+      "address": "0x20c913c",
+      "mode": 0,
+      "powerFactor": 2,
+      "effect": 2,
+      "titleTextId": 357,
+      "descriptionTextId": 403,
+      "displayName": "스턴 라이플β",
+      "assetName": "e002_hunt_bullet_stun"
+    },
+    {
+      "id": 8,
+      "projectZName": "ScatterAlpha",
+      "address": "0x20c914c",
+      "mode": 2,
+      "powerFactor": 1,
+      "effect": 0,
+      "titleTextId": 358,
+      "descriptionTextId": 404,
+      "displayName": "샷 건α",
+      "assetName": "e002_hunt_bullet_nomal"
+    },
+    {
+      "id": 9,
+      "projectZName": "ScatterBeta",
+      "address": "0x20c915c",
+      "mode": 2,
+      "powerFactor": 2,
+      "effect": 0,
+      "titleTextId": 359,
+      "descriptionTextId": 405,
+      "displayName": "샷 건β",
+      "assetName": "e002_hunt_bullet_nomal"
+    },
+    {
+      "id": 10,
+      "projectZName": "StunScatterAlpha",
+      "address": "0x20c916c",
+      "mode": 2,
+      "powerFactor": 1,
+      "effect": 2,
+      "titleTextId": 360,
+      "descriptionTextId": 406,
+      "displayName": "스턴 샷α",
+      "assetName": "e002_hunt_bullet_stun"
+    },
+    {
+      "id": 11,
+      "projectZName": "StunScatterBeta",
+      "address": "0x20c917c",
+      "mode": 2,
+      "powerFactor": 2,
+      "effect": 2,
+      "titleTextId": 361,
+      "descriptionTextId": 407,
+      "displayName": "스턴 샷β",
+      "assetName": "e002_hunt_bullet_stun"
+    }
+  ]
+}

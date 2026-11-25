@@ -1,0 +1,197 @@
+{
+  "meshes": [
+    {
+      "object": "Cow_Ear_Left",
+      "export_vertices": 24,
+      "triangles": 8,
+      "material": "Cow_Spots_Charcoal",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Cow_Ear_Left",
+      "export_vertices": 6,
+      "triangles": 2,
+      "material": "Cow_Nose_Rose",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Cow_Ear_Right",
+      "export_vertices": 24,
+      "triangles": 8,
+      "material": "Cow_Spots_Charcoal",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Cow_Ear_Right",
+      "export_vertices": 6,
+      "triangles": 2,
+      "material": "Cow_Nose_Rose",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Cow_Egg_Shell",
+      "export_vertices": 937,
+      "triangles": 371,
+      "material": "Cow_Shell_Ivory",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Cow_Egg_Shell",
+      "export_vertices": 567,
+      "triangles": 223,
+      "material": "Cow_Spots_Charcoal",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Cow_Egg_Shell",
+      "export_vertices": 64,
+      "triangles": 24,
+      "material": "Cow_Nose_Rose",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Cow_Horn_Left",
+      "export_vertices": 112,
+      "triangles": 40,
+      "material": "Cow_Horns_Cream",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Cow_Horn_Right",
+      "export_vertices": 112,
+      "triangles": 40,
+      "material": "Cow_Horns_Cream",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Cow_Nostril_Left",
+      "export_vertices": 36,
+      "triangles": 20,
+      "material": "Cow_Spots_Charcoal",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    },
+    {
+      "object": "Cow_Nostril_Right",
+      "export_vertices": 36,
+      "triangles": 20,
+      "material": "Cow_Spots_Charcoal",
+      "degenerate_triangles": 0,
+      "nonflat_triangles": 0
+    }
+  ],
+  "total_triangles": 758,
+  "bounds_Y_up_meters": {
+    "min": [
+      -0.75,
+      0.0,
+      -0.5729355216026306
+    ],
+    "max": [
+      0.75,
+      1.6399999856948853,
+      0.5750457644462585
+    ]
+  },
+  "model_nodes": 8,
+  "materials": 4,
+  "external_textures": 0,
+  "studio_nodes_in_glb": 0,
+  "checks": {
+    "indices_in_range": true,
+    "positions_normals_uvs_finite": true,
+    "all_triangles_non_degenerate": true
+  },
+  "all_exported_triangles_flat": true,
+  "unity_editor_import_tested": false,
+  "blender_audit": {
+    "asset": "CowEgg",
+    "audit": [
+      {
+        "name": "Cow_Egg_Shell",
+        "vertices": 311,
+        "triangles": 618,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      },
+      {
+        "name": "Cow_Horn_Left",
+        "vertices": 22,
+        "triangles": 40,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      },
+      {
+        "name": "Cow_Ear_Left",
+        "vertices": 7,
+        "triangles": 10,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      },
+      {
+        "name": "Cow_Horn_Right",
+        "vertices": 22,
+        "triangles": 40,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      },
+      {
+        "name": "Cow_Ear_Right",
+        "vertices": 7,
+        "triangles": 10,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      },
+      {
+        "name": "Cow_Nostril_Left",
+        "vertices": 12,
+        "triangles": 20,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      },
+      {
+        "name": "Cow_Nostril_Right",
+        "vertices": 12,
+        "triangles": 20,
+        "non_manifold_edges": 0,
+        "smooth_polygons": 0,
+        "non_triangle_polygons": 0,
+        "uv_layers": 1
+      }
+    ],
+    "total_triangles": 758,
+    "shell_dimensions": [
+      1.1483135223388672,
+      1.1479812860488892,
+      1.5499999523162842
+    ],
+    "render_camera": "CAM_CowEgg",
+    "wireframe_modifiers": 0
+  },
+  "revision": 1,
+  "render_review": {
+    "three_quarter": "passed",
+    "side": "passed"
+  }
+}

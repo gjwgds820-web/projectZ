@@ -296,7 +296,12 @@ namespace ProjectZ.MapEdit
                     if (editingLoadout) editingLoadout = false;
                     else if (session.Phase == HuntingSessionPhase.Preparing) session.StartHunt();
                     else if (session.Restart()) sessionAction.interactable = false;
-                    else resultText.text = Word("사냥터를 다시 열 수 없습니다.", "The hunt could not be reopened.");
+                    else
+                    {
+                        ShowResult();
+                        if (string.IsNullOrEmpty(session.SaveError))
+                            resultText.text += "\n" + Word("사냥터를 다시 열 수 없습니다.", "The hunt could not be reopened.");
+                    }
                 });
         }
 
@@ -357,7 +362,7 @@ namespace ProjectZ.MapEdit
                     return true;
                 }
                 string window = session.CanStart ? FormatHour(session.DepartureHour) + " – " + FormatHour(session.DeadlineHour)
-                    : Word("22:00부터 출발 불가", "CLOSED AT 22:00");
+                    : Word(FormatHour(session.ClosingHour) + "부터 출발 불가", "CLOSED AT " + FormatHour(session.ClosingHour));
                 departureText.text = window;
                 loadoutSummary.text = Word("장비 선택 ", "EQUIPMENT ") + capture.EquippedItemCount + "/" + HuntingRopeCapture.MaxEquippedItems;
                 for (int i = 0; i < capacityButtons.Count; i++)
@@ -482,6 +487,9 @@ namespace ProjectZ.MapEdit
             resultText.text = reason + "\n"
                 + Word("포획 ", "CAUGHT ") + capture.Collected.Count + $"  ·  {capture.UsedCaptureCapacity}/{capture.CaptureCapacity}G"
                 + (capture.Collected.Count > 0 ? "\n" + string.Join("\n", detail) : "");
+            if (!string.IsNullOrEmpty(session.SaveError))
+                resultText.text += "\n" + Word("저장에 실패했습니다. '다시 준비'를 눌러 저장을 재시도하세요.",
+                    "Save failed. Select PREPARE AGAIN to retry saving.");
         }
 
         Text SessionLabel(RectTransform parent, string name, string value, int size, float y, float height)

@@ -121,6 +121,8 @@ namespace ProjectZ.MapEdit
         public void SetTime(float value)
         {
             if (cycle == null) return;
+            var session = cycle.Session;
+            if (session != null && session.isActiveAndEnabled && session.Phase != HuntingSessionPhase.Preparing) return;
             // Selecting an hour preserves the clock's running/paused state.
             cycle.hour = Mathf.Round(Mathf.Clamp01(value) * 1440) / 60;
             cycle.ApplyLighting();

@@ -1,0 +1,35 @@
+사냥터 카메라 및 시간 흐름 (2026-11-13)
+씬: Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity
+
+시작 카메라: Inspector의 Transform/Camera Size에서 시작합니다.
+현재 Position (50,20,0), Rotation (50,-90,0), Size 9.5.
+기존 고정 Focus/회전으로 덮어쓰는 동작을 제거했습니다.
+
+이동: 마우스 왼쪽/오른쪽/휠 버튼 드래그, 모바일 한 손가락 드래그.
+줌: 마우스 휠, 모바일 두 손가락 핀치. 범위 기본 Size 6~22.
+키보드 WASD/방향키는 현재 카메라 화면 기준 보조 조작으로 유지.
+UI 위에서 시작한 드래그는 카메라 이동에서 제외.
+Main Camera > Boundary Inset 기본 3: 화면 전체를 좌표 -46~46 안에 제한합니다.
+화면 비율과 줌을 함께 반영하여 바다 외곽 육각 모서리가 노출되기 전에 멈춥니다.
+초광각 화면은 전체 화면이 허용 영역에 들어오도록 최대 줌아웃을 자동 제한합니다.
+
+Sun > Hunting Day Night Cycle
+Hour: 시작 시간, 기본 10시.
+Day Length Seconds: 하루 주기, 기본 600초(10분).
+Time Running: 시간 진행 켜기/끄기.
+Lighting Interval: 조명 값 갱신 간격, 기본 0.1초.
+시간은 Time.deltaTime 기준으로 진행하므로 게임 일시정지(Time.timeScale=0) 시 정지합니다.
+
+모바일 비용을 줄이는 적용 방식
+- 기존 Directional Light 1개를 낮/밤 공용으로 사용
+- 주변광/빛 색/강도/방향을 초당 최대 10회 갱신
+- Hard Shadows 사용, 밤에는 그림자 강도를 낮춤
+- 추가 실시간 광원, 반사 프로브 갱신, 실시간 GI, 포스트프로세싱을 추가하지 않음
+- 타일 순회나 타일별 재질 변경 없이 공통 조명만 변경
+조명 파라미터 갱신 빈도 절감은 그림자 렌더링 비용 자체를 제거하지 않습니다.
+맵 메시/콜라이더 최적화는 기존 합의대로 보류했습니다.
+실제 모바일 기기 성능 수치는 아직 측정하지 않았습니다.
+
+참고: https://developer.android.com/games/optimize/lighting-for-mobile-games-with-unity
+실시간 광원 수를 줄이고 정적 조명은 베이크하는 것이 모바일 성능에 유리합니다.
+이번에는 움직이는 낮/밤 때문에 단일 실시간 광원 + 주변광 변화를 선택했습니다.

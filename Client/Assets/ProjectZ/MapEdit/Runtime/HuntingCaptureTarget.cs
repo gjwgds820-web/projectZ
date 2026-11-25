@@ -14,7 +14,8 @@ namespace ProjectZ.MapEdit
         [Min(.25f)] public float captureResistance = 1;
         [Range(1, 5)] public float fleeMultiplier = 2;
         public NdsRopeState AttachedRope { get; private set; }
-        public float PullSpeedMultiplier => IsExhausted ? 1 : Mathf.Clamp(1 / Mathf.Sqrt(Mathf.Max(.1f, strength)), .5f, 1.25f);
+        // Native forced movement is 3 pixels per tick, independent of authored strength.
+        public float PullSpeedMultiplier => 1;
         public NdsCaptureStage captureStage = NdsCaptureStage.InTraining;
         [Range(1, 3)] public int captureRank = 1;
         [SerializeField, Min(0), Tooltip("0 uses the most common NDS capacity cost for this capture stage.")]
@@ -27,8 +28,47 @@ namespace ProjectZ.MapEdit
             _ => 12
         };
         public string CaptureDisplayName { get; private set; }
-        // ProjectZ wildlife use their authored strength in place of Digimon-only gear attributes.
-        internal int GearResistanceClass => Agent != null && Agent.IsFieldBlinded ? 0 : Mathf.Clamp(Mathf.FloorToInt(strength), 0, 3);
+        // YDIK species record +0x72..+0x7D; explicit authored classes, independent of Strength.
+        [Range(0, 3)] public int gunResistanceClass = 1;
+        [Range(0, 3)] public int bombResistanceClass = 1;
+        [Range(0, 3)] public int nativeResistance74 = 1;
+        [Range(0, 3)] public int foodResistanceClass = 1;
+        [Range(0, 3)] public int lightResistanceClass = 1;
+        [Range(0, 3)] public int decoyResistanceClass = 1;
+        [Range(0, 3)] public int mineResistanceClass = 1;
+        [Range(0, 3)] public int sleepResistanceClass = 1;
+        [Range(0, 3)] public int poisonResistanceClass = 1;
+        [Range(0, 3)] public int stunResistanceClass = 1;
+        [Range(0, 3)] public int blindResistanceClass = 1;
+        [Range(0, 3)] public int magnetResistanceClass = 1;
+        // Ordinary gun fire reads +0x72 directly, bypassing the vulnerability override.
+        internal int GunResistanceClass => Mathf.Clamp(gunResistanceClass, 0, 3);
+        // Compatibility for older callers; use a native family explicitly for field gear.
+        internal int GearResistanceClass => GetGearResistanceClass(1);
+        internal int GetGearResistanceClass(int nativeFamily)
+        {
+            if (nativeFamily < 0 || nativeFamily > 12) throw new ArgumentOutOfRangeException(nameof(nativeFamily));
+            // Native getter0x02112618 returns1 for lure/blind vulnerability, not0.
+            if (Agent != null && (Agent.IsFieldBlinded || Agent.IsLightLured)) return 1;
+            int value = nativeFamily switch
+            {
+                0 => captureRank,
+                1 => gunResistanceClass,
+                2 => bombResistanceClass,
+                3 => nativeResistance74,
+                4 => foodResistanceClass,
+                5 => lightResistanceClass,
+                6 => decoyResistanceClass,
+                7 => mineResistanceClass,
+                8 => sleepResistanceClass,
+                9 => poisonResistanceClass,
+                10 => stunResistanceClass,
+                11 => blindResistanceClass,
+                12 => magnetResistanceClass,
+                _ => 1
+            };
+            return Mathf.Clamp(value, 0, 3);
+        }
         [Range(0, 2), Tooltip("Native species byte +0x71. Value 2 increases durability loss; other values use the base rate.")]
         public int ropeResistanceType = 1;
         public bool IsBracingAgainstRope => braceTicks > 0;
@@ -58,6 +98,18 @@ namespace ProjectZ.MapEdit
             maxHp = data.MaxHp; strength = data.Strength;
             captureResistance = data.CaptureResistance; fleeMultiplier = data.FleeMultiplier;
             captureStage = data.CaptureStage; captureRank = data.CaptureRank;
+            gunResistanceClass = data.GunResistanceClass;
+            bombResistanceClass = data.BombResistanceClass;
+            nativeResistance74 = data.NativeResistance74;
+            foodResistanceClass = data.FoodResistanceClass;
+            lightResistanceClass = data.LightResistanceClass;
+            decoyResistanceClass = data.DecoyResistanceClass;
+            mineResistanceClass = data.MineResistanceClass;
+            sleepResistanceClass = data.SleepResistanceClass;
+            poisonResistanceClass = data.PoisonResistanceClass;
+            stunResistanceClass = data.StunResistanceClass;
+            blindResistanceClass = data.BlindResistanceClass;
+            magnetResistanceClass = data.MagnetResistanceClass;
             CaptureDisplayName = data.Name;
             ropeResistanceType = data.RopeResistanceType;
             Hp = maxHp;
@@ -70,7 +122,7 @@ namespace ProjectZ.MapEdit
             if (AttachedRope == null)
             {
                 int rate = NdsRopeRules.DamageRate(attachedGrade, captureStage, captureRank, Mathf.RoundToInt(maxHp));
-                AttachedRope = new NdsRopeState(attachedGrade, Mathf.RoundToInt(rate / Mathf.Max(.25f, captureResistance)));
+                AttachedRope = new NdsRopeState(attachedGrade, rate);
             }
             AttachedRope.BeginGrip();
             return AttachedRope;
@@ -129,10 +181,9 @@ namespace ProjectZ.MapEdit
             recoveryElapsed -= recoveries * NdsRopeRules.CaptureRecoveryInterval;
             if (Hp >= maxHp || Agent.IsFieldPoisoned) return;
 
-            // The native integer increments reach zero below 100 HP. ProjectZ has
-            // smaller species, so these retain the native 5%/50% proportions.
-            float increment = maxHp < 100 ? .05f * maxHp : 5f * Mathf.Floor(maxHp / 100);
-            float wakeAt = maxHp < 100 ? .5f * maxHp : 5f * Mathf.Floor(maxHp / 10);
+            // Preserve native integer division, including zero recovery below 100 HP.
+            float increment = 5f * Mathf.Floor(maxHp / 100);
+            float wakeAt = 5f * Mathf.Floor(maxHp / 10);
             Hp = (float)Math.Min(maxHp, Hp + increment * recoveries);
             if (Hp + .00001f >= wakeAt) IsExhausted = false;
         }
