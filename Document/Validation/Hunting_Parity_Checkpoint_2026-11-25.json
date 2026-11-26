@@ -1,8 +1,8 @@
 {
-  "updated_utc": "2026-11-25T11:59:33.673321+00:00",
-  "updated_kst": "2026-11-25T20:59:33.673321+09:00",
-  "task": "NDS hunting/capture parity. User requested stop and handoff for leaving work. No commits.",
-  "work_stopped": true,
+  "updated_utc": "2026-11-26T01:09:28.277613+00:00",
+  "updated_kst": "2026-11-26T10:09:28.277613+09:00",
+  "task": "User resumed merge repair, commit and push. Saved repairs unchanged. Git mutation blocked by sandbox policy; manual completion script prepared.",
+  "work_stopped": false,
   "root": "D:\\project\\projectZ",
   "rom": {
     "path": "C:\\Users\\PC1\\Desktop\\3150 Digimon Championship (KS).nds",
@@ -12,16 +12,16 @@
   "source_hashes": {
     "Client/Assets/ProjectZ/MapEdit/Runtime/NdsRopeRules.cs": "318f4c2992d5fb7c3d9d205d83bd830cf47a809a1985e5977e61eebed05b3570",
     "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSessionTimeline.cs": "2b04c6b1460872c7fc018569b1049571f0cfc6d3fd9bfc162e3024f574df6457",
-    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSession.cs": "c0aa6eca632371d532f6c44b5f7bc5d54246d302318f1120da8888a483848151",
-    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs": "39f19d14327e9f95c0a7f4557ab3efbec8a95b7d79f27be3e1b375a631ba1d5b",
-    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingFieldGear.cs": "1d612afda1a0148ca739825fa99a32eb8a6be6756401face9507d05dbd5431ad",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSession.cs": "ff76c2aa9a36751dfd7d7ad4fc368328845acc3afbe722410623de300137c687",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs": "b9add043212542508263a6e90bf820a33fc4672ee69c0253f71aabcdb8cad56a",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingFieldGear.cs": "80971532f9eaa25acf764da252ed990698e5758835ee1d7027d3c8aadfb86669",
     "Client/Assets/ProjectZ/MapEdit/Runtime/NdsEnclosureRules.cs": "37505b4e03c9cdd6828a6b975bd3c15828e1489410b308514df31be6450c978f",
     "Client/Assets/ProjectZ/MapEdit/Runtime/NdsWildlifeFatigue.cs": "88da72fa3a27d79b6e2328b6336f9e97f6a51fec7c5e6d4a0a8755688304d353",
     "Client/Assets/ProjectZ/MapEdit/Runtime/NdsEncounterRules.cs": "b7a8b7023322ec26fbde8c2e5f6b13dbf7bce57d1182262b963dfeeda7f57d6f",
-    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureInput.cs": "a142bf29f02da09358a6c7da09a1def6c0e02204bf2d2a07cfb82505ef6b667c",
-    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingRopeCapture.cs": "1e145e6d8a7d3529cf2842b9a83d16469b453b3c91bb35d4a2b34368b3971a10",
-    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeAgent.cs": "fcea3b0204a4c7c3410dbf572f0f842bc3de846342c816f87e5476dec1c299fa",
-    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureTarget.cs": "a51484f6ba633c75429a539128e38c3e1d65b123f117468f88545e52c248d50c",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureInput.cs": "b97ffd2d812466c91bea6035c149386b78e60506b01d8ba0c05c0777ee367618",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingRopeCapture.cs": "e66b558f6d8888d586b966e72adb268fab5247a49c5bfa473911cb3d053fe9ba",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeAgent.cs": "b505638cb8b5d34273d46126a110fed647cc5b9253a01b49425ae514767f0b42",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureTarget.cs": "59270ff100bda03eb71bb34c5b2342cd602957450a6479bd6067aba7fc476450",
     "Client/Assets/ProjectZ/MapEdit/Runtime/WildlifeTable.cs": "a3791b10a9f9126b827fa222dd083ea6acb24ec58c80e7852eef95280de359b3",
     "DataTable/Excel/Wildlife.xlsx": "5ff9c749d5482522bf37ccac81226f089e41324c1e1044c791f7f6db5e0242f6",
     "DataTable/Json/Wildlife.xlsx.json": "b087252fd64baacd6413136bac07c5f0df5bf959177994a2292d69bf9c7791d3",
@@ -43,10 +43,10 @@
     "enclosure_original_instruction_interpreter_cases_generated": 1004,
     "enclosure_csharp_comparison": "NOT RUN",
     "json_converter": "PASS;15animals12newcolumns, previousvaluespreserved, generatedJSONmatchesruntime",
-    "git_diff_check": "PASS; line-ending advisories only"
+    "git_diff_check": "PASS; line-ending advisories only",
+    "archive_real_file_cases": 16
   },
   "prior_validation_not_rerun": {
-    "archive_real_file_cases": 16,
     "full_unity_play_mode": "NOT VERIFIED"
   },
   "pending": [
@@ -63,26 +63,69 @@
   ],
   "editor": "User agreed to open existing Client Editor; Editor.log showed imports. Last CLI query returned No Pipeline instance. Do not launch another Editor/batch because earlier licensing client crash dialogs.",
   "execution": "Windows sandbox helper intermittently fails before process launch. Serializing standard PC calls worked at wrap-up; do not auto-escalate. No interactivePython/pip retry after telemetry review rejection.",
-  "next_step": "Read Document/Guides/Hunting_Resume_2026-11-25.md, verify current code/hashes, connect existing Editor, finish listed integration fixes and test. User says continue until95then100; no invented score.",
+  "next_step": "Run Document/Tools/Complete_Hunting_Merge.ps1 in an authorized normal Windows PowerShell terminal, or restore legitimate Git write/access permissions and resume. Script validates the reviewed snapshot/parents/remote, stages explicit files, commits and pushes without force, and verifies remote SHA. Unity Play Mode remains pending.",
   "compile_manifest": {
     "kind": "managed_compilation_only",
-    "output": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_zf9qvrad",
+    "output": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_3bided27",
     "results": [
       {
         "assembly": "Assembly-CSharp",
         "exit_code": 0,
-        "sources": 42,
+        "sources": 43,
         "log": "D:\\project\\projectZ\\Document\\Validation\\NdsParity_Assembly-CSharp_Compile.log",
-        "response": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_zf9qvrad\\Assembly-CSharp.rsp"
+        "response": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_3bided27\\Assembly-CSharp.rsp"
       },
       {
         "assembly": "Assembly-CSharp-Editor",
         "exit_code": 0,
-        "sources": 42,
+        "sources": 44,
         "log": "D:\\project\\projectZ\\Document\\Validation\\NdsParity_Assembly-CSharp-Editor_Compile.log",
-        "response": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_zf9qvrad\\Assembly-CSharp-Editor.rsp"
+        "response": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_3bided27\\Assembly-CSharp-Editor.rsp"
       }
     ],
     "passed": true
+  },
+  "merge_repair": {
+    "branch": "main",
+    "head": "28cf7885c82d05dc0841c2dd71e6a9b9f014d00f",
+    "merge_head": "b7992f2e61022035c72df74a3510fdebb346f090",
+    "origin": "https://github.com/gjwgds820-web/projectZ.git",
+    "working_files": "All 10 conflicted paths resolved in working files; new validators adapted. Equipment/Target/Agent and HUD/session cross-reviews passed.",
+    "index_unmerged_paths": [
+      "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureHUD.cs",
+      "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureInput.cs",
+      "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureTarget.cs",
+      "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingFieldGear.cs",
+      "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingFieldGear.cs.meta",
+      "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs",
+      "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs.meta",
+      "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingRopeCapture.cs",
+      "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSession.cs",
+      "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeAgent.cs"
+    ],
+    "staging": "NOT completed: .git/index.lock creation permission denied; .git is read-only in current sandbox.",
+    "commit": "NOT created by assistant during repair.",
+    "push": "NOT completed. Normal remote query failed Schannel SEC_E_NO_CREDENTIALS; OpenSSL fallback failed Windows credential persistence. GitHub connector repo lookup returned 404.",
+    "rerun_validation": {
+      "runtime_compile": "PASS",
+      "editor_compile": "PASS",
+      "guns_assertions": 139,
+      "archive_real_file_assertions": 16,
+      "rope_stored_arm_cases": 1800,
+      "rope_world_entry_cases": 1800,
+      "rope_damage_rate_cases": 360,
+      "timeline_cases": 34,
+      "git_diff_check": "PASS"
+    },
+    "unity_play_mode": "NOT run: no ProjectZ Pipeline instance. Shared Editor.log belongs to DarkWarden. Do not launch another Editor because of prior licensing crash dialogs.",
+    "user_pause": "Remaining work tomorrow. Do not continue substantive work or retry commit/push tonight.",
+    "resumed_2026_11_26": {
+      "verified": "18 checkpoint hashes match; no markers in 26 changed text files; JSON outputs equal; no unexpected changes/deletions; git diff --check passes.",
+      "git_write": "Official escalated git add rejected before execution: granular policy sandbox_approval=false.",
+      "commit_push": "NOT performed.",
+      "unity_status": "No Pipeline instance for ProjectZ Client.",
+      "completion_script": "Document/Tools/Complete_Hunting_Merge.ps1",
+      "validation_scope": "Yesterday managed compile and tests retained; no source changes or repeated test runs today."
+    }
   }
 }

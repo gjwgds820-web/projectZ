@@ -17,7 +17,8 @@ namespace ProjectZ.MapEdit
         HuntingDayNightCycle clock;
         HuntingCaptureInput input;
         string sessionId;
-        bool catchSaved, restarting;
+        bool catchSaved, restarting, pausedAtResults;
+        float previousTimeScale;
 
         public HuntingSessionPhase Phase => timeline.Phase;
         public HuntingEndReason EndReason => timeline.EndReason;
@@ -28,6 +29,7 @@ namespace ProjectZ.MapEdit
         public double RemainingMinutes => Phase == HuntingSessionPhase.Preparing
             ? HuntingSessionTimeline.CanDepart(DepartureHour, DeadlineHour) ? (DeadlineHour - DepartureHour) * 60d : 0
             : timeline.RemainingMinutes;
+        public double RemainingSeconds => clock != null ? RemainingMinutes * Math.Max(30d, clock.dayLengthSeconds) / 1440d : 0;
         public bool CanStart => isActiveAndEnabled && Phase == HuntingSessionPhase.Preparing && clock != null
             && capture != null && capture.isActiveAndEnabled && HuntingSessionTimeline.CanDepart(clock.hour, ClosingHour);
         public string SaveError { get; private set; }
@@ -82,6 +84,9 @@ namespace ProjectZ.MapEdit
                 capture.FieldGear?.ClearPlacedItems();
             }
             TrySaveCatch();
+            previousTimeScale = Time.timeScale;
+            pausedAtResults = true;
+            Time.timeScale = 0f;
             PhaseChanged?.Invoke(Phase);
         }
 
@@ -131,6 +136,13 @@ namespace ProjectZ.MapEdit
             }
             restarting = operation != null;
             return restarting;
+        }
+
+        void OnDisable()
+        {
+            if (!pausedAtResults) return;
+            if (Time.timeScale == 0f) Time.timeScale = previousTimeScale;
+            pausedAtResults = false;
         }
     }
 

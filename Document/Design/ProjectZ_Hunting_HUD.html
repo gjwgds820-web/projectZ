@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProjectZ 사냥 HUD 시안</title>
+<style>
+  *{box-sizing:border-box}
+  :root{color-scheme:dark;font:16px/1.5 "Malgun Gothic","맑은 고딕",system-ui,sans-serif;color:#edf0e6;background:#101817}
+  body{margin:0}
+  main{max-width:1320px;margin:0 auto;padding:42px 38px 48px}
+  h1{margin:0;font-size:clamp(24px,4vw,43px);letter-spacing:-.06em;line-height:1.15}
+  header p{margin:10px 0 26px;color:#b0c2bc}
+  .controls,.group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .controls{justify-content:space-between;margin-bottom:14px;gap:14px}
+  #preview,.sheet section{container-type:inline-size}
+  button{font:inherit;color:inherit;border:1px solid #466159;border-radius:9px;background:#1d2b27;padding:8px 13px;cursor:pointer}
+  button[aria-pressed="true"]{background:#dafa9c;color:#182116;border-color:#dafa9c;font-weight:700}
+  button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .stage{--mint:#dafa9c;--warm:#f3ce81;--ink:#11251e;--panel:#11241fef;--line:#a8cfa367;
+    position:relative;container-type:inline-size;aspect-ratio:16/9;overflow:hidden;border-radius:14px;
+    border:1px solid #668478;background:#384b34 url("./hunting-day.png") center/cover;
+    color:#f3f5e8;font-size:clamp(9px,1.5cqw,17px);isolation:isolate}
+  .stage.night{background-color:#1d2b3b;background-image:url("./hunting-night.png");
+    --mint:#abdeff;--warm:#f0cb8b;--ink:#152642;--panel:#152642ef;--line:#9fbce674}
+  .stage::before{position:absolute;inset:0;background:linear-gradient(180deg,#09191438,transparent 27%,transparent 69%,#07120c50);content:"";z-index:-1}
+  .plate{background:var(--panel);border:1px solid var(--line);border-radius:.72em;box-shadow:0 .36em 1em #070d0b60}
+  .top{position:absolute;top:4%;left:3%;right:3%;display:flex;justify-content:space-between;align-items:flex-start}
+  .count,.clock{display:flex;align-items:center;gap:.65em;padding:.54em .82em;white-space:nowrap}
+  .count b{font-size:1.1em;color:var(--mint)}
+  .clock b{font-variant-numeric:tabular-nums;color:var(--warm)}
+  .tools{position:absolute;display:flex;gap:.45em;padding:.42em;z-index:3}
+  .tool{min-width:5.05em;display:flex;position:relative;align-items:center;gap:.38em;border:1px solid #c8e3cf2a;background:#203a30;padding:.57em .52em;border-radius:.48em;white-space:nowrap}
+  .night .tool{background:#223b55}
+  .tool.selected{background:var(--mint);color:var(--ink);border-color:var(--mint);font-weight:700}
+  .tool small{font-size:.68em;opacity:.72}
+  .icon{display:inline-grid;place-items:center;width:1.3em;height:1.3em;font-size:1.3em;line-height:1;flex:none}
+  .icon img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #060c0c66)}
+  .rope{position:absolute;top:62%;left:42%;width:16%;height:.21em;background:var(--mint);transform:rotate(-23deg);transform-origin:left;
+    border-radius:2em;box-shadow:0 0 .6em #091917a0;z-index:1}
+  .rope::before,.rope::after{position:absolute;border:.14em solid var(--mint);background:#1a3024;width:.60em;height:.60em;border-radius:50%;content:"";top:50%;transform:translateY(-50%)}
+  .rope::before{left:0}.rope::after{right:0}
+  .target{position:absolute;left:54%;top:29%;width:19%;padding:.62em .66em;z-index:2}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:.54em;white-space:nowrap}
+  .row strong{font-size:.92em}.value{color:var(--mint);font-size:.79em;font-variant-numeric:tabular-nums}
+  .meter{margin:.36em 0 .16em;background:#07120eb0;height:.38em;border-radius:1em;overflow:hidden}
+  .meter span{display:block;height:100%;width:72%;border-radius:inherit;background:var(--mint)}
+  .hint{position:absolute;padding:.42em .72em;z-index:2;color:#eef5e8;white-space:nowrap}
+  .hint b{color:var(--warm)}
+  .A .tools{left:50%;bottom:5%;transform:translateX(-50%)}
+  .A .hint{left:50%;bottom:17%;transform:translateX(-50%)}
+  .B .top{right:5%}
+  .B .tools{right:4%;top:29%;flex-direction:column;border-color:var(--warm);padding:.55em}
+  .B .tool{min-width:7.4em;justify-content:flex-start}
+  .B .tool small{margin-left:auto}
+  .B .target{left:4%;top:auto;bottom:12%;width:25%}
+  .B .hint{left:4%;bottom:5%;border-color:var(--warm)}
+  .B .meter span{background:var(--warm)}
+  .C .top>div{background:#15251cdb}
+  .C.night .top>div{background:#152642db}
+  .C .tools{left:4%;bottom:5%;display:grid;grid-template-columns:repeat(2,1fr);padding:.5em;border-radius:1em}
+  .C .tool{min-width:4.7em}
+  .C .target{left:53%;top:29%;width:22%;border:1px solid var(--mint)}
+  .C .hint{left:38%;top:65%;background:var(--mint);color:var(--ink);font-weight:700;border:0}
+  .C .hint b{color:inherit}
+  .C .clock{border-radius:2em}
+  #description{color:#bbcbc5;margin:13px 0 0}
+  .sheet{display:none}
+  body.compare main{max-width:none;padding:28px 32px 32px}
+  body.compare .controls,body.compare #preview,body.compare #description{display:none}
+  body.compare .sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .sheet h2{font-size:20px;margin:0 0 8px}
+  .sheet .label{margin:7px 0 9px;color:#bbcbc5;font-size:13px}
+  .sheet .stage{border-radius:9px}
+  @media(max-width:720px){main{padding:25px 14px}.stage{font-size:8px}.target{width:25%}.B .tools{right:2%;top:23%}.B .tool{min-width:5.9em}}
+</style>
+<main>
+  <header><h1>ProjectZ 사냥 HUD 시안</h1><p>같은 포획 상황에서 도구 위치와 낮·밤의 가독성을 비교합니다.</p></header>
+  <div class="controls">
+    <div class="group" aria-label="HUD 구성">
+      <button data-option="A" aria-pressed="true">A 하단 도구대</button>
+      <button data-option="B" aria-pressed="false">B 측면 전술판</button>
+      <button data-option="C" aria-pressed="false">C 상황형 HUD</button>
+    </div>
+    <div class="group" aria-label="시각">
+      <button data-time="day" aria-pressed="true">낮 12:00</button>
+      <button data-time="night" aria-pressed="false">밤 22:00</button>
+    </div>
+  </div>
+  <div id="preview"></div>
+  <p id="description"></p>
+  <div class="sheet"></div>
+</main>
+<script>
+  const descriptions={
+    A:["하단 도구대","하단 중앙에서 모든 도구를 선택하고, 몹 위에서 남은 내구도와 거리를 읽습니다."],
+    B:["측면 전술판","우측에 도구를 세로로 모으고, 왼쪽 하단에서 대상 상태를 일정한 위치로 읽습니다."],
+    C:["상황형 HUD","왼쪽 아래에 작은 도구 묶음을 두고, 당김 안내와 상태를 타깃 가까이에 표시합니다."]
+  };
+  const asset="../../Client/Assets/ProjectZ/MapEdit/Capture/";
+  const tools=[
+    [`<img alt="" src="${asset}baseball_glove.png">`,"손","1"],
+    [`<img alt="" src="${asset}skipping_rope.png">`,"로프","2"],
+    ["✥","이동","3"],
+    ["⌖","마취총","6발"]
+  ];
+  function stage(option,time) {
+    const night=time==="night";
+    return `<div class="stage ${option} ${time}" role="img" aria-label="${descriptions[option][0]} ${night?"밤":"낮"} 시안">
+      <div class="top"><div class="count plate">포획 <b>02</b></div><div class="clock plate">${night?"밤":"낮"} <b>${night?"22:00":"12:00"}</b></div></div>
+      <div class="rope"></div>
+      <div class="target plate"><div class="row"><strong>로프 내구도</strong><span class="value">72%</span></div>
+        <div class="meter"><span></span></div><div class="row"><span>거리</span><span class="value">2.4 / 3칸</span></div>
+      </div>
+      <div class="tools plate">${tools.map(([icon,label,key],i)=>`<div class="tool ${i===1?"selected":""}"><span class="icon">${icon}</span>${label}<small>${key}</small></div>`).join("")}</div>
+      <div class="hint plate"><b>당기기</b>　가까이 가면 내구도 회복</div>
+    </div>`;
+  }
+  let option="A",time="day";
+  function render(){
+    document.querySelector("#preview").innerHTML=stage(option,time);
+    document.querySelector("#description").textContent=descriptions[option][1];
+    document.querySelectorAll("[data-option]").forEach(el=>el.setAttribute("aria-pressed",el.dataset.option===option));
+    document.querySelectorAll("[data-time]").forEach(el=>el.setAttribute("aria-pressed",el.dataset.time===time));
+  }
+  document.querySelectorAll("[data-option]").forEach(el=>el.onclick=()=>{option=el.dataset.option;render()});
+  document.querySelectorAll("[data-time]").forEach(el=>el.onclick=()=>{time=el.dataset.time;render()});
+  if(new URLSearchParams(location.search).has("compare")){
+    document.body.classList.add("compare");
+    document.querySelector(".sheet").innerHTML=Object.entries(descriptions).map(([key,[title]])=>
+      `<section><h2>${key}　${title}</h2>${stage(key,"day")}<p class="label">밤 22:00</p>${stage(key,"night")}</section>`).join("");
+  } else {
+    render();
+  }
+</script>
+</html>

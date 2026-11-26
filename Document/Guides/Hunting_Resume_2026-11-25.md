@@ -77,3 +77,24 @@ Windows 실행 도구가 간헐적으로 `orchestrator_helper_incomplete`로 실
 사용자가 Unity를 직접 열어두겠다고 답했습니다. Editor.log에서 실제 프로젝트 임포트를 확인했으나 마지막 CLI 확인 시점에는 Pipeline 인스턴스가 발견되지 않았습니다. 다음에는 기존 Editor 연결부터 확인합니다.
 
 다음 요청 예시: **“Document/Guides/Hunting_Resume_2026-11-25.md 읽고 이어서 진행해 주세요.”**
+
+## Latest pause: merge repair saved; commit and push pending
+
+This addendum supersedes earlier no-commit and Git-status notes. The user authorized fixing broken files, committing and pushing, then asked to leave the remainder until tomorrow.
+
+- All 10 merge conflicts are resolved in working files. The Git index still lists them as unmerged because staging failed: `.git/index.lock` permission denied.
+- Runtime and Editor managed compilation passed. Re-run checks passed: guns 139; real archive files 16; rope ARM comparisons 1800 + world-entry 1800 + damage-rate 360; timeline 34. Additional 12000 ticks compare C# paths, not extra ARM observations.
+- Retained the verified native rules and integrated incoming HUD/session, input, availability and lifecycle fixes. Cross-reviews found no further merge regression.
+- No assistant repair commit or push has completed. Remote access also failed Windows Git credentials; the connected GitHub repository lookup returned 404.
+- Actual Unity Play Mode remains unverified. No ProjectZ Pipeline instance responded. Do not launch another Editor or batch instance.
+- Source hashes and the latest compile manifest are recorded in `Document/Validation/Hunting_Parity_Checkpoint_2026-11-25.json`.
+- On resumption, first complete and verify the saved merge commit/push through authorized Git access. Keep all existing user changes. Do not force push or reset the merge.
+- NDS parity is still incomplete; no 95/100 or 100/100 score has been assigned.
+
+## Resumed 2026-11-26: Git permissions still blocked
+
+All 18 checkpoint hashes match. Changed text files have no conflict markers, metadata GUIDs are unique, converter/runtime JSON bytes match, and git diff --check passes. No source edits or repeated test runs were needed.
+
+Official escalated git add was rejected before execution because sandbox approval is disabled. No merge commit or push was made. Do not bypass access controls. Document/Tools/Complete_Hunting_Merge.ps1 is prepared for the user to run from a normal authorized Windows PowerShell terminal. It checks reviewed hashes, merge parents, and remote state before staging explicit files, committing and pushing without force; it verifies remote SHA afterward. It has not been executed by the assistant.
+
+ProjectZ Pipeline still reports no Editor instance. Actual Play Mode remains unverified.

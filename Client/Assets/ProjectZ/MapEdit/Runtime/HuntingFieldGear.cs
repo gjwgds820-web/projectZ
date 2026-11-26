@@ -23,6 +23,8 @@ namespace ProjectZ.MapEdit
     public sealed class HuntingFieldGear : MonoBehaviour
     {
         public const bool NativeFieldTableVerified = false;
+        public static readonly IReadOnlyList<HuntingFieldItemKind> FoodKinds = Array.AsReadOnly(new[]
+        { HuntingFieldItemKind.Meat, HuntingFieldItemKind.LargeMeat, HuntingFieldItemKind.PoisonMeat, HuntingFieldItemKind.ParalysisMeat });
         public static readonly IReadOnlyList<HuntingFieldItemKind> BaitKinds = Array.AsReadOnly(new[]
         { HuntingFieldItemKind.Meat, HuntingFieldItemKind.LargeMeat, HuntingFieldItemKind.PoisonMeat, HuntingFieldItemKind.ParalysisMeat,
           HuntingFieldItemKind.Decoy, HuntingFieldItemKind.DecoyEV, HuntingFieldItemKind.LightAlpha, HuntingFieldItemKind.LightBeta });
@@ -79,13 +81,13 @@ namespace ProjectZ.MapEdit
             * Mathf.Max(Mathf.Abs(area.map.transform.lossyScale.x), Mathf.Abs(area.map.transform.lossyScale.z)) : Mathf.Sqrt(3);
         float WorldDistance(float units) => capture != null ? capture.WorldDistance(units) : TileSpacing * 3 * units / NdsRopeRules.BreakDistance;
 
-        public void Initialize(HuntingWildlifeArea wildlifeArea, CurvedWorldController curvature)
+        public void Initialize(HuntingWildlifeArea wildlifeArea, CurvedWorldController curvature = null, HuntingDayNightCycle dayNight = null)
         {
             if (area != null && area != wildlifeArea) { ClearPlacedItems(); area.UnregisterFieldGear(this); }
             area = wildlifeArea; curvedWorld = curvature;
             capture = GetComponent<HuntingRopeCapture>();
             if (capture == null && area != null) capture = area.GetComponent<HuntingRopeCapture>();
-            clock = GetComponent<HuntingDayNightCycle>();
+            clock = dayNight != null ? dayNight : GetComponent<HuntingDayNightCycle>();
             if (clock == null && area != null) clock = area.GetComponent<HuntingDayNightCycle>();
             if (clock == null && gameObject.scene.IsValid())
                 foreach (var root in gameObject.scene.GetRootGameObjects())
@@ -152,7 +154,20 @@ namespace ProjectZ.MapEdit
             if (area != null && area.TrySampleSurface(end, out var surface, out _)) end.y = surface.y;
             return true;
         }
-        public bool IsWireStartOccupied(Vector3 point) => Occupied(point, point, true);
+        public bool IsWireStartOccupied(Vector3 point) => Occupied(point, point, true, FindWireToReplace());
+        // A replacement is validated without treating its outgoing slot as an obstacle.
+        // Removal still happens only after the new placement has passed every check.
+        int FindWireToReplace()
+        {
+            int count = 0, first = -1;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (!IsWire(items[i].kind)) continue;
+                if (first < 0) first = i;
+                if (++count >= 2) return first;
+            }
+            return -1;
+        }
         public bool TryPlace(HuntingFieldItemKind kind, Vector3 start, Vector3 end, out HuntingFieldPlacementResult result)
         {
             result = HuntingFieldPlacementResult.Unavailable;
@@ -171,19 +186,15 @@ namespace ProjectZ.MapEdit
                 if (!TryLand(end, out end) || !LandSegment(start, end)) return false;
             }
             else end = start;
-            if (Occupied(start, end, IsWire(kind))) { result = HuntingFieldPlacementResult.Overlap; return false; }
+            int replace = IsWire(kind) ? FindWireToReplace() : -1;
+            if (Occupied(start, end, IsWire(kind), replace)) { result = HuntingFieldPlacementResult.Overlap; return false; }
             var item = new PlacedItem { kind = kind, start = start, end = end, origin = start,
                 remaining = IsWire(kind) ? NativeWireLifetimeSeconds : Mathf.Max(.25f, itemLifetimeSeconds) };
             CreateVisual(item);
             // Native tool has two slots and clears the one opposite last placed
             // (0x02126E70..0x02126EA0). Here replacement occurs on valid placement;
             // native preview-start removal still needs input integration.
-            if (IsWire(kind))
-            {
-                int count = 0, oldest = -1;
-                for (int i = 0; i < items.Count; i++) if (IsWire(items[i].kind)) { count++; if (oldest < 0) oldest = i; }
-                if (count >= 2) RemoveAt(oldest);
-            }
+            if (replace >= 0) RemoveAt(replace);
             items.Add(item); stock[kind]--;
             result = HuntingFieldPlacementResult.Placed; return true;
         }
@@ -200,10 +211,14 @@ namespace ProjectZ.MapEdit
             for (int i = 0; i <= steps; i++) if (!TryLand(Vector3.Lerp(start, end, (float)i / steps), out _)) return false;
             return true;
         }
-        bool Occupied(Vector3 start, Vector3 end, bool includeAnimals)
+        bool Occupied(Vector3 start, Vector3 end, bool includeAnimals, int skipIndex = -1)
         {
-            foreach (var item in items)
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (i == skipIndex) continue;
+                var item = items[i];
                 if (SegmentDistanceSquared(start, end, item.start, item.end) <= 4 * Clearance * Clearance) return true;
+            }
             if (!includeAnimals || area == null) return false;
             foreach (var animal in area.Animals)
                 if (animal != null && animal.isActiveAndEnabled && !animal.IsHidden &&
@@ -260,7 +275,7 @@ namespace ProjectZ.MapEdit
             {
                 if (animal == null || !animal.isActiveAndEnabled || animal.IsHidden) continue;
                 var target = animal.GetComponent<HuntingCaptureTarget>();
-                if (target == null || target.IsCollected || target.IsReadyForCollection) continue;
+                if (target == null || !target.CanReceiveFieldEffects) continue;
                 float distanceSquared = PointSegmentDistanceSquared(animal.SurfacePosition, item.start, item.end);
                 if (IsFood(item.kind))
                 {

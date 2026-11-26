@@ -25,6 +25,8 @@ namespace ProjectZ.MapEdit
         public const int MaxEquippedItems = 5;
         public static IReadOnlyList<int> CaptureCapacities { get; } = Array.AsReadOnly(new[] { 32, 64, 96 });
         const string HandMessage = "Tap an animal marked READY to collect it.";
+        const string RopeStartMessage = "Circle and release. Then touch the roped animal again and drag.";
+        const string RopeRetouchMessage = "Roped. Touch the animal again and drag to pull.";
         const string WireStartMessage = "Tap clear ground to set the wire start.";
         const string WireAimMessage = "Tap beyond 0.6 tiles to set the wire endpoint.";
         public HuntingGunKit Guns { get; private set; }
@@ -62,15 +64,16 @@ namespace ProjectZ.MapEdit
         public bool IsRecovering => IsPulling && RopeState != null && RopeState.phase == NdsRopePhase.Slack
             && RopeState.remaining < RopeState.maximum;
         public Vector2 PointerPosition { get; private set; }
-        public Vector2 RopeAnchor => BoundTarget == null ? PointerPosition
+        public Vector2 RopeAnchor => BoundTarget == null || !BoundTarget.IsAvailableForCapture || input.targetCamera == null ? PointerPosition
             : input.ProjectCapturePoint(BoundTarget.Agent.transform.position) + anchorOffset * input.targetCamera.pixelHeight;
-        public Vector2 RopePointerProjectionOffset => IsPulling ? pointerProjectionOffset * input.targetCamera.pixelHeight : Vector2.zero;
+        public Vector2 RopePointerProjectionOffset => IsPulling && input.targetCamera != null
+            ? pointerProjectionOffset * input.targetCamera.pixelHeight : Vector2.zero;
         public float RopeLength { get; private set; }
         public float RopeBreakDistance => Mathf.Max(.01f, ropeBreakDistance);
         public float WorldDistance(float nativeDistance) => RopeBreakDistance * (nativeDistance / NdsRopeRules.BreakDistance);
         public float RopePullSpeed => WorldDistance(NdsRopeRules.PullPixelsPerTick) * NdsRopeRules.TicksPerSecond;
         public NdsRopeState RopeState { get; private set; }
-        public string Message { get; private set; } = "Circle and release. Then touch the roped animal again and drag.";
+        public string Message { get; private set; } = RopeStartMessage;
         public event Action<CaptureRecord> Captured;
         readonly List<Vector2> points = new List<Vector2>();
         readonly List<CaptureRecord> collected = new List<CaptureRecord>();
@@ -104,6 +107,7 @@ namespace ProjectZ.MapEdit
                 if (slot.Active) points.Add(ScreenPoint(slot.Point));
             }
         }
+        bool CanInteract => input != null && input.AcceptsPlayerInput && Time.timeScale > 0;
 
         void Awake()
         {
@@ -124,7 +128,7 @@ namespace ProjectZ.MapEdit
             CancelPlacement();
             ReleaseRope();
         }
-        void OnApplicationFocus(bool focus) { if (!focus) CancelGesture(); }
+
         void Update()
         {
             if (Time.timeScale > 0 && Guns.Tick(input, Time.timeAsDouble) is HuntingCaptureTarget hit)
@@ -132,21 +136,28 @@ namespace ProjectZ.MapEdit
                 SelectedTarget = hit;
                 if (tool == HuntingCaptureTool.Gun) Message = "Hit.";
             }
-            if (BoundTarget != null && (!BoundTarget.IsBound || !BoundTarget.isActiveAndEnabled || BoundTarget.Agent.IsHidden))
+            if (BoundTarget != null && (!BoundTarget.IsBound || !BoundTarget.IsAvailableForCapture))
             {
-                bool escaped = BoundTarget.Agent.IsHidden || BoundTarget.LastReleaseReason == HuntingRopeReleaseReason.Escaped;
-                CancelGesture(); BoundTarget = null;
-                Message = escaped ? "The animal reached an escape route. Rope released." : "The target is unavailable. Rope released.";
+                var target = BoundTarget;
+                bool escaped = (target.Agent != null && target.Agent.IsHidden) || target.LastReleaseReason == HuntingRopeReleaseReason.Escaped;
+                var reason = escaped ? HuntingRopeReleaseReason.Escaped : HuntingRopeReleaseReason.TargetUnavailable;
+                if (target.IsBound) target.Release(reason);
+                else ForgetBoundTarget(reason);
             }
             var keys = Keyboard.current;
-            if (!input.AcceptsPlayerInput || keys == null) return;
+            if (!CanInteract || keys == null) return;
             if (keys.digit1Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Hand);
             if (keys.digit2Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Rope);
             if (keys.digit3Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Move);
             if (keys.digit4Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Gun);
             if (keys.digit5Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Bait);
             if (keys.digit6Key.wasPressedThisFrame) SelectTool(HuntingCaptureTool.Wire);
-            if (keys.escapeKey.wasPressedThisFrame) { input.CancelPointer(); ReleaseRope(); }
+            if (keys.escapeKey.wasPressedThisFrame)
+            {
+                input.CancelPointer();
+                ReleaseRope();
+                if (tool == HuntingCaptureTool.Rope) Message = RopeStartMessage;
+            }
         }
         void LateUpdate() => TickRope(Time.deltaTime);
         public void SelectTool(HuntingCaptureTool value)
@@ -156,13 +167,14 @@ namespace ProjectZ.MapEdit
                 if (!IsToolAvailable(value)) return;
                 NormalizeToolSelection(value);
             }
-            input.CancelPointer(); tool = value;
+            input.CancelPointer();
+            tool = value;
             LastPlacement = null;
             LastGunState = null;
             LastCollectionResult = HuntingCollectionResult.None;
             Message = value switch
             {
-                HuntingCaptureTool.Rope => "Circle and release. Then touch the roped animal again and drag.",
+                HuntingCaptureTool.Rope => RopeStartMessage,
                 HuntingCaptureTool.Hand => HandMessage,
                 HuntingCaptureTool.Gun => GunAmmo > 0 ? "Tap an animal to briefly stop it. Switch to ROPE to capture." : "No ammo left.",
                 HuntingCaptureTool.Bait => "Tap clear ground to place the selected lure.",
@@ -170,24 +182,20 @@ namespace ProjectZ.MapEdit
                 _ => "Drag to move. Pinch or scroll to zoom."
             };
         }
-        public void SelectRopeGrade(NdsRopeGrade grade)
-        {
-            if (!CanUseVariant(HuntingCaptureTool.Rope, (int)grade)) return;
-            ropeGrade = grade;
-            SelectTool(HuntingCaptureTool.Rope);
-        }
-        public void SelectGun(HuntingGunId gun)
-        {
-            if (!CanUseVariant(HuntingCaptureTool.Gun, (int)gun)) return;
-            Guns.Select(gun);
-            SelectTool(HuntingCaptureTool.Gun);
-        }
+        public void SelectRopeGrade(NdsRopeGrade grade) => SelectVariant(HuntingCaptureTool.Rope, (int)grade);
+
+        public void SelectGun(HuntingGunId gun) => SelectVariant(HuntingCaptureTool.Gun, (int)gun);
+
         public void SelectFieldItem(HuntingFieldItemKind item)
         {
             var itemTool = HuntingFieldGear.IsWire(item) ? HuntingCaptureTool.Wire : HuntingCaptureTool.Bait;
-            if (!CanUseVariant(itemTool, (int)item)) return;
-            if (itemTool == HuntingCaptureTool.Wire) WireKind = item;
-            else BaitKind = item;
+            SelectVariant(itemTool, (int)item);
+        }
+
+        void SelectVariant(HuntingCaptureTool itemTool, int variant)
+        {
+            if (!CanUseVariant(itemTool, variant)) return;
+            SetSelectedVariant(itemTool, variant);
             SelectTool(itemTool);
         }
 
@@ -253,19 +261,25 @@ namespace ProjectZ.MapEdit
             foreach (var item in equippedItems)
             {
                 if (item.tool != value) continue;
-                switch (value)
-                {
-                    case HuntingCaptureTool.Rope: ropeGrade = (NdsRopeGrade)item.variant; break;
-                    case HuntingCaptureTool.Gun: Guns.Select((HuntingGunId)item.variant); break;
-                    case HuntingCaptureTool.Bait: BaitKind = (HuntingFieldItemKind)item.variant; break;
-                    case HuntingCaptureTool.Wire: WireKind = (HuntingFieldItemKind)item.variant; break;
-                }
+                SetSelectedVariant(value, item.variant);
                 return;
             }
         }
+
+        void SetSelectedVariant(HuntingCaptureTool itemTool, int variant)
+        {
+            switch (itemTool)
+            {
+                case HuntingCaptureTool.Rope: ropeGrade = (NdsRopeGrade)variant; break;
+                case HuntingCaptureTool.Gun: Guns.Select((HuntingGunId)variant); break;
+                case HuntingCaptureTool.Bait: BaitKind = (HuntingFieldItemKind)variant; break;
+                case HuntingCaptureTool.Wire: WireKind = (HuntingFieldItemKind)variant; break;
+            }
+        }
+
         internal void FireGun(Vector2 position)
         {
-            if (!CanUseVariant(HuntingCaptureTool.Gun, (int)Guns.Selected)) return;
+            if (!CanInteract || !CanUseVariant(HuntingCaptureTool.Gun, (int)Guns.Selected)) return;
             var shot = Guns.Fire(input, position, Time.timeAsDouble);
             LastGunState = shot.State;
             if (shot.Fired) SelectedTarget = shot.Target;
@@ -273,8 +287,12 @@ namespace ProjectZ.MapEdit
         }
         internal void PlaceBait(Vector2 position)
         {
-            if (!CanUseVariant(HuntingCaptureTool.Bait, (int)BaitKind)) return;
-            if (!input.TryGetFieldPoint(position, out var point, out _)) { SetInvalidGround(); return; }
+            if (!CanInteract || !CanUseVariant(HuntingCaptureTool.Bait, (int)BaitKind)) return;
+            if (!input.TryGetFieldPoint(position, out var point, out _))
+            {
+                ReportPlacement(HuntingFieldPlacementResult.InvalidSurface);
+                return;
+            }
             FieldGear.TryPlace(BaitKind, point, point, out var result);
             ReportPlacement(result);
         }
@@ -287,7 +305,7 @@ namespace ProjectZ.MapEdit
 
         internal bool TapWire(Vector2 position)
         {
-            if (!CanUseVariant(HuntingCaptureTool.Wire, (int)WireKind)) return false;
+            if (!CanInteract || !CanUseVariant(HuntingCaptureTool.Wire, (int)WireKind)) return false;
             if (FieldGear.Remaining(WireKind) == 0)
             {
                 CancelPlacement();
@@ -296,26 +314,14 @@ namespace ProjectZ.MapEdit
             }
             if (!wireStart.HasValue)
             {
-                if (!input.TryGetFieldPoint(position, out var point, out var habitat) || habitat != WildlifeHabitat.Land)
-                {
-                    SetInvalidGround();
-                    return false;
-                }
-                if (FieldGear.IsWireStartOccupied(point))
-                {
-                    ReportPlacement(HuntingFieldPlacementResult.Overlap);
-                    return false;
-                }
-                wireStart = wireEnd = point;
-                LastPlacement = null;
-                Message = WireAimMessage;
+                StartWirePlacement(position);
                 return false;
             }
 
             var start = wireStart.Value;
             if (!TryGetWireAimPoint(position, start, out var end))
             {
-                SetInvalidGround();
+                ReportPlacement(HuntingFieldPlacementResult.InvalidSurface);
                 return false;
             }
             if (FieldGear.IsWireStartOccupied(start))
@@ -329,6 +335,24 @@ namespace ProjectZ.MapEdit
             ReportPlacement(result);
             return placed;
         }
+
+        void StartWirePlacement(Vector2 position)
+        {
+            if (!input.TryGetFieldPoint(position, out var point, out var habitat) || habitat != WildlifeHabitat.Land)
+            {
+                ReportPlacement(HuntingFieldPlacementResult.InvalidSurface);
+                return;
+            }
+            if (FieldGear.IsWireStartOccupied(point))
+            {
+                ReportPlacement(HuntingFieldPlacementResult.Overlap);
+                return;
+            }
+            wireStart = wireEnd = point;
+            LastPlacement = null;
+            Message = WireAimMessage;
+        }
+
         internal void AimWire(Vector2 position)
         {
             if (!IsAimingWire) return;
@@ -347,14 +371,10 @@ namespace ProjectZ.MapEdit
         public bool TryGetWirePreview(out Vector2 start, out Vector2 end)
         {
             start = end = default;
-            if (!IsAimingWire) return false;
+            if (!IsAimingWire || input.targetCamera == null) return false;
             start = input.ProjectCapturePoint(wireStart.Value);
             end = input.ProjectCapturePoint(wireEnd);
             return true;
-        }
-        void SetInvalidGround()
-        {
-            ReportPlacement(HuntingFieldPlacementResult.InvalidSurface);
         }
         void ReportPlacement(HuntingFieldPlacementResult result)
         {
@@ -381,18 +401,29 @@ namespace ProjectZ.MapEdit
         internal void UnregisterMark(HuntingCaptureTarget target)
         {
             marked.Remove(target);
-            if (BoundTarget == target)
+            if (BoundTarget == target) ForgetBoundTarget(target.LastReleaseReason);
+        }
+
+        void ForgetBoundTarget(HuntingRopeReleaseReason reason)
+        {
+            CancelGesture();
+            BoundTarget = null;
+            switch (reason)
             {
-                CancelGesture(); BoundTarget = null;
-                if (target.LastReleaseReason == HuntingRopeReleaseReason.Escaped)
+                case HuntingRopeReleaseReason.Escaped:
                     Message = "The animal reached an escape route. Rope released.";
+                    break;
+                case HuntingRopeReleaseReason.TargetUnavailable:
+                    Message = "The target is unavailable. Rope released.";
+                    break;
             }
         }
+
         public bool BeginGesture(Vector2 position)
         {
             CancelGesture();
             if (tool != HuntingCaptureTool.Rope || !CanUseVariant(HuntingCaptureTool.Rope, (int)ropeGrade)
-                || Time.timeScale <= 0 || !input.targetCamera.pixelRect.Contains(position)) return false;
+                || !CanInteract || input.targetCamera == null || !input.targetCamera.pixelRect.Contains(position)) return false;
             OwnsPointer = true; PointerPosition = position;
             // Enclosure (0x23) and retouch (0x69) are separate native input events.
             var touched = input.FindTarget(position);
@@ -417,10 +448,10 @@ namespace ProjectZ.MapEdit
         }
         public void MoveGesture(Vector2 position)
         {
-            if (!OwnsPointer || Time.timeScale <= 0) return;
+            if (!OwnsPointer || !CanInteract) return;
             PointerPosition = position;
             if (IsPulling) { CheckRopeReach(); return; }
-            if (!input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position))
+            if (input.targetCamera == null || !input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position))
             { Message = "Stroke cancelled outside the play area or over a button."; CancelGesture(); return; }
             while (Time.timeAsDouble + 1e-9 >= nextStrokeTick)
             {
@@ -430,7 +461,7 @@ namespace ProjectZ.MapEdit
         }
         bool MeasureRope()
         {
-            if (BoundTarget == null || !BoundTarget.IsBound || BoundTarget.Agent.IsHidden)
+            if (BoundTarget == null || !BoundTarget.IsBound || !BoundTarget.IsAvailableForCapture)
             { CancelGesture(); return false; }
             var anchor = BoundTarget.Agent.SurfacePosition;
             if (!input.TryRopeWorldPoint(PointerPosition - RopePointerProjectionOffset, anchor.y, out worldPointer)) return false;
@@ -453,7 +484,7 @@ namespace ProjectZ.MapEdit
         }
         public void TickRope(float seconds)
         {
-            if (!IsPulling || Time.timeScale <= 0 || seconds <= 0 || RopeState == null) return;
+            if (!IsPulling || !CanInteract || seconds <= 0 || RopeState == null) return;
             double left = seconds;
             // Rope balance runs at 60 Hz. Locomotion spends fractional slices
             // of each tick at the render rate, including 120/144 Hz and slow motion.
@@ -515,6 +546,11 @@ namespace ProjectZ.MapEdit
         public bool EndGesture(Vector2 position)
         {
             if (!OwnsPointer) return false;
+            if (!CanInteract || input.targetCamera == null)
+            {
+                CancelGesture();
+                return false;
+            }
             if (IsPulling) MoveGesture(position);
             else
             {
@@ -524,15 +560,11 @@ namespace ProjectZ.MapEdit
                 if (!input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position)) CancelGesture();
             }
             if (!OwnsPointer) return false;
-            bool success = IsPulling;
-            if (!IsPulling)
-            {
-                success = TryBindLoop();
-                if (!success) Message = "Draw around the animal. Rough circles and ovals work.";
-            }
-            bool exhausted = BoundTarget != null && BoundTarget.IsExhausted;
+            bool success = IsPulling || TryBindLoop();
+            bool ready = BoundTarget != null && BoundTarget.IsReadyForCollection;
             CancelGesture();
-            if (success) Message = exhausted ? "Ready! Select HAND, then tap the animal." : "Roped. Touch the animal again and drag to pull.";
+            Message = success ? (ready ? "Ready! Select HAND, then tap the animal." : RopeRetouchMessage)
+                : "Draw around the animal. Rough circles and ovals work.";
             return success;
         }
         bool TryBindLoop()
@@ -550,7 +582,7 @@ namespace ProjectZ.MapEdit
                 if (animal == null || !animal.isActiveAndEnabled || animal.IsHidden
                     || !input.TryScreenBounds(animal, out var rect, out _)) continue;
                 var target = animal.GetComponent<HuntingCaptureTarget>();
-                if (target == null || target.IsExhausted || target.IsCollected) continue;
+                if (target == null || !target.IsAvailableForCapture || target.IsExhausted) continue;
                 var topLeft = NativePoint(new Vector2(rect.xMin, rect.yMax));
                 var bottomRight = NativePoint(new Vector2(rect.xMax, rect.yMin));
                 if (!NdsEnclosureRules.Overlaps(centerX, centerY, Mathf.FloorToInt(topLeft.x), Mathf.FloorToInt(topLeft.y),
@@ -563,9 +595,6 @@ namespace ProjectZ.MapEdit
             AlertNearby(center, best);
             if (best == null) return false;
             BoundTarget = SelectedTarget = best;
-            RopeState = null; IsPulling = false; tickSecondsRemaining = 0;
-            points.Clear();
-            Message = "Roped. Touch the animal again and drag to pull.";
             return true;
         }
         void AlertNearby(Vector2 screenCenter, HuntingCaptureTarget enclosed)
@@ -610,20 +639,21 @@ namespace ProjectZ.MapEdit
 
         public bool TryCollect(HuntingWildlifeAgent animal)
         {
-            if (tool != HuntingCaptureTool.Hand || !Application.isPlaying || Time.timeScale <= 0 || animal == null)
+            if (tool != HuntingCaptureTool.Hand || !Application.isPlaying || !CanInteract || animal == null)
                 return false;
             LastCollectionResult = HuntingCollectionResult.None;
             Message = HandMessage;
             var target = animal.GetComponent<HuntingCaptureTarget>();
             SelectedTarget = target;
-            if (target == null || !target.isActiveAndEnabled || animal.IsHidden || !target.IsReadyForCollection || target.IsCollected)
+            if (target == null || !target.IsAvailableForCapture || !target.IsReadyForCollection)
                 return false;
 
             int cost = target.CaptureCapacityCost;
-            if (cost > RemainingCaptureCapacity)
+            int available = RemainingCaptureCapacity;
+            if (cost > available)
             {
                 LastCollectionResult = HuntingCollectionResult.CapacityFull;
-                Message = $"Not enough capture storage. Need {cost}G, {RemainingCaptureCapacity}G available.";
+                Message = $"Not enough capture storage. Need {cost}G, {available}G available.";
                 return false;
             }
 

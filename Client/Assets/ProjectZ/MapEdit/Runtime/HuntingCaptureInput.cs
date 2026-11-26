@@ -9,6 +9,8 @@ namespace ProjectZ.MapEdit
     [DefaultExecutionOrder(-50), DisallowMultipleComponent]
     public sealed class HuntingCaptureInput : MonoBehaviour
     {
+        enum PointerAction { None, ImmediateTool, WireTap, LegacyTap }
+
         public HuntingWildlifeArea area;
         public Camera targetCamera;
         public CurvedWorldController curvedWorld;
@@ -18,9 +20,13 @@ namespace ProjectZ.MapEdit
         public HuntingWildlifeAgent LastTarget { get; private set; }
         HuntingRopeCapture ropeCapture;
         HuntingRopeCapture Rope => ropeCapture != null ? ropeCapture : ropeCapture = GetComponent<HuntingRopeCapture>();
-        internal bool AcceptsPlayerInput => session == null || !session.isActiveAndEnabled || session.Phase == HuntingSessionPhase.Hunting;
-        public bool IsPointerCaptured => toolPointer || (Rope != null && Rope.OwnsPointer) || (tracking && !cancelled && pressedTarget != null);
-        bool toolPointer, tracking, cancelled, touchGesture, waitForAllTouches, mouseDown;
+        internal bool AcceptsPlayerInput => !modalInputBlocked
+            && (session == null || !session.isActiveAndEnabled || session.Phase == HuntingSessionPhase.Hunting);
+        public bool IsPointerCaptured => pointerAction is PointerAction.ImmediateTool or PointerAction.WireTap
+            || (Rope != null && Rope.OwnsPointer)
+            || (pointerAction == PointerAction.LegacyTap && !dragged && pressedTarget != null);
+        PointerAction pointerAction;
+        bool modalInputBlocked, dragged, touchGesture, waitForAllTouches, mouseDown;
         int fingerId;
         Vector2 pressPosition;
         HuntingWildlifeAgent pressedTarget;
@@ -33,19 +39,33 @@ namespace ProjectZ.MapEdit
         }
         readonly Dictionary<SkinnedMeshRenderer, PoseBounds> poseBounds = new Dictionary<SkinnedMeshRenderer, PoseBounds>();
 
-        void OnEnable() { mouseDown = Mouse.current != null && Mouse.current.leftButton.isPressed; }
+        void OnEnable() => SyncMouseButton();
+
         void OnDisable()
         {
-            CancelPointer(); touchGesture = waitForAllTouches = mouseDown = false;
+            CancelPointer();
+            touchGesture = waitForAllTouches = mouseDown = false;
             foreach (var pose in poseBounds.Values) if (pose.mesh != null) Destroy(pose.mesh);
             poseBounds.Clear();
         }
+
         void OnApplicationFocus(bool focused)
         {
             if (!focused) { CancelPointer(); touchGesture = waitForAllTouches = false; }
             // The click that focuses Game view can also begin the first rope stroke.
             mouseDown = !focused && Mouse.current != null && Mouse.current.leftButton.isPressed;
         }
+
+        internal void SetModalInputBlocked(bool blocked)
+        {
+            if (modalInputBlocked == blocked) return;
+            modalInputBlocked = blocked;
+            if (blocked) CancelPointer();
+            SyncMouseButton();
+        }
+
+        void SyncMouseButton() => mouseDown = Mouse.current != null && Mouse.current.leftButton.isPressed;
+
         bool OverUI(Vector2 position)
         {
             if (EventSystem.current == null) return false;
@@ -74,97 +94,121 @@ namespace ProjectZ.MapEdit
         public void BeginPointer(Vector2 position)
         {
             ResetPointer();
-            if (!AcceptsPlayerInput || Time.timeScale <= 0 || targetCamera == null || OverUI(position)) return;
-            if (Rope != null)
+            if (!AcceptsPlayerInput || Time.timeScale <= 0 || targetCamera == null
+                || !targetCamera.pixelRect.Contains(position) || OverUI(position)) return;
+
+            var capture = Rope;
+            if (capture == null)
             {
-                if (Rope.tool == HuntingCaptureTool.Move) return;
-                if (Rope.tool == HuntingCaptureTool.Gun)
-                {
-                    if (!targetCamera.pixelRect.Contains(position)) return;
-                    toolPointer = true;
-                    Rope.FireGun(position);
-                    return;
-                }
-                if (Rope.tool == HuntingCaptureTool.Bait || Rope.tool == HuntingCaptureTool.Wire)
-                {
-                    if (!targetCamera.pixelRect.Contains(position)) return;
-                    toolPointer = true;
-                    pressPosition = position;
-                    if (Rope.tool == HuntingCaptureTool.Bait) Rope.PlaceBait(position);
-                    return;
-                }
-                if (Rope.tool == HuntingCaptureTool.Rope)
-                {
-                    Rope.BeginGesture(position);
-                    return;
-                }
-                var animal = FindTarget(position);
-                if (animal == null) return;
-                toolPointer = true;
-                // NDS hand dispatches collection or disturbance as soon as the target is pressed.
-                if (Rope.TryCollect(animal) || animal.BeginCaptureAttempt()) LastTarget = animal;
+                pointerAction = PointerAction.LegacyTap;
+                pressPosition = position;
+                pressedTarget = FindTarget(position, false);
                 return;
             }
-            tracking = true; pressPosition = position;
-            pressedTarget = FindTarget(position);
+
+            switch (capture.tool)
+            {
+                case HuntingCaptureTool.Gun:
+                    pointerAction = PointerAction.ImmediateTool;
+                    capture.FireGun(position);
+                    break;
+                case HuntingCaptureTool.Bait:
+                    pointerAction = PointerAction.ImmediateTool;
+                    capture.PlaceBait(position);
+                    break;
+                case HuntingCaptureTool.Wire:
+                    pointerAction = PointerAction.WireTap;
+                    pressPosition = position;
+                    break;
+                case HuntingCaptureTool.Rope:
+                    capture.BeginGesture(position);
+                    break;
+                case HuntingCaptureTool.Hand:
+                    var animal = FindTarget(position, false);
+                    if (animal == null) return;
+                    pointerAction = PointerAction.ImmediateTool;
+                    // The hand dispatches collection or disturbance as soon as the target is pressed.
+                    if (capture.TryCollect(animal) || animal.BeginCaptureAttempt()) LastTarget = animal;
+                    break;
+            }
         }
+
         public void MovePointer(Vector2 position)
         {
             if (!AcceptsPlayerInput || Time.timeScale <= 0) { CancelPointer(); return; }
-            if (Rope != null && Rope.OwnsPointer) { Rope.MoveGesture(position); return; }
-            if (Rope != null && Rope.tool == HuntingCaptureTool.Wire && (toolPointer || Rope.IsAimingWire))
+            var capture = Rope;
+            if (capture != null && capture.OwnsPointer)
             {
-                if (toolPointer && (position - pressPosition).sqrMagnitude > dragThresholdPixels * dragThresholdPixels)
-                    cancelled = true;
-                Rope.AimWire(position);
+                capture.MoveGesture(position);
                 return;
             }
-            if (tracking && (position - pressPosition).sqrMagnitude > dragThresholdPixels * dragThresholdPixels)
-                cancelled = true;
+            if (pointerAction is PointerAction.LegacyTap or PointerAction.WireTap)
+                dragged |= (position - pressPosition).sqrMagnitude > dragThresholdPixels * dragThresholdPixels;
+            if (capture != null && capture.IsAimingWire) capture.AimWire(position);
         }
+
         public bool EndPointer(Vector2 position)
         {
-            if (!AcceptsPlayerInput || Time.timeScale <= 0) { CancelPointer(); return false; }
-            if (toolPointer && Rope != null && Rope.tool == HuntingCaptureTool.Wire)
+            if (!AcceptsPlayerInput || Time.timeScale <= 0)
             {
-                MovePointer(position);
-                bool isTap = !cancelled;
+                CancelPointer();
+                return false;
+            }
+
+            var capture = Rope;
+            if (capture != null && capture.OwnsPointer)
+            {
+                bool completed = capture.EndGesture(position);
                 ResetPointer();
-                return isTap && Rope.TapWire(position);
+                return completed;
             }
-            if (Rope != null && Rope.OwnsPointer)
-            {
-                bool result = Rope.EndGesture(position);
-                CancelPointer(); return result;
-            }
+
             MovePointer(position);
+            var action = pointerAction;
+            var isTap = !dragged;
             var target = pressedTarget;
-            bool tap = IsPointerCaptured && !OverUI(position);
             ResetPointer();
-            if (!tap || target == null) return false;
-            if (!target.BeginCaptureAttempt()) return false;
-            LastTarget = target; return true;
+            if (!isTap) return false;
+            if (action == PointerAction.WireTap)
+                return capture != null && capture.tool == HuntingCaptureTool.Wire && capture.TapWire(position);
+            if (action != PointerAction.LegacyTap || target == null || OverUI(position) || !target.BeginCaptureAttempt())
+                return false;
+            LastTarget = target;
+            return true;
         }
+
         public void CancelPointer()
         {
             ResetPointer();
-            if (Rope != null) Rope.CancelPlacement();
+            var capture = Rope;
+            if (capture != null) capture.CancelPlacement();
         }
+
         void ResetPointer()
         {
-            toolPointer = tracking = cancelled = false;
+            pointerAction = PointerAction.None;
+            dragged = false;
             pressedTarget = null;
-            if (Rope != null) Rope.CancelGesture();
+            var capture = Rope;
+            if (capture != null && capture.OwnsPointer) capture.CancelGesture();
         }
+
         void Update()
         {
             if (!AcceptsPlayerInput || Time.timeScale <= 0)
             {
                 if (IsPointerCaptured || touchGesture || (Rope != null && Rope.IsAimingWire)) CancelPointer();
                 touchGesture = waitForAllTouches = false;
-                mouseDown = Mouse.current != null && Mouse.current.leftButton.isPressed;
+                SyncMouseButton();
                 return;
             }
+            // A touch gesture owns this frame, including its release and multi-touch cancellation.
+            if (UpdateTouch()) SyncMouseButton();
+            else UpdateMouse();
+        }
+
+        bool UpdateTouch()
+        {
             int count = 0; TouchControl first = null, tracked = null;
             if (Touchscreen.current != null)
                 foreach (var touch in Touchscreen.current.touches)
@@ -172,8 +216,18 @@ namespace ProjectZ.MapEdit
                     if (touch.press.isPressed) { count++; if (first == null) first = touch; }
                     if (touchGesture && touch.touchId.ReadValue() == fingerId) tracked = touch;
                 }
-            if (count > 1) { CancelPointer(); touchGesture = false; waitForAllTouches = true; return; }
-            if (waitForAllTouches) { if (count == 0) waitForAllTouches = false; return; }
+            if (count > 1)
+            {
+                CancelPointer();
+                touchGesture = false;
+                waitForAllTouches = true;
+                return true;
+            }
+            if (waitForAllTouches)
+            {
+                if (count == 0) waitForAllTouches = false;
+                return true;
+            }
             if (touchGesture)
             {
                 if (tracked != null && tracked.press.isPressed) MovePointer(tracked.position.ReadValue());
@@ -184,17 +238,20 @@ namespace ProjectZ.MapEdit
                     else CancelPointer();
                     touchGesture = false;
                 }
-                return;
+                return true;
             }
-            if (first != null)
+            if (first == null) return false;
+            if (first.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Began)
             {
-                if (first.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Began)
-                {
-                    fingerId = first.touchId.ReadValue(); touchGesture = true;
-                    BeginPointer(first.position.ReadValue());
-                }
-                return;
+                fingerId = first.touchId.ReadValue();
+                touchGesture = true;
+                BeginPointer(first.position.ReadValue());
             }
+            return true;
+        }
+
+        void UpdateMouse()
+        {
             var mouse = Mouse.current;
             if (mouse == null) return;
             Vector2 p = mouse.position.ReadValue();

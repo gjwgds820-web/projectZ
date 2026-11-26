@@ -1,0 +1,124 @@
+{
+  "created_utc": "2026-11-26T01:09:28.277613+00:00",
+  "origin": "https://github.com/gjwgds820-web/projectZ.git",
+  "head": "28cf7885c82d05dc0841c2dd71e6a9b9f014d00f",
+  "incoming": "b7992f2e61022035c72df74a3510fdebb346f090",
+  "files": [
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Editor/HuntingFieldGearValidation.cs",
+      "sha256": "7456f0c73991e4d0de83d12dc8da465bac9e34331248fad299209794c60c7688"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Editor/HuntingFieldGearValidation.cs.meta",
+      "sha256": "a02b6d7780bc5b7448b794e1ac1cc3468667ba27e5cf0ffd26b1778c72c454ae"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Editor/HuntingGunKitValidation.cs",
+      "sha256": "d805417c2a2c9e0e42edd208d098dac8a0d67af131956565394288fd3791ad26"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Editor/HuntingGunKitValidation.cs.meta",
+      "sha256": "51691f9d629cc64b7777f0945d54d8d22a87de8baf875b87d162ed4cdae7a4cd"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCameraController.cs",
+      "sha256": "2c05da29e180bb55d4760b21ea51077efbb87efa510d4256ab3b73d09af0d6e4"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureHUD.Session.cs",
+      "sha256": "216f759a8f2a97a5773a6aaf972ad656bfa5035fc32d072578959f395200c084"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureHUD.Session.cs.meta",
+      "sha256": "939ab42605a3843ed7d411a89fa547f8ed384cb54fc7a74c96d99d221ac0c3bf"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureHUD.cs",
+      "sha256": "1f72c20fa8372258e589d49648772da91a60a5fd17f9952723fb62aaa2acacc9"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureIndicator.cs",
+      "sha256": "c5ceb62981c03da18adb60339d562555db5ee847a7fb6df54decaf7a4417e362"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureInput.cs",
+      "sha256": "b97ffd2d812466c91bea6035c149386b78e60506b01d8ba0c05c0777ee367618"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureTarget.cs",
+      "sha256": "59270ff100bda03eb71bb34c5b2342cd602957450a6479bd6067aba7fc476450"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingFieldGear.cs",
+      "sha256": "80971532f9eaa25acf764da252ed990698e5758835ee1d7027d3c8aadfb86669"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingFieldGear.cs.meta",
+      "sha256": "d605e20adc55209f036f59f38048cf86919f042c9856534c6fec2877e07dfde7"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs",
+      "sha256": "b9add043212542508263a6e90bf820a33fc4672ee69c0253f71aabcdb8cad56a"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs.meta",
+      "sha256": "433fa3c0f7364bc4b8feb54d014761d407d252b108394e20552d2b080e87f6de"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingRopeCapture.cs",
+      "sha256": "e66b558f6d8888d586b966e72adb268fab5247a49c5bfa473911cb3d053fe9ba"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSession.cs",
+      "sha256": "ff76c2aa9a36751dfd7d7ad4fc368328845acc3afbe722410623de300137c687"
+    },
+    {
+      "path": "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeAgent.cs",
+      "sha256": "b505638cb8b5d34273d46126a110fed647cc5b9253a01b49425ae514767f0b42"
+    },
+    {
+      "path": "Document/Design/ProjectZ_Hunting_HUD.html",
+      "sha256": "d6cfe68ecaa9c72ec9a55e02f13d9001e74b51ea4c65861f23f6f1e90d746272"
+    },
+    {
+      "path": "Document/Design/ProjectZ_Hunting_HUD.png",
+      "sha256": "c98cfa261d492ad429855ec682b7da15e2198c7e182ef2f70e2c4904f8282f3c"
+    },
+    {
+      "path": "Document/Design/hunting-day.png",
+      "sha256": "49917aec42c7bc48eac95692470b292a5da10aea947fcc33ef5f5530abaddd85"
+    },
+    {
+      "path": "Document/Design/hunting-night.png",
+      "sha256": "0becc0ddd7d7d7fd540a235f56a62426734ec1902496c6fd55d331df25df13de"
+    },
+    {
+      "path": "Document/Guides/Hunting_Resume_2026-11-25.md",
+      "sha256": "bd3ea6e2c444c2e5b8475ecb2a7bdf7bfa5deb6f369c8de0e520b8cb9728ed86"
+    },
+    {
+      "path": "Document/ProjectZ_Hunting_Review_2026-11-23.md",
+      "sha256": "2ca4a6c8519238d06b57f4eb6b066f664fc5a0ca6b5111597a862ff117204ff3"
+    },
+    {
+      "path": "Document/Validation/HuntingArchive_Standalone_Validation.txt",
+      "sha256": "7c49b693b8431503a2684d57b5caa32843abe356724693f235d0df73b81ceaab"
+    },
+    {
+      "path": "Document/Validation/HuntingGun_Standalone_Validation.txt",
+      "sha256": "b64673f128f6a46ea37bd671a3c9468f0957aa353ac6b42b226a9426d9f6267f"
+    },
+    {
+      "path": "Document/Validation/HuntingRope_NdsStandalone_Validation.txt",
+      "sha256": "4ce6f11d9314efab7db17d1abdcfa794f6303ba87c9a50bc5507f9c4c104a85c"
+    },
+    {
+      "path": "Document/Validation/Hunting_Parity_Checkpoint_2026-11-25.json",
+      "sha256": "4d274408bbed5a49114084c5d89607a694e229d53e658268dac3f26f22ab2edd"
+    },
+    {
+      "path": "Document/Validation/NdsParity_Compile.json",
+      "sha256": "d12c47629af62d4c00569a2d54930665cebee7fd057dff7600f0d0c469cc475b"
+    }
+  ]
+}
