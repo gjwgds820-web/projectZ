@@ -1,0 +1,10 @@
+{
+  "passed": false,
+  "error": "System.InvalidOperationException: First touchdown creates direction preview without spending stock | preview=False placed=0 stock=5 lastPlacement=\r\n  at ProjectZ.MapEdit.Editor.HuntingDecoyGestureValidation+<>c__DisplayClass0_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String message) [0x000a8] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingDecoyGestureValidation.cs:31 \r\n  at ProjectZ.MapEdit.Editor.HuntingDecoyGestureValidation.ValidatePlay () [0x003ca] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingDecoyGestureValidation.cs:58 ",
+  "checks": [
+    "Decoy is equipped for the isolated input fixture",
+    "Decoy gesture uses unobstructed gameplay coordinates",
+    "Decoy gesture uses unobstructed gameplay coordinates",
+    "Raw first touchdown stores placement intent without creating the preview early"
+  ]
+}

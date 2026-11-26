@@ -1,0 +1,258 @@
+{
+  "passed": true,
+  "romSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "cases": [
+    {
+      "handler": "inner_idle1",
+      "hp": 0,
+      "event": -1,
+      "nextState": -1,
+      "ready": 0,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        16,
+        46,
+        53,
+        58,
+        55,
+        54,
+        56
+      ]
+    },
+    {
+      "handler": "normal_parent1",
+      "hp": 0,
+      "event": -1,
+      "nextState": -1,
+      "ready": 0,
+      "visualDispatch": []
+    },
+    {
+      "handler": "inner_idle1",
+      "hp": 0,
+      "event": 33,
+      "nextState": -1,
+      "ready": 0,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        16,
+        46,
+        53,
+        58,
+        55,
+        54,
+        56
+      ]
+    },
+    {
+      "handler": "normal_parent1",
+      "hp": 0,
+      "event": 33,
+      "nextState": -1,
+      "ready": 0,
+      "visualDispatch": [
+        [
+          50464032,
+          4
+        ]
+      ]
+    },
+    {
+      "handler": "inner_idle1",
+      "hp": 1,
+      "event": -1,
+      "nextState": -1,
+      "ready": 0,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        16,
+        46,
+        53,
+        58,
+        55,
+        54,
+        56
+      ]
+    },
+    {
+      "handler": "normal_parent1",
+      "hp": 1,
+      "event": -1,
+      "nextState": -1,
+      "ready": 0,
+      "visualDispatch": []
+    },
+    {
+      "handler": "inner_idle1",
+      "hp": 1,
+      "event": 33,
+      "nextState": -1,
+      "ready": 0,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        16,
+        46,
+        53,
+        58,
+        55,
+        54,
+        56
+      ]
+    },
+    {
+      "handler": "normal_parent1",
+      "hp": 1,
+      "event": 33,
+      "nextState": -1,
+      "ready": 0,
+      "visualDispatch": [
+        [
+          50464032,
+          4
+        ]
+      ]
+    },
+    {
+      "handler": "inner_idle1",
+      "hp": 100,
+      "event": -1,
+      "nextState": -1,
+      "ready": 0,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        16,
+        46,
+        53,
+        58,
+        55,
+        54,
+        56
+      ]
+    },
+    {
+      "handler": "normal_parent1",
+      "hp": 100,
+      "event": -1,
+      "nextState": -1,
+      "ready": 0,
+      "visualDispatch": []
+    },
+    {
+      "handler": "inner_idle1",
+      "hp": 100,
+      "event": 33,
+      "nextState": -1,
+      "ready": 0,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        16,
+        46,
+        53,
+        58,
+        55,
+        54,
+        56
+      ]
+    },
+    {
+      "handler": "normal_parent1",
+      "hp": 100,
+      "event": 33,
+      "nextState": -1,
+      "ready": 0,
+      "visualDispatch": [
+        [
+          50464032,
+          4
+        ]
+      ]
+    },
+    {
+      "handler": "hand_target_branch",
+      "ready": 0,
+      "event": 33
+    },
+    {
+      "handler": "hand_target_branch",
+      "ready": 1,
+      "event": 22
+    },
+    {
+      "handler": "native_damage",
+      "before": 0,
+      "after": 0,
+      "ready": 0
+    },
+    {
+      "handler": "native_damage",
+      "before": 1,
+      "after": 0,
+      "ready": 0
+    },
+    {
+      "handler": "native_damage",
+      "before": 100,
+      "after": 0,
+      "ready": 0
+    },
+    {
+      "handler": "inner_update_common_overlap",
+      "before": 0,
+      "poison": false,
+      "dispatchOrder": [
+        {
+          "stage": "state_dispatch",
+          "hp": 0
+        }
+      ],
+      "after": 50,
+      "ready": 0
+    },
+    {
+      "handler": "inner_update_common_overlap",
+      "before": 1,
+      "poison": true,
+      "dispatchOrder": [
+        {
+          "stage": "state_dispatch",
+          "hp": 1
+        }
+      ],
+      "after": 0,
+      "ready": 0
+    },
+    {
+      "handler": "inner_update_common_overlap",
+      "before": 29,
+      "poison": true,
+      "dispatchOrder": [
+        {
+          "stage": "state_dispatch",
+          "hp": 29
+        }
+      ],
+      "after": 0,
+      "ready": 0
+    }
+  ],
+  "scope": "Bounded original normal-parent/idle Hand33 and bomb HP0/common boundary audit.\nVisual dispatch, RNG, event presence and the state15 phase4 outcome (normal idle)\nare fixtures. All named native handler bodies and HP arithmetic execute original ARM.\n",
+  "conclusion": "Normal parent1 and inner idle1 do not make HP0 READY. Hand on nonREADY sends33, only parent visual4, no inner transition. HP arithmetic never sets READY. Inner FSM precedes poison/recovery common. State15 default outcome returns idle1; bomb HP0 is not automatically collectible."
+}

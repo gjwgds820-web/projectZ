@@ -51,6 +51,38 @@ static class HuntingArchiveStandaloneValidation
             rejected = false;
             try { new HuntingCaptureArchive(corrupt).Read(); } catch (InvalidDataException) { rejected = true; }
             Check(rejected, "Unsupported archive version rejected");
+            string calendarPath = Path.Combine(directory, "calendar.json");
+            var calendarArchive = new HuntingCaptureArchive(calendarPath);
+            var empty = new HuntingRopeCapture.CaptureRecord[0];
+            Check(!calendarArchive.Read().totalGameMinutes.HasValue, "Old/new archive without clock preserves scene's initial hour");
+            Check(calendarArchive.Append("empty-hunt", "HuntingGround", HuntingEndReason.Returned, empty, 11519.5),
+                "An empty hunt still saves elapsed game time");
+            var savedCalendar = new HuntingCaptureArchive(calendarPath).Read();
+            Check(savedCalendar.hunts.Count == 1 && savedCalendar.hunts[0].animals.Count == 0
+                && savedCalendar.totalGameMinutes == 11519.5, "Calendar survives disk reload independently of caught animals");
+            var continued = new HuntingCalendar(savedCalendar.totalGameMinutes.Value);
+            continued.Advance(.5);
+            Check(continued.SeasonIndex == 1 && continued.DayWithinSeason == 0, "Restored calendar crosses eight-day season boundary");
+            Check(calendarArchive.Append("next-season", "HuntingGround", HuntingEndReason.Returned, records, continued.TotalMinutes)
+                && calendarArchive.Read().totalGameMinutes == 11520, "Later hunt saves new season without dropping prior hunt");
+            original = File.ReadAllText(calendarPath);
+            rejected = false;
+            try { calendarArchive.Append("rewind", "HuntingGround", HuntingEndReason.Returned, empty, 100); }
+            catch (InvalidDataException) { rejected = true; }
+            Check(rejected && File.ReadAllText(calendarPath) == original, "Calendar rewind cannot replace a newer archive");
+            foreach (double badTime in new[] { -1d, double.NaN, double.PositiveInfinity, 1e13 })
+            {
+                rejected = false;
+                try { calendarArchive.Append("invalid-time", "HuntingGround", HuntingEndReason.Returned, empty, badTime); }
+                catch (ArgumentOutOfRangeException) { rejected = true; }
+                Check(rejected && File.ReadAllText(calendarPath) == original, "Invalid clock leaves saved archive intact: " + badTime);
+            }
+            File.WriteAllText(calendarPath, "{broken calendar");
+            Check(calendarArchive.Read().totalGameMinutes == 11519.5,
+                "Backup recovery restores the calendar associated with the recovered catch document");
+            string legacyPath = Path.Combine(directory, "legacy-calendar.json");
+            File.WriteAllText(legacyPath, "{\"version\":1,\"hunts\":[]}");
+            Check(!new HuntingCaptureArchive(legacyPath).Read().totalGameMinutes.HasValue, "Existing version-1 save remains readable");
             Console.WriteLine("PASS: " + checks + " production archive assertions with real temporary files.");
             Console.WriteLine("Scope: persistence service only, not Unity session integration or NDS save-file format.");
             return 0;

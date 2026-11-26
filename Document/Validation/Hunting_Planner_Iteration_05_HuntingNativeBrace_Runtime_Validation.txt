@@ -1,0 +1,11 @@
+UTC 2026-11-26T04:52:01.6339200Z
+Scope: original seeded RNG/brace handler vectors; actual Target/rope input/movement. No brace timer injection.
+PASS seed=1 original brace frames=600
+PASS seed=3 original brace frames=600
+PASS seed=7 original brace frames=600
+PASS seed=111 original brace frames=600
+PASS seed=173 original brace frames=600
+PASS seed=20261126 original brace frames=600
+PASS coupled seed=5 frames=70 brace blocked=53 extra wear=53 resumed3px=1
+PASS real flee movement half=0.03333334 full=0.06666668
+PASS assertions=15013

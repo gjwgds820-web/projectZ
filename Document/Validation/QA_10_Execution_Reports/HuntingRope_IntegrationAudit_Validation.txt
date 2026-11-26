@@ -1,0 +1,93 @@
+FAIL: System.NullReferenceException: Object reference not set to an instance of an object
+  at ProjectZ.MapEdit.Editor.NdsRopeIntegrationValidation+<>c__DisplayClass2_0.<ValidatePlay>g__Release|11 (ProjectZ.MapEdit.HuntingWildlifeAgent actor) [0x00041] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRopeIntegrationValidation.cs:438 
+  at ProjectZ.MapEdit.Editor.NdsRopeIntegrationValidation.ValidatePlay () [0x009db] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRopeIntegrationValidation.cs:468 
+The distance limit equals three adjacent hex-center intervals
+Runtime population uses the native seasonal base plus bounded same-species extras
+Every initial runtime spawn is registered before the integration fixture starts
+Original session seed reproduces the native population count
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_027 initial HP raw roll, trait velocity and runtime speed match original species
+nds_027 native memory, attribute, stage and rope profile match JSON
+nds_027 all twelve native equipment reaction classes match JSON
+nds_027 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_027 initial HP raw roll, trait velocity and runtime speed match original species
+nds_027 native memory, attribute, stage and rope profile match JSON
+nds_027 all twelve native equipment reaction classes match JSON
+nds_027 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_038 initial HP raw roll, trait velocity and runtime speed match original species
+nds_038 native memory, attribute, stage and rope profile match JSON
+nds_038 all twelve native equipment reaction classes match JSON
+nds_038 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_010 initial HP raw roll, trait velocity and runtime speed match original species
+nds_010 native memory, attribute, stage and rope profile match JSON
+nds_010 all twelve native equipment reaction classes match JSON
+nds_010 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_038 initial HP raw roll, trait velocity and runtime speed match original species
+nds_038 native memory, attribute, stage and rope profile match JSON
+nds_038 all twelve native equipment reaction classes match JSON
+nds_038 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_027 initial HP raw roll, trait velocity and runtime speed match original species
+nds_027 native memory, attribute, stage and rope profile match JSON
+nds_027 all twelve native equipment reaction classes match JSON
+nds_027 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_013 initial HP raw roll, trait velocity and runtime speed match original species
+nds_013 native memory, attribute, stage and rope profile match JSON
+nds_013 all twelve native equipment reaction classes match JSON
+nds_013 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_013 initial HP raw roll, trait velocity and runtime speed match original species
+nds_013 native memory, attribute, stage and rope profile match JSON
+nds_013 all twelve native equipment reaction classes match JSON
+nds_013 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_036 initial HP raw roll, trait velocity and runtime speed match original species
+nds_036 native memory, attribute, stage and rope profile match JSON
+nds_036 all twelve native equipment reaction classes match JSON
+nds_036 runtime stats match JSON
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+One enclosure marks both geometrically eligible actors with ascending native Y slots
+Native controller accepts the selected marked actor after contact warmup
+Changing equipment before the first grip preserves the original bound grade
+Visible-body retouch starts at slack world reach

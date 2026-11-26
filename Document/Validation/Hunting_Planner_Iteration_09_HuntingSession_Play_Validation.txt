@@ -1,0 +1,17 @@
+PASS: 15 checks
+Isolated scene-component integration; the player's active hunt was not ended.
+PASS Scene clock resolves the attached session before gameplay.
+PASS Preparing allows departure and rejects restart.
+PASS Preparation rejects direct pointer input as well as Update input.
+PASS Preparation freezes the actual scene clock.
+PASS Chosen capacity is accepted before departure.
+PASS Departure enables capture input.
+PASS Departure locks both capacity and equipment.
+PASS Capacity cannot change after departure.
+PASS Paused session does not consume hunt time.
+PASS Actual scene clock and HUD remaining time advance together.
+PASS Deadline ends actual session without advancing beyond closing.
+PASS Start and finish each emit one transition; repeated return is ignored.
+PASS Ending clears input and rope ownership.
+PASS Results reject direct pointer input and late release events.
+PASS Empty validation catch finishes without a player save write.

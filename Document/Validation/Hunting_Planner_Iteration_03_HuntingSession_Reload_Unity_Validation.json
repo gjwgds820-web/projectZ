@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "startedUtc": "2026-11-26T04:01:48.7664292Z",
+  "finishedUtc": "2026-11-26T04:02:00.1871066Z",
+  "scene": "Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity",
+  "runtimeAssemblyId": "a9e52c92-9d05-40d1-8e95-40613c770f96",
+  "error": null,
+  "archive": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Reload_745391fcd74b48a7acc0a8a1ed3e5d5b.json",
+  "originalArchiveUnchanged": true,
+  "restoredOriginalScene": true,
+  "checks": [
+    "PASS Real scene reload creates a fresh preparing session using the isolated archive",
+    "PASS Awake restores the saved autumn calendar before departure",
+    "PASS Earlier departure previews winter day one without changing saved calendar",
+    "PASS Actual departure advances across the season boundary",
+    "PASS New scene spawns the winter encounter profile at departure",
+    "PASS The live session advances exactly thirty game minutes",
+    "PASS An empty hunt saves its clock on production return",
+    "PASS Disk archive contains the returned empty hunt and exact calendar",
+    "PASS Saving an empty hunt preserves the prior capture identity, habitat, display name and memory cost",
+    "PASS Repeated save does not duplicate the hunt",
+    "PASS The production Restart method accepts the completed hunt",
+    "PASS Restart reloads the actual scene and Awake restores the newly saved minute",
+    "PASS Season, departure availability and empty capture state survive scene reload",
+    "PASS Restart unlocks preparation equipment and capture capacity",
+    "PASS Actual scene restart retains prior capture history and the empty returned hunt",
+    "PASS The newly loaded session actually departs, creates actors and locks equipment again",
+    "PASS The restarted hunt also completes and saves normally",
+    "PASS The player's original archive and backup are byte-for-byte unchanged",
+    "PASS The original archive is restored in a fresh playable preparation scene",
+    "PASS Restoring the original scene does not write to the player's archive"
+  ]
+}

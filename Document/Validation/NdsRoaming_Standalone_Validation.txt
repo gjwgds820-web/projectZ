@@ -1,0 +1,6 @@
+UTC 2026-11-26T04:07:23.311848+00:00
+PASS: 9725 native RNG/roaming and production fatigue assertions.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsHuntingRandom.cs SHA256 3951e67dd019d4bdd1539de42cef57a5eb58ec5a365101f3d6701d67aa70068d
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsRoamingRules.cs SHA256 ebed27c713ae30e07dbbe7ed63d06cd31ea60578b492c77fc496978fd6213b20
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsWildlifeFatigue.cs SHA256 1871d2ce9ae20c7eb8945df10c8cce603b359fc354af71f51cdb3763b9dedeeb
+Document\Tools\NdsRoamingStandaloneValidation.cs SHA256 d98b860809bc9ca7bea8459a6bdcec263424a87950fd5c8bf1ba151194fe7ce5

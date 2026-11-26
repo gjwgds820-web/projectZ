@@ -14,29 +14,62 @@ namespace ProjectZ.MapEdit.Editor
         readonly List<(HuntingCaptureTool tool, int variant)> items;
         readonly (HuntingCaptureTool tool, int variant)[] previous;
         readonly bool wasLocked;
+        readonly HuntingFieldGear originalGear;
+        readonly bool wasWireLocked;
+        readonly HuntingFieldItemKind? originalWireKind;
+        readonly object originalGunIntent;
+        readonly Queue<Vector2> handPresses;
+        readonly Vector2[] originalHandPresses;
+        static readonly FieldInfo GunIntentField = typeof(HuntingRopeCapture).GetField("nativeGunIntent", BindingFlags.Instance | BindingFlags.NonPublic);
+        bool disposed;
         static readonly PropertyInfo LockProperty = typeof(HuntingRopeCapture).GetProperty(nameof(HuntingRopeCapture.IsLoadoutLocked));
 
         public HuntingLoadoutValidationScope(HuntingRopeCapture capture, bool clear = false)
         {
             var session = UnityEngine.Object.FindFirstObjectByType<HuntingSession>();
+            if (session != null && session.Phase == HuntingSessionPhase.Preparing && !session.StartHunt())
+                throw new InvalidOperationException("The validation could not explicitly start the prepared hunt.");
             if (session != null && session.Phase != HuntingSessionPhase.Hunting)
-                throw new InvalidOperationException("Start the hunt before validating field input.");
+                throw new InvalidOperationException("A finished hunt must be restarted before validating field input.");
             this.capture = capture;
+            originalGunIntent = GunIntentField.GetValue(capture);
+            GunIntentField.SetValue(capture, null);
+            var input = capture.GetComponent<HuntingCaptureInput>();
+            handPresses = input == null ? null : (Queue<Vector2>)typeof(HuntingCaptureInput)
+                .GetField("nativeHandPresses", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(input);
+            originalHandPresses = handPresses?.ToArray() ?? Array.Empty<Vector2>();
+            handPresses?.Clear();
             items = (List<(HuntingCaptureTool, int)>)typeof(HuntingRopeCapture)
                 .GetField("equippedItems", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(capture);
             previous = items.ToArray();
             wasLocked = capture.IsLoadoutLocked;
+            originalGear = capture.FieldGear;
+            wasWireLocked = originalGear != null && originalGear.NativeWireKindLocked;
+            originalWireKind = originalGear != null ? originalGear.NativeWireKind : null;
             Unlock();
             if (clear) items.Clear();
         }
 
-        public void Unlock() => LockProperty.SetValue(capture, false);
+        public void Unlock()
+        {
+            LockProperty.SetValue(capture, false);
+            capture.FieldGear?.ClearNativeWireKindLock();
+        }
 
         public void Dispose()
         {
-            items.Clear();
-            items.AddRange(previous);
+            if (disposed) return;
+            disposed = true;
+            // Disposable fixtures must not leak a queued shot/Hand press into the restored live hunt.
+            GunIntentField.SetValue(capture, originalGunIntent);
+            if (handPresses != null) { handPresses.Clear(); foreach (var point in originalHandPresses) handPresses.Enqueue(point); }
+            items.Clear(); items.AddRange(previous);
             LockProperty.SetValue(capture, wasLocked);
+            if (originalGear != null)
+            {
+                if (wasWireLocked) originalGear.SetNativeWireKind(originalWireKind);
+                else originalGear.ClearNativeWireKindLock();
+            }
         }
     }
 
@@ -74,8 +107,13 @@ namespace ProjectZ.MapEdit.Editor
             {
                 Button(GameObject.Find("Tools").transform, tool.ToString()).onClick.Invoke();
                 Render();
-                GameObject.Find("EquipmentChoice").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-                Render();
+                // Clicking the currently selected tool already opens its picker.
+                // Only the first switch to a different tool needs the choice button.
+                if (GameObject.Find("EquipmentMenu") == null)
+                {
+                    GameObject.Find("EquipmentChoice").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    Render();
+                }
                 var menu = GameObject.Find("EquipmentMenu");
                 Check(menu != null && menu.GetComponentsInChildren<UnityEngine.UI.Button>().Length == expectedOptions,
                     $"The {tool} picker lists only its {expectedOptions} carried types");
@@ -88,18 +126,73 @@ namespace ProjectZ.MapEdit.Editor
                 foreach (var animal in originalAnimals) input.area.Unregister(animal);
                 gear.Initialize(input.area, input.curvedWorld);
                 gearProperty.SetValue(capture, gear);
+                var families = new[] {
+                    (1, HuntingCaptureTool.Rope, Enumerable.Range(0, NdsRopeRules.Grades.Count).ToArray()),
+                    (2, HuntingCaptureTool.Gun, Enumerable.Range(0, HuntingGunKit.All.Count).ToArray()),
+                    (3, HuntingCaptureTool.Wire, HuntingFieldGear.WireKinds.Select(k => (int)k).ToArray()),
+                    (4, HuntingCaptureTool.Bait, HuntingFieldGear.FoodKinds.Select(k => (int)k).ToArray()),
+                    (5, HuntingCaptureTool.Bait, new[] { (int)HuntingFieldItemKind.Decoy, (int)HuntingFieldItemKind.DecoyEV }),
+                    (6, HuntingCaptureTool.Bait, new[] { (int)HuntingFieldItemKind.LightAlpha, (int)HuntingFieldItemKind.LightBeta }),
+                    (7, HuntingCaptureTool.Bait, new[] { (int)HuntingFieldItemKind.BlastTrap, (int)HuntingFieldItemKind.SleepTrap, (int)HuntingFieldItemKind.StunTrap, (int)HuntingFieldItemKind.FlashBomb }),
+                    (8, HuntingCaptureTool.Bait, new[] { (int)HuntingFieldItemKind.NormalMine, (int)HuntingFieldItemKind.HugeMine }),
+                    (9, HuntingCaptureTool.Bait, new[] { (int)HuntingFieldItemKind.CaptureTrap, (int)HuntingFieldItemKind.DigiPrison })
+                };
+                foreach (var family in families)
+                {
+                    int previous = -1;
+                    foreach (int variant in family.Item3)
+                    {
+                        Check(HuntingRopeCapture.NativeEquipmentFamily(family.Item2, variant) == family.Item1,
+                            "Runtime variant maps to original family " + family.Item1 + "/" + variant);
+                        Check(capture.TryToggleEquipment(family.Item2, variant) && capture.EquippedItemCount == 1
+                            && capture.IsEquipped(family.Item2, variant)
+                            && (previous < 0 || !capture.IsEquipped(family.Item2, previous)),
+                            "Preparation replaces the prior subtype in family " + family.Item1 + " without allocating another slot");
+                        previous = variant;
+                    }
+                    Check(capture.TryToggleEquipment(family.Item2, previous) && capture.EquippedItemCount == 0,
+                        "Toggling the selected subtype removes its family slot");
+                }
+                Check(HuntingRopeCapture.NativeEquipmentFamily(HuntingCaptureTool.Hand, 0) == 0
+                    && !capture.TryToggleEquipment(HuntingCaptureTool.Gun, -1), "Hands and invalid variants cannot occupy a native family slot");
+                var equipped = (List<(HuntingCaptureTool, int)>)typeof(HuntingRopeCapture).GetField("equippedItems", Private).GetValue(capture);
+                equipped.AddRange(new[] { (HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha),
+                    (HuntingCaptureTool.Rope, (int)NdsRopeGrade.HardGamma), (HuntingCaptureTool.Gun, (int)HuntingGunId.HandAlpha),
+                    (HuntingCaptureTool.Gun, (int)HuntingGunId.HandBeta), (HuntingCaptureTool.Wire, (int)HuntingFieldItemKind.NormalAlpha),
+                    (HuntingCaptureTool.Wire, (int)HuntingFieldItemKind.MagnetAlpha) });
+                capture.LockLoadout();
+                Check(capture.EquippedItemCount == 3 && capture.ropeGrade == NdsRopeGrade.DigiAlpha
+                    && capture.Guns.Selected == HuntingGunId.HandAlpha && capture.WireKind == HuntingFieldItemKind.NormalAlpha,
+                    "Legacy duplicate-family entries retain the first original subtype at departure");
+                Check(gear.NativeWireKindLocked && gear.NativeWireKind == HuntingFieldItemKind.NormalAlpha,
+                    "Departure snapshots the sole wire subtype into its controller");
+                int magnetStock = gear.Remaining(HuntingFieldItemKind.MagnetAlpha);
+                Check(!gear.BeginWireAttempt(HuntingFieldItemKind.MagnetAlpha, out var refusedWire)
+                    && refusedWire == HuntingFieldPlacementResult.Unavailable && gear.Remaining(HuntingFieldItemKind.MagnetAlpha) == magnetStock
+                    && gear.PlacedCount == 0, "An uncarried wire cannot start or consume stock through the controller API");
+                loadout.Unlock(); equipped.Clear(); capture.LockLoadout();
+                Check(gear.NativeWireKindLocked && !gear.NativeWireKind.HasValue
+                    && !gear.BeginWireAttempt(HuntingFieldItemKind.NormalAlpha, out refusedWire)
+                    && refusedWire == HuntingFieldPlacementResult.Unavailable, "Departure with no wire locks every wire subtype out");
+                loadout.Unlock(); equipped.Clear();
+                Check(!gear.NativeWireKindLocked, "The isolated preparation scope clears the wire snapshot before rebuilding its fixture");
                 Check(capture.TryToggleEquipment(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha)
-                    && capture.TryToggleEquipment(HuntingCaptureTool.Rope, (int)NdsRopeGrade.HardGamma)
                     && capture.TryToggleEquipment(HuntingCaptureTool.Gun, (int)HuntingGunId.HandBeta)
                     && capture.TryToggleEquipment(HuntingCaptureTool.Bait, (int)HuntingFieldItemKind.PoisonMeat)
-                    && capture.TryToggleEquipment(HuntingCaptureTool.Wire, (int)HuntingFieldItemKind.NormalAlpha),
-                    "Preparation can equip five distinct variants");
+                    && capture.TryToggleEquipment(HuntingCaptureTool.Wire, (int)HuntingFieldItemKind.NormalAlpha)
+                    && capture.TryToggleEquipment(HuntingCaptureTool.Bait, (int)HuntingFieldItemKind.Decoy),
+                    "Preparation can equip five distinct native families");
                 Check(capture.EquippedItemCount == HuntingRopeCapture.MaxEquippedItems
-                    && !capture.TryToggleEquipment(HuntingCaptureTool.Wire, (int)HuntingFieldItemKind.MagnetAlpha),
-                    "The field loadout cannot contain a sixth item");
-                Check(capture.TryToggleEquipment(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha)
+                    && !capture.TryToggleEquipment(HuntingCaptureTool.Bait, (int)HuntingFieldItemKind.LightAlpha),
+                    "The field loadout cannot contain a sixth family");
+                Check(capture.TryToggleEquipment(HuntingCaptureTool.Rope, (int)NdsRopeGrade.HardGamma)
+                    && capture.EquippedItemCount == HuntingRopeCapture.MaxEquippedItems
                     && !capture.IsEquipped(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha)
-                    && capture.TryToggleEquipment(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha),
+                    && capture.IsEquipped(HuntingCaptureTool.Rope, (int)NdsRopeGrade.HardGamma),
+                    "A full five-slot loadout can replace its rope subtype without adding a sixth item");
+                Check(capture.TryToggleEquipment(HuntingCaptureTool.Rope, (int)NdsRopeGrade.HardGamma)
+                    && !capture.IsEquipped(HuntingCaptureTool.Rope, (int)NdsRopeGrade.HardGamma)
+                    && capture.TryToggleEquipment(HuntingCaptureTool.Rope, (int)NdsRopeGrade.HardGamma),
                     "Removing an item frees its slot and equipping it again does not duplicate it");
                 capture.LockLoadout();
                 Check(capture.IsLoadoutLocked && capture.Guns.Selected == HuntingGunId.HandBeta
@@ -112,11 +205,13 @@ namespace ProjectZ.MapEdit.Editor
                 Render();
                 capture.SelectTool(HuntingCaptureTool.Hand);
                 Render();
-                Choose(HuntingCaptureTool.Rope, 1, 2);
+                Choose(HuntingCaptureTool.Rope, 0, 1);
                 Check(capture.ropeGrade == NdsRopeGrade.HardGamma, "The rope picker equips the selected grade");
                 Choose(HuntingCaptureTool.Gun, 0, 1);
                 Check(capture.Guns.Selected == HuntingGunId.HandBeta, "The gun picker equips the selected variant");
-                Choose(HuntingCaptureTool.Bait, 0, 1);
+                Choose(HuntingCaptureTool.Bait, 1, 2);
+                Check(capture.BaitKind == HuntingFieldItemKind.Decoy, "The grouped bait toolbar preserves the distinct carried decoy family");
+                Choose(HuntingCaptureTool.Bait, 0, 2);
                 Check(capture.BaitKind == HuntingFieldItemKind.PoisonMeat, "The bait picker equips the selected food");
                 var start = input.area.GetSpawnPoints(WildlifeHabitat.Land)
                     .First(p => input.area.IsPointSafe(p, WildlifeHabitat.Land));
@@ -126,10 +221,12 @@ namespace ProjectZ.MapEdit.Editor
                 int baitBefore = gear.Remaining(capture.BaitKind);
                 input.BeginPointer(p);
                 input.EndPointer(p);
+                HuntingRopeValidation.StepNativeInput(input);
                 Check(gear.Remaining(capture.BaitKind) == baitBefore - 1 && capture.LastPlacement == HuntingFieldPlacementResult.Placed,
                     "Tapping land places one food and spends its own stock");
                 input.BeginPointer(p);
                 input.EndPointer(p);
+                HuntingRopeValidation.StepNativeInput(input);
                 Check(gear.Remaining(capture.BaitKind) == baitBefore - 1 && capture.LastPlacement == HuntingFieldPlacementResult.Overlap,
                     "An overlapping food does not spend additional stock");
 
@@ -152,7 +249,8 @@ namespace ProjectZ.MapEdit.Editor
                 Check(!input.EndPointer(wireEnd) && !capture.IsAimingWire && gear.Remaining(capture.WireKind) == before,
                     "One drag cannot set both the start and direction");
                 input.BeginPointer(wirePoint);
-                Check(!input.EndPointer(wirePoint) && capture.TryGetWirePreview(out var startOnly, out var noEnd)
+                input.EndPointer(wirePoint); HuntingRopeValidation.StepNativeInput(input);
+                Check(capture.TryGetWirePreview(out var startOnly, out var noEnd)
                     && startOnly == noEnd && gear.Remaining(capture.WireKind) == before,
                     "The first tap marks only the start without spending stock");
                 input.MovePointer(wireEnd);
@@ -163,13 +261,17 @@ namespace ProjectZ.MapEdit.Editor
                     "Changing tools cancels an unfinished wire");
                 capture.SelectTool(HuntingCaptureTool.Wire);
                 input.BeginPointer(wirePoint);
-                input.EndPointer(wirePoint);
+                input.EndPointer(wirePoint); HuntingRopeValidation.StepNativeInput(input);
                 input.BeginPointer(wirePoint);
-                Check(!input.EndPointer(wirePoint) && capture.IsAimingWire && gear.Remaining(capture.WireKind) == before
+                input.EndPointer(wirePoint); HuntingRopeValidation.StepNativeInput(input);
+                Check(capture.IsAimingWire && gear.Remaining(capture.WireKind) == before
                     && capture.LastPlacement == HuntingFieldPlacementResult.WireTooShort,
                     "Tapping the same spot again keeps the start because the wire is too short");
                 input.BeginPointer(wireEnd);
-                Check(input.EndPointer(wireEnd) && gear.Remaining(capture.WireKind) == before - 1
+                bool wireQueued = input.EndPointer(wireEnd);
+                Check(wireQueued && gear.Remaining(capture.WireKind) == before, "Raw wire completion only queues intent without early stock mutation");
+                HuntingRopeValidation.StepNativeInput(input);
+                Check(gear.Remaining(capture.WireKind) == before - 1
                     && capture.LastPlacement == HuntingFieldPlacementResult.Placed,
                     "The second tap on valid ground places one wire and spends its own stock");
                 Check(!capture.TryGetWirePreview(out _, out _), "Placement clears the temporary wire preview");
@@ -231,7 +333,20 @@ namespace ProjectZ.MapEdit.Editor
                         + HuntingRopeValidation.WorldDirection(camera, direction)
                         * (capture.RopePullSpeed * a.GetComponent<HuntingCaptureTarget>().PullSpeedMultiplier * seconds)));
             void Draw(IReadOnlyList<Vector2> path)
-            { input.BeginPointer(path[0]); foreach (var p in path) input.MovePointer(p); input.EndPointer(path[path.Count - 1]); }
+            {
+                // A closed loop is a drawing gesture only when its first touch is clear.
+                // The old fixed right-hand start could retouch the marked Fox and drag it.
+                int count=path.Count-1,startIndex=-1;
+                Check(count>=3 && Vector2.Distance(path[0],path[count])<.01f,"Fixture stroke is a closed loop");
+                for(int i=0;i<count;i++)
+                    if(camera.pixelRect.Contains(path[i]) && !input.IsOverUI(path[i]) && input.FindTarget(path[i])==null)
+                    { startIndex=i;break; }
+                Check(startIndex>=0,"Loop starts on clear gameplay space instead of retouching an actor");
+                var rotated=new List<Vector2>(path.Count);
+                for(int i=0;i<count;i++)rotated.Add(path[(startIndex+i)%count]);
+                rotated.Add(rotated[0]);
+                HuntingRopeValidation.Draw(input,rotated);
+            }
             try
             {
                 EditorApplication.isPaused = true; Time.timeScale = 1; clock.hour = 22; clock.timeRunning = false; nav.enabled = false;
@@ -242,12 +357,46 @@ namespace ProjectZ.MapEdit.Editor
                 float tileSpacing = map.transform.TransformVector(adjacentOffset).magnitude;
                 Check(Mathf.Abs(capture.RopeBreakDistance - 3 * tileSpacing) < .0001f,
                     "The distance limit equals three adjacent hex-center intervals");
-                Check(originals.Length == 10 && originals.Count(x => x.habitat == WildlifeHabitat.Land) == 7,
-                    "Runtime spawns 7 land and 3 sea animals");
+                int expectedBase = HuntingEncounterTable.Load().GetRow(spawner.nativeMapVariant,
+                    (long)spawner.SpawnSeasonIndex * 8 * 1440).BasePopulation;
+                Check(spawner.BasePopulation == expectedBase && spawner.AdditionalPopulation >= 0
+                    && spawner.AdditionalPopulation <= expectedBase && spawner.Spawned.Count == expectedBase + spawner.AdditionalPopulation,
+                    "Runtime population uses the native seasonal base plus bounded same-species extras");
+                Check(originals.Length == spawner.Spawned.Count && spawner.Spawned.All(actor => input.area.Animals.Contains(actor)),
+                    "Every initial runtime spawn is registered before the integration fixture starts");
+                List<HuntingWildlifeSpawner.SpawnChoice> replay = null;
+                HuntingSpeciesTable nativeSpecies = null;
+                if (spawner.useNativeSpecies)
+                {
+                    long enteredMinutes = (long)typeof(HuntingWildlifeSpawner).GetField("preparedMinutes",Private).GetValue(spawner);
+                    replay = spawner.BuildPlan(table,new System.Random(spawner.SessionSeed),enteredMinutes);
+                    nativeSpecies = HuntingSpeciesTable.Load();
+                    Check(replay.Count==spawner.Spawned.Count,"Original session seed reproduces the native population count");
+                }
                 foreach (var original in originals)
                 {
                     var profile = original.GetComponent<HuntingCaptureTarget>();
-                    var row = table.Animals[original.animalId];
+                    WildlifeTable.Animal row;
+                    if (profile.NativeSpeciesId>=0)
+                    {
+                        int slot=spawner.Spawned.IndexOf(original);
+                        Check(replay!=null && slot>=0,"Native runtime actor is traceable to a seeded initial spawn slot");
+                        row=replay[slot].animal;
+                        var native=nativeSpecies.Get(profile.NativeSpeciesId);
+                        Check(row.NativeSpeciesId==profile.NativeSpeciesId && row.Id==original.animalId
+                            && profile.maxHp==native.HpFromRaw(row.NativeHpRoll)
+                            && row.NativeVelocityQ12==native.VelocityQ12(row.NativeTrait)
+                            && Mathf.Abs(original.moveSpeed-row.Speed)<.000001f,
+                            original.animalId+" initial HP raw roll, trait velocity and runtime speed match original species");
+                        Check(profile.CaptureCapacityCost==native.CapacityCost && profile.NativeAttribute==native.NativeAttribute
+                            && profile.captureStage==(NdsCaptureStage)native.Stage && profile.captureRank==native.Reactions[0]
+                            && profile.ropeResistanceType==native.Reactions[1],original.animalId+" native memory, attribute, stage and rope profile match JSON");
+                        var reactions=new[] { profile.gunResistanceClass,profile.bombResistanceClass,profile.nativeResistance74,
+                            profile.foodResistanceClass,profile.lightResistanceClass,profile.decoyResistanceClass,profile.mineResistanceClass,
+                            profile.sleepResistanceClass,profile.poisonResistanceClass,profile.stunResistanceClass,profile.blindResistanceClass,profile.magnetResistanceClass };
+                        Check(reactions.SequenceEqual(native.Reactions.Skip(2)),original.animalId+" all twelve native equipment reaction classes match JSON");
+                    }
+                    else row=table.Animals[original.animalId];
                     Check(profile.maxHp == row.MaxHp && profile.strength == row.Strength
                         && profile.captureResistance == row.CaptureResistance && profile.ropeResistanceType == row.RopeResistanceType
                         && profile.captureStage == row.CaptureStage && profile.captureRank == row.CaptureRank
@@ -256,7 +405,9 @@ namespace ProjectZ.MapEdit.Editor
                 }
                 var start = input.area.GetSpawnPoints(WildlifeHabitat.Land).OrderByDescending(p => input.area.Refuges.Min(r => (r.point-p).sqrMagnitude)).First();
                 var a = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Rabbit"); fixtures.Add(a);
-                input.area.TryGetNearest(start + Vector3.right * 4, WildlifeHabitat.Land, out var second);
+                var second = input.area.GetSpawnPoints(WildlifeHabitat.Land).First(point =>
+                    (point - start).sqrMagnitude >= 9 && (point - start).sqrMagnitude < 25
+                    && input.ProjectCapturePoint(point).y < input.ProjectCapturePoint(start).y - 5);
                 var b = HuntingRopeValidation.Create(spawner, second, WildlifeHabitat.Land, "Fox"); fixtures.Add(b);
                 camera.orthographicSize = 11; camera.transform.position = (start + second) * .5f + Vector3.up * .7f - camera.transform.forward * 30;
                 var target = a.GetComponent<HuntingCaptureTarget>(); var other = b.GetComponent<HuntingCaptureTarget>();
@@ -264,139 +415,350 @@ namespace ProjectZ.MapEdit.Editor
                 input.TryScreenBounds(b, out var secondBody, out _);
                 var min = Vector2.Min(firstBody.min, secondBody.min);
                 var max = Vector2.Max(firstBody.max, secondBody.max);
-                var path = HuntingRopeGestureValidation.Shape((min + max) * .5f, (max - min) * .75f, 360, 60, false, false);
+                float nativePixelScale = camera.pixelHeight / 192f;
+                var radius = Vector2.Max((max - min) * .75f, Vector2.one * (24 * nativePixelScale));
+                var path = HuntingRopeGestureValidation.Shape((min + max) * .5f, radius, 360, 16, false, false);
                 Draw(path);
-                Check(target.IsBound && other.IsBound && capture.MarkedTargets.Count == 2, "One enclosure marks both animals");
-                capture.SelectRopeGrade(NdsRopeGrade.HardGamma);
-                input.BeginPointer(Center(a)); Check(capture.BoundTarget == target && capture.IsPulling, "Retouch chooses the first marked animal");
+                Check(target.IsBound && other.IsBound && capture.MarkedTargets.Count == 2, "One enclosure marks both geometrically eligible actors with ascending native Y slots");
+                void ActorTicks(HuntingWildlifeAgent actor, int count)
+                { for (int i = 0; i < count; i++) HuntingRopeValidation.Step(actor, 1f / 60); }
+                void Grip(HuntingWildlifeAgent actor)
+                {
+                    input.BeginPointer(Center(actor));
+                    capture.TickRope(1f / 60); // Native waiting1 -> contact2.
+                    capture.TickRope(1f / 60); // Native contact2 -> slack3, no arithmetic.
+                    ActorTicks(actor, 1); // Receipt35; existing marked8 rejects it.
+                    Check(capture.IsPulling && capture.BoundTarget == actor.GetComponent<HuntingCaptureTarget>(), "Native controller accepts the selected marked actor after contact warmup");
+                }
+                void Release(HuntingWildlifeAgent actor)
+                {
+                    var markedTarget = actor.GetComponent<HuntingCaptureTarget>();
+                    var rope = capture.RopeState; float hp = markedTarget.Hp;
+                    Check(rope != null && capture.IsPulling && capture.BoundTarget == markedTarget,
+                        "Release helper starts with the intended actor's active grip");
+                    int carryBeforeRelease = rope.damageCarry;
+                    int expectedMaximum = NdsRopeRules.Maximum(capture.ropeGrade);
+                    input.EndPointer(capture.PointerPosition); capture.TickRope(1f / 60);
+                    // Waiting1 entry resets +30/+34/+38; +40 is reset only by the next retouch.
+                    Check(markedTarget.IsBound && !capture.IsPulling && capture.RopeState == null && markedTarget.Hp == hp
+                        && ReferenceEquals(rope, markedTarget.AttachedRope)
+                        && rope.maximum == expectedMaximum && rope.remaining == expectedMaximum && rope.capacity == expectedMaximum
+                        && rope.damageCarry == carryBeforeRelease,
+                        "Release18 clears the active grip, restores waiting durability and preserves target HP/fractional carry");
+                    ActorTicks(actor, 1);
+                    Check(actor.IsNativeReadyTransitionActive, "Actor8 receives18 and enters native recovery10");
+                    ActorTicks(actor, 15);
+                    Check(!actor.IsNativeReadyTransitionActive, "Fifteen subsequent actor updates finish recovery10");
+                }
+                void BreakAfterMeasure(HuntingWildlifeAgent actor)
+                {
+                    var markedTarget = actor.GetComponent<HuntingCaptureTarget>();
+                    var rope = capture.RopeState;
+                    Check(markedTarget.IsBound && !rope.IsBroken, "A pointer sample has not run native distance arithmetic");
+                    capture.TickRope(1f / 60);
+                    Check(markedTarget.IsBound && rope.IsBroken && rope.remaining == 0,
+                        "Controller arithmetic selects broken6 while the actor marker persists");
+                    capture.TickRope(1f / 60);
+                    Check(markedTarget.IsBound && rope.remaining == rope.maximum,
+                        "Following broken6 transition emits20 then waiting1 resets durability before receipt");
+                    ActorTicks(actor, 1);
+                    Check(!markedTarget.IsBound && markedTarget.LastReleaseReason == HuntingRopeReleaseReason.Overstretched,
+                        "Actor8 receipt20 clears only the broken rope marker");
+                }
+                // Keep mechanics stationary except explicit event17 movement/inertia.
+                a.moveSpeed = b.moveSpeed = 0;
+                capture.SelectRopeGrade(NdsRopeGrade.HardGamma); Grip(a);
                 Check(capture.RopeState.maximum == NdsRopeRules.Maximum(NdsRopeGrade.DigiAlpha),
-                    "Changing equipment before the first grip leaves an existing rope at its bound grade");
-                capture.SelectRopeGrade(NdsRopeGrade.DigiAlpha);
-                input.BeginPointer(Center(a));
-                Check(capture.RopeLength < .002f, "Retouching the visible body starts with a slack world reach");
-                input.EndPointer(Center(a)); input.BeginPointer(Center(b));
-                Check(capture.BoundTarget == other && target.IsBound, "Switching the grip preserves the other marker");
-                capture.SelectTool(HuntingCaptureTool.Hand); capture.SelectTool(HuntingCaptureTool.Rope);
-                Check(target.IsBound && other.IsBound && !capture.IsPulling, "Tool changes end the grip and preserve both markers");
-                input.BeginPointer(Center(a));
+                    "Changing equipment before the first grip preserves the original bound grade");
+                Check(capture.RopeLength < .002f, "Visible-body retouch starts at slack world reach");
+                Release(a);
+                // Selecting equipment cancels the gesture. Change grade after the tested pointer release.
+                capture.SelectRopeGrade(NdsRopeGrade.DigiAlpha); Grip(b);
+                Check(target.IsBound && other.IsBound, "Changing the selected grip preserves both existing markers");
+                Release(b); Grip(a);
+                HuntingRopeValidation.SetNativeRopeSeed(a);
                 input.MovePointer(PullPoint(a, Vector2.right, 50));
-                capture.TickRope(2f/60);
-                Check(target.RopeFleeSpeedMultiplier == .5f && a.FleeSpeedMultiplier == 2, "Taut movement is half of 2x fleeing, i.e. base movement speed");
-                var attached = target.AttachedRope; float worn = attached.remaining, hpAfterPull = target.Hp;
-                input.EndPointer(capture.PointerPosition);
-                capture.SelectTool(HuntingCaptureTool.Hand); capture.SelectTool(HuntingCaptureTool.Rope);
-                Draw(HuntingRopeValidation.Loop(input, a)); input.BeginPointer(Center(a));
-                Check(ReferenceEquals(attached, capture.RopeState) && capture.RopeState.remaining == worn && target.Hp == hpAfterPull, "Regrab, tool switch and redraw preserve rope durability and HP");
-                Check(capture.RopeState.damageCarry == 0 && capture.RopeState.capacity == capture.RopeState.maximum,
-                    "Retouch clears fractional damage and starts at slack capacity");
-                float recoveryStart=capture.RopeState.remaining;
+                capture.TickRope(1f / 60); ActorTicks(a, 1);
+                Check(target.RopeFleeSpeedMultiplier == .5f && a.FleeSpeedMultiplier == 2,
+                    "Actor19 sets half of normal fleeing speed after taut controller receipt");
+                var attached = target.AttachedRope; float hpAfterPull = target.Hp;
+                Check(attached.remaining < attached.maximum, "Taut native arithmetic wears the attached rope");
+                Release(a); Grip(a);
+                Check(ReferenceEquals(attached, capture.RopeState) && attached.remaining == attached.maximum
+                    && target.Hp == hpAfterPull && attached.damageCarry == 0,
+                    "Regrab uses the waiting-reset rope and preserves target HP");
+                // Controlled deficit tests original slack +10 independently from release reset.
+                attached.remaining = attached.maximum - 25; attached.capacity = attached.maximum;
                 input.MovePointer(PullPoint(a, Vector2.right, 20));
-                capture.TickRope(.5f);
-                Check(capture.RopeState.remaining > recoveryStart && capture.RopeState.remaining == capture.RopeState.maximum
-                    && target.Hp == hpAfterPull, "Slack restores native durability without damaging HP");
-                input.EndPointer(capture.PointerPosition);
-                Check(target.RopeFleeSpeedMultiplier == 1, "Releasing restores normal fleeing speed");
-                input.BeginPointer(Center(a));
+                for (int tick = 1; tick <= 3; tick++)
+                {
+                    capture.TickRope(1f / 60); ActorTicks(a, 1);
+                    Check(attached.remaining == Math.Min(attached.maximum - 25 + tick * 10, attached.maximum)
+                        && target.Hp == hpAfterPull, "Slack restores ten native units per update without HP damage: " + tick);
+                }
                 var anchor = a.SurfacePosition; a.animator.Update(.2f);
                 Check(a.SurfacePosition == anchor, "Animation pose does not shift the mechanical rope anchor");
                 float initialReach = 0;
                 foreach (float size in new[] { 7f, 15f })
                 {
-                    camera.orthographicSize = size;
-                    camera.rect = size == 7f ? originalRect : new Rect(.1f, .1f, .8f, .8f);
+                    camera.orthographicSize = size; camera.rect = size == 7f ? originalRect : new Rect(.1f, .1f, .8f, .8f);
                     input.MovePointer(PullPoint(a, Vector2.right, 50));
                     if (size == 7f) initialReach = capture.RopeLength;
-                    capture.TickRope(1f / 60);
+                    capture.TickRope(1f / 60); ActorTicks(a, 1);
                     Check(capture.RopeState.phase == NdsRopePhase.Taut && Mathf.Abs(capture.RopeLength - initialReach) < .001f,
-                        "Same world endpoints give the same reach and tension at zoom " + size);
+                        "World reach and tension are independent of zoom/viewport: " + size);
                 }
                 camera.rect = originalRect; camera.orthographicSize = 11;
-                // Find a diagonal on level ground so the projected endpoint retains the requested length.
                 var limit = Enumerable.Range(0, 12).Select(i => (i + .5f) * Mathf.PI / 6f)
                     .Select(angle => PullPoint(a, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)), 160))
                     .First(screen => input.TryRopeWorldPoint(screen - capture.RopePointerProjectionOffset, a.SurfacePosition.y, out var world)
                         && Mathf.Abs(Vector3.Distance(a.SurfacePosition, world) - capture.RopeBreakDistance) < .000003f);
                 input.MovePointer(limit);
                 Check(target.IsBound && Mathf.Abs(capture.RopeLength - capture.RopeBreakDistance) < .000003f,
-                    "Exactly the maximum world reach diagonally does not trigger an early break");
-                input.EndPointer(PullPoint(a, Vector2.right, 161));
-                Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched,
-                    "Fast stretch-and-release breaks before a simulation tick");
-                Check(other.IsBound, "A broken rope only clears its own target marker");
-
-                Draw(HuntingRopeValidation.Loop(input, a));
-                input.BeginPointer(Center(a));
-                input.MovePointer(PullPoint(a, Vector2.right, 159.5f));
-                capture.TickRope(1f / 120f);
-                // Simulate a projection change after pointer input and before the remaining
-                // half of the native tick. Pull motion could otherwise shrink this reach.
-                var cameraBeforeStretch = camera.transform.position;
-                float shift = capture.WorldDistance(160.4f) - capture.RopeLength;
-                camera.transform.position += camera.transform.right * shift;
-                var positionBeforePull = a.transform.position;
-                Check(input.TryRopeWorldPoint(capture.PointerPosition - capture.RopePointerProjectionOffset, a.SurfacePosition.y, out var worldPointer)
-                    && Vector3.Distance(a.SurfacePosition, worldPointer) > capture.RopeBreakDistance,
-                    "The rope crosses the maximum world distance between native ticks");
-                capture.TickRope(1f / 120f);
-                camera.transform.position = cameraBeforeStretch;
-                Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched
-                    && a.transform.position == positionBeforePull, "A fractional pull frame checks reach before moving the animal");
-
-                // Use a fresh rope with the stronger table profile.
-                target.Configure(table.Animals["animal_elephant"]);
-                Draw(HuntingRopeValidation.Loop(input, a)); input.BeginPointer(Center(a));
-                input.MovePointer(PullPoint(a, Vector2.right, 50));
-                var hpBeforeHold = target.Hp;
-                for (int i = 0; i < 292 && capture.IsPulling; i++) capture.TickRope(1f/60);
-                Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted,
-                    "A held grip depletes Digi Alpha at the original 292 taut ticks");
-                Check(target.Hp < hpBeforeHold && target.Hp > 0 && other.IsBound, "Stationary tension damages the stronger profile and preserves other marks");
+                    "Exactly maximum diagonal world reach remains a valid input measurement");
+                var releaseRope = capture.RopeState; float releaseHp = target.Hp;
+                input.EndPointer(PullPoint(a, Vector2.right, 161)); capture.TickRope(1f / 60);
+                Check(target.IsBound && target.Hp == releaseHp && releaseRope.remaining == releaseRope.maximum,
+                    "Fast stretch-and-release takes native release18 before new break/damage arithmetic");
+                ActorTicks(a, 16); Grip(a);
+                input.MovePointer(PullPoint(a, Vector2.right, 161)); BreakAfterMeasure(a);
                 updateHud.Invoke(hud, null);
-                Check(status.gameObject.activeInHierarchy && (status.text == "ROPE SNAPPED  ·  DURABILITY 0%" || status.text == "줄 끊김  ·  내구도 0%"),
-                    "A wear snap stays visible above the animal with its cause");
-                var fill = (UnityEngine.UI.Image)typeof(HuntingCaptureHUD).GetField("durability", Private).GetValue(hud);
-                Check(fill.rectTransform.anchorMax.x == 0, "A broken rope empties the durability gauge");
-                // Keep the second actor out of collision tests, preserving its marker.
-                input.area.Unregister(b);
-                target.Configure(table.Animals["animal_rabbit"]);
-                foreach (int fps in new[] { 30, 60, 120, 144 })
-                {
-                    Draw(HuntingRopeValidation.Loop(input, a)); input.BeginPointer(Center(a));
-                    var direction = SafePullDirection(a, 4f / fps);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        var before = a.SurfacePosition;
-                        input.MovePointer(PullPoint(a, direction, 100));
-                        capture.TickRope(1f/fps);
-                        float moved = Vector3.ProjectOnPlane(a.SurfacePosition - before, Vector3.up).magnitude;
-                        Check(Mathf.Abs(moved - capture.RopePullSpeed * target.PullSpeedMultiplier / fps) < .001f,
-                            fps + " FPS frame " + i + " moves continuously in world units: " + moved.ToString("F3"));
-                    }
-                    input.EndPointer(capture.PointerPosition);
-                }
-                input.BeginPointer(Center(a)); target.Pull(capture,10000);
-                var exhaustedPosition = a.transform.position;
-                var pullDirection = SafePullDirection(a, 1f / 120);
-                input.MovePointer(PullPoint(a, pullDirection, 100)); capture.TickRope(1f/120);
-                Check(target.IsExhausted && target.IsBeingDragged && a.transform.position != exhaustedPosition,
-                    "HP zero animal remains draggable with fractional frame motion");
-                Check(capture.RopeState.remaining < capture.RopeState.maximum, "HP zero does not stop rope wear");
-                input.EndPointer(capture.PointerPosition);
-                input.BeginPointer(Center(a));
-                input.MovePointer(PullPoint(a, Vector2.right, 164));
-                Check(!target.IsBound && !capture.IsPulling && target.IsExhausted
-                    && target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched && target.LastSnapLength > capture.RopeBreakDistance,
-                    "Overstretch still snaps an exhausted target and records its reach");
-                updateHud.Invoke(hud, null);
-                Check(status.gameObject.activeInHierarchy
-                    && (status.text.StartsWith("ROPE SNAPPED") || status.text.StartsWith("줄 끊김"))
+                Check(target.RopeSnapped && target.LastSnapLength > capture.RopeBreakDistance
+                    && status.gameObject.activeInHierarchy
                     && status.text.Contains($"{target.LastSnapLength / tileSpacing:0.00}/{capture.RopeBreakDistance / tileSpacing:0.00}"),
-                    "Distance snap stays visible below READY with the measured reach");
+                    "Actor8 distance-snap HUD retains the measured reach and its limit");
+                Check(other.IsBound, "Breaking one rope preserves the other marker");
+                ActorTicks(a, 15);
+
+                // Original arithmetic remains 292 taut updates; broken6 notification is next update.
+                target.Configure(table.Animals["animal_elephant"]);
+                Draw(HuntingRopeValidation.Loop(input, a)); Grip(a);
+                input.MovePointer(PullPoint(a, Vector2.right, 50));
+                var wearRope = capture.RopeState; float hpBeforeHold = target.Hp;
+                for (int i = 0; i < 292; i++) capture.TickRope(1f / 60);
+                Check(wearRope.IsBroken && target.IsBound && target.Hp < hpBeforeHold && target.Hp > 0,
+                    "Original 292 taut arithmetic updates deplete Digi Alpha and retain its mark until20");
+                capture.TickRope(1f / 60); ActorTicks(a, 1);
+                Check(!target.IsBound && target.LastReleaseReason == HuntingRopeReleaseReason.DurabilityDepleted && other.IsBound,
+                    "Next controller20 receipt reports durability depletion and preserves unrelated marks");
+                updateHud.Invoke(hud, null);
+                Check(status.gameObject.activeInHierarchy && status.text.Contains("0%"), "The durability-snap cause remains visible above the target");
+                var durabilityFill = (UnityEngine.UI.Image)typeof(HuntingCaptureHUD).GetField("durability", Private).GetValue(hud);
+                Check(durabilityFill.rectTransform.anchorMax.x == 0, "Actor8 durability snap empties the displayed rope gauge");
+                ActorTicks(a, 15); input.area.Unregister(b);
+
+                // Actual Area scheduler accumulates fractional render time into native actor/controller updates.
+                // It does not apply an invented fractional event17 displacement on every render frame.
+                input.area.Unregister(a);
+                var carryField = typeof(HuntingWildlifeArea).GetField("simulationTickCarry", Private);
+                double savedCarry = (double)carryField.GetValue(input.area);
+                try
+                {
+                    foreach (int fps in new[] { 30, 60, 120, 144 })
+                    {
+                        var moving = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Rabbit"); fixtures.Add(moving);
+                        moving.moveSpeed = 0; var movingTarget = moving.GetComponent<HuntingCaptureTarget>();
+                        movingTarget.Configure(new WildlifeTable.Animal { MaxHp = 1000, FleeMultiplier = 2 });
+                        camera.transform.position = start + Vector3.up * .7f - camera.transform.forward * 30;
+                        Draw(HuntingRopeValidation.Loop(input, moving)); Grip(moving);
+                        HuntingRopeValidation.SetNativeRopeSeed(moving);
+                        carryField.SetValue(input.area, 0d);
+                        var direction = SafePullDirection(moving, .15f); var origin = moving.SurfacePosition;
+                        for (int frame = 0; frame < 4; frame++)
+                        {
+                            input.MovePointer(PullPoint(moving, direction, 100));
+                            typeof(HuntingWildlifeArea).GetMethod("TickNativeSimulation", Private).Invoke(input.area, new object[] { 1f / fps });
+                            int nativeTicks = (int)Math.Floor((frame + 1) * (double)(1f / fps) * 60 + 1e-7);
+                            float expected = nativeTicks * capture.RopePullSpeed / 60;
+                            Check(Mathf.Abs(Vector3.ProjectOnPlane(moving.SurfacePosition - origin, Vector3.up).magnitude - expected) < .001f,
+                                fps + " FPS frame" + frame + ": native60Hz preactor grip17 is consumed in the same update");
+                        }
+                        int emitted = (int)Math.Floor(4 * (double)(1f / fps) * 60 + 1e-7);
+                        Check(Mathf.Abs(Vector3.ProjectOnPlane(moving.SurfacePosition - origin, Vector3.up).magnitude
+                            - emitted * capture.RopePullSpeed / 60) < .001f, fps + " FPS all emitted preactor grip17 events are consumed once");
+                        input.CancelPointer(); capture.ReleaseRope(); UnityEngine.Object.DestroyImmediate(moving.gameObject);
+                    }
+                    // R10: preserve source8's HP0/fractional-frame/wear/break coverage, with
+                    // original state10 rejection and state11 mode2 acceptance instead of
+                    // invented per-render-frame movement or universal event20 mark removal.
+                    var areaTick = typeof(HuntingWildlifeArea).GetMethod("TickNativeSimulation", Private);
+                    var recoilProperty = typeof(HuntingWildlifeAgent).GetProperty("NativeRopeRecoil", Private);
+                    var planePosition = typeof(HuntingWildlifeAgent).GetMethod("FromBombPlane", Private);
+                    var stateProperty = typeof(HuntingWildlifeAgent).GetProperty("NativeInteractionState", Private);
+                    int State(HuntingWildlifeAgent actor) => (int)stateProperty.GetValue(actor);
+                    foreach (int fps in new[] { 30, 60, 120, 144 })
+                    {
+                        var exhausted = HuntingRopeValidation.Create(spawner, start, WildlifeHabitat.Land, "Rabbit"); fixtures.Add(exhausted);
+                        exhausted.moveSpeed = 0;
+                        var exhaustedTarget = exhausted.GetComponent<HuntingCaptureTarget>();
+                        exhaustedTarget.Configure(new WildlifeTable.Animal { MaxHp = 1000, FleeMultiplier = 2 });
+                        camera.transform.position = start + Vector3.up * .7f - camera.transform.forward * 30;
+                        capture.SelectRopeGrade(NdsRopeGrade.DigiAlpha);
+                        Draw(HuntingRopeValidation.Loop(input, exhausted)); Grip(exhausted);
+                        exhaustedTarget.Pull(capture, 10000); ActorTicks(exhausted, 1);
+                        Check(exhaustedTarget.Hp == 0 && State(exhausted) == 10 && !exhaustedTarget.IsReadyForCollection,
+                            fps + " FPS HP0 enters original recovery10 without an early READY flag");
+                        var hp0Rope = capture.RopeState;
+                        carryField.SetValue(input.area, 0d);
+                        int previousTicks = 0;
+                        for (int frame = 0; frame < 4; frame++)
+                        {
+                            var before = exhausted.SurfacePosition; float travelled = exhausted.DistanceTravelled;
+                            int remaining = hp0Rope.remaining, damageCarry = hp0Rope.damageCarry;
+                            input.MovePointer(PullPoint(exhausted, Vector2.right, 100));
+                            areaTick.Invoke(input.area, new object[] { 1f / fps });
+                            int ticks = (int)Math.Floor((frame + 1) * (double)(1f / fps) * 60 + 1e-7);
+                            var recoil = (NdsRopeRecoil)recoilProperty.GetValue(exhausted);
+                            var recoilPosition = (Vector3)planePosition.Invoke(exhausted, new object[] { recoil.XQ12, recoil.YQ12 });
+                            float displacement = Vector3.ProjectOnPlane(exhausted.SurfacePosition - before, Vector3.up).magnitude;
+                            Check(State(exhausted) == 10 && !exhaustedTarget.IsBeingDragged
+                                && Vector3.ProjectOnPlane(exhausted.SurfacePosition - recoilPosition, Vector3.up).sqrMagnitude < .00000001f
+                                && Mathf.Abs(exhausted.DistanceTravelled - travelled - displacement) < .0001f,
+                                fps + " FPS recovery frame" + frame + ": event17 is rejected; only decaying original recoil contributes movement");
+                            Check(exhaustedTarget.Hp == 0 && hp0Rope.remaining > 0
+                                && (ticks == previousTicks ? hp0Rope.remaining == remaining && hp0Rope.damageCarry == damageCarry && displacement < .000001f
+                                    : hp0Rope.remaining < remaining),
+                                fps + " FPS recovery frame" + frame + ": HP0 retains positive residual durability and wears only on emitted native ticks");
+                            previousTicks = ticks;
+                        }
+                        // Finish the real actor/controller schedule; expiry's event17 is
+                        // ignored by state10, so the first accepted move is the next11 tick.
+                        for (int tick = 0; tick < 16 && !exhaustedTarget.IsReadyForCollection; tick++)
+                        {
+                            input.MovePointer(PullPoint(exhausted, Vector2.right, 100));
+                            HuntingRopeValidation.StepNativeInput(input);
+                        }
+                        Check(State(exhausted) == 11 && exhaustedTarget.IsReadyForCollection && exhaustedTarget.IsBound,
+                            fps + " FPS recovery expiry enters READY11 with its existing rope mark");
+                        var readyOrigin = exhausted.SurfacePosition;
+                        var readyDirection = SafePullDirection(exhausted, .2f);
+                        carryField.SetValue(input.area, 0d); previousTicks = 0;
+                        for (int frame = 0; frame < 4; frame++)
+                        {
+                            int remaining = hp0Rope.remaining, damageCarry = hp0Rope.damageCarry;
+                            var before = exhausted.SurfacePosition;
+                            input.MovePointer(PullPoint(exhausted, readyDirection, 100));
+                            areaTick.Invoke(input.area, new object[] { 1f / fps });
+                            int ticks = (int)Math.Floor((frame + 1) * (double)(1f / fps) * 60 + 1e-7);
+                            float expected = ticks * capture.RopePullSpeed / 60;
+                            Check(State(exhausted) == 11 && exhaustedTarget.Hp == 0 && exhaustedTarget.IsReadyForCollection
+                                && Mathf.Abs(Vector3.ProjectOnPlane(exhausted.SurfacePosition - readyOrigin, Vector3.up).magnitude - expected) < .001f,
+                                fps + " FPS READY frame" + frame + ": event17 moves an HP0 animal exactly3 native pixels per accepted update");
+                            Check(hp0Rope.remaining > 0 && (ticks == previousTicks
+                                ? hp0Rope.remaining == remaining && hp0Rope.damageCarry == damageCarry && exhausted.SurfacePosition == before
+                                : hp0Rope.remaining < remaining),
+                                fps + " FPS READY frame" + frame + ": residual rope durability is consumed; fractional render frames invent no wear or movement");
+                            previousTicks = ticks;
+                        }
+                        input.EndPointer(capture.PointerPosition); HuntingRopeValidation.StepNativeInput(input);
+                        Check(exhaustedTarget.IsReadyForCollection && exhaustedTarget.IsBound && !capture.IsPulling
+                            && hp0Rope.remaining == hp0Rope.maximum,
+                            fps + " FPS READY release resets controller durability while actor11 ignores18");
+                        // E4: HP0 remains in the geometric candidate query (02065818).
+                        // The post-drawing35 is rejected by READY11, not filtered before
+                        // notification; ending a stroke still clears its drawing samples.
+                        var hp0Loop = HuntingRopeValidation.Loop(input, exhausted);
+                        int loopCount = hp0Loop.Count - 1;
+                        int loopStart = Enumerable.Range(0, loopCount).First(index => camera.pixelRect.Contains(hp0Loop[index])
+                            && !input.IsOverUI(hp0Loop[index]) && input.FindTarget(hp0Loop[index]) == null);
+                        var strokeState = (NdsEnclosureStroke)typeof(HuntingRopeCapture).GetField("nativeStroke", Private).GetValue(capture);
+                        input.BeginPointer(hp0Loop[loopStart]);
+                        for (int sample = 1; sample <= loopCount; sample++)
+                            HuntingRopeValidation.MoveStroke(input, hp0Loop[(loopStart + sample) % loopCount]);
+                        Check(capture.OwnsPointer && !capture.IsPulling
+                            && NdsEnclosureRules.Classify(strokeState.Slots, strokeState.SampleCounter, out _),
+                            fps + " FPS HP0 actual closed loop is a valid drawing gesture, not a marked retouch");
+                        input.EndPointer(hp0Loop[loopStart]);
+                        Check(!capture.OwnsPointer && !capture.IsPulling && capture.Stroke.Count == 0 && strokeState.SampleCounter == 0,
+                            fps + " FPS HP0 drawing exit clears its visible stroke and native sample counter");
+                        typeof(HuntingRopeCapture).GetMethod("TickNativeDrawingForSession", Private).Invoke(capture, null);
+                        Check((int)typeof(HuntingWildlifeAgent).GetProperty("PendingNativeActorEventCode", Private).GetValue(exhausted) == 35
+                            && exhaustedTarget.Hp == 0 && exhaustedTarget.IsBound,
+                            fps + " FPS HP0 actor remains a geometric enclosure candidate and receives queued35");
+                        ActorTicks(exhausted, 1);
+                        Check(State(exhausted) == 11 && exhaustedTarget.IsReadyForCollection && exhaustedTarget.IsBound
+                            && !exhausted.IsNativeTouchReacting
+                            && (int)typeof(HuntingWildlifeAgent).GetProperty("PendingNativeActorEventCode", Private).GetValue(exhausted) == -1,
+                            fps + " FPS HP0 READY11 consumes enclosure35 without restarting shake or removing the existing mark");
+                        foreach (bool overreach in new[] { false, true })
+                        {
+                            Grip(exhausted);
+                            var brokenRope = capture.RopeState;
+                            if (!overreach) brokenRope.remaining = 1; // Controlled final residual unit, actual controller arithmetic follows.
+                            int initialRemaining = brokenRope.remaining;
+                            var breakOrigin = exhausted.SurfacePosition;
+                            var breakDirection = SafePullDirection(exhausted, 1f / 60);
+                            input.MovePointer(PullPoint(exhausted, breakDirection, overreach ? 164 : 100));
+                            Check(capture.IsPulling && !brokenRope.IsBroken && brokenRope.remaining == initialRemaining,
+                                fps + " FPS HP0 " + (overreach ? "distance" : "last-unit wear") + ": pointer measurement alone cannot break the rope");
+                            carryField.SetValue(input.area, 0d);
+                            int emitted = 0;
+                            for (int frame = 0; frame < 8 && emitted < 2; frame++)
+                            {
+                                areaTick.Invoke(input.area, new object[] { 1f / fps });
+                                emitted = (int)Math.Floor((frame + 1) * (double)(1f / fps) * 60 + 1e-7);
+                                Check(exhaustedTarget.Hp == 0 && State(exhausted) == 11 && exhaustedTarget.IsReadyForCollection && exhaustedTarget.IsBound,
+                                    fps + " FPS HP0 " + (overreach ? "distance" : "last-unit wear") + " frame" + frame + ": READY11 keeps its mark through controller break20");
+                                if (emitted == 0)
+                                    Check(!brokenRope.IsBroken && capture.IsPulling && brokenRope.remaining == initialRemaining && exhausted.SurfacePosition == breakOrigin,
+                                        fps + " FPS fractional break frame" + frame + ": no native update means no break, damage or movement");
+                                else
+                                    Check(brokenRope.IsBroken && !capture.IsPulling && capture.RopeState == null
+                                        && brokenRope.remaining == (emitted == 1 ? 0 : brokenRope.maximum),
+                                        fps + " FPS break frame" + frame + ": arithmetic selects broken6, then the following controller update restores waiting durability");
+                            }
+                            Check(emitted >= 2 && !exhaustedTarget.RopeSnapped && exhaustedTarget.LastReleaseReason == HuntingRopeReleaseReason.None
+                                && Mathf.Abs(Vector3.ProjectOnPlane(exhausted.SurfacePosition - breakOrigin, Vector3.up).magnitude - capture.RopePullSpeed / 60) < .001f,
+                                fps + " FPS HP0 break: the final arithmetic17 moves3 pixels; actor11 ignores20 instead of inventing a mark-release record");
+                            updateHud.Invoke(hud, null);
+                            Check(status.gameObject.activeInHierarchy && status.text.Contains("100%")
+                                && Mathf.Abs(durabilityFill.rectTransform.anchorMax.x - 1) < .000001f,
+                                fps + " FPS HP0 break HUD retains the native mark and shows waiting-reset durability");
+                            input.EndPointer(capture.PointerPosition);
+                        }
+                        // Actual Hand after both HP0 break causes remains available; isolate
+                        // its final phase and remove only this fixture's collected record.
+                        int previousRecords = records.Count;
+                        capture.SelectTool(HuntingCaptureTool.Hand);
+                        input.BeginPointer(Center(exhausted));
+                        Check(!exhaustedTarget.IsCollected && records.Count == previousRecords,
+                            fps + " FPS HP0 after break: raw Hand press waits for its native phase");
+                        typeof(HuntingCaptureInput).GetMethod("TickNativeHandForSession", Private).Invoke(input, null);
+                        Check(exhaustedTarget.IsCollected && records.Count == previousRecords + 1,
+                            fps + " FPS HP0 after break: actual Hand phase collects READY11 exactly once");
+                        input.EndPointer(Center(exhausted));
+                        Check(records.Count == previousRecords + 1, fps + " FPS HP0 Hand release does not duplicate collection");
+                        records.RemoveAt(previousRecords);
+                        input.CancelPointer(); capture.ReleaseRope(); UnityEngine.Object.DestroyImmediate(exhausted.gameObject);
+                        capture.SelectRopeGrade(NdsRopeGrade.DigiAlpha);
+                    }
+                }
+                finally { carryField.SetValue(input.area, savedCarry); }
+                input.area.Register(a); camera.transform.position = a.SurfacePosition + Vector3.up * .7f - camera.transform.forward * 30;
+                target.Configure(table.Animals["animal_rabbit"]);
+                Draw(HuntingRopeValidation.Loop(input, a)); Grip(a); target.Pull(capture, 10000);
+                ActorTicks(a, 1);
+                Check(target.IsExhausted && a.IsNativeReadyTransitionActive && !target.IsReadyForCollection,
+                    "HP zero enters recovery10 before the native READY flag");
+                input.MovePointer(PullPoint(a, SafePullDirection(a, 1f / 60), 100));
+                int beforeReadyWear = capture.RopeState.remaining;
+                capture.TickRope(1f / 60); ActorTicks(a, 1);
+                Check(capture.RopeState.remaining < beforeReadyWear && !target.IsReadyForCollection,
+                    "Controller HP0 wear continues while state10 rejects forced pull17");
+                input.EndPointer(capture.PointerPosition); capture.TickRope(1f / 60);
                 capture.SelectTool(HuntingCaptureTool.Hand);
+                input.BeginPointer(Center(a)); input.EndPointer(Center(a));
+                typeof(HuntingCaptureInput).GetMethod("TickNativeHandForSession", Private).Invoke(input, null);
+                Check(!target.IsCollected && records.Count == 0, "Actual postactor Hand phase refuses the animal before READY11");
+                ActorTicks(a, 14);
+                Check(target.IsReadyForCollection, "Recovery timer expiry enters state11 with an explicit READY flag");
                 input.BeginPointer(Center(a));
-                Check(target.IsCollected && records.Count == 1, "Hand collects on press without waiting for release or a hold timer");
+                Check(!target.IsCollected && records.Count == 0, "Ready Hand press waits for its postactor native phase");
+                // Isolate Hand+54 phase here so the proven recovery timer boundary is not advanced twice.
+                typeof(HuntingCaptureInput).GetMethod("TickNativeHandForSession", Private).Invoke(input, null);
+                Check(target.IsCollected && records.Count == 1, "Postactor Hand phase collects the ready animal");
                 input.EndPointer(Center(a));
-                Check(records.Count == 1, "Hand release does not duplicate the collection");
+                Check(records.Count == 1, "Hand release does not duplicate collection");
                 capture.ReleaseRope();
                 input.area.Register(b);
                 camera.transform.position = b.SurfacePosition + Vector3.up * .7f - camera.transform.forward * 30;
@@ -407,16 +769,27 @@ namespace ProjectZ.MapEdit.Editor
                 gunProperty.SetValue(capture, testGuns);
                 double shotTime = Time.timeAsDouble;
                 input.BeginPointer(gunTarget);
-                Check(capture.GunAmmo == 1 && capture.GunCooldownRemaining > .4999f && b.IsShotStopped && other.Hp == hpBeforeShot,
-                    "A loaded gun starts the native 30-tick cooldown and applies a stop without loss of HP");
+                Check(capture.GunAmmo == 2 && !b.IsShotStopped && other.Hp == hpBeforeShot,
+                    "Raw gun press retains an input intent until the original postactor family2 phase");
+                typeof(HuntingRopeCapture).GetMethod("TickNativeControllersForSession", Private).Invoke(capture, null);
+                Check(capture.GunAmmo == 1 && capture.GunCooldownRemaining > .5165f && !b.IsShotStopped && other.Hp == hpBeforeShot,
+                    "The postactor gun family phase spends one cartridge and starts the native31-update retry interval while its hit waits for the actor tick");
+                Check((int)typeof(HuntingWildlifeAgent).GetProperty("PendingNativeActorEventCode", Private).GetValue(b) == 46,
+                    "The real gun input queues native actor event46 without applying its stop early");
+                HuntingRopeValidation.Step(b, 1f / 60);
+                Check(b.IsShotStopped && other.Hp == hpBeforeShot
+                    && (int)typeof(HuntingWildlifeAgent).GetProperty("PendingNativeActorEventCode", Private).GetValue(b) == -1,
+                    "The next actual actor tick consumes event46 and applies the gun stop without loss of HP");
                 input.EndPointer(gunTarget);
                 input.BeginPointer(gunTarget);
-                Check(capture.GunAmmo == 1, "The cooldown blocks a second shot");
+                typeof(HuntingRopeCapture).GetMethod("TickNativeControllersForSession", Private).Invoke(capture, null);
+                Check(capture.GunAmmo == 1, "The cooldown blocks a second postactor gun intent");
                 input.EndPointer(gunTarget);
-                Check(testGuns.Fire(input, gunTarget, shotTime + .5).Fired && capture.GunAmmo == 0,
+                double retryAt = shotTime + HuntingGunKit.RetryIntervalTicks(testGuns.Selected) / 60d;
+                Check(testGuns.Fire(input, gunTarget, retryAt).Fired && capture.GunAmmo == 0,
                     "The last cartridge fires after the cooldown");
                 Check(testGuns.Fire(input, gunTarget, shotTime + 2).State == HuntingGunFireState.Empty
-                    && testGuns.CooldownRemaining(shotTime + 2) == 0, "An empty gun cannot fire or restart the cooldown");
+                    && testGuns.CooldownRemaining(shotTime + 2) > .5165f, "An empty native trigger consumes its retry interval without firing");
                 File.WriteAllText("../Document/Validation/HuntingRope_IntegrationAudit_Validation.txt", "PASS: " + checks.Count + " checks\n" + string.Join("\n",checks));
             }
             catch (Exception e) { File.WriteAllText("../Document/Validation/HuntingRope_IntegrationAudit_Validation.txt", "FAIL: " + e + "\n" + string.Join("\n",checks)); throw; }

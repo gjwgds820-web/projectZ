@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "checks": 22,
+  "context": "scenario=0 fps=30 render=1 native=2",
+  "summaries": [],
+  "error": "System.InvalidOperationException: scenario=0 fps=30 render=1 native=2: The shared controller counter matches original ARM state.\r\n  at ProjectZ.MapEdit.Editor.HuntingBombTimelineValidation+<>c__DisplayClass3_0.<ValidatePlay>g__Check|1 (System.Boolean ok, System.String message) [0x0002a] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingBombTimelineValidation.cs:76 \r\n  at ProjectZ.MapEdit.Editor.HuntingBombTimelineValidation.ValidatePlay () [0x00f6a] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingBombTimelineValidation.cs:223 "
+}

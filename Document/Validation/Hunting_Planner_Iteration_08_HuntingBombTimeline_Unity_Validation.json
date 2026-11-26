@@ -1,0 +1,417 @@
+{
+  "passed": true,
+  "checks": 323871,
+  "summaries": [
+    {
+      "scenarioIndex": 0,
+      "oracleScenario": 0,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 221,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 0,
+      "oracleScenario": 0,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 442,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 0,
+      "oracleScenario": 0,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 884,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 0,
+      "oracleScenario": 0,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 1061,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 1,
+      "oracleScenario": 1,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 221,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 1,
+      "oracleScenario": 1,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 442,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 1,
+      "oracleScenario": 1,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 884,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 1,
+      "oracleScenario": 1,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 1061,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 2,
+      "oracleScenario": 2,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 221,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 2,
+      "oracleScenario": 2,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 442,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 2,
+      "oracleScenario": 2,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 884,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 2,
+      "oracleScenario": 2,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 1061,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 3,
+      "oracleScenario": 3,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 133,
+      "endTick": 265,
+      "prelude": 0,
+      "expectedEventTicks": [
+        258
+      ],
+      "finalHp": 1000.0
+    },
+    {
+      "scenarioIndex": 3,
+      "oracleScenario": 3,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 265,
+      "endTick": 265,
+      "prelude": 0,
+      "expectedEventTicks": [
+        258
+      ],
+      "finalHp": 1000.0
+    },
+    {
+      "scenarioIndex": 3,
+      "oracleScenario": 3,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 530,
+      "endTick": 265,
+      "prelude": 0,
+      "expectedEventTicks": [
+        258
+      ],
+      "finalHp": 1000.0
+    },
+    {
+      "scenarioIndex": 3,
+      "oracleScenario": 3,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 636,
+      "endTick": 265,
+      "prelude": 0,
+      "expectedEventTicks": [
+        258
+      ],
+      "finalHp": 1000.0
+    },
+    {
+      "scenarioIndex": 4,
+      "oracleScenario": 4,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 228,
+      "endTick": 455,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133,
+        401,
+        411
+      ],
+      "finalHp": 250.0
+    },
+    {
+      "scenarioIndex": 4,
+      "oracleScenario": 4,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 455,
+      "endTick": 455,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133,
+        401,
+        411
+      ],
+      "finalHp": 250.0
+    },
+    {
+      "scenarioIndex": 4,
+      "oracleScenario": 4,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 910,
+      "endTick": 455,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133,
+        401,
+        411
+      ],
+      "finalHp": 250.0
+    },
+    {
+      "scenarioIndex": 4,
+      "oracleScenario": 4,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 1092,
+      "endTick": 455,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133,
+        401,
+        411
+      ],
+      "finalHp": 250.0
+    },
+    {
+      "scenarioIndex": 8,
+      "oracleScenario": 8,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 15,
+      "endTick": 31,
+      "prelude": 1,
+      "expectedEventTicks": [
+        28,
+        29
+      ],
+      "finalHp": 600.0
+    },
+    {
+      "scenarioIndex": 8,
+      "oracleScenario": 8,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 30,
+      "endTick": 31,
+      "prelude": 1,
+      "expectedEventTicks": [
+        28,
+        29
+      ],
+      "finalHp": 600.0
+    },
+    {
+      "scenarioIndex": 8,
+      "oracleScenario": 8,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 60,
+      "endTick": 31,
+      "prelude": 1,
+      "expectedEventTicks": [
+        28,
+        29
+      ],
+      "finalHp": 600.0
+    },
+    {
+      "scenarioIndex": 8,
+      "oracleScenario": 8,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 72,
+      "endTick": 31,
+      "prelude": 1,
+      "expectedEventTicks": [
+        28,
+        29
+      ],
+      "finalHp": 600.0
+    },
+    {
+      "scenarioIndex": 9,
+      "oracleScenario": 4,
+      "lowHpBoundary": true,
+      "fps": 30,
+      "renderFrames": 183,
+      "endTick": 365,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133
+      ],
+      "finalHp": 50.0
+    },
+    {
+      "scenarioIndex": 9,
+      "oracleScenario": 4,
+      "lowHpBoundary": true,
+      "fps": 60,
+      "renderFrames": 365,
+      "endTick": 365,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133
+      ],
+      "finalHp": 50.0
+    },
+    {
+      "scenarioIndex": 9,
+      "oracleScenario": 4,
+      "lowHpBoundary": true,
+      "fps": 120,
+      "renderFrames": 730,
+      "endTick": 365,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133
+      ],
+      "finalHp": 50.0
+    },
+    {
+      "scenarioIndex": 9,
+      "oracleScenario": 4,
+      "lowHpBoundary": true,
+      "fps": 144,
+      "renderFrames": 876,
+      "endTick": 365,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133
+      ],
+      "finalHp": 50.0
+    },
+    {
+      "scenarioIndex": "BombRopeHand",
+      "fps": 60,
+      "damageTick": 128,
+      "reactionEnd": 314,
+      "markReceipt": 315,
+      "escapeState": 322,
+      "readyWaitEntry": 323,
+      "readyTick": 338,
+      "collections": 1
+    }
+  ],
+  "oracle": "Nds_Bomb_Controller_2026-11-26.json",
+  "originalArmFrameCases": 26100,
+  "actorReactionArmFrameCases": 11319,
+  "scope": "Actual placement and complete Area field-to-actor runner at four render rates. An explicitly isolated forced-sleep effect suppresses ordinary locomotion and pauses fatigue, while native state15 reaction motion remains active; the independent wire hold must be cancelled at the original first bomb event and is never reapplied. Native recovery and event/status processing remain active. Controller event58 at264 is distinct from actor completion at440; original state15 Q12 traces verify the center impact. The second-origin impact retains its real displacement. This fixture does not establish unrestricted ordinary post-impact movement. Ten simultaneous bombs exercise consecutive events28/29 in one30FPS render frame. An additional two-bomb HP400 fixture verifies no automatic READY from HP0/reaction completion/15 elapsed ticks/common recovery, against the separate original boundary audit. A separate actual Bomb -> Rope -> Hand path removes the fixture-only sleep before input and verifies315/322/323/338 mark/reaction/READY boundaries and single collection."
+}

@@ -1,0 +1,15 @@
+UTC 2026-11-26T05:40:08.3399114Z
+Unity 6000.3.11f1 scene=Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity
+Scope: production Agent.Tick/EnterHidden and real scene Area mapping; disposable Rabbit fixtures; no live animal state changes.
+PASS stage=0 hiddenThroughTick=0 returnTick=1 kind=Cave
+PASS stage=1 hiddenThroughTick=200 returnTick=201 kind=Forest
+PASS stage=2 hiddenThroughTick=400 returnTick=401 kind=DeepSea
+PASS stage=3 hiddenThroughTick=800 returnTick=801 kind=Cave
+PASS stage=4 hiddenThroughTick=1600 returnTick=1601 kind=Forest
+PASS stage=5 hiddenThroughTick=2400 returnTick=2401 kind=DeepSea
+PASS stage=6 hiddenThroughTick=3200 returnTick=3201 kind=Cave
+PASS common-update freeze=HP0 entry/800 hidden ticks/pause/return frame; correct next-frame resumption.
+FAIL after assertions=10521: System.InvalidOperationException: [NDS refuge runtime] Active poison native counters/carry resumed incorrectly.
+  at ProjectZ.MapEdit.Editor.NdsRefugeRuntimeValidation.Require (System.Boolean ok, System.String message) [0x00020] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRefugeRuntimeValidation.cs:30 
+  at ProjectZ.MapEdit.Editor.NdsRefugeRuntimeValidation.CommonFreeze (ProjectZ.MapEdit.HuntingWildlifeSpawner spawner, ProjectZ.MapEdit.HuntingDayNightCycle clock) [0x003e8] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRefugeRuntimeValidation.cs:222 
+  at ProjectZ.MapEdit.Editor.NdsRefugeRuntimeValidation.ValidatePlay () [0x00189] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRefugeRuntimeValidation.cs:392 

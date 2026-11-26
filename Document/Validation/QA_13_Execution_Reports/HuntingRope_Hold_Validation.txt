@@ -1,0 +1,73 @@
+PASS: 62 native hold checks; old drag-delta-only expectations are retired.
+The reference fixture has a nonzero sub-HP native per-tick damage rate
+30 FPS: enclosure and retouch start a grip
+30 FPS: runtime native damage rate ignores custom resistance and strength
+30 FPS: custom strength does not reduce native forced movement
+30 FPS: real native seed 7 preserves the verified 60-tick no-brace window
+30 FPS: fixed pointer stays in the normal tension band
+30 FPS: stationary grip HP loss equals sixty native ARM-rule ticks
+30 FPS: stationary grip wear and capacity match sixty native ticks
+30 FPS: ordinary tension does not force movement of a stationary fixture
+30 FPS: tension deals damage without further pointer motion
+60 FPS: enclosure and retouch start a grip
+60 FPS: runtime native damage rate ignores custom resistance and strength
+60 FPS: custom strength does not reduce native forced movement
+60 FPS: real native seed 7 preserves the verified 60-tick no-brace window
+60 FPS: fixed pointer stays in the normal tension band
+60 FPS: stationary grip HP loss equals sixty native ARM-rule ticks
+60 FPS: stationary grip wear and capacity match sixty native ticks
+60 FPS: ordinary tension does not force movement of a stationary fixture
+60 FPS: tension deals damage without further pointer motion
+120 FPS: enclosure and retouch start a grip
+120 FPS: runtime native damage rate ignores custom resistance and strength
+120 FPS: custom strength does not reduce native forced movement
+120 FPS: real native seed 7 preserves the verified 60-tick no-brace window
+120 FPS: fixed pointer stays in the normal tension band
+120 FPS: stationary grip HP loss equals sixty native ARM-rule ticks
+120 FPS: stationary grip wear and capacity match sixty native ticks
+120 FPS: ordinary tension does not force movement of a stationary fixture
+120 FPS: tension deals damage without further pointer motion
+144 FPS: enclosure and retouch start a grip
+144 FPS: runtime native damage rate ignores custom resistance and strength
+144 FPS: custom strength does not reduce native forced movement
+144 FPS: real native seed 7 preserves the verified 60-tick no-brace window
+144 FPS: fixed pointer stays in the normal tension band
+144 FPS: stationary grip HP loss equals sixty native ARM-rule ticks
+144 FPS: stationary grip wear and capacity match sixty native ticks
+144 FPS: ordinary tension does not force movement of a stationary fixture
+144 FPS: tension deals damage without further pointer motion
+Fixture has a clear short segment for native strong pull
+A stationary strong-tension grip moves the animal toward the stylus
+Stationary strong tension also deals native HP damage
+Release fixture owns an active strong-tension rope
+Actual strong ticks leave a nonzero carry for the release/retouch boundary
+Release skips damage; waiting1 restores durability/capacity/maximum and preserves fractional carry
+Releasing the stylus ends the grip while preserving the mark
+Actor receives18 and enters recovery10 while the mark remains
+Recovery expiry returns to the saved native state
+The later marked retouch resets fractional carry without applying damage
+Retouch uses the waiting-reset rope with full durability
+Slack controller emits37 before actor receipt, tick 1
+Actual actor tick consumes slack37 before a later lower-priority break20, tick 1
+Slack refill matches native ten-unit tick and cap, tick 1
+Slack controller emits37 before actor receipt, tick 2
+Actual actor tick consumes slack37 before a later lower-priority break20, tick 2
+Slack refill matches native ten-unit tick and cap, tick 2
+Slack controller emits37 before actor receipt, tick 3
+Actual actor tick consumes slack37 before a later lower-priority break20, tick 3
+Slack refill matches native ten-unit tick and cap, tick 3
+Paused capture neither moves nor consumes or restores resources
+Pointer sampling alone does not run break arithmetic
+First controller update selects broken6 while retaining the mark
+Next controller update emits20 and waiting1 resets the rope before actor8 receipt
+Actor state8 receives20, clears its mark and begins recovery10
+
+30 FPS | HP=68 | rope=710 | reference HP=68 | reference rope=710
+60 FPS | HP=68 | rope=710 | reference HP=68 | reference rope=710
+120 FPS | HP=68 | rope=710 | reference HP=68 | reference rope=710
+144 FPS | HP=68 | rope=710 | reference HP=68 | reference rope=710
+Release | HP=88 | rope=1020/1020 | capacity=1020 | carry=1024->1024
+Before distance break | state=8 | pending=-1 | HP=88 | READY=False | bound=True | rope=Slack:1020/1020
+Broken6 before its next controller transition | state=8 | pending=17 | HP=88 | READY=False | bound=True | rope=Broken:0/1020
+Controller20 before actor receipt | state=8 | pending=20 | HP=88 | READY=False | bound=True | rope=Broken:1020/1020
+After actual actor20 receipt | state=10 | pending=-1 | HP=88 | READY=False | bound=False | rope=Broken:1020/1020

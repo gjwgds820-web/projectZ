@@ -1,0 +1,10 @@
+{
+  "passed": false,
+  "error": "System.InvalidOperationException: Wire 0: first tap begins preview without placing or spending\r\n  at ProjectZ.MapEdit.Editor.HuntingWireGestureValidation.<ValidatePlay>g__Check|1_0 (System.Boolean ok, System.String message, ProjectZ.MapEdit.Editor.HuntingWireGestureValidation+<>c__DisplayClass1_0& ) [0x00016] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingWireGestureValidation.cs:35 \r\n  at ProjectZ.MapEdit.Editor.HuntingWireGestureValidation.ValidatePlay () [0x003cb] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingWireGestureValidation.cs:78 ",
+  "checks": [
+    "Wire is equipped for this isolated input fixture",
+    "Three separated flat land wire gestures are available",
+    "Wire gesture point is inside the unobstructed gameplay view",
+    "Raw wire input stores intent without early removal, placement or inventory mutation"
+  ]
+}

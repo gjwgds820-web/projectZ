@@ -1,0 +1,102 @@
+{
+  "Hunting_Unity_Integration.json": {
+    "path": "Document/Validation/QA_11_Execution_Reports/Hunting_Unity_Integration.json",
+    "sha256": "448ba4be9de671dedb1db9ea6158290add02a1ddbd6f2699b5218e4271c49b7f"
+  },
+  "Hunting_Unity_Integration_Iteration11_2026-11-26.json": {
+    "path": "Document/Validation/QA_11_Execution_Reports/Hunting_Unity_Integration_Iteration11_2026-11-26.json",
+    "sha256": "448ba4be9de671dedb1db9ea6158290add02a1ddbd6f2699b5218e4271c49b7f"
+  },
+  "HuntingBombReaction_Unity_Validation.json": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingBombReaction_Unity_Validation.json",
+    "sha256": "d907146972f6471ed012a7d974e773c34de666fe3a920f7e94423b5551461d64"
+  },
+  "HuntingBombTimeline_Unity_Validation.json": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingBombTimeline_Unity_Validation.json",
+    "sha256": "37b88d64c94b7c1286957026bae5adbf110d3a361d810ae46fe2af27a3796df5"
+  },
+  "HuntingDecoyGesture_Unity_Validation.json": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingDecoyGesture_Unity_Validation.json",
+    "sha256": "7af4e72d3c5464d0b91e1407eda5ec4a898c6b81ec235172379080c9cb6f4bd0"
+  },
+  "HuntingDepartureFailure_Unity_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingDepartureFailure_Unity_Validation.txt",
+    "sha256": "780605274014cc182c3895068537fb5edbaa03d4fb5f09db6bc5c6fe5425ffdb"
+  },
+  "HuntingEquipmentInput_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingEquipmentInput_Validation.txt",
+    "sha256": "39d41bc8830afb34e1b8f8d8cf8855defc667ba99596afeb5574b2b62537bf63"
+  },
+  "HuntingLoadout_Unity_Validation.json": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingLoadout_Unity_Validation.json",
+    "sha256": "b1adf19fba1913bb57c2e35ed8b3e713646a78bca9af01714c067ec0b51fc7ff"
+  },
+  "HuntingNativeBrace_Runtime_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingNativeBrace_Runtime_Validation.txt",
+    "sha256": "e44225db220ab661c1ad2aa334fd295fc8cff2824665e4f5a12072bc16940cb8"
+  },
+  "HuntingNativeReactionOrder_Runtime_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingNativeReactionOrder_Runtime_Validation.txt",
+    "sha256": "ab3a43ed627b1828bb6e849e2ef919b954a4ccdfb96d2e677c18dbc4d2a102a0"
+  },
+  "HuntingNativeSpecies_Unity_Validation.json": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingNativeSpecies_Unity_Validation.json",
+    "sha256": "23d1ec152f7ce43477efab68774909ac1d4809b9aee7dc17414d22cea939d053"
+  },
+  "HuntingNavigation_Unity_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingNavigation_Unity_Validation.txt",
+    "sha256": "015441246b4a15fb129d4656da2184b179252cb1b90e0a2e11b046353914e61b"
+  },
+  "HuntingRope_Hold_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingRope_Hold_Validation.txt",
+    "sha256": "464db1ad488ff438e719b676f8e81458d802b24e9e2858e69ec776f3daa1b1cb"
+  },
+  "HuntingRope_IntegrationAudit_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingRope_IntegrationAudit_Validation.txt",
+    "sha256": "549eb95878ed7840a75f8a6b0336864ecf7376d3d317b37800238890a1ecb535"
+  },
+  "HuntingRope_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingRope_Validation.txt",
+    "sha256": "7abc15031c4e74c9f4fac40cd3eba4760c554ffde89a2a18a085318fdf1b979d"
+  },
+  "HuntingRopeReleaseRecovery_Unity_Validation.json": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingRopeReleaseRecovery_Unity_Validation.json",
+    "sha256": "25d11b7c389284beb0f9301f7a1c934de6452e0d74eb781e4cc0007b9e695b0e"
+  },
+  "HuntingSeasonalSpawn_Unity_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingSeasonalSpawn_Unity_Validation.txt",
+    "sha256": "b8cc18b28137ec2e314bc8d0b3f5271e809d02e64474434ef8a9994623fb7c08"
+  },
+  "HuntingSession_Play_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingSession_Play_Validation.txt",
+    "sha256": "8462ffdb32121a5c32b0dfb7c199fa1cbe87173e5bb7bbbd610982e801d77831"
+  },
+  "HuntingSession_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingSession_Validation.txt",
+    "sha256": "6f93dd9a45031669cd602e3a0997f17b5aa3f03f12b8666f66dfe8f6fbdfa66a"
+  },
+  "HuntingTouchInput_Runtime_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingTouchInput_Runtime_Validation.txt",
+    "sha256": "46fb971852305662336a88e8c1901f5cf4af596626d73fdd5a38cc80e4c7512b"
+  },
+  "HuntingWireGesture_Unity_Validation.json": {
+    "path": "Document/Validation/QA_11_Execution_Reports/HuntingWireGesture_Unity_Validation.json",
+    "sha256": "e0cfc6b9206e0a0e342201867b2a752c3892c89979d6983b5876c24672c89aed"
+  },
+  "NdsRefuge_Runtime_Validation.txt": {
+    "path": "Document/Validation/QA_11_Execution_Reports/NdsRefuge_Runtime_Validation.txt",
+    "sha256": "4501ae765c2df555404b87cfa95ba6c36392851e0f809bcc9fdbb377bf615719"
+  },
+  "root/Hunting_Iteration11_Source_Manifest.json": {
+    "path": "Document/Validation/Hunting_Iteration11_Source_Manifest.json",
+    "sha256": "d2faa423e05029656c7169846a6375f3a007cc0cfff5c353f3b976c9bf3a527a"
+  },
+  "root/Hunting_Iteration11_Unity_Symbols.json": {
+    "path": "Document/Validation/Hunting_Iteration11_Unity_Symbols.json",
+    "sha256": "41e6658cadbfe7be36e596a2fc6de7aeb5af928cb7ec6afdf418aa1c508460d1"
+  },
+  "root/Hunting_Unity_Integration_Iteration11_2026-11-26.json": {
+    "path": "Document/Validation/Hunting_Unity_Integration_Iteration11_2026-11-26.json",
+    "sha256": "448ba4be9de671dedb1db9ea6158290add02a1ddbd6f2699b5218e4271c49b7f"
+  }
+}

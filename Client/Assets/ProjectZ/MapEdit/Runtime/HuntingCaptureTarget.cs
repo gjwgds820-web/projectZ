@@ -28,6 +28,16 @@ namespace ProjectZ.MapEdit
             _ => 12
         };
         public string CaptureDisplayName { get; private set; }
+        public int NativeSpeciesId { get; private set; } = -1;
+        public int NativeAttribute { get; private set; }
+        public int FoodFirstFrameTicks { get; private set; } = 25;
+        public int FoodSecondFrameTicks { get; private set; } = 31;
+        public int MarkedFoodFirstFrameTicks { get; private set; } = 25;
+        public int MarkedFoodSecondFrameTicks { get; private set; } = 31;
+        public int FoodFrameCount { get; private set; } = 2;
+        public int MarkedFoodFrameCount { get; private set; } = 2;
+        public bool FoodHasBiteFrame => FoodFrameCount > 1;
+        public bool MarkedFoodHasBiteFrame => MarkedFoodFrameCount > 1;
         // YDIK species record +0x72..+0x7D; explicit authored classes, independent of Strength.
         [Range(0, 3)] public int gunResistanceClass = 1;
         [Range(0, 3)] public int bombResistanceClass = 1;
@@ -75,10 +85,13 @@ namespace ProjectZ.MapEdit
         public bool IsBeingDragged { get; private set; }
         public float RopeFleeSpeedMultiplier { get; private set; } = 1;
         public float Hp { get; private set; }
-        // Capture readiness persists during early HP recovery.
+        // HP depletion and the native +0x4F8 collection flag are independent.
+        // IsExhausted retains the depletion/recovery diagnostic; it is not a READY gate.
         public bool IsExhausted { get; private set; }
+        public bool NativeReadyFlag { get; private set; }
         public bool IsTrapHeld { get; private set; }
-        public bool IsReadyForCollection => !IsCollected && (IsExhausted || IsTrapHeld);
+        public bool IsTrapApproaching { get; private set; }
+        public bool IsReadyForCollection => !IsCollected && (NativeReadyFlag || IsTrapHeld);
         public bool IsCollected { get; private set; }
         public bool IsBound => owner != null;
         public HuntingRopeReleaseReason LastReleaseReason { get; private set; }
@@ -88,12 +101,14 @@ namespace ProjectZ.MapEdit
         public HuntingWildlifeAgent Agent { get; private set; }
         internal bool IsAvailableForCapture => !IsCollected && isActiveAndEnabled
             && Agent != null && Agent.isActiveAndEnabled && !Agent.IsHidden;
-        internal bool CanReceiveFieldEffects => IsAvailableForCapture && !IsReadyForCollection;
+        internal bool CanReceiveFieldEffects => IsAvailableForCapture && !IsReadyForCollection && !IsTrapApproaching && !Agent.IsNativeBombReacting;
+        // Original states10/11 accept events53/55/58 despite the READY flag.
+        internal bool CanReceiveNativeBombEffects => IsAvailableForCapture && !IsTrapApproaching && !IsTrapHeld;
         HuntingRopeCapture owner;
         NdsRopeGrade attachedGrade;
         int braceTicks;
         double recoveryElapsed;
-        System.Random resistanceRandom;
+
 
         void Awake()
         {
@@ -104,6 +119,15 @@ namespace ProjectZ.MapEdit
         public void Configure(WildlifeTable.Animal data)
         {
             maxHp = data.MaxHp;
+            NativeSpeciesId = data.NativeSpeciesId;
+            NativeAttribute = data.NativeAttribute;
+            FoodFirstFrameTicks = data.FoodFirstFrameTicks;
+            FoodSecondFrameTicks = data.FoodSecondFrameTicks;
+            MarkedFoodFirstFrameTicks = data.MarkedFoodFirstFrameTicks;
+            MarkedFoodSecondFrameTicks = data.MarkedFoodSecondFrameTicks;
+            FoodFrameCount = data.FoodFrameCount;
+            MarkedFoodFrameCount = data.MarkedFoodFrameCount;
+            captureCapacityCostOverride = data.CapacityCost;
             strength = data.Strength;
             captureResistance = data.CaptureResistance;
             fleeMultiplier = data.FleeMultiplier;
@@ -124,7 +148,7 @@ namespace ProjectZ.MapEdit
             CaptureDisplayName = data.Name;
             ropeResistanceType = data.RopeResistanceType;
             Hp = maxHp;
-            IsExhausted = IsTrapHeld = false;
+            IsExhausted = NativeReadyFlag = IsTrapHeld = IsTrapApproaching = false;
             recoveryElapsed = 0;
         }
         public NdsRopeState GetOrCreateRope()
@@ -146,8 +170,47 @@ namespace ProjectZ.MapEdit
         }
         void OnDisable()
         {
-            IsTrapHeld = false;
+            ReleaseCaptureTrap();
             if (IsBound) Release(HuntingRopeReleaseReason.TargetUnavailable);
+        }
+        public bool QueueNativeEnclosure(HuntingRopeCapture source)
+        {
+            if (source == null || !source.isActiveAndEnabled || !Application.isPlaying || Time.timeScale <= 0
+                || !IsAvailableForCapture || (IsBound && owner != source)) return false;
+            return Agent.QueueNativeEnclosure(() =>
+            {
+                if (source != null && source.isActiveAndEnabled && IsAvailableForCapture && Bind(source))
+                    source.AcceptNativeEnclosureMark(this);
+            });
+        }
+        public bool QueueNativeRopeRelease(HuntingRopeCapture source)
+        {
+            if (source == null || owner != source || !IsAvailableForCapture) return false;
+            EndRopePull(false);
+            return Agent.QueueNativeRopeRelease();
+        }
+        public bool QueueNativeRopeBreak(HuntingRopeCapture source, HuntingRopeReleaseReason reason, float snapLength)
+        {
+            if (source == null || owner != source || !IsAvailableForCapture) return false;
+            EndRopePull(false);
+            return Agent.QueueNativeRopeBreak(() =>
+            {
+                if (this != null && owner == source) ReleaseCore(reason, snapLength, true);
+            });
+        }
+        internal void ResetNativeRopeWaiting(HuntingRopeCapture source)
+        {
+            if (source == null || owner != source || AttachedRope == null) return;
+            AttachedRope.maximum = AttachedRope.capacity = AttachedRope.remaining = NdsRopeRules.Maximum(source.ropeGrade);
+        }
+        internal void ApplyNativeRopeReleaseResistanceStep()
+        {
+            RopeFleeSpeedMultiplier = 1;
+            if (braceTicks > 0) braceTicks--;
+        }
+        internal void ResetNativeRopeResistance()
+        {
+            braceTicks = 0; RopeFleeSpeedMultiplier = 1;
         }
         public bool Bind(HuntingRopeCapture source)
         {
@@ -163,7 +226,6 @@ namespace ProjectZ.MapEdit
             LastReleaseReason = HuntingRopeReleaseReason.None;
             LastSnapLength = 0;
             source.RegisterMark(this);
-            resistanceRandom ??= new System.Random(Agent.randomSeed ^ 0x52A9);
             return true;
         }
         public float Pull(HuntingRopeCapture source, float damage)
@@ -178,6 +240,20 @@ namespace ProjectZ.MapEdit
                 Agent.BeginCaptureAttempt();
             return dealt;
         }
+        // Native poison subtracts/clamps HP without creating a new threat event;
+        // it also continues through the capture-trap approach state.
+        internal float ApplyNativePoisonDamage(float damage) => ApplyDamage(damage);
+        internal float ApplyNativeBombDamage(float damage) => ApplyDamage(damage);
+        // State11 event17 calls 0x0210F888(parent,0) before its HP-half exit.
+        internal void ApplyNativeReadyPullDamage() => ApplyDamage(1);
+        // Damage0x0210F968 and state15 completion never write READY(+0x4F8).
+        internal void CompleteNativeBombReaction() { }
+        // Only the actual actor state11 entry calls this (0x02115428).
+        internal void EnterNativeReadyState()
+        {
+            if (IsAvailableForCapture) NativeReadyFlag = true;
+        }
+        internal void ExitNativeReadyState() => NativeReadyFlag = false;
         float ApplyDamage(float damage)
         {
             if (!Application.isPlaying || Time.timeScale <= 0 || !IsAvailableForCapture
@@ -203,24 +279,28 @@ namespace ProjectZ.MapEdit
             if (Hp + .00001f >= wakeAt) IsExhausted = false;
         }
         public void Release(HuntingRopeReleaseReason reason = HuntingRopeReleaseReason.Manual, float snapLength = 0)
+            => ReleaseCore(reason, snapLength, false);
+        void ReleaseCore(HuntingRopeReleaseReason reason, float snapLength, bool nativeEvent)
         {
             var previous = owner;
             owner = null;
             AttachedRope = null;
             LastReleaseReason = reason;
             LastSnapLength = snapLength;
-            EndRopePull();
+            EndRopePull(!nativeEvent);
+            if (!nativeEvent) ResetNativeRopeResistance();
             if (RopeSnapped)
                 Debug.Log($"[Wildlife][RopeBreak] {(Agent != null ? Agent.animalId : name)} | Reason={reason} | HP={Hp:F1}/{maxHp}", this);
             if (previous != null) previous.UnregisterMark(this);
         }
 
-        public void EndRopePull()
+        public void EndRopePull(bool resumeAfterPull = true)
         {
-            braceTicks = 0;
-            RopeFleeSpeedMultiplier = 1;
-            SetRopeDragging(false);
+            bool wasDragging = IsBeingDragged;
+            IsBeingDragged = false;
+            if (resumeAfterPull && wasDragging && Agent != null) Agent.ResumeAfterRopePull();
         }
+        internal void SetNativeRopeDragging(bool value) => IsBeingDragged = value;
         public void SetRopeDragging(bool value)
         {
             if (value == IsBeingDragged) return;
@@ -229,12 +309,10 @@ namespace ProjectZ.MapEdit
         }
         public void TickRopeResistance(bool resisting)
         {
-            if (!IsBound || IsExhausted)
-            {
-                braceTicks = 0;
-                RopeFleeSpeedMultiplier = 1;
-                return;
-            }
+            // Only actor state8 processes brace event19/counter. Other states keep
+            // the existing flag/counter; rope-controller HP and strong-wear still run.
+            // Original4274..4330 precedes the state8 HP0 test at4424.
+            if (Agent == null || Agent.NativeInteractionState != 8) return;
             RopeFleeSpeedMultiplier = resisting ? .5f : 1;
             // YDIK's resistance command rolls 80 for a brace and sets 30 + roll(60) ticks.
             if (resisting && braceTicks == 0 && RollBrace(80) == 0)
@@ -243,19 +321,39 @@ namespace ProjectZ.MapEdit
         }
         int RollBrace(int range)
         {
-            // Use ProjectZ's seeded stream with the ROM's bounded 0–102 conversion.
-            int sample = (int)(resistanceRandom.NextDouble() * 103);
-            return (range - 1) * sample / 102;
+            return Agent.RollNativeScaled(range);
+        }
+        // Native state16 first walks one pixel per update toward the trap center.
+        // Hand readiness (+0x4F8) is set only after distanceSquared<4.
+        internal bool TryApproachCaptureTrap(Vector3 center)
+        {
+            if (!Application.isPlaying || Time.timeScale <= 0 || !CanReceiveFieldEffects
+                || float.IsNaN(center.sqrMagnitude) || float.IsInfinity(center.sqrMagnitude)) return false;
+            IsTrapApproaching = true; IsTrapHeld = false;
+            if (IsBound) Release();
+            Agent.BeginCaptureTrapApproach(center);
+            return true;
+        }
+        internal void CompleteCaptureTrapApproach()
+        {
+            if (!IsTrapApproaching || !IsAvailableForCapture) return;
+            IsTrapApproaching = false; IsTrapHeld = true;
+            Agent.StopForCaptureTrap();
         }
         internal bool TryHoldInCaptureTrap()
         {
             if (!Application.isPlaying || Time.timeScale <= 0 || !CanReceiveFieldEffects) return false;
-            IsTrapHeld = true;
+            IsTrapApproaching = false; IsTrapHeld = true;
+            Agent.CancelCaptureTrapApproach();
             if (IsBound) Release();
             Agent.StopForCaptureTrap();
             return true;
         }
-        internal void ReleaseCaptureTrap() => IsTrapHeld = false;
+        internal void ReleaseCaptureTrap()
+        {
+            IsTrapHeld = IsTrapApproaching = false;
+            if (Agent != null) Agent.CancelCaptureTrapApproach();
+        }
 
         public bool Collect()
         {

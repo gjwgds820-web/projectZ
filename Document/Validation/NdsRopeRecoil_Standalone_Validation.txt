@@ -1,0 +1,5 @@
+UTC 2026-11-26T06:14:06.579464+00:00
+PASS 2470 production recoil assertions, 38 original Q12 cases, 608 original entry/update snapshots. Timer and FSM integration are separately validated in Unity.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsRopeRecoil.cs SHA256 ac3dda3fb2e1fa43cb0a1314eb27cde7717c10a69c48155b135647afc0266f4a
+Document\Tools\NdsRopeRecoilStandaloneValidation.cs SHA256 28659e83b3a943158e0af21b4fe283598e32cc8726bd8cbb88be9245c0c9cee8
+Document\Validation\NdsRopeReleaseRecovery_2026-11-26.json SHA256 2681d0bf5dffa4fa1510aeb3c6a2ea21394aed2d340d06508986339162dde0bb

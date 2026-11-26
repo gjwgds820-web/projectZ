@@ -1,0 +1,6 @@
+UTC 2026-11-26T04:08:43.269928+00:00
+PASS 366434 production C# assertions against 26100 actual native ARM controller frames; 948 SDK animation tick assertions and 780 fade ARM vectors independently verified.
+Scope: function-level exact controller state/events and numeric native animation completion. Original renderer art, audio and hardware performance are not reproduced.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsBombController.cs SHA256 14151dceef0751a5f94afecb91c53240c97cc769541ecd57b2bb0a20b64be9bb
+Document\Tools\NdsBombStandaloneValidation.cs SHA256 edcf17cfb71c9c405f2a823c1adb8bc117c301cbe902a0210806005cdc574e25
+Document\Validation\Nds_Bomb_Controller_2026-11-26.json SHA256 3c02f1efab04a6368df98b0b88f1fb84dbd4b7c42fbbdc737fd68556f7c202e7

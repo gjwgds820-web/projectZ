@@ -1,0 +1,4 @@
+Metadata: 1 rows
+Species: 142 rows
+Output: D:\project\projectZ\DataTable\Json\NOAH_HuntingSpecies.xlsx.json
+SUCCESS

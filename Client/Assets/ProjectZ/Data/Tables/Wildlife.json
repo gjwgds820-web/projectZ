@@ -507,7 +507,8 @@
       "CenterX": "0",
       "CenterZ": "8",
       "SpawnRadius": "20",
-      "Enabled": "1"
+      "Enabled": "1",
+      "HabitatWeight": "7"
     },
     {
       "GroupId": "hunting_sea",
@@ -519,7 +520,8 @@
       "CenterX": "38",
       "CenterZ": "4",
       "SpawnRadius": "17",
-      "Enabled": "1"
+      "Enabled": "1",
+      "HabitatWeight": "3"
     }
   ],
   "SpawnEntry": [

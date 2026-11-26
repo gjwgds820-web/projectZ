@@ -1,0 +1,6 @@
+FAIL: System.Collections.Generic.KeyNotFoundException: The given key 'nds_013' was not present in the dictionary.
+  at System.Collections.Generic.Dictionary`2[TKey,TValue].get_Item (TKey key) [0x0001e] in <41d29b352f6a475ab1bf7c6628b82790>:0 
+  at ProjectZ.MapEdit.Editor.NdsRopeIntegrationValidation.ValidatePlay () [0x00388] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRopeIntegrationValidation.cs:257 
+The distance limit equals three adjacent hex-center intervals
+Runtime population uses the native seasonal base plus bounded same-species extras
+Every initial runtime spawn is registered before the integration fixture starts

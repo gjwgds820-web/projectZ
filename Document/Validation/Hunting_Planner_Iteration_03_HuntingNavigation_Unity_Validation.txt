@@ -1,0 +1,17 @@
+2026-11-26T04:00:39.5136206Z | Unity 6000.3.11f1 | Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity
+[Wildlife][Navigation] PASS Excluded forest hex corner: short/long/reverse segments rejected
+PASS Head-on fleeing pair (8.95 simulated seconds)
+PASS Different body sizes pass safely (8.45 simulated seconds)
+PASS Detour around sleeping animal (8.35 simulated seconds)
+PASS Idle animal yields occupied HidePoint (13.50s)
+PASS Shared forest entrance: Forest_Left_Upper (12.10 simulated seconds)
+PASS Shared forest entrance: Forest_Left_Centre (11.45 simulated seconds)
+PASS Shared forest entrance: Forest_Left_Lower (9.95 simulated seconds)
+PASS Shared forest entrance: Forest_Upper_Edge (18.85 simulated seconds)
+PASS Shared forest entrance: Forest_Lower_Edge (3.80 simulated seconds)
+PASS Shared forest entrance: Forest_Outer_UpperLeft (3.10 simulated seconds)
+PASS Shared forest entrance: Forest_Outer_LeftA (8.10 simulated seconds)
+PASS Shared forest entrance: Forest_Outer_LeftB (4.65 simulated seconds)
+PASS Shared forest entrance: Forest_Outer_UpperRight (6.95 simulated seconds)
+PASS Shared forest entrance: Forest_Outer_LowerRight (3.30 simulated seconds)
+PASS Already overlapping animals separate (2.85 simulated seconds)

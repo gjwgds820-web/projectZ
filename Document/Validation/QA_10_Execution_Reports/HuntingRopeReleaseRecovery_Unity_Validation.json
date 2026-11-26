@@ -1,0 +1,32 @@
+{
+  "passed": false,
+  "context": "retouch and break during actor10",
+  "checks": [
+    "setup: The isolated hunt explicitly equips its rope controller in the original loadout schedule",
+    "setup: Independent original actor/release/arithmetic/full-entry audit is complete",
+    "setup: Original waiting1 entries reset durability and every controller2 transition performs no arithmetic",
+    "release18 and waiting1 entry: Actual enclosure reaches marked actor8",
+    "release18 and waiting1 entry: Fixture body is visible",
+    "release18 and waiting1 entry: Raw retouch stores input intent without executing the controller early",
+    "release18 and waiting1 entry: Pre-actor waiting1->2 emits35 and the same-frame marked8 receipt ignores it",
+    "release18 and waiting1 entry: Marked actor8 ignores redundant35 without restarting its reaction",
+    "release18 and waiting1 entry: The controlled taut update applies1HP and one durability",
+    "release18 and waiting1 entry: Raw pointer release stores intent without extra arithmetic or premature waiting-entry reset",
+    "release18 and waiting1 entry: Pre-actor release emits18 without extra arithmetic, then the actor enters recovery in the same frame",
+    "release18 and waiting1 entry: Waiting1 entry resets all three durability values; it leaves fractional damage until retouch",
+    "release18 and waiting1 entry: Event receipt enters10 and performs its first parent decrement",
+    "release18 and waiting1 entry: Fifteen native updates retain10 with timer0",
+    "release18 and waiting1 entry: The sixteenth transition returns the original saved state",
+    "release18 and waiting1 entry: Release preserves the mark and HP while recovering to8",
+    "retouch and break during actor10: Actual enclosure reaches marked actor8",
+    "retouch and break during actor10: Fixture body is visible",
+    "retouch and break during actor10: Raw retouch stores input intent without executing the controller early",
+    "retouch and break during actor10: Pre-actor waiting1->2 emits35 and the same-frame marked8 receipt ignores it",
+    "retouch and break during actor10: Marked actor8 ignores redundant35 without restarting its reaction",
+    "retouch and break during actor10: Pre-grip release18 is consumed by the following actor phase in the same native frame",
+    "retouch and break during actor10: Fixture body is visible",
+    "retouch and break during actor10: Pre-actor retouch resets its fraction and actor10 ignores the emitted35",
+    "retouch and break during actor10: Actor10 ignores35/17 while direct strong HP and durability arithmetic continues"
+  ],
+  "error": "System.InvalidOperationException: retouch and break during actor10: Zero-inertia actor10 rejects the new forced rope movement [state=10, timer=11, saved=8, HP=998, mark=True]\r\n  at ProjectZ.MapEdit.Editor.HuntingRopeReleaseRecoveryValidation+<>c__DisplayClass1_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String message) [0x00006] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingRopeReleaseRecoveryValidation.cs:48 \r\n  at ProjectZ.MapEdit.Editor.HuntingRopeReleaseRecoveryValidation.ValidatePlay () [0x00700] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingRopeReleaseRecoveryValidation.cs:142 "
+}

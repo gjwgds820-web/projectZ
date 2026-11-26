@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "species": 142,
+  "encounterSpeciesComplete": true,
+  "converterExecuted": "D:\\project\\projectZ\\DataTable\\xlcsToJson\\Build\\JSONConverter.exe",
+  "excelSha256": "2b03ae6cb502b97dc3e55e4dd5903ee35171f3bdbd60322f2b8e50c64fdeb7a7",
+  "jsonSha256": "c62f5ac47f5409646cf70f7b616a420d6f3ee24af2a61453417f40588cc27518",
+  "runtimeBytesEqual": true,
+  "memoryCosts": [
+    12,
+    14,
+    16,
+    18,
+    20,
+    24,
+    32
+  ],
+  "scope": "ROM numeric table to Excel to actual converter to runtime data, not Play Mode verification."
+}

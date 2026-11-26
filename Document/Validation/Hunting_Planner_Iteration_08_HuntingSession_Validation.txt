@@ -1,0 +1,50 @@
+PASS: 47 checks
+Scope: ProjectZ session contracts, time conversion, transitions and persistent catch storage.
+Native deadline statically verified at YDIK 0x0211A238: min(departure minute + 480, 1320).
+PASS Native departure/deadline boundary 0
+PASS Native departure/deadline boundary 6
+PASS Native departure/deadline boundary 8
+PASS Native departure/deadline boundary 12
+PASS Native departure/deadline boundary 14
+PASS Native departure/deadline boundary 15
+PASS Native departure/deadline boundary 21.5
+PASS Native deadline uses whole departure minutes.
+PASS Preparation does not consume hunt time.
+PASS Return cannot finish an unstarted hunt.
+PASS Invalid/closed departure rejected: -1
+PASS Invalid/closed departure rejected: 22
+PASS Invalid/closed departure rejected: 23.9
+PASS Invalid/closed departure rejected: NaN
+PASS Invalid/closed departure rejected: Infinity
+PASS Invalid closing configurations rejected.
+PASS Noon departure ends at 20:00 after eight game-hours.
+PASS Repeated Start cannot reset a running deadline.
+PASS Documented 600-second day advances one game-hour in 25 seconds.
+PASS Invalid/zero delta is ignored: 0
+PASS Invalid/zero delta is ignored: -1
+PASS Invalid/zero delta is ignored: NaN
+PASS Invalid/zero delta is ignored: Infinity
+PASS Invalid day durations cannot corrupt the session clock.
+PASS Long frame is clamped exactly to closing; overshoot is not applied.
+PASS Deadline transitions to finished exactly once.
+PASS Finished hunt cannot advance or replace its end reason.
+PASS Morning departure opens.
+PASS Manual return keeps actual elapsed time instead of jumping to closing.
+PASS 30 FPS closes at the same 200-second deadline.
+PASS 60 FPS closes at the same 200-second deadline.
+PASS 120 FPS closes at the same 200-second deadline.
+PASS 144 FPS closes at the same 200-second deadline.
+PASS Configurable midnight deadline has no negative remaining time.
+PASS A new archive starts empty without writing a file.
+PASS Returned catch is persisted.
+PASS Reload preserves independent animal records.
+PASS Retrying a saved hunt does not duplicate animals.
+PASS A later hunt appends to earlier catches.
+PASS Atomic replacement keeps a last-good backup and no staging file.
+PASS Invalid catch cannot replace valid saved data.
+PASS A corrupt primary falls back to the last complete backup.
+PASS New catches can be saved after backup recovery.
+PASS Recovery preserves the last-good backup instead of rotating a corrupt primary.
+PASS A missing primary recovers the last-good backup.
+PASS Saving after missing-primary recovery retains earlier catches.
+PASS Unrecoverable corruption fails safely and leaves the source intact.

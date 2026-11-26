@@ -27,17 +27,21 @@ namespace ProjectZ.MapEdit.Editor
             Require(EditorApplication.isPlaying, "Enter Play mode first.");
             var area = UnityEngine.Object.FindFirstObjectByType<HuntingWildlifeArea>();
             var clock = UnityEngine.Object.FindFirstObjectByType<HuntingDayNightCycle>();
+            Require(area != null && clock != null, "Expected the hunting area and clock.");
             var originals = area.Animals.ToArray();
             var probes = new List<HuntingWildlifeAgent>();
             var results = new List<string>();
             bool paused = EditorApplication.isPaused, running = clock.timeRunning;
-            float hour = clock.hour;
+            float hour = clock.hour, originalTimeScale = Time.timeScale;
 
             HuntingWildlifeAgent Create(Vector3 point, string label)
             {
                 var go = new GameObject("NavigationValidation_" + label);
                 go.SetActive(false); go.hideFlags = HideFlags.DontSave; go.transform.position = point;
                 var a = go.AddComponent<HuntingWildlifeAgent>();
+                // Mirror production: Target requires an existing Agent and supplies native flee/stage values.
+                var target = go.AddComponent<HuntingCaptureTarget>();
+                target.fleeMultiplier = 2;
                 a.area = area; a.dayNightCycle = clock; a.habitat = WildlifeHabitat.Land;
                 a.bodyRadius = .65f; a.moveSpeed = 1.1f; a.randomSeed = 100 + probes.Count;
                 go.SetActive(true); Start.Invoke(a, null); probes.Add(a);
@@ -70,10 +74,23 @@ namespace ProjectZ.MapEdit.Editor
                     {
                         if (a.IsHidden) continue;
                         var before = Surface(a);
+                        int priorWaypoint = (int)typeof(HuntingWildlifeAgent).GetField("waypoint", Private).GetValue(a);
+                        var priorRoute = ((List<Vector3>)typeof(HuntingWildlifeAgent).GetField("route", Private).GetValue(a)).ToArray();
                         Tick.Invoke(a, new object[] { .05f });
                         var after = Surface(a);
-                        Require(area.IsSegmentSafe(before, after), label + ": crossed a tree, rock, hole or cliff.");
-                        Require(Mathf.Sqrt(HuntingWildlifeArea.HorizontalDistanceSquared(before, after)) <= a.moveSpeed * a.FleeSpeedMultiplier * .05f + .02f,
+                        // Native hiding relocates only after visibility and collisions are disabled.
+                        // The visible portion must still obey the exact path and speed budget.
+                        var visibleEnd = a.IsHidden ? a.LastHideEntryPoint : after;
+                        if (a.IsHidden)
+                            Require(a.GetComponentsInChildren<Renderer>(true).All(r => r.forceRenderingOff)
+                                && a.GetComponentsInChildren<Collider>(true).All(c => !c.enabled)
+                                && area.TrySampleSurface(after, out _, out _),
+                                label + ": hidden relocation exposed a renderer/collider or chose invalid ground.");
+                        Require(area.IsSegmentSafe(before, visibleEnd), label + ": crossed a tree, rock, hole or cliff. "
+                            + a.name + " step=" + steps + " from=" + before.ToString("F5") + " to=" + after.ToString("F5")
+                            + " hidden=" + a.IsHidden + " yielding=" + a.IsYielding + " waypoint=" + priorWaypoint
+                            + " route=" + string.Join("; ", priorRoute.Skip(priorWaypoint).Take(4).Select(p => p.ToString("F5"))));
+                        Require(Mathf.Sqrt(HuntingWildlifeArea.HorizontalDistanceSquared(before, visibleEnd)) <= a.moveSpeed * a.FleeSpeedMultiplier * .05f + .02f,
                             label + ": teleported during recovery.");
                     }
                     if (probes.Count == 2 && probes.All(a => !a.IsHidden))
@@ -92,8 +109,19 @@ namespace ProjectZ.MapEdit.Editor
             }
             try
             {
-                EditorApplication.isPaused = true; clock.timeRunning = false; clock.hour = 12;
+                EditorApplication.isPaused = true; clock.timeRunning = false; clock.hour = 12; Time.timeScale = 1;
                 foreach (var a in originals) area.Unregister(a);
+                // Exact Forest_Upper_Edge regression: the long shortcut used to pass
+                // .2m sampling even though a .11m subsegment clipped an excluded hex.
+                var cornerFrom = new Vector3(-28.87258f, .86603f, 10.43352f);
+                var cornerStep = new Vector3(-28.97655f, .86603f, 10.39762f);
+                var cornerGoal = new Vector3(-31.5f, .86603f, 9.52628f);
+                Require(area.TrySampleSurface(cornerFrom, out _, out _) && area.TrySampleSurface(cornerGoal, out _, out _),
+                    "Forest corner regression endpoints changed; update the HuntingGround fixture.");
+                Require(!area.IsSegmentSafe(cornerFrom, cornerStep) && !area.IsSegmentSafe(cornerFrom, cornerGoal)
+                    && !area.IsSegmentSafe(cornerGoal, cornerFrom),
+                    "Excluded forest hex corner must reject both short and long shortcuts in either direction.");
+                results.Add("PASS Excluded forest hex corner: short/long/reverse segments rejected");
                 var land = area.GetSpawnPoints(WildlifeHabitat.Land);
                 Vector3 left = default, right = default, center = default;
                 bool found = false;
@@ -119,8 +147,10 @@ namespace ProjectZ.MapEdit.Editor
                 Run("Different body sizes pass safely", new[] { first, second }); Clear();
 
                 first = Create(left, "SleeperDetour"); second = Create(center, "SleepingBlocker");
-                clock.hour = 21; Tick.Invoke(second, new object[] { 0f });
-                Require(second.IsSleeping, "Blocker did not sleep.");
+                var fatigue = (NdsWildlifeFatigue)typeof(HuntingWildlifeAgent).GetField("fatigue", Private).GetValue(second);
+                fatigue.Advance((fatigue.Maximum + 1) / 60d, NdsFatigueActivity.Idle, false, () => 19);
+                Tick.Invoke(second, new object[] { 0f });
+                Require(second.IsSleeping, "Blocker did not enter fatigue-driven rest.");
                 var blockerPosition = Surface(second);
                 Escape(first, new WildlifeRefuge("PastSleeper", WildlifeRefugeKind.Forest, right, 1));
                 Run("Detour around sleeping animal", new[] { first });
@@ -135,7 +165,7 @@ namespace ProjectZ.MapEdit.Editor
                 {
                     var a0 = Surface(first); var b0 = Surface(second);
                     Tick.Invoke(first, new object[] { .05f }); Tick.Invoke(second, new object[] { .05f });
-                    Require(area.IsSegmentSafe(a0, Surface(first)) && area.IsSegmentSafe(b0, Surface(second)), "Yield crossed static obstacles.");
+                    Require(area.IsSegmentSafe(a0, first.IsHidden ? first.LastHideEntryPoint : Surface(first)) && area.IsSegmentSafe(b0, second.IsHidden ? second.LastHideEntryPoint : Surface(second)), "Yield crossed static obstacles.");
                     if (!first.IsHidden) Require(HuntingWildlifeArea.HorizontalDistanceSquared(Surface(first), Surface(second)) >= 1.42f * 1.42f - .002f,
                         "Yield entered the other animal's body.");
                 }
@@ -159,13 +189,19 @@ namespace ProjectZ.MapEdit.Editor
                 Escape(first, new WildlifeRefuge("OverlapLeft", WildlifeRefugeKind.Forest, left, 1));
                 Escape(second, new WildlifeRefuge("OverlapRight", WildlifeRefugeKind.Forest, right, 1));
                 Run("Already overlapping animals separate", new[] { first, second }, 1200, true); Clear();
-                return "[Wildlife][Navigation] " + string.Join("\n", results);
+                string report = "[Wildlife][Navigation] " + string.Join("\n", results);
+                string reportPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,
+                    "../../Document/Validation/HuntingNavigation_Unity_Validation.txt"));
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(reportPath));
+                System.IO.File.WriteAllText(reportPath, DateTime.UtcNow.ToString("O") + " | Unity " + Application.unityVersion
+                    + " | " + area.gameObject.scene.path + "\n" + report + "\n");
+                return report;
             }
             finally
             {
                 Clear();
                 foreach (var a in originals) if (a != null && a.isActiveAndEnabled) area.Register(a);
-                clock.hour = hour; clock.timeRunning = running; EditorApplication.isPaused = paused;
+                clock.hour = hour; clock.timeRunning = running; Time.timeScale = originalTimeScale; EditorApplication.isPaused = paused;
             }
         }
     }

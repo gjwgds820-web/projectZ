@@ -1,0 +1,172 @@
+{
+  "executedUtc": "2026-11-26T07:06:25.3244199Z",
+  "unityVersion": "6000.3.11f1",
+  "scene": "Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity",
+  "loadedAssemblyId": "acad89b0-bc4a-48ef-b202-093b06faa3ab",
+  "loadedEditorAssemblyId": "7530d764-d0bc-49a1-8dd2-d8f5b3acce99",
+  "scope": "Actual Unity production integration fixtures. Does not establish complete NDS parity, human input feel, rendering quality or a 95/100 score.",
+  "passed": 30,
+  "failed": 2,
+  "checks": [
+    {
+      "name": "Native species profiles and encounter tickets",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Seasonal spawn plans",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Departure failure and retry",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Session clock and persistent archive",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Session scene transitions",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Natural rest and animation poses",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native free roaming and fatigue",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native actor and common update order",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native field status effects",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native food and rest event boundaries",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native bomb event timeline and pool return",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native bomb reaction and gun rejection",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native food animation and portion consumption",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native food, light and decoy ownership",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Gun inventory, cadence and effects",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native gun state dispatch and repeated stops",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Bait and wire placement",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Wire replacement gesture and inventory",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Decoy second-touch gesture and inventory",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Animal avoidance",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Refuge navigation and exterior",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Hiding and return",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native hidden-state counters and relocation",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Touch capture",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native enclosure reaction and pointer retreat",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Rope play integration",
+      "status": "FAIL",
+      "detail": "System.InvalidOperationException: An incompatible wire wears without damaging the target\r\n  at ProjectZ.MapEdit.Editor.NdsRopeValidation+<>c__DisplayClass6_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String message) [0x00016] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\NdsRopeValidation.cs:66 \r\n  at ProjectZ.MapEdit.Editor.NdsRopeValidation.ValidatePlay () [0x024d7] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\NdsRopeValidation.cs:418 \r\n  at ProjectZ.MapEdit.Editor.HuntingParityValidation+<>c__DisplayClass2_0.<Run>g__Check|1 (System.String name, System.Action action) [0x0001e] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingParityValidation.cs:39 "
+    },
+    {
+      "name": "Native rope release, break and regrab recovery",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Stationary rope hold",
+      "status": "FAIL",
+      "detail": "System.InvalidOperationException: Actor state8 receives20, clears its mark and begins recovery10\r\n  at ProjectZ.MapEdit.Editor.HuntingRopeHoldValidation+<>c__DisplayClass1_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String message) [0x00016] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingRopeHoldValidation.cs:29 \r\n  at ProjectZ.MapEdit.Editor.HuntingRopeHoldValidation.ValidatePlay () [0x00f93] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingRopeHoldValidation.cs:227 \r\n  at ProjectZ.MapEdit.Editor.HuntingParityValidation+<>c__DisplayClass2_0.<Run>g__Check|1 (System.String name, System.Action action) [0x0001e] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingParityValidation.cs:39 "
+    },
+    {
+      "name": "Native random brace and extra rope wear",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Rope integration audit",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native loadout families, departure and HUD",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Equipment input and HUD",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    }
+  ]
+}

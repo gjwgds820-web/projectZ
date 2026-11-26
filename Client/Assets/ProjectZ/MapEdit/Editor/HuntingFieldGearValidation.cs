@@ -70,15 +70,21 @@ namespace ProjectZ.MapEdit.Editor
                 var direction = firstEnd - firstStart;
                 var across = new Vector3(-direction.z, 0, direction.x).normalized;
                 Check(!gear.IsWireStartOccupied(center), "The oldest wire can be replaced in its existing location.");
-                Check(!gear.TryPlace(HuntingFieldItemKind.NormalAlpha, firstStart, firstStart, out var invalid)
-                    && invalid == HuntingFieldPlacementResult.WireTooShort && gear.PlacedCount == 2
+                Check(gear.BeginWireAttempt(HuntingFieldItemKind.NormalAlpha, out _) && gear.PlacedCount == 1
                     && gear.Remaining(HuntingFieldItemKind.NormalAlpha) == 1
-                    && gear.BlocksMovement(center - across, center + across, .1f),
-                    "An invalid replacement keeps both old wires, their collision and remaining stock.");
+                    && !gear.BlocksMovement(center - across, center + across, .1f),
+                    "Starting a third wire removes the oldest immediately without spending stock.");
+                Check(!gear.TryPlace(HuntingFieldItemKind.NormalAlpha, firstStart, firstStart, out var invalid)
+                    && invalid == HuntingFieldPlacementResult.WireTooShort && gear.PlacedCount == 1
+                    && gear.Remaining(HuntingFieldItemKind.NormalAlpha) == 1,
+                    "An invalid or cancelled replacement does not restore the native discarded slot.");
                 Check(gear.TryPlace(HuntingFieldItemKind.NormalAlpha, firstStart, firstEnd, out _)
                     && gear.PlacedCount == 2 && gear.Remaining(HuntingFieldItemKind.NormalAlpha) == 0
                     && gear.IsWireStartOccupied(center),
                     "A valid same-location replacement consumes exactly one item and retains the new wire.");
+                Check(!gear.BeginWireAttempt(HuntingFieldItemKind.NormalAlpha, out var empty)
+                    && empty == HuntingFieldPlacementResult.NoStock && gear.PlacedCount == 2,
+                    "An empty inventory cannot begin a replacement or erase an existing wire.");
                 Debug.Log($"[Wildlife][FieldGear] PASS {checks} placement, catalog and replacement checks.");
                 return checks;
             }

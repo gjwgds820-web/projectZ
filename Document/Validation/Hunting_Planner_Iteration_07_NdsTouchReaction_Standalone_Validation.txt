@@ -1,0 +1,5 @@
+UTC 2026-11-26T05:25:28.143926+00:00
+PASS: 7164 production assertions against original state6 shake, event16 destination, mode1 movement, integer arrival and event handler matrix.
+Actual original ARM/SDK with controlled float/DIV/SQRT/environment calls; not whole Unity integration.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsTouchReaction.cs SHA256 428e11ffd7d04eef9788f805a4154d571c1463ae01d58af8f925ea2b216271b7
+Document\Tools\NdsTouchReactionStandaloneValidation.cs SHA256 140cc6693918768eb656f9fde7d11c9cff4606aa384780a895b06fc1f7d43f52

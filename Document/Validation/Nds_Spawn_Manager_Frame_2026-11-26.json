@@ -1,0 +1,3316 @@
+{
+  "executedUtc": "2026-11-26T06:11:25.206731+00:00",
+  "romSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "passed": true,
+  "cases": 198,
+  "managerFrames": 594,
+  "results": [
+    {
+      "kind": "empty",
+      "frameFlag": 0,
+      "slots": [],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "all-existing",
+      "frameFlag": 0,
+      "slots": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          13,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          17,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          19,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          23,
+          0
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          25,
+          0
+        ],
+        [
+          26,
+          0
+        ],
+        [
+          27,
+          0
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          29,
+          0
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          31,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "mixed-existing-gates",
+      "frameFlag": 0,
+      "slots": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          11,
+          1
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          15,
+          1
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          19,
+          1
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          25,
+          1
+        ],
+        [
+          26,
+          0
+        ],
+        [
+          27,
+          1
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          29,
+          1
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          31,
+          1
+        ]
+      ],
+      "delegatedSlots": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          0,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        0
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          0,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          0,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          1,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        1
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          1,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          1,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          2,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        2
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          2,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          2,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          3,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        3
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          3,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          3,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          4,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        4
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          4,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          4,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          5,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        5
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          5,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          5,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          6,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        6
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          6,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          6,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          7,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        7
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          7,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          7,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          8,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        8
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          8,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          8,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          9,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        9
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          9,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          9,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          10,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        10
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          10,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          10,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          11,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        11
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          11,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          11,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          12,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        12
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          12,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          12,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          13,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        13
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          13,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          13,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          14,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        14
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          14,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          14,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          15,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        15
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          15,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          15,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          16,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        16
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          16,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          16,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          17,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        17
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          17,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          17,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          18,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        18
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          18,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          18,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          19,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        19
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          19,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          19,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          20,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        20
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          20,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          20,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          21,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        21
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          21,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          21,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          22,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        22
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          22,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          22,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          23,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        23
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          23,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          23,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          24,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        24
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          24,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          24,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          25,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        25
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          25,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          25,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          26,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        26
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          26,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          26,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          27,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        27
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          27,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          27,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          28,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        28
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          28,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          28,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          29,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        29
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          29,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          29,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          30,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        30
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          30,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          30,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          31,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        31
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          31,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 0,
+      "slots": [
+        [
+          31,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "empty",
+      "frameFlag": 1,
+      "slots": [],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "all-existing",
+      "frameFlag": 1,
+      "slots": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          13,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          17,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          19,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          23,
+          0
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          25,
+          0
+        ],
+        [
+          26,
+          0
+        ],
+        [
+          27,
+          0
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          29,
+          0
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          31,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "mixed-existing-gates",
+      "frameFlag": 1,
+      "slots": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          11,
+          1
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          15,
+          1
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          19,
+          1
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          25,
+          1
+        ],
+        [
+          26,
+          0
+        ],
+        [
+          27,
+          1
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          29,
+          1
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          31,
+          1
+        ]
+      ],
+      "delegatedSlots": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          0,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        0
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          0,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          0,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          1,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        1
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          1,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          1,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          2,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        2
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          2,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          2,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          3,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        3
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          3,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          3,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          4,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        4
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          4,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          4,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          5,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        5
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          5,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          5,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          6,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        6
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          6,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          6,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          7,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        7
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          7,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          7,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          8,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        8
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          8,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          8,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          9,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        9
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          9,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          9,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          10,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        10
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          10,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          10,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          11,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        11
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          11,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          11,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          12,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        12
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          12,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          12,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          13,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        13
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          13,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          13,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          14,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        14
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          14,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          14,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          15,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        15
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          15,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          15,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          16,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        16
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          16,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          16,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          17,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        17
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          17,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          17,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          18,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        18
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          18,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          18,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          19,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        19
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          19,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          19,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          20,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        20
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          20,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          20,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          21,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        21
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          21,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          21,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          22,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        22
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          22,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          22,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          23,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        23
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          23,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          23,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          24,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        24
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          24,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          24,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          25,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        25
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          25,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          25,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          26,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        26
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          26,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          26,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          27,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        27
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          27,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          27,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          28,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        28
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          28,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          28,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          29,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        29
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          29,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          29,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          30,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        30
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          30,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          30,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          31,
+          0
+        ]
+      ],
+      "delegatedSlots": [
+        31
+      ],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          31,
+          1
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    },
+    {
+      "kind": "single-slot",
+      "frameFlag": 1,
+      "slots": [
+        [
+          31,
+          4294967295
+        ]
+      ],
+      "delegatedSlots": [],
+      "frames": 3,
+      "registryUnchanged": true
+    }
+  ],
+  "verifiedRoute": [
+    "hunt frame 0x02120C70 -> 0x02064FC8",
+    "manager loops exactly 32 slots at manager+0xC; null skipped",
+    "existing object first word ==0 -> 0x02064100; other value skipped",
+    "object type+0x6F4==1 -> object+0x700 vtable+0xC (0x02064138)",
+    "object type+0x6F4==2 -> object+0x704 vtable+0xC (0x020641FC)",
+    "hunt init0x0211F168 selects mode2 -> manager+10C -> list creator -> object+6F4",
+    "type2 constructor0x02064038 calls0x0210EBF8 -> stores parent at object+704",
+    "known hunt parent vtable0x0212CE60 slot+0xC=0x0210EDFC",
+    "known hunt child vtable0x0212CF38 slot+0xC=0x0211097C"
+  ],
+  "scope": "Original fixed-slot manager ARM and counter reset execute. Its existing-object calls are recorded delegates. The virtual routes are static instruction/table observations, not executed callee bodies.",
+  "unresolved": [
+    "The mode2 +704 parent binding is statically resolved; alternate mode1 +700 is not claimed as ordinary hunt.",
+    "Actor/parent FSM and other frame callbacks can mutate existing species/active slots; not ruled out.",
+    "Other registration/removal/reactivation writers and computed aliases remain untraced.",
+    "Capture, map exit, game-hour change and long running hardware gameplay are not simulated by these controlled slot fixtures."
+  ],
+  "verdict": "N7 remains UNVERIFIED. This manager itself has no empty-slot replenishment branch; the entire hunt has not been proven to lack respawn."
+}

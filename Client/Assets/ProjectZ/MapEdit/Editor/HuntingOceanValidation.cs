@@ -68,9 +68,8 @@ namespace ProjectZ.MapEdit.Editor
                     {
                         var plan = spawner.BuildPlan(table, new System.Random(seed));
                         var original = baseline[seed - 1];
-                        if (plan.Count != 10 || plan.Count(p => p.group.Habitat == WildlifeHabitat.Land) != 7
-                            || plan.Count(p => p.group.Habitat == WildlifeHabitat.Sea) != 3)
-                            throw new InvalidOperationException("Expected seven land and three sea spawns.");
+                        if (plan.Count != original.Count || plan.Count(p => !p.isAdditional) != original.Count(p => !p.isAdditional))
+                            throw new InvalidOperationException("Water presentation changed seasonal population or extra spawns.");
                         for (int i = 0; i < plan.Count; i++)
                             if (plan[i].animal.Id != original[i].animal.Id || plan[i].position != original[i].position)
                                 throw new InvalidOperationException("Water presentation changed seeded spawning.");

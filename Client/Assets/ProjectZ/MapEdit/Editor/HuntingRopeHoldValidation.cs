@@ -11,7 +11,6 @@ namespace ProjectZ.MapEdit.Editor
     public static class HuntingRopeHoldValidation
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-        sealed class NoBrace : System.Random { public override double NextDouble() => .999999; }
 
         // Native 0x69 grip input remains active while the stylus is held.
         // Normal/strong tension damages HP even without additional pointer motion;
@@ -44,7 +43,6 @@ namespace ProjectZ.MapEdit.Editor
             var position = camera.transform.position;
             float size = camera.orthographicSize, hour = clock.hour, timeScale = Time.timeScale;
             var tool = capture.tool; var grade = capture.ropeGrade;
-            var randomField = typeof(HuntingCaptureTarget).GetField("resistanceRandom", Private);
             Vector2 Center(HuntingWildlifeAgent animal)
             {
                 if (!input.TryScreenBounds(animal, out var bounds, out _))
@@ -54,10 +52,11 @@ namespace ProjectZ.MapEdit.Editor
             void StartHold(HuntingWildlifeAgent animal)
             {
                 var loop = HuntingRopeValidation.Loop(input, animal);
-                input.BeginPointer(loop[0]);
-                foreach (var point in loop.Skip(1)) input.MovePointer(point);
-                input.EndPointer(loop[loop.Count - 1]);
+                HuntingRopeValidation.Draw(input, loop);
                 input.BeginPointer(Center(animal));
+                capture.TickRope(1f / 60); // waiting1 -> contact2.
+                capture.TickRope(1f / 60); // contact2 -> slack3, no HP/wear.
+                HuntingRopeValidation.Step(animal, 1f / 60); // receipt35: existing marked8 ignores it.
             }
             HuntingWildlifeAgent MakeFixture(Vector3 at)
             {
@@ -99,7 +98,7 @@ namespace ProjectZ.MapEdit.Editor
                     var target = actor.GetComponent<HuntingCaptureTarget>();
                     StartHold(actor);
                     Check(capture.IsPulling && target.IsBound, fps + " FPS: enclosure and retouch start a grip");
-                    randomField.SetValue(target, new NoBrace());
+                    HuntingRopeValidation.SetNativeRopeSeed(actor);
                     var rope = capture.RopeState;
                     Check(rope.damageRate == rate && target.captureResistance == 2.75f && target.strength == 4,
                         fps + " FPS: runtime native damage rate ignores custom resistance and strength");
@@ -115,8 +114,9 @@ namespace ProjectZ.MapEdit.Editor
                     for (int frame = 0; frame < fps; frame++)
                     {
                         input.MovePointer(heldPoint); // identical hardware samples, not a drag
-                        capture.TickRope(1f / fps);
+                        typeof(HuntingWildlifeArea).GetMethod("TickNativeSimulation", Private).Invoke(input.area, new object[] { 1f / fps });
                     }
+                    Check(!target.IsBracingAgainstRope, fps + " FPS: real native seed 7 preserves the verified 60-tick no-brace window");
                     Check(capture.PointerPosition == heldPoint && capture.IsPulling
                         && rope.phase == NdsRopePhase.Taut, fps + " FPS: fixed pointer stays in the normal tension band");
                     Check(Mathf.Abs(target.Hp - (row.MaxHp - nativeDamage)) < .0001f,
@@ -135,7 +135,7 @@ namespace ProjectZ.MapEdit.Editor
                 var moving = MakeFixture(start);
                 var movingTarget = moving.GetComponent<HuntingCaptureTarget>();
                 StartHold(moving);
-                randomField.SetValue(movingTarget, new NoBrace());
+                HuntingRopeValidation.SetNativeRopeSeed(moving);
                 var directions = new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down };
                 var direction = directions.FirstOrDefault(d => input.area.IsSegmentSafe(start,
                     start + HuntingRopeValidation.WorldDirection(camera, d) * .6f));
@@ -147,7 +147,7 @@ namespace ProjectZ.MapEdit.Editor
                 for (int tick = 0; tick < 3; tick++)
                 {
                     input.MovePointer(fixedStrongPoint);
-                    capture.TickRope(1f / 60);
+                    typeof(HuntingWildlifeArea).GetMethod("TickNativeSimulation", Private).Invoke(input.area, new object[] { 1f / 60 });
                 }
                 Check(capture.PointerPosition == fixedStrongPoint
                     && (moving.SurfacePosition - locationBefore).sqrMagnitude > .0001f,
@@ -155,14 +155,32 @@ namespace ProjectZ.MapEdit.Editor
                 Check(movingTarget.Hp < hpBefore, "Stationary strong tension also deals native HP damage");
 
                 var retained = capture.RopeState;
-                int wearBefore = retained.remaining;
+                Check(retained != null && capture.IsPulling, "Release fixture owns an active strong-tension rope");
+                float releaseHp = movingTarget.Hp;
+                int carryBeforeRelease = retained.damageCarry;
+                Check(carryBeforeRelease > 0, "Actual strong ticks leave a nonzero carry for the release/retouch boundary");
                 input.EndPointer(capture.PointerPosition);
+                capture.TickRope(1f / 60); // Original waiting1 entry2119038 resets +30/+34/+38, not carry+40.
+                traces.Add("Release | HP=" + movingTarget.Hp + " | rope=" + retained.remaining + "/" + retained.maximum
+                    + " | capacity=" + retained.capacity + " | carry=" + carryBeforeRelease + "->" + retained.damageCarry);
+                Check(movingTarget.Hp == releaseHp && retained.remaining == retained.maximum
+                    && retained.capacity == retained.maximum && retained.damageCarry == carryBeforeRelease,
+                    "Release skips damage; waiting1 restores durability/capacity/maximum and preserves fractional carry");
                 Check(movingTarget.IsBound && !capture.IsPulling,
                     "Releasing the stylus ends the grip while preserving the mark");
+                HuntingRopeValidation.Step(moving, 1f / 60);
+                Check(moving.IsNativeReadyTransitionActive, "Actor receives18 and enters recovery10 while the mark remains");
+                for (int tick = 0; tick < 15; tick++) HuntingRopeValidation.Step(moving, 1f / 60);
+                Check(!moving.IsNativeReadyTransitionActive, "Recovery expiry returns to the saved native state");
                 input.BeginPointer(Center(moving));
+                capture.TickRope(1f / 60); // Original retouch2118D84..D90 clears fractional carry before rate calculation.
+                Check(retained.damageCarry == 0 && movingTarget.Hp == releaseHp,
+                    "The later marked retouch resets fractional carry without applying damage");
+                capture.TickRope(1f / 60);
+                HuntingRopeValidation.Step(moving, 1f / 60);
                 Check(capture.IsPulling && ReferenceEquals(retained, capture.RopeState)
-                    && retained.remaining == wearBefore,
-                    "Retouch reuses the same rope and does not erase its wear");
+                    && retained.remaining == retained.maximum,
+                    "Retouch uses the waiting-reset rope with full durability");
 
                 // Controlled native state isolates refill from the transition's capacity decay.
                 retained.remaining = retained.maximum - 25;
@@ -171,9 +189,19 @@ namespace ProjectZ.MapEdit.Editor
                 retained.damageCarry = 0;
                 float slackHp = movingTarget.Hp;
                 input.MovePointer(HuntingRopeValidation.PullPoint(input, capture, moving, direction, 20));
+                var pendingProperty = typeof(HuntingWildlifeAgent).GetProperty("PendingNativeActorEventCode", Private);
+                var nativeStateProperty = typeof(HuntingWildlifeAgent).GetProperty("NativeInteractionState", Private);
+                void TraceBreak(string phase) => traces.Add(phase + " | state=" + nativeStateProperty.GetValue(moving)
+                    + " | pending=" + pendingProperty.GetValue(moving) + " | HP=" + movingTarget.Hp
+                    + " | READY=" + movingTarget.IsReadyForCollection + " | bound=" + movingTarget.IsBound
+                    + " | rope=" + retained.phase + ":" + retained.remaining + "/" + retained.maximum);
                 for (int tick = 1; tick <= 3; tick++)
                 {
                     capture.TickRope(1f / 60);
+                    Check((int)pendingProperty.GetValue(moving) == 37, "Slack controller emits37 before actor receipt, tick " + tick);
+                    HuntingRopeValidation.Step(moving, 1f / 60);
+                    Check((int)pendingProperty.GetValue(moving) == -1 && (int)nativeStateProperty.GetValue(moving) == 8,
+                        "Actual actor tick consumes slack37 before a later lower-priority break20, tick " + tick);
                     Check(retained.remaining == Math.Min(retained.maximum - 25 + tick * 10, retained.maximum)
                         && movingTarget.Hp == slackHp,
                         "Slack refill matches native ten-unit tick and cap, tick " + tick);
@@ -185,10 +213,23 @@ namespace ProjectZ.MapEdit.Editor
                 Check(retained.remaining == slackWear && movingTarget.Hp == slackHp
                     && moving.SurfacePosition == slackPosition, "Paused capture neither moves nor consumes or restores resources");
                 Time.timeScale = 1;
+                TraceBreak("Before distance break");
                 input.MovePointer(HuntingRopeValidation.PullPoint(input, capture, moving, direction, 161));
+                Check(movingTarget.IsBound && !retained.IsBroken, "Pointer sampling alone does not run break arithmetic");
+                capture.TickRope(1f / 60);
+                Check(movingTarget.IsBound && retained.IsBroken && retained.remaining == 0,
+                    "First controller update selects broken6 while retaining the mark");
+                TraceBreak("Broken6 before its next controller transition");
+                capture.TickRope(1f / 60);
+                TraceBreak("Controller20 before actor receipt");
+                Check(movingTarget.IsBound && retained.remaining == retained.maximum
+                    && (int)pendingProperty.GetValue(moving) == 20 && (int)nativeStateProperty.GetValue(moving) == 8,
+                    "Next controller update emits20 and waiting1 resets the rope before actor8 receipt");
+                HuntingRopeValidation.Step(moving, 1f / 60);
+                TraceBreak("After actual actor20 receipt");
                 Check(!movingTarget.IsBound && movingTarget.LastReleaseReason == HuntingRopeReleaseReason.Overstretched
-                    && retained.IsBroken && retained.remaining == 0,
-                    "Crossing the native 160-unit reach snaps the retained rope immediately");
+                    && moving.IsNativeReadyTransitionActive && (int)pendingProperty.GetValue(moving) == -1,
+                    "Actor state8 receives20, clears its mark and begins recovery10");
                 FinishFixture(moving);
                 File.WriteAllText("../Document/Validation/HuntingRope_Hold_Validation.txt",
                     "PASS: " + checks.Count + " native hold checks; old drag-delta-only expectations are retired.\n"

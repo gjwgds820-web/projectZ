@@ -1,0 +1,31 @@
+FAIL: System.NullReferenceException: Object reference not set to an instance of an object
+  at ProjectZ.MapEdit.Editor.NdsRopeValidation.ValidatePlay () [0x010f8] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRopeValidation.cs:225 
+Each fixture enters rest through its own fatigue state
+Half-circle neither binds nor disturbs nearby animals
+A new gesture over the toolbar is blocked
+Drawing a full circle while held does not start capture or damage
+Circle release marks the target and ends the first gesture
+Nearby unbound animal wakes and flees; the distant sleeper stays asleep
+Nearby animal follows its escape route
+Marked target has no separate 60-second waiting deadline or idle damage
+Retouching the marked animal starts a fresh native pull
+Second finger releases the grip and preserves the target marker
+Rope mark keeps its target awake while a distant animal sleeps
+Bound animal still flees toward a reachable refuge
+Ten seconds of slack neither damages nor expires the rope
+Only the pull line is rendered, with a pull cue and endpoints following drag (-1.00, 0.00)
+Only the pull line is rendered, with a pull cue and endpoints following drag (0.00, 1.00)
+Only the pull line is rendered, with a pull cue and endpoints following drag (1.00, 0.00)
+Only the pull line is rendered, with a pull cue and endpoints following drag (0.00, -1.00)
+Only the pull line is rendered, with a pull cue and endpoints following drag (-0.71, 0.71)
+Toolbar point can be projected to the map
+Held rope can cross a UI button within its distance limit
+Pointer release ends pulling and preserves the enclosure marker
+Releasing the grip restores the waiting marker and clears the pull cue
+Regrabbing the same marked animal retains its rope
+Movement fixture has a safe pull direction
+Strong pull moves the actual root by one tick of world distance ((-0.0058, 0.0000, -0.0973), expected (-0.0058, 0.0000, -0.0973))
+Flee movement does not fight an active strong pull
+Bracing suppresses the native pull movement command
+Slack or release resumes a valid escape route after displacement
+Pull cannot teleport through invalid terrain

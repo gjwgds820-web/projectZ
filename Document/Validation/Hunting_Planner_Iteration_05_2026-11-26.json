@@ -1,0 +1,1383 @@
+{
+  "version": 1,
+  "role": "기획자 / 독립 QA",
+  "iteration": 5,
+  "created_utc": "2026-11-26T04:58:24.390737+00:00",
+  "scope": "NDS 사냥·포획 기능 대응. 기존3D동물/육각지형 표현은 별도이나 종별 비용·저항·확률의 대응 공백은 제외하지 않음.",
+  "source_rubric": "Document/Research/Hunting_Nds_Evidence_Audit_2026-11-25.md",
+  "definition_hash": "1bec98bf5ba6f1a6ec95411a6b23b70150138c07f1d5e43113bf825a8676f287",
+  "frozen_definition": [
+    {
+      "id": "B1",
+      "category": "빌드·씬·재시작",
+      "points": 2,
+      "criterion": "런타임 C# 컴파일과 실제 Editor 어셈블리 로드가 오류 없이 완료된다."
+    },
+    {
+      "id": "B2",
+      "category": "빌드·씬·재시작",
+      "points": 2,
+      "criterion": "Editor C# 컴파일과 검증 메뉴 실행이 오류 없이 완료된다."
+    },
+    {
+      "id": "B3",
+      "category": "빌드·씬·재시작",
+      "points": 2,
+      "criterion": "HuntingGround 초기화에서 필수 입력·시계·카탈로그·맵·스포너 참조가 유효하다."
+    },
+    {
+      "id": "B4",
+      "category": "빌드·씬·재시작",
+      "points": 2,
+      "criterion": "정상 종료 후 실제 씬을 재시작하여 새 객체로 정상 출발한다."
+    },
+    {
+      "id": "B5",
+      "category": "빌드·씬·재시작",
+      "points": 2,
+      "criterion": "필수 데이터/개체 준비 실패를 표시하고 부분 생성 없이 재시도한다."
+    },
+    {
+      "id": "E1",
+      "category": "둘러싸기 입력",
+      "points": 2,
+      "criterion": "원본 20슬롯·20틱·5/20픽셀·유휴 재표본·커서 보존 규칙이 일치한다."
+    },
+    {
+      "id": "E2",
+      "category": "둘러싸기 입력",
+      "points": 2,
+      "criterion": "완성/미완성 도형과 중심 계산이 원본 기하 판정과 일치한다."
+    },
+    {
+      "id": "E3",
+      "category": "둘러싸기 입력",
+      "points": 2,
+      "criterion": "원본 후보 조회 순서·알림을 보존하고 현재 끌기 대상은 하나만 선택한다."
+    },
+    {
+      "id": "E4",
+      "category": "둘러싸기 입력",
+      "points": 2,
+      "criterion": "HP0 후보 처리·마킹 표시·그리기 종료가 원본 상태 규칙과 맞는다."
+    },
+    {
+      "id": "E5",
+      "category": "둘러싸기 입력",
+      "points": 2,
+      "criterion": "마킹 대상 놓기·재터치·도구 전환에서 올바른 대상만 다시 잡는다."
+    },
+    {
+      "id": "R1",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "로프 등급·단계·등급·HP를 사용하는 초기 피해율 정수식이 원본과 같다."
+    },
+    {
+      "id": "R2",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "Q12 피해 누적 잔여값과 단일 4096 차감이 원본과 같다."
+    },
+    {
+      "id": "R3",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "40/80/160 거리 경계와 프레임 사이 최대 거리 파단이 정확하다."
+    },
+    {
+      "id": "R4",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "등급별 내구도·상태 용량·내구도0 파단이 정확하다."
+    },
+    {
+      "id": "R5",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "느슨한 줄 회복과 상태 전환이 원본 틱 규칙을 따른다."
+    },
+    {
+      "id": "R6",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "강한 당김의 56단위 간격·3단위/틱 이동이 실제 좌표에 반영된다."
+    },
+    {
+      "id": "R7",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "버티기·도주 절반 감속·강제이동 충돌과 추가 내구 소모를 구분한다."
+    },
+    {
+      "id": "R8",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "놓기·다시 잡기에서 HP와 내구도를 보존하고 재잡기 잔여상태를 초기화한다."
+    },
+    {
+      "id": "R9",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "손을 움직이지 않아도 장력 피해·소모·파단이 진행된다."
+    },
+    {
+      "id": "R10",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "HP0 이후에도 당김·소모·거리 파단이 유지되고 프레임률에 일관된다."
+    },
+    {
+      "id": "H1",
+      "category": "HP·손·메모리 용량",
+      "points": 2,
+      "criterion": "HP 회복은 5*floor(maxHP/100) 정수식과 원본 간격을 사용한다."
+    },
+    {
+      "id": "H2",
+      "category": "HP·손·메모리 용량",
+      "points": 2,
+      "criterion": "HP0 포획 준비 상태가 원본 회복 임계치에서 해제된다."
+    },
+    {
+      "id": "H3",
+      "category": "HP·손·메모리 용량",
+      "points": 2,
+      "criterion": "손 누르기에서 회수되며 놓기/드래그가 중복 포획을 만들지 않는다."
+    },
+    {
+      "id": "H4",
+      "category": "HP·손·메모리 용량",
+      "points": 2,
+      "criterion": "32/64/96G 선택·출발 잠금·용량 초과 거부가 정확하다."
+    },
+    {
+      "id": "H5",
+      "category": "HP·손·메모리 용량",
+      "points": 2,
+      "criterion": "개체의 포획 비용이 원본 종별 비용에 대응하는 명시적 데이터에서 로드된다."
+    },
+    {
+      "id": "M1",
+      "category": "이동·은신",
+      "points": 2,
+      "criterion": "일반·빠른 자유이동·끌림·도주 상태 선택과 배율/피로 연결이 원본 규칙을 따른다."
+    },
+    {
+      "id": "M2",
+      "category": "이동·은신",
+      "points": 2,
+      "criterion": "경계·동굴·숲·심해 은신의 위협 조건과 진입 상태가 원본과 대응한다."
+    },
+    {
+      "id": "M3",
+      "category": "이동·은신",
+      "points": 2,
+      "criterion": "원본 은신 종류별 카운터 초과 첫 틱에 복귀하며 시계·pause에 영향받지 않는다."
+    },
+    {
+      "id": "M4",
+      "category": "이동·은신",
+      "points": 2,
+      "criterion": "은신 복귀 위치 선택과 숨은 기간의 HP 갱신이 원본 규칙에 대응한다."
+    },
+    {
+      "id": "M5",
+      "category": "이동·은신",
+      "points": 2,
+      "criterion": "3D 이동에서 맵 경계 확장·장애물·다른 개체 회피 후 은신까지 도달한다."
+    },
+    {
+      "id": "G1",
+      "category": "총",
+      "points": 2,
+      "criterion": "12종 카탈로그와 효과 계열/원본 행 대응이 유지된다."
+    },
+    {
+      "id": "G2",
+      "category": "총",
+      "points": 2,
+      "criterion": "공유 재발사 카운터·총 교체·빈 탄창까지 원본 31/6/61 호출 간격을 따른다."
+    },
+    {
+      "id": "G3",
+      "category": "총",
+      "points": 2,
+      "criterion": "입력된 반응 클래스에 따른 정지 시간·누적 상한이 원본 계산과 같다."
+    },
+    {
+      "id": "G4",
+      "category": "총",
+      "points": 2,
+      "criterion": "수면·마비·면역과 종별 반응/구속/포획 상태의 효과 수락·취소가 원본과 같다."
+    },
+    {
+      "id": "G5",
+      "category": "총",
+      "points": 2,
+      "criterion": "산탄 중심+6표본의 실제 명중·중복 처리·payload와 시각 슬롯 제한이 원본과 같다."
+    },
+    {
+      "id": "G6",
+      "category": "총",
+      "points": 2,
+      "criterion": "발사/재고0/부적합 조준/UI/종료 상태에서 탄약 소비가 원본 입력 의미와 일관된다."
+    },
+    {
+      "id": "F1",
+      "category": "필드 장비",
+      "points": 2,
+      "criterion": "22종 필드 카탈로그·기본 피해·반경/길이 수치가 원본 표와 대응한다."
+    },
+    {
+      "id": "F2",
+      "category": "필드 장비",
+      "points": 2,
+      "criterion": "먹이·빛·디코이의 수락 확률·재검사·최근접 선택·접근·소비 흐름이 원본과 같다."
+    },
+    {
+      "id": "F3",
+      "category": "필드 장비",
+      "points": 2,
+      "criterion": "폭탄·트랩·와이어의 감지·범위·저항·지연·상태 효과가 원본과 같다."
+    },
+    {
+      "id": "F4",
+      "category": "필드 장비",
+      "points": 2,
+      "criterion": "설치 금지·개수/교체·재고·수명·소멸 조건이 원본과 같다."
+    },
+    {
+      "id": "S1",
+      "category": "세션·시간·저장",
+      "points": 1,
+      "criterion": "게임 24시간의 실제 시간 환산이 원본 타이머와 일치한다."
+    },
+    {
+      "id": "S2",
+      "category": "세션·시간·저장",
+      "points": 1,
+      "criterion": "하루·8일 계절·4계절·연도 경계를 정확히 계산한다."
+    },
+    {
+      "id": "S3",
+      "category": "세션·시간·저장",
+      "points": 2,
+      "criterion": "출발 가능 시각·480분 제한·22시 상한·귀환 시각이 원본 규칙에 맞는다."
+    },
+    {
+      "id": "S4",
+      "category": "세션·시간·저장",
+      "points": 2,
+      "criterion": "준비·진행·종료·pause에서 시계/입력/장비가 일관되게 잠긴다."
+    },
+    {
+      "id": "S5",
+      "category": "세션·시간·저장",
+      "points": 2,
+      "criterion": "포획0 포함 저장·복원과 실제 씬 재입장에서 달력/포획이 유지된다."
+    },
+    {
+      "id": "N1",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "지역/계절별 기본 수 128표가 Excel→실제 변환기→런타임에 연결된다."
+    },
+    {
+      "id": "N2",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "같은 종 추가 분기·상한·원본 제외 종0x13 조건이 실제 생성에서 적용된다."
+    },
+    {
+      "id": "N3",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "원본 종 ID·후보·가중치 추첨이 실제 런타임 개체 선택에 연결된다."
+    },
+    {
+      "id": "N4",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "지역×계절 조건 선택과 출발 확정 날짜가 실제 생성 표를 결정한다."
+    },
+    {
+      "id": "N5",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "실제 배치의 기본수/추가수·생성 순서·초기 위치/간격이 계획과 일치한다."
+    },
+    {
+      "id": "N6",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "포획 완료 시 목록에 기록하고 즉시1:1대체 생성하지 않는다."
+    },
+    {
+      "id": "N7",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "장시간/시간경과·개체 이탈·포획 이후의 보충 여부가 원본 처리와 맞는다."
+    },
+    {
+      "id": "U1",
+      "category": "입력·HUD",
+      "points": 1,
+      "criterion": "도구/장비 선택·출발 후 잠금·선택 표시가 실제 입력과 맞는다."
+    },
+    {
+      "id": "U2",
+      "category": "입력·HUD",
+      "points": 1,
+      "criterion": "대상 상태·HP·마킹·끌기·포획 준비 표시가 실제 대상과 맞는다."
+    },
+    {
+      "id": "U3",
+      "category": "입력·HUD",
+      "points": 1,
+      "criterion": "내구도와 파단 원인/거리 표시가 계산된 상태를 따라간다."
+    },
+    {
+      "id": "U4",
+      "category": "입력·HUD",
+      "points": 1,
+      "criterion": "남은 시간·날짜·탄약/장비 재고 표시가 모델과 일치한다."
+    },
+    {
+      "id": "U5",
+      "category": "입력·HUD",
+      "points": 1,
+      "criterion": "UI 위 입력/화면밖 입력·월드 입력·터치/마우스 소유권이 충돌하지 않는다."
+    }
+  ],
+  "scoring_policy": {
+    "PASS": "원본/명시된3D운영계약 근거와 현재 구현 실행 검증이 모두 충족할 때 배점 전부",
+    "FAIL": "현재 구현의 불일치가 확인되면0점",
+    "UNVERIFIED": "미확인/실행부족은0점",
+    "reweighting": "반복중 항목·배점 삭제/이동/축소 금지. 잘못된 검증 기대를 고칠 때는 원본 근거와 변경 사유 필수",
+    "threshold": "95점 이상과 치명적 미해결 오류 없음 및 팀장 검토를 모두 충족해야 사용자 완료 보고 가능"
+  },
+  "baseline_runtime_assembly": "53b012c8-74a1-42ce-b3f1-1810b401191e",
+  "baseline_editor_assembly": "cd217d5c-5db0-49b0-8cbd-08ba320c67c7",
+  "baseline_unity_executed_utc": "2026-11-26T04:51:39.2187487Z",
+  "categories": [
+    {
+      "name": "빌드·씬·재시작",
+      "maximum": 10,
+      "earned": 8
+    },
+    {
+      "name": "둘러싸기 입력",
+      "maximum": 10,
+      "earned": 10
+    },
+    {
+      "name": "로프 계산·실제 적용",
+      "maximum": 20,
+      "earned": 20
+    },
+    {
+      "name": "HP·손·메모리 용량",
+      "maximum": 10,
+      "earned": 10
+    },
+    {
+      "name": "이동·은신",
+      "maximum": 10,
+      "earned": 8
+    },
+    {
+      "name": "총",
+      "maximum": 12,
+      "earned": 8
+    },
+    {
+      "name": "필드 장비",
+      "maximum": 8,
+      "earned": 2
+    },
+    {
+      "name": "세션·시간·저장",
+      "maximum": 8,
+      "earned": 6
+    },
+    {
+      "name": "생성 규칙",
+      "maximum": 7,
+      "earned": 6
+    },
+    {
+      "name": "입력·HUD",
+      "maximum": 5,
+      "earned": 5
+    }
+  ],
+  "score": 83,
+  "maximum": 100,
+  "passes": 48,
+  "fails": 2,
+  "unverified": 7,
+  "team_lead_review": {
+    "eligible": false,
+    "status": "NOT_REQUESTED_BELOW_THRESHOLD"
+  },
+  "items": [
+    {
+      "id": "B1",
+      "category": "빌드·씬·재시작",
+      "points": 2,
+      "criterion": "런타임 C# 컴파일과 실제 Editor 어셈블리 로드가 오류 없이 완료된다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Iteration5_Compile.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "Runtime53b012c8 실제로드 및5차 managed compile 성공. 26그룹 실행 확인.",
+      "programmer_request": ""
+    },
+    {
+      "id": "B2",
+      "category": "빌드·씬·재시작",
+      "points": 2,
+      "criterion": "Editor C# 컴파일과 검증 메뉴 실행이 오류 없이 완료된다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Iteration5_Compile.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Iteration4_Compile_Failure.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "Editorcd217d5c 실제로드 및5차 컴파일 성공. 4차 internal 접근 compile실패는 별도이력으로보존하며5차 실행결과로대체.",
+      "programmer_request": ""
+    },
+    {
+      "id": "B3",
+      "category": "빌드·씬·재시작",
+      "points": 2,
+      "criterion": "HuntingGround 초기화에서 필수 입력·시계·카탈로그·맵·스포너 참조가 유효하다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "실제 씬 초기화 및 생성 후 필수 객체 사용 검증.",
+      "programmer_request": ""
+    },
+    {
+      "id": "B4",
+      "category": "빌드·씬·재시작",
+      "points": 2,
+      "criterion": "정상 종료 후 실제 씬을 재시작하여 새 객체로 정상 출발한다.",
+      "status": "UNVERIFIED",
+      "earned": 0,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "3차 실제Reload20검사는이전MVID. 5차는Area60Hzrunner·장비family등록·종료정리가변경됐으며현MVID의실제씬Restart→새출발은아직미실행.",
+      "programmer_request": "현재동결버전으로실제SceneReload20검사를재실행하여새Awake·장비준비·출발생성/잠금·종료/재시작을확인하십시오."
+    },
+    {
+      "id": "B5",
+      "category": "빌드·씬·재시작",
+      "points": 2,
+      "criterion": "필수 데이터/개체 준비 실패를 표시하고 부분 생성 없이 재시도한다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingDepartureFailure_Unity_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "잘못된 JSON 및 세 번째 개체 생성 실패 후 재시도 13조건 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "E1",
+      "category": "둘러싸기 입력",
+      "points": 2,
+      "criterion": "원본 20슬롯·20틱·5/20픽셀·유휴 재표본·커서 보존 규칙이 일치한다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/NdsEnclosure_Standalone_Validation.txt",
+        "Document/Research/Hunting_Enclosure_Integration_2026-11-26.md"
+      ],
+      "reason": "실제 샘플러와 저장 ARM 결과 및 경계 검증.",
+      "programmer_request": ""
+    },
+    {
+      "id": "E2",
+      "category": "둘러싸기 입력",
+      "points": 2,
+      "criterion": "완성/미완성 도형과 중심 계산이 원본 기하 판정과 일치한다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/NdsEnclosure_Standalone_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt"
+      ],
+      "reason": "1,004 원본 판정 사례와 Unity 반원 거부/원 부착 확인.",
+      "programmer_request": ""
+    },
+    {
+      "id": "E3",
+      "category": "둘러싸기 입력",
+      "points": 2,
+      "criterion": "원본 후보 조회 순서·알림을 보존하고 현재 끌기 대상은 하나만 선택한다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "실제 audit 앞부분에서 원본 Y후보 순서·다중 마킹·단일 grip·전환을 통과. 후반 marker 실패는 앞선 재그리기 시작점이 다른 마킹 개체 hitbox에 겹쳐 정상 retouch/파단한 fixture 문제로 추적됐다.",
+      "programmer_request": ""
+    },
+    {
+      "id": "E4",
+      "category": "둘러싸기 입력",
+      "points": 2,
+      "criterion": "HP0 후보 처리·마킹 표시·그리기 종료가 원본 상태 규칙과 맞는다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "RopePlay61조건 완료: 마킹/첫 제스처 종료, HP0 준비 상태와 후속 포획·재마킹 상태 실행 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "E5",
+      "category": "둘러싸기 입력",
+      "points": 2,
+      "criterion": "마킹 대상 놓기·재터치·도구 전환에서 올바른 대상만 다시 잡는다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "마킹 둘/단일 그립 및 도구 전환·재잡기 실행 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "R1",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "로프 등급·단계·등급·HP를 사용하는 초기 피해율 정수식이 원본과 같다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/HuntingRope_NdsStandalone_Validation.txt"
+      ],
+      "reason": "360 초기화 사례 일치.",
+      "programmer_request": ""
+    },
+    {
+      "id": "R2",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "Q12 피해 누적 잔여값과 단일 4096 차감이 원본과 같다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/HuntingRope_NdsStandalone_Validation.txt"
+      ],
+      "reason": "1,800 원본 Step 및 동일 WorldDistance 진입 사례 일치.",
+      "programmer_request": ""
+    },
+    {
+      "id": "R3",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "40/80/160 거리 경계와 프레임 사이 최대 거리 파단이 정확하다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "5차audit가대각160경계,빠른stretch-release,159.5→160.4 반tick투영변화와강제이동전과신장파단까지모두통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "R4",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "등급별 내구도·상태 용량·내구도0 파단이 정확하다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "RopePlay61 및 StationaryHold47: 등급 상태용량/장력 소모·호환되지 않는 로프·실제 292번째 tick 내구0 파단과 FPS 내구 일치 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "R5",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "느슨한 줄 회복과 상태 전환이 원본 틱 규칙을 따른다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/HuntingRope_NdsStandalone_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "슬랙 회복량과 무피해 구간 검사.",
+      "programmer_request": ""
+    },
+    {
+      "id": "R6",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "강한 당김의 56단위 간격·3단위/틱 이동이 실제 좌표에 반영된다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt",
+        "Document/Research/HuntingRope_OriginalResearch.md"
+      ],
+      "reason": "30/60/120/144FPS 실제 이동 분할 확인. 곡면/3D 표현은 별도.",
+      "programmer_request": ""
+    },
+    {
+      "id": "R7",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "버티기·도주 절반 감속·강제이동 충돌과 추가 내구 소모를 구분한다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingNativeBrace_Runtime_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "실제nativeSeed6종3600frame와실제loop→retouch70frame을검사. brace53tick에서추가wear1·강제이동정지·다음unbraced3px재개및실제flee절반,총15013조건PASS.",
+      "programmer_request": ""
+    },
+    {
+      "id": "R8",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "놓기·다시 잡기에서 HP와 내구도를 보존하고 재잡기 잔여상태를 초기화한다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "audit 앞부분에서 재잡기/도구전환/재그리기 시 HP·내구도 유지와 fractional damage 초기화·slack capacity를 모두 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "R9",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "손을 움직이지 않아도 장력 피해·소모·파단이 진행된다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "고정 손 위치에서 30/60/120/144FPS HP68·내구710이 원본60tick과 일치. 실제 일반 장력292tick 파단도 RopePlay에서 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "R10",
+      "category": "로프 계산·실제 적용",
+      "points": 2,
+      "criterion": "HP0 이후에도 당김·소모·거리 파단이 유지되고 프레임률에 일관된다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "5차audit후반에서30/60/120/144FPS연속강제이동,HP0소수frame당김·내구소모유지·과신장파단을통과. 마지막gun assertion실패이전에실행된범위만인정.",
+      "programmer_request": ""
+    },
+    {
+      "id": "H1",
+      "category": "HP·손·메모리 용량",
+      "points": 2,
+      "criterion": "HP 회복은 5*floor(maxHP/100) 정수식과 원본 간격을 사용한다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_NdsRefuge_Runtime_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "RopePlay정수회복/360·361경계에더해독시작/만료×회복첫/둘째tick×독첫/둘째tick×4FPS32조합을실제Agent에서통과. HP720/770원본순서를보존.",
+      "programmer_request": ""
+    },
+    {
+      "id": "H2",
+      "category": "HP·손·메모리 용량",
+      "points": 2,
+      "criterion": "HP0 포획 준비 상태가 원본 회복 임계치에서 해제된다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "실제 HP0의 첫361tick 회복에서도 준비 상태 유지, 50HP 임계치가 되는3610tick에서 해제 확인.",
+      "programmer_request": ""
+    },
+    {
+      "id": "H3",
+      "category": "HP·손·메모리 용량",
+      "points": 2,
+      "criterion": "손 누르기에서 회수되며 놓기/드래그가 중복 포획을 만들지 않는다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "실제 손 입력/터치 검사 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "H4",
+      "category": "HP·손·메모리 용량",
+      "points": 2,
+      "criterion": "32/64/96G 선택·출발 잠금·용량 초과 거부가 정확하다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "실제 native 종별 비용을 쓰는 새 버전에서 용량 부족 시 기존 포획/개체 유지, 정확히 채우는 Hand 수집·등록해제·중복금지 통과. 출발 용량 잠금도 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "H5",
+      "category": "HP·손·메모리 용량",
+      "points": 2,
+      "criterion": "개체의 포획 비용이 원본 종별 비용에 대응하는 명시적 데이터에서 로드된다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingNativeSpecies_Unity_Validation.json",
+        "Document/Validation/Hunting_Planner_Iteration_02_HuntingSpecies_Table_Validation.json"
+      ],
+      "reason": "142개 원본 종의 ID/메모리비용/단계/반응을 실제 Configure에 적용하고 검사. 원본값은별도 NOAH species 테이블이며15개모델은표현용대체로분리.",
+      "programmer_request": "원본 종 ID→포획 비용/단계/저항 프로필을 추적·테이블화하고 실제 생성 개체에 연결. 임의 동물 대응을 원본 값으로 주장하지 말 것."
+    },
+    {
+      "id": "M1",
+      "category": "이동·은신",
+      "points": 2,
+      "criterion": "일반·빠른 자유이동·끌림·도주 상태 선택과 배율/피로 연결이 원본 규칙을 따른다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_NdsRefuge_Runtime_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_03_Nds_Roaming_Refuge_Integration_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "원본 seeded idle/slow-fast/목표·피로·배고픔 속도·동일속성 social follow와 실제 safe-gap 접근·포획 시 peer 해제를 새 Unity Roaming fixture에서 통과. 사회 경로는 명시된3D 회피 표현 범위.",
+      "programmer_request": ""
+    },
+    {
+      "id": "M2",
+      "category": "이동·은신",
+      "points": 2,
+      "criterion": "경계·동굴·숲·심해 은신의 위협 조건과 진입 상태가 원본과 대응한다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_NdsRefuge_Runtime_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_03_Nds_Roaming_Refuge_Integration_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "원본 escape handler의 양수HP·포획표식 허용·경계/특수지형 조건을 명시된3D HidePoint에 대응. 실제 Cave/Forest/DeepSea에서 비위협 자동은신 금지·입구부터 이동 후 은신·bound 양수HP 탈출을 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "M3",
+      "category": "이동·은신",
+      "points": 2,
+      "criterion": "원본 은신 종류별 카운터 초과 첫 틱에 복귀하며 시계·pause에 영향받지 않는다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_NdsRefuge_Runtime_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_03_Nds_Roaming_Refuge_Integration_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "실제 Agent 단계0..6의0/200/400/800/1600/2400/3200 threshold 이후 첫 tick 복귀와 pause·시계독립 검증 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "M4",
+      "category": "이동·은신",
+      "points": 2,
+      "criterion": "은신 복귀 위치 선택과 숨은 기간의 HP 갱신이 원본 규칙에 대응한다.",
+      "status": "UNVERIFIED",
+      "earned": 0,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_NdsRefuge_Runtime_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "새12836조건에서독/회복32조합·숨김첫tick복귀후남은commonupdate32조합·기존carry·HP0/readiness/독/scene114매핑을통과. 그러나기존3서식지fixture가복귀초과시간의정상피로증가를잘못거부해작은blocker/원래visibility복구후반을현재버전에서완주하지못함.",
+      "programmer_request": "원본deadline까지동결,그뒤3native tick피로+3으로fixture를교정하고Cave/Forest/DeepSea의점유셀대기→동일셀재등장·원래renderer/colliderflags·disable정리까지재실행하십시오."
+    },
+    {
+      "id": "M5",
+      "category": "이동·은신",
+      "points": 2,
+      "criterion": "3D 이동에서 맵 경계 확장·장애물·다른 개체 회피 후 은신까지 도달한다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingNavigation_Unity_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "16 시나리오: 누락 hex 모서리, 마주 오는 쌍, 잠든 개체, 숲10개, 기존 겹침 분리 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "G1",
+      "category": "총",
+      "points": 2,
+      "criterion": "12종 카탈로그와 효과 계열/원본 행 대응이 유지된다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Research/Hunting_Gear_Followup_2026-11-26.md",
+        "Document/Validation/HuntingGun_Standalone_Validation.txt",
+        "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs"
+      ],
+      "reason": "원본 0x020C90CC 12행 대응을 정적 확인하고 실제 enum/formula 검사.",
+      "programmer_request": ""
+    },
+    {
+      "id": "G2",
+      "category": "총",
+      "points": 2,
+      "criterion": "공유 재발사 카운터·총 교체·빈 탄창까지 원본 31/6/61 호출 간격을 따른다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Research/Hunting_Gear_Followup_2026-11-26.md",
+        "Document/Validation/HuntingGun_Standalone_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "2,987 독립 계약 및 현재 Unity 공유대기/재고 테스트.",
+      "programmer_request": ""
+    },
+    {
+      "id": "G3",
+      "category": "총",
+      "points": 2,
+      "criterion": "입력된 반응 클래스에 따른 정지 시간·누적 상한이 원본 계산과 같다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs",
+        "Document/Validation/HuntingGun_Standalone_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "현재 함수의 class0..3 계산과 실제 shot stop 통과. 종별 class 배정은 G4 전체상태 대응 조건에서 남김.",
+      "programmer_request": ""
+    },
+    {
+      "id": "G4",
+      "category": "총",
+      "points": 2,
+      "criterion": "수면·마비·면역과 종별 반응/구속/포획 상태의 효과 수락·취소가 원본과 같다.",
+      "status": "FAIL",
+      "earned": 0,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_Nds_Gun_State_Followup_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Gear_Round4_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "새NativeGunState의종별클래스·반복stop120reset·후속대체·상태허용·same-tickexpiry우선은실제PASS. 하지만원본state15(bomb reaction)는event46을거부하는데현재Agent/ApplyHit에는이상태잠금이없음. 담당도입력수락불일치라고확정. state6/7단기반응대응도미확인.",
+      "programmer_request": "원본0x02115B18..5E70의state15반동/저항별대기와gun거부·event53재진입을구현하고실제폭발→gun재입력을검증하십시오. state6/7의event46거부가어떤생산상태에해당하는지도원본근거로닫아야합니다."
+    },
+    {
+      "id": "G5",
+      "category": "총",
+      "points": 2,
+      "criterion": "산탄 중심+6표본의 실제 명중·중복 처리·payload와 시각 슬롯 제한이 원본과 같다.",
+      "status": "UNVERIFIED",
+      "earned": 0,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_03_Hunting_Gear_Round3_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "실제 겹치는 산탄 표본에 대한 개체별 중복event46 억제는 통과. payload byte2 전달·미초기화 의미와10개 시각 슬롯 포화/반환 규칙은 원본 근거 미완성.",
+      "programmer_request": "산탄 생성자와 dispatcher byte2의 실제 초기 메모리/재사용 경로 및10시각 슬롯 고갈 시 gameplay hit 보존 여부를 조사하고 실제 발사 입력으로 검사하십시오."
+    },
+    {
+      "id": "G6",
+      "category": "총",
+      "points": 2,
+      "criterion": "발사/재고0/부적합 조준/UI/종료 상태에서 탄약 소비가 원본 입력 의미와 일관된다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/HuntingGun_Standalone_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json",
+        "Client/Assets/ProjectZ/MapEdit/Editor/HuntingEquipmentValidation.cs"
+      ],
+      "reason": "정상1발 소비·NaN/화면밖/UI·정지 중 소비 거부, 빈탄창 대기 및 음수 방지 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "F1",
+      "category": "필드 장비",
+      "points": 2,
+      "criterion": "22종 필드 카탈로그·기본 피해·반경/길이 수치가 원본 표와 대응한다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/HuntingFieldRules_Standalone_Validation.txt",
+        "Document/Research/Hunting_Gear_Followup_2026-11-26.md",
+        "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingFieldGear.cs"
+      ],
+      "reason": "1,222 순수규칙 검사와 현재 Unity 상태 효과 실행 확인.",
+      "programmer_request": ""
+    },
+    {
+      "id": "F2",
+      "category": "필드 장비",
+      "points": 2,
+      "criterion": "먹이·빛·디코이의 수락 확률·재검사·최근접 선택·접근·소비 흐름이 원본과 같다.",
+      "status": "UNVERIFIED",
+      "earned": 0,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_Nds_Food_Lure_Followup_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Gear_Round4_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "기존0.25초음식pulse불일치는제거됐고새NativeFoodAnimation실제검사가통과. 지속light/decoy와계열별controller도구현됐으나원본actor↔renderer호출순서에따른첫game-update bite는문서상미확인. 전체상태/우선순위/이탈후재접근을부분helper검사만으로대체하지않음.",
+      "programmer_request": "원본음식첫bite scheduler연결을명확히하고native관심→최근접→접근→섭식/최종portion→중단/재진입전체를검증하십시오. light/decoy독립flag·저장anchor·state별수락·정지/소멸·재설치후기존목표보존도실제경계결과로제출하십시오."
+    },
+    {
+      "id": "F3",
+      "category": "필드 장비",
+      "points": 2,
+      "criterion": "폭탄·트랩·와이어의 감지·범위·저항·지연·상태 효과가 원본과 같다.",
+      "status": "FAIL",
+      "earned": 0,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_Nds_Gun_State_Followup_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingBombTimeline_Unity_Validation.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Gear_Round4_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "원본state15폭발후반응/입력잠금이생산에서누락되어폭탄상태효과가불일치. 별도로FieldEffects의NormalWire32pixel후퇴목표/FastWalk assertion이실패했고원인미확정. BombTimeline은정상폭발이Magnet hold를해제해fixture개체가이동하면서중단되어완주하지못함.",
+      "programmer_request": "state15원본상태를보완하고NormalWire실패의목표/Q12/모드/현위치증거를분리해원인을수정하십시오. Bombfixture는원본이해제하는hold로대상위치를고정하지말고상태전이가정상임을검사하며각controller사례를완주하십시오."
+    },
+    {
+      "id": "F4",
+      "category": "필드 장비",
+      "points": 2,
+      "criterion": "설치 금지·개수/교체·재고·수명·소멸 조건이 원본과 같다.",
+      "status": "UNVERIFIED",
+      "earned": 0,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingBombTimeline_Unity_Validation.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingLoadout_Unity_Validation.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingWireGesture_Unity_Validation.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingDecoyGesture_Unity_Validation.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_Nds_Mine_Controller_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Gear_Round4_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "기존light/decoy60초TTL및mine즉시반환불일치는전용원본controller로교체됨. 실제decoy2touch/재고와wire교체/재고,loadout첫family는PASS. 하지만BombTimeline이첫30FPS258tick에서중단돼공유pool전체반환·동시슬롯·상태종료까지현생산에서완주하지못함.",
+      "programmer_request": "5차controller규칙을유지하며fixture중단을교정하고10slot포화→피해후점유→정확한반환/재설치,동시/간격bomb·mine,light4860·decoy141cleanup·종료시전체정리와재고무중복을실제runner에서검증하십시오."
+    },
+    {
+      "id": "S1",
+      "category": "세션·시간·저장",
+      "points": 1,
+      "criterion": "게임 24시간의 실제 시간 환산이 원본 타이머와 일치한다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_02_NdsClock_Standalone_Validation.txt",
+        "Document/Research/Nds_Clock_Conversion_2026-11-26.md",
+        "Document/Validation/Hunting_Planner_Iteration_02_HuntingSession_Reload_Unity_Validation.json"
+      ],
+      "reason": "생산 NdsHuntingClock/Timeline의 prime·호출별정수절삭·carry·hitch를같은명시60Hz scheduler/time-input의원본1230벡터+12000ticktrace에대조해72066조건통과. 실제Unity47/15세션및reload20조건도통과. 실기59.826Hz벽시계일치주장은아님.",
+      "programmer_request": "원본 time source/tick rate를 추적하여 24시간 소요시간과 실제 Unity dt 환산을 비교."
+    },
+    {
+      "id": "S2",
+      "category": "세션·시간·저장",
+      "points": 1,
+      "criterion": "하루·8일 계절·4계절·연도 경계를 정확히 계산한다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/HuntingCalendarSpawn_Standalone_Validation.txt",
+        "Document/Guides/HuntingCalendar_Spawning_2026-11-26.md"
+      ],
+      "reason": "원본 상수와 실제 달력 순수 클래스366조건 검증.",
+      "programmer_request": ""
+    },
+    {
+      "id": "S3",
+      "category": "세션·시간·저장",
+      "points": 2,
+      "criterion": "출발 가능 시각·480분 제한·22시 상한·귀환 시각이 원본 규칙에 맞는다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingSession_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingSession_Play_Validation.txt"
+      ],
+      "reason": "원본0x0211A238과 실제 경계·소수분·초과프레임 제한 검증.",
+      "programmer_request": ""
+    },
+    {
+      "id": "S4",
+      "category": "세션·시간·저장",
+      "points": 2,
+      "criterion": "준비·진행·종료·pause에서 시계/입력/장비가 일관되게 잠긴다.",
+      "status": "PASS",
+      "earned": 2,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingSession_Play_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingDepartureFailure_Unity_Validation.txt"
+      ],
+      "reason": "15세션 및13출발복구 조건 실제 컴포넌트에서 통과.",
+      "programmer_request": ""
+    },
+    {
+      "id": "S5",
+      "category": "세션·시간·저장",
+      "points": 2,
+      "criterion": "포획0 포함 저장·복원과 실제 씬 재입장에서 달력/포획이 유지된다.",
+      "status": "UNVERIFIED",
+      "earned": 0,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingSession_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingSession_Play_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "5차Sessionclock/archive및scene상태검사는PASS지만원본archive/backupbyte해시보호·기존포획/빈사냥저장→실제SceneReload복원은변경된현재MVID로미실행.",
+      "programmer_request": "새MVID에서실제Reload20조건을재실행하여기존포획ID/비용/종보존·빈사냥시간·새출발·원본main/backup해시보호를확인하십시오."
+    },
+    {
+      "id": "N1",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "지역/계절별 기본 수 128표가 Excel→실제 변환기→런타임에 연결된다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/HuntingEncounter_Table_Validation.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingSeasonalSpawn_Unity_Validation.txt"
+      ],
+      "reason": "128표/1342행 변환과48개 실제 BuildPlan 케이스 확인.",
+      "programmer_request": ""
+    },
+    {
+      "id": "N2",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "같은 종 추가 분기·상한·원본 제외 종0x13 조건이 실제 생성에서 적용된다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingNativeSpecies_Unity_Validation.json"
+      ],
+      "reason": "원본ID0x13포함4096계획에서원본제외종이추가생성되지않음,동일종추가·새개체초기화·상한·roll분기확인.",
+      "programmer_request": "실제 종 ID를 유지하는 데이터 경로로 제외종을 처리. 임의 동물을 제외종이라고 지정하지 말 것."
+    },
+    {
+      "id": "N3",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "원본 종 ID·후보·가중치 추첨이 실제 런타임 개체 선택에 연결된다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingNativeSpecies_Unity_Validation.json",
+        "Document/Validation/Hunting_Planner_Iteration_02_HuntingSpecies_Table_Validation.json"
+      ],
+      "reason": "원본128표/142종의가중ticket에서추첨한ID가실제개체profile을결정. authored15종가중치를원본확률로주장하는경로를대체.",
+      "programmer_request": "원본 ID/가중치 로더→종 추첨→개체 프로필을 연결하고 프리팹 시각표현 매핑과 원본 확률을 분리해 명시."
+    },
+    {
+      "id": "N4",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "지역×계절 조건 선택과 출발 확정 날짜가 실제 생성 표를 결정한다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingSeasonalSpawn_Unity_Validation.txt",
+        "Document/Guides/HuntingCalendar_Spawning_2026-11-26.md"
+      ],
+      "reason": "map*4+season 원본 정적 근거 및4계절 실제 BuildPlan 검사.",
+      "programmer_request": ""
+    },
+    {
+      "id": "N5",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "실제 배치의 기본수/추가수·생성 순서·초기 위치/간격이 계획과 일치한다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingSeasonalSpawn_Unity_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "48seed 계획 및 실제 등록 개체수 일치, 겹침 간격 검사.",
+      "programmer_request": ""
+    },
+    {
+      "id": "N6",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "포획 완료 시 목록에 기록하고 즉시1:1대체 생성하지 않는다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Research/HuntingSpawn_Nds_Research.md",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeSpawner.cs"
+      ],
+      "reason": "원본 포획완료 경로와 현재 일회 생성/손 회수 검증.",
+      "programmer_request": ""
+    },
+    {
+      "id": "N7",
+      "category": "생성 규칙",
+      "points": 1,
+      "criterion": "장시간/시간경과·개체 이탈·포획 이후의 보충 여부가 원본 처리와 맞는다.",
+      "status": "UNVERIFIED",
+      "earned": 0,
+      "evidence": [
+        "Document/Research/Nds_Spawn_Lifecycle_2026-11-26.md",
+        "Document/Validation/Nds_Spawn_Lifecycle_2026-11-26.json"
+      ],
+      "reason": "원본 일반 사냥 목록 생성 직접호출3곳은 진입 초기화에만 존재. 조사 도구가 간접호출·기존슬롯 종변경/재활성화·전체프레임 실행을 제외하므로 장시간 보충 부재까지 입증되지는 않음.",
+      "programmer_request": "일반 사냥에서 시간대 전환·개체 이탈·포획 후 긴 경과의 원본 실행추적 또는 기존 개체 슬롯 재사용 경로까지 정적 증명을 확보하십시오."
+    },
+    {
+      "id": "U1",
+      "category": "입력·HUD",
+      "points": 1,
+      "criterion": "도구/장비 선택·출발 후 잠금·선택 표시가 실제 입력과 맞는다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingLoadout_Unity_Validation.json",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "새Loadout4667조건에서원본2304gate/30getter·실제StartHunt·첫Rope/Gun·Bait내Food/Decoy/Light공존과실제HUD선택/표시를통과. 기존EquipmentInput실패는동일tool버튼으로열린메뉴를EquipmentChoice로다시닫은fixture double-toggle로확정되어생산선택오류로판정하지않음.",
+      "programmer_request": ""
+    },
+    {
+      "id": "U2",
+      "category": "입력·HUD",
+      "points": 1,
+      "criterion": "대상 상태·HP·마킹·끌기·포획 준비 표시가 실제 대상과 맞는다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "pull label/rope marker/ready 상태를 실제 갱신해 검사.",
+      "programmer_request": ""
+    },
+    {
+      "id": "U3",
+      "category": "입력·HUD",
+      "points": 1,
+      "criterion": "내구도와 파단 원인/거리 표시가 계산된 상태를 따라간다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt"
+      ],
+      "reason": "5차audit에서내구0문구·빈게이지·HP0READY와함께거리파단원인/실측reach표시까지실제HUD검사를통과. 마지막gun즉시기대실패이전완료범위.",
+      "programmer_request": ""
+    },
+    {
+      "id": "U4",
+      "category": "입력·HUD",
+      "points": 1,
+      "criterion": "남은 시간·날짜·탄약/장비 재고 표시가 모델과 일치한다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingSession_Play_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_03_HuntingEquipmentInput_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "실제 세션 시계 및 재고/장비 UI 갱신 검증.",
+      "programmer_request": ""
+    },
+    {
+      "id": "U5",
+      "category": "입력·HUD",
+      "points": 1,
+      "criterion": "UI 위 입력/화면밖 입력·월드 입력·터치/마우스 소유권이 충돌하지 않는다.",
+      "status": "PASS",
+      "earned": 1,
+      "evidence": [
+        "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+        "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json"
+      ],
+      "reason": "실제 InputSystem touch/mouse경로와 UI 차단 회귀통과.",
+      "programmer_request": ""
+    }
+  ],
+  "notes": [
+    "4차는Editor internal접근compile오류로중단됐고Unity점수를매기지않았다. 실패기록보존후5차두어셈블리compilePASS와새MVID26그룹을평가했다.",
+    "5차Unity26그룹21PASS/5FAIL. 실패개수는item점수가아니다. 각검사가실제도달한부분과후반미실행을분리한다.",
+    "확정fixture문제4개: Refuge는정상복귀후잔여시간피로증가를불변이라고기대; Bomb은원본폭발이정상해제하는wirehold로위치고정; RopeAudit는queuedFire의즉시효과를기대; EquipmentInput은동일tool메뉴double-toggle. 이들을생산결함으로허위계산하지않으며미실행조건은합격으로간주하지않는다. NormalWire목표/상태실패는현재원인미확정.",
+    "새원본발견state15폭발후반응중event46거부의생산누락은실제불일치라G4/F3를FAIL로기록한다. 단기반응state6/7대응도미확인이다.",
+    "R3/R7/R10/H1/U3의새실제근거로9점을확보하고,현재MVID실제재로드미실행으로B4/S5의4점을보류하여3차78→5차83점이다.",
+    "현재버전의60초live smoke와실제SceneReload는미실행이다.3차60초성공을새native60Hzrunner/장비등록버전성공으로재사용하지않는다.",
+    "57조건·10분야·100점·고정definition hash는변경하지않았다.95미만이며팀장최종검토/사용자완료보고를요청하지않는다."
+  ],
+  "source_scope": {
+    "manifest": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Iteration5_Source_Manifest.json",
+      "sha256": "e298407171550549a7641293d5a606aec61f5bb9bb795e66a7a209bd03450c83"
+    },
+    "sourceCount": 121,
+    "runBoundaryVerification": "Root independently confirmed all121 source hashes equal before/after iteration5 execution.",
+    "reviewObservedLaterChanges": [
+      "Client/Assets/ProjectZ/MapEdit/Editor/HuntingBombTimelineValidation.cs",
+      "Client/Assets/ProjectZ/MapEdit/Editor/HuntingFieldEffectsValidation.cs",
+      "Client/Assets/ProjectZ/MapEdit/Editor/NdsRopeIntegrationValidation.cs",
+      "Client/Assets/ProjectZ/MapEdit/Editor/WildlifeRefugeValidation.cs"
+    ],
+    "policy": "No iteration6 mutations are credited. Post-run native research can establish a discrepancy in the unchanged iteration5 production source."
+  },
+  "evidence_snapshots": {
+    "Hunting_Unity_Integration_Iteration5_2026-11-26.json": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Unity_Integration_Iteration5_2026-11-26.json",
+      "sha256": "8a102e3429feabd3efe36b5f44e8e57ec671e9fec2693a008c834dc2e1a459c7"
+    },
+    "Hunting_Iteration5_Source_Manifest.json": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Iteration5_Source_Manifest.json",
+      "sha256": "e298407171550549a7641293d5a606aec61f5bb9bb795e66a7a209bd03450c83"
+    },
+    "Hunting_Iteration5_Compile.json": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Iteration5_Compile.json",
+      "sha256": "a74a686664c7c8d255c42f702b6f0703093911513429042f4483f75640cbddd3"
+    },
+    "Hunting_Iteration4_Compile_Failure.json": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Iteration4_Compile_Failure.json",
+      "sha256": "3c29b7cbd2f62d9073d48d4071fd78c9981ec8ca00fa35bee7ef91a9731c29fc"
+    },
+    "HuntingLoadout_Unity_Validation.json": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingLoadout_Unity_Validation.json",
+      "sha256": "b1adf19fba1913bb57c2e35ed8b3e713646a78bca9af01714c067ec0b51fc7ff"
+    },
+    "HuntingRope_IntegrationAudit_Validation.txt": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_IntegrationAudit_Validation.txt",
+      "sha256": "6ede12003ed67864dd2da0fb24ff6d9b6d6529295df8d0a8e04129bb40000ade"
+    },
+    "HuntingNativeBrace_Runtime_Validation.txt": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingNativeBrace_Runtime_Validation.txt",
+      "sha256": "2c1256641f96281519357aeb5b8a2c56ac430f7756916adebb33a4322612c537"
+    },
+    "HuntingRope_Hold_Validation.txt": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Hold_Validation.txt",
+      "sha256": "1a6208b8ed76bbff44833c662dd6137a3d44506389e5aeb4811af9719167a796"
+    },
+    "HuntingRope_Validation.txt": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingRope_Validation.txt",
+      "sha256": "cf2efe6a5a5cfb49c34cddfc275ec9c144315d49168f904ef3008440aac93136"
+    },
+    "NdsRefuge_Runtime_Validation.txt": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_NdsRefuge_Runtime_Validation.txt",
+      "sha256": "058f0b937c89591c25516f1c5eaa59e8e1f269142e37846c4af4e224ee1daf29"
+    },
+    "HuntingNavigation_Unity_Validation.txt": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingNavigation_Unity_Validation.txt",
+      "sha256": "6348f9416790d66bb92025bc5014837a48e96dab5cfa49679f87f061455eaa5c"
+    },
+    "HuntingDecoyGesture_Unity_Validation.json": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingDecoyGesture_Unity_Validation.json",
+      "sha256": "aa55724133c25e01086854118ca0fa060cd07796afbf35a6c0e118cc32837c29"
+    },
+    "HuntingWireGesture_Unity_Validation.json": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingWireGesture_Unity_Validation.json",
+      "sha256": "12c1228ff7504f5aa60201edbf66b2c7add770d08ef161efd31604dbdcefb073"
+    },
+    "HuntingBombTimeline_Unity_Validation.json": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingBombTimeline_Unity_Validation.json",
+      "sha256": "523858488252aa365aed2a95fe61be391156df0d28aa379e1e27fdb2a0619b5f"
+    },
+    "HuntingSession_Play_Validation.txt": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingSession_Play_Validation.txt",
+      "sha256": "ff7b9591055ea9a371e55aea1cb3fb3994a6dc2922f3ad21e7b499a095fe3f49"
+    },
+    "HuntingSession_Validation.txt": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingSession_Validation.txt",
+      "sha256": "6f93dd9a45031669cd602e3a0997f17b5aa3f03f12b8666f66dfe8f6fbdfa66a"
+    },
+    "HuntingDepartureFailure_Unity_Validation.txt": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingDepartureFailure_Unity_Validation.txt",
+      "sha256": "780605274014cc182c3895068537fb5edbaa03d4fb5f09db6bc5c6fe5425ffdb"
+    },
+    "HuntingSeasonalSpawn_Unity_Validation.txt": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingSeasonalSpawn_Unity_Validation.txt",
+      "sha256": "b8cc18b28137ec2e314bc8d0b3f5271e809d02e64474434ef8a9994623fb7c08"
+    },
+    "HuntingNativeSpecies_Unity_Validation.json": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_HuntingNativeSpecies_Unity_Validation.json",
+      "sha256": "23d1ec152f7ce43477efab68774909ac1d4809b9aee7dc17414d22cea939d053"
+    },
+    "Hunting_Gear_Round4_2026-11-26.md": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_Hunting_Gear_Round4_2026-11-26.md",
+      "sha256": "4dfae4e4ad86a1e37c682cd01d8abaa1a1f43fc4a5456370cdd4895063be94ad"
+    },
+    "Nds_Gun_State_Followup_2026-11-26.md": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_Nds_Gun_State_Followup_2026-11-26.md",
+      "sha256": "a1dbebe632535eaedd7b8805975142280ab8b60c47f495be4e1e0fc2aaffd263"
+    },
+    "Nds_Food_Lure_Followup_2026-11-26.md": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_Nds_Food_Lure_Followup_2026-11-26.md",
+      "sha256": "d3bc77f9e4d0dccd8003950a2a8e09f6afc90e120d1c4e58ba3b533e8ab4eb4b"
+    },
+    "Nds_Wire_Contact_2026-11-26.md": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_Nds_Wire_Contact_2026-11-26.md",
+      "sha256": "1429f4032321215a764083bce7fb89bcf73af6b6cb2e3fa1c5670285c037d587"
+    },
+    "Nds_Mine_Controller_2026-11-26.md": {
+      "path": "Document/Validation/Hunting_Planner_Iteration_05_Nds_Mine_Controller_2026-11-26.md",
+      "sha256": "ad118802d617c5ed57e94aaf18ffbfeebeb798bbffc2deedb738060920786a55"
+    }
+  }
+}

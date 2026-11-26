@@ -15,17 +15,91 @@ namespace ProjectZ.MapEdit.Editor
             var go = UnityEngine.Object.Instantiate(binding.prefab); go.SetActive(false);
             go.name = "RopeValidation_" + key; go.hideFlags = HideFlags.DontSave;
             go.transform.position = point; go.transform.localScale = Vector3.one * 1.8f;
-            var agent = go.AddComponent<HuntingWildlifeAgent>(); agent.animalId = key; agent.area = spawner.area; agent.habitat = habitat;
+            var agent = go.GetComponent<HuntingWildlifeAgent>() ?? go.AddComponent<HuntingWildlifeAgent>(); agent.animalId = key; agent.area = spawner.area; agent.habitat = habitat;
             agent.dayNightCycle = UnityEngine.Object.FindFirstObjectByType<HuntingDayNightCycle>();
             agent.animator = go.GetComponentInChildren<Animator>(); agent.animator.runtimeAnimatorController = binding.controller;
             var profile = WildlifeTable.Parse(spawner.tableJson.text).Animals.Values.First(row => row.PrefabKey == key);
-            go.AddComponent<HuntingCaptureTarget>().Configure(profile);
+            (go.GetComponent<HuntingCaptureTarget>() ?? go.AddComponent<HuntingCaptureTarget>()).Configure(profile);
             go.SetActive(true);
             typeof(HuntingWildlifeAgent).GetMethod("Start", Private).Invoke(agent, null);
             agent.animator.Update(0);
             return agent;
         }
+        // Use the real 217-stream native generator for an isolated disposable fixture.
+        // Seed 7 has no zero roll(80) for the next 60 draws, verified before injection.
+        // This is a bounded no-brace window, not a replacement RNG or an endless guarantee.
+        internal static void SetNativeRopeSeed(HuntingWildlifeAgent agent)
+        {
+            var check = new NdsHuntingRandom(7);
+            for (int i=0;i<60;i++)
+                if (check.NextScaled(80)==0) throw new System.InvalidOperationException("Native rope seed no-brace window changed at tick "+i);
+            if (agent.GetComponent<HuntingCaptureTarget>().IsBracingAgainstRope)
+                throw new System.InvalidOperationException("A fresh grip must reset bracing before the seeded fixture starts.");
+            typeof(HuntingWildlifeAgent).GetMethod("SetNativeRandom",Private).Invoke(agent,new object[] { new NdsHuntingRandom(7) });
+        }
         internal static void Step(HuntingWildlifeAgent agent, float dt) => typeof(HuntingWildlifeAgent).GetMethod("Tick", Private).Invoke(agent, new object[] { dt });
+        // Exercise the real 60 Hz sampling path while the Editor is paused.
+        // MovePointer itself still performs viewport/UI checks and invokes SampleStroke.
+        internal static void PrepareStrokeFrame(HuntingCaptureInput input)
+        {
+            var capture = input.GetComponent<HuntingRopeCapture>();
+            if (capture != null && capture.OwnsPointer && !capture.IsPulling)
+                typeof(HuntingRopeCapture).GetField("nextStrokeTick", Private).SetValue(capture, Time.timeAsDouble);
+        }
+        internal static void MoveStroke(HuntingCaptureInput input, Vector2 position)
+        {
+            PrepareStrokeFrame(input);
+            input.MovePointer(position);
+        }
+        internal static void Draw(HuntingCaptureInput input, IReadOnlyList<Vector2> path)
+        {
+            input.BeginPointer(path[0]);
+            for (int i = 1; i < path.Count; i++) MoveStroke(input, path[i]);
+            input.EndPointer(path[path.Count - 1]);
+            SettleQueuedEnclosure(input);
+        }
+        internal static void SettleQueuedEnclosure(HuntingCaptureInput input)
+        {
+            // Drawing queues native16/35; the real area actor phase receives them.
+            // These are steady-state rope fixtures. Touch-reaction validators use raw
+            // pointer methods so they can inspect all seven intermediate state6 ticks.
+            var pendingCode = typeof(HuntingWildlifeAgent).GetProperty("PendingNativeActorEventCode", Private);
+            var areaTick = typeof(HuntingWildlifeArea).GetMethod("TickNativeSimulation", Private);
+            areaTick.Invoke(input.area, new object[] { 1f / 60 }); // post-actor controller intent ->35/16
+            var queuedMarks = input.area.Animals.Where(actor => actor != null
+                && (int)pendingCode.GetValue(actor) == 35).ToArray();
+            areaTick.Invoke(input.area, new object[] { 1f / 60 }); // next actor receipt
+            bool markReacting = queuedMarks.Any(actor => actor != null && actor.IsNativeTouchReacting
+                && actor.GetComponent<HuntingCaptureTarget>().IsBound);
+            if (markReacting)
+            {
+                for (int tick = 0; tick < 7; tick++) areaTick.Invoke(input.area, new object[] { 1f / 60 });
+                if (queuedMarks.Any(actor => actor != null && actor.IsNativeTouchReacting))
+                    throw new System.InvalidOperationException("Native mark reaction did not complete after its seven actor ticks.");
+            }
+        }
+        internal static void StepNativeInput(HuntingCaptureInput input, int ticks = 1)
+        {
+            var tick = typeof(HuntingWildlifeArea).GetMethod("TickNativeSimulation", Private);
+            for (int i = 0; i < ticks; i++) tick.Invoke(input.area, new object[] {1f / 60});
+        }
+        internal static void SettleQueuedGrip(HuntingCaptureInput input)
+        {
+            var areaTick = typeof(HuntingWildlifeArea).GetMethod("TickNativeSimulation", Private);
+            areaTick.Invoke(input.area, new object[] { 1f / 60 }); // pre-grip1->2 and same-frame actor35 receipt
+            var marked = input.area.Animals.Where(actor => actor != null && actor.IsNativeTouchReacting).ToArray();
+            areaTick.Invoke(input.area, new object[] { 1f / 60 }); // pre-grip2->3, second actor update
+            if (marked.Length > 0)
+                for (int tick = 0; tick < 6; tick++) areaTick.Invoke(input.area, new object[] { 1f / 60 });
+        }
+        internal static void BeginNaturalRest(HuntingWildlifeAgent agent)
+        {
+            var state = (NdsWildlifeFatigue)typeof(HuntingWildlifeAgent).GetField("fatigue", Private).GetValue(agent);
+            for (int i = 0; i <= state.Maximum && !state.IsResting; i++)
+                state.Step(NdsFatigueActivity.Idle, false, () => 0);
+            if (!state.IsResting) throw new System.InvalidOperationException("Natural-rest fixture did not reach maximum fatigue.");
+            Step(agent, 1f / 60);
+        }
         internal static Vector3 WorldDirection(Camera camera, Vector2 direction)
             => (camera.transform.right * direction.x + Vector3.ProjectOnPlane(camera.transform.up, Vector3.up).normalized * direction.y).normalized;
 
@@ -37,11 +111,12 @@ namespace ProjectZ.MapEdit.Editor
         internal static List<Vector2> Loop(HuntingCaptureInput input, HuntingWildlifeAgent animal)
         {
             input.TryScreenBounds(animal, out var rect, out _);
-            float rx = Mathf.Max(65, rect.width * .8f), ry = Mathf.Max(55, rect.height * .8f);
+            float scale = input.targetCamera.pixelHeight / 192f;
+            float rx = Mathf.Max(24 * scale, rect.width * .8f), ry = Mathf.Max(24 * scale, rect.height * .8f);
             var points = new List<Vector2>();
-            for (int i = 0; i <= 40; i++)
+            for (int i = 0; i <= 16; i++)
             {
-                float angle = Mathf.PI * 2 * i / 40;
+                float angle = Mathf.PI * 2 * i / 16;
                 points.Add(rect.center + new Vector2(Mathf.Cos(angle) * rx, Mathf.Sin(angle) * ry));
             }
             return points;
@@ -91,12 +166,12 @@ namespace ProjectZ.MapEdit.Editor
                 Step(actor, 1.1f);
                 Check(!actor.IsFieldLured, "The lure expires without refreshes");
                 clock.hour = 22;
-                Step(actor, 0);
+                BeginNaturalRest(actor);
                 Check(actor.IsSleeping && !actor.ApplyFieldLure(food, .6f), "Food does not wake naturally sleeping animals");
 
                 start = actor.SurfacePosition;
                 Check(actor.ApplyFieldSleep(2) && actor.ApplyFieldSleep(.1f) && actor.IsFieldSleeping && !actor.IsSleeping,
-                    "Forced sleep is independent of the nighttime schedule and keeps the longer duration");
+                    "Forced sleep interrupts natural rest and keeps the longer duration");
                 Step(actor, 1.1f);
                 actor.animator.Update(.3f);
                 Check(actor.SurfacePosition == start && actor.IsFieldSleeping && actor.animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Sleep"),
@@ -115,9 +190,17 @@ namespace ProjectZ.MapEdit.Editor
                 Step(actor, 1f);
                 Check(actor.IsFieldPoisoned && target.Hp == hp, "Active poison waits for its first damage interval");
                 Step(actor, 2.2f);
-                Check(Mathf.Abs(target.Hp - (hp - 2.7f)) < .001f, "Poison damage uses the animal's maximum HP");
+                Check(target.Hp == hp && target.maxHp == 90, "Native integer poison damage is zero for the 90-HP rabbit");
+                target.Configure(new WildlifeTable.Animal { MaxHp = 240, FleeMultiplier = 2 });
+                Step(actor, 3f);
+                Check(actor.IsFieldPoisoned && target.Hp == 234,
+                    "A 240-HP profile loses 3 * floor(240 / 100) HP in one native poison interval");
                 Check(target.ApplyFieldDamage(10000) > 0 && target.IsExhausted && target.Hp == 0
-                    && target.ApplyFieldDamage(1) == 0 && !actor.ApplyFieldStun(1), "Field damage enters the same protected capture-ready state as rope damage");
+                    && !target.IsReadyForCollection && target.ApplyFieldDamage(1) == 0,
+                    "Field damage clamps HP without fabricating the native READY flag");
+                for (int tick = 0; tick < 16; tick++) Step(actor, 1f / 60);
+                Check(target.IsReadyForCollection && !actor.ApplyFieldStun(1),
+                    "Actual state8 ->10(timer15) ->11 completes before the protected READY gate applies");
                 Debug.Log($"[Wildlife][FieldEffects] PASS {checks} checks");
                 return checks;
             }

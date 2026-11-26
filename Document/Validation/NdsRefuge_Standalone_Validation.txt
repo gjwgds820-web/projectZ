@@ -1,0 +1,6 @@
+UTC 2026-11-26T03:35:45.960513+00:00
+PASS: 1094 assertions, including 360 direct original ARM relocation vectors.
+Scope: pure 2D cell selection. Unity refuge-cell tagging and the 3D adapter need separate integration validation.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsRefugeSelection.cs SHA256 48893f323b538cdb0466a53e7459bba84abb65009fe0799efae61cd2e191d982
+Document\Tools\NdsRefugeStandaloneValidation.cs SHA256 8a76bc93525cf643efd44d41d9192f1ceba4e1cf8e8d6f1f5a45fb8a468f6761
+Document\Validation\RefugeNative_2026-11-26.json SHA256 77be0a18e036c553b400e7306dfbeb920c6374a0d26592989032a3bc410c2f2e

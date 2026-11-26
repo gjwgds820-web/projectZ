@@ -1,0 +1,21 @@
+{
+  "kind": "managed_compilation_only",
+  "output": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_uwr4xc8_",
+  "results": [
+    {
+      "assembly": "Assembly-CSharp",
+      "exit_code": 0,
+      "sources": 58,
+      "log": "D:\\project\\projectZ\\Document\\Validation\\NdsParity_Assembly-CSharp_Compile.log",
+      "response": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_uwr4xc8_\\Assembly-CSharp.rsp"
+    },
+    {
+      "assembly": "Assembly-CSharp-Editor",
+      "exit_code": 1,
+      "sources": 59,
+      "log": "D:\\project\\projectZ\\Document\\Validation\\NdsParity_Assembly-CSharp-Editor_Compile.log",
+      "response": "C:\\Users\\PC1\\AppData\\Local\\Temp\\ProjectZ_Compile_uwr4xc8_\\Assembly-CSharp-Editor.rsp"
+    }
+  ],
+  "passed": false
+}

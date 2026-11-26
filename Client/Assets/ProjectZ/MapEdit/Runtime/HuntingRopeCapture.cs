@@ -78,9 +78,24 @@ namespace ProjectZ.MapEdit
         readonly List<Vector2> points = new List<Vector2>();
         readonly List<CaptureRecord> collected = new List<CaptureRecord>();
         readonly List<HuntingCaptureTarget> marked = new List<HuntingCaptureTarget>();
+        readonly List<HuntingCaptureTarget> enclosureCandidates = new List<HuntingCaptureTarget>(32);
         readonly List<(HuntingCaptureTool tool, int variant)> equippedItems = new List<(HuntingCaptureTool, int)>(MaxEquippedItems);
         HuntingCaptureInput input;
         double tickSecondsRemaining;
+        HuntingWildlifeArea registeredNativeArea;
+        HuntingCaptureTarget pendingNativeBreakTarget;
+        HuntingRopeReleaseReason pendingNativeBreakReason;
+        float pendingNativeBreakLength;
+        internal bool HasPendingNativeRopeBreak => pendingNativeBreakTarget != null;
+        readonly Queue<Action> nativeInputIntents = new Queue<Action>();
+        readonly Queue<Action> nativeDrawingIntents = new Queue<Action>();
+        HuntingCaptureTarget pendingRetouchTarget;
+        bool nativeGripWarmup;
+        Vector2? nativeGunIntent;
+        internal bool HasNativeGunIntent => nativeGunIntent.HasValue;
+        internal void ClearNativeGunIntent() => nativeGunIntent = null;
+        internal bool HasNativeInputIntent => nativeInputIntents.Count > 0 || nativeDrawingIntents.Count > 0;
+        internal bool IsNativeGripWarmup => nativeGripWarmup;
         Vector2 anchorOffset;
         Vector2 pointerProjectionOffset;
         Vector3 worldPointer;
@@ -121,16 +136,31 @@ namespace ProjectZ.MapEdit
             equippedItems.Add((HuntingCaptureTool.Gun, (int)Guns.Selected));
             equippedItems.Add((HuntingCaptureTool.Bait, (int)BaitKind));
             equippedItems.Add((HuntingCaptureTool.Wire, (int)WireKind));
+            RegisterNativeController();
+        }
+        void OnEnable() => RegisterNativeController();
+        void RegisterNativeController()
+        {
+            if (input == null) input = GetComponent<HuntingCaptureInput>();
+            var area = input != null ? input.area : null;
+            if (registeredNativeArea == area) return;
+            if (registeredNativeArea != null) registeredNativeArea.UnregisterRopeCapture(this);
+            registeredNativeArea = area;
+            if (registeredNativeArea != null) registeredNativeArea.RegisterRopeCapture(this);
         }
         void OnDisable()
         {
-            Guns?.CancelPending();
+            if (registeredNativeArea != null) registeredNativeArea.UnregisterRopeCapture(this);
+            registeredNativeArea = null;
+            Guns?.CancelPending(); nativeGunIntent = null;
+            FieldGear?.ClearNativePlacementIntents();
             CancelPlacement();
             ReleaseRope();
         }
 
         void Update()
         {
+            RegisterNativeController();
             if (Time.timeScale > 0 && Guns.Tick(input, Time.timeAsDouble) is HuntingCaptureTarget hit)
             {
                 SelectedTarget = hit;
@@ -159,7 +189,45 @@ namespace ProjectZ.MapEdit
                 if (tool == HuntingCaptureTool.Rope) Message = RopeStartMessage;
             }
         }
-        void LateUpdate() => TickRope(Time.deltaTime);
+        void LateUpdate()
+        {
+            if (registeredNativeArea != null && registeredNativeArea.DrivesNativeTicks) return;
+            TickRope(Time.deltaTime);
+            TickNativeDrawingForSession();
+        }
+        internal void TickNativeForSession() => TickRope(1f / NdsRopeRules.TicksPerSecond);
+        internal void TickNativeInputControllersForSession()
+        {
+            if (!CanInteract) return;
+            // Native selector4 is the separate grip object +E0 (2118418),
+            // updated before actors. Only active grip/input work is advanced.
+            foreach (var entry in equippedItems)
+                if (NativeEquipmentFamily(entry.tool, entry.variant) == 1)
+                { TickNativeForSession(); return; }
+        }
+        internal void TickNativeDrawingForSession()
+        {
+            if (CanInteract && nativeDrawingIntents.Count > 0)
+                nativeDrawingIntents.Dequeue().Invoke();
+        }
+        internal void TickNativeControllersForSession()
+        {
+            if (!CanInteract) return;
+            // LockLoadout retains the original first family from the five saved
+            // slots. That stable ordered list is the native controller schedule.
+            int seen = 0;
+            for (int i = 0; i < equippedItems.Count && i < MaxEquippedItems; i++)
+            {
+                var entry = equippedItems[i];
+                int family = NativeEquipmentFamily(entry.tool, entry.variant);
+                if (family <= 0 || (seen & (1 << family)) != 0) continue;
+                seen |= 1 << family;
+                if (family == 1) TickNativeDrawingForSession();
+                else if (family == 2) TickNativeGunForSession();
+                else if (family >= 3 && FieldGear != null && FieldGear.isActiveAndEnabled)
+                    FieldGear.TickNativeFamily(family);
+            }
+        }
         public void SelectTool(HuntingCaptureTool value)
         {
             if (IsLoadoutLocked)
@@ -213,6 +281,12 @@ namespace ProjectZ.MapEdit
         {
             if (IsLoadoutLocked || !IsEquipmentVariant(itemTool, variant)) return false;
             if (equippedItems.Remove((itemTool, variant))) return true;
+            int family = NativeEquipmentFamily(itemTool, variant);
+            // Preparation UX: choosing another subtype replaces that family's slot.
+            // Native hunt setup0x0211D724 keeps only its first item per family.
+            for (int i = 0; i < equippedItems.Count; i++)
+                if (NativeEquipmentFamily(equippedItems[i].tool, equippedItems[i].variant) == family)
+                { equippedItems[i] = (itemTool, variant); return true; }
             if (equippedItems.Count >= MaxEquippedItems) return false;
             equippedItems.Add((itemTool, variant));
             return true;
@@ -221,12 +295,48 @@ namespace ProjectZ.MapEdit
         public void LockLoadout()
         {
             if (IsLoadoutLocked) return;
+            // Preserve native first-entry semantics if an older saved/inspector
+            // loadout contains duplicate families; none can switch subtype in-hunt.
+            if (equippedItems.Count > MaxEquippedItems)
+                equippedItems.RemoveRange(MaxEquippedItems, equippedItems.Count - MaxEquippedItems);
+            var families = new HashSet<int>();
+            for (int i = 0; i < equippedItems.Count;)
+            {
+                var item = equippedItems[i];
+                int family = NativeEquipmentFamily(item.tool, item.variant);
+                if (family == 0 || !families.Add(family)) equippedItems.RemoveAt(i);
+                else i++;
+            }
             IsLoadoutLocked = true;
             NormalizeToolSelection(HuntingCaptureTool.Rope);
             NormalizeToolSelection(HuntingCaptureTool.Gun);
             NormalizeToolSelection(HuntingCaptureTool.Bait);
             NormalizeToolSelection(HuntingCaptureTool.Wire);
+            FieldGear?.SetNativeWireKind(IsToolAvailable(HuntingCaptureTool.Wire)
+                ? WireKind : (HuntingFieldItemKind?)null);
             SelectTool(IsToolAvailable(tool) ? tool : HuntingCaptureTool.Hand);
+        }
+
+        // Original family IDs read by hunt setup0x0211D724 and dispatch0x0211F278.
+        // ProjectZ's Bait toolbar intentionally groups several distinct native families.
+        public static int NativeEquipmentFamily(HuntingCaptureTool itemTool, int variant)
+        {
+            if (!IsEquipmentVariant(itemTool, variant)) return 0;
+            if (itemTool == HuntingCaptureTool.Rope) return 1;
+            if (itemTool == HuntingCaptureTool.Gun) return 2;
+            if (itemTool == HuntingCaptureTool.Wire) return 3;
+            switch ((HuntingFieldItemKind)variant)
+            {
+                case HuntingFieldItemKind.Meat: case HuntingFieldItemKind.LargeMeat:
+                case HuntingFieldItemKind.PoisonMeat: case HuntingFieldItemKind.ParalysisMeat: return 4;
+                case HuntingFieldItemKind.Decoy: case HuntingFieldItemKind.DecoyEV: return 5;
+                case HuntingFieldItemKind.LightAlpha: case HuntingFieldItemKind.LightBeta: return 6;
+                case HuntingFieldItemKind.BlastTrap: case HuntingFieldItemKind.SleepTrap:
+                case HuntingFieldItemKind.StunTrap: case HuntingFieldItemKind.FlashBomb: return 7;
+                case HuntingFieldItemKind.NormalMine: case HuntingFieldItemKind.HugeMine: return 8;
+                case HuntingFieldItemKind.CaptureTrap: case HuntingFieldItemKind.DigiPrison: return 9;
+                default: return 0;
+            }
         }
 
         static bool IsEquipmentVariant(HuntingCaptureTool itemTool, int variant)
@@ -280,6 +390,14 @@ namespace ProjectZ.MapEdit
         internal void FireGun(Vector2 position)
         {
             if (!CanInteract || !CanUseVariant(HuntingCaptureTool.Gun, (int)Guns.Selected)) return;
+            // Native gun object +5C.Update2125824 consumes input in its
+            // post-actor family2 slot. Keep one unconsumed native touch event.
+            if (!nativeGunIntent.HasValue) nativeGunIntent = position;
+        }
+        void TickNativeGunForSession()
+        {
+            if (!nativeGunIntent.HasValue || !CanInteract) return;
+            var position = nativeGunIntent.Value; nativeGunIntent = null;
             var shot = Guns.Fire(input, position, Time.timeAsDouble);
             LastGunState = shot.State;
             if (shot.Fired) SelectedTarget = shot.Target;
@@ -293,8 +411,10 @@ namespace ProjectZ.MapEdit
                 ReportPlacement(HuntingFieldPlacementResult.InvalidSurface);
                 return;
             }
-            FieldGear.TryPlace(BaitKind, point, point, out var result);
-            ReportPlacement(result);
+            FieldGear.QueueNativePlacement(BaitKind, point, point, result =>
+            {
+                if (this != null && isActiveAndEnabled) ReportPlacement(result);
+            });
         }
         bool TryGetWireAimPoint(Vector2 position, Vector3 start, out Vector3 point)
         {
@@ -330,10 +450,12 @@ namespace ProjectZ.MapEdit
                 ReportPlacement(HuntingFieldPlacementResult.Overlap);
                 return false;
             }
-            bool placed = FieldGear.TryPlace(WireKind, start, end, out var result);
-            if (placed) wireStart = null;
-            ReportPlacement(result);
-            return placed;
+            return FieldGear.QueueNativePlacement(WireKind, start, end, result =>
+            {
+                if (this == null || !isActiveAndEnabled) return;
+                if (result == HuntingFieldPlacementResult.Placed) wireStart = null;
+                ReportPlacement(result);
+            });
         }
 
         void StartWirePlacement(Vector2 position)
@@ -348,9 +470,14 @@ namespace ProjectZ.MapEdit
                 ReportPlacement(HuntingFieldPlacementResult.Overlap);
                 return;
             }
-            wireStart = wireEnd = point;
-            LastPlacement = null;
-            Message = WireAimMessage;
+            FieldGear.QueueNativeWireAttempt(WireKind, result =>
+            {
+                if (this == null || !isActiveAndEnabled) return;
+                if (result != HuntingFieldPlacementResult.Placed) { ReportPlacement(result); return; }
+                wireStart = wireEnd = point;
+                LastPlacement = null;
+                Message = WireAimMessage;
+            });
         }
 
         internal void AimWire(Vector2 position)
@@ -381,8 +508,10 @@ namespace ProjectZ.MapEdit
             LastPlacement = result;
             Message = result switch
             {
-                HuntingFieldPlacementResult.Placed => "Placed.",
+                HuntingFieldPlacementResult.Placed => FieldGear != null && FieldGear.HasDecoyPreview
+                    ? "Tap again to choose the decoy direction." : "Placed.",
                 HuntingFieldPlacementResult.NoStock => "You are out of this item.",
+                HuntingFieldPlacementResult.CapacityFull => "This equipment has reached its placement limit.",
                 HuntingFieldPlacementResult.Overlap => tool == HuntingCaptureTool.Wire
                     ? "Choose a path clear of animals and equipment." : "Another item is already placed here.",
                 HuntingFieldPlacementResult.InvalidSurface => "Choose a clear spot on land.",
@@ -393,11 +522,17 @@ namespace ProjectZ.MapEdit
         }
         public void ReleaseRope()
         {
+            pendingNativeBreakTarget = null;
             CancelGesture();
             for (int i = marked.Count - 1; i >= 0; i--) if (marked[i] != null) marked[i].Release();
             marked.Clear(); BoundTarget = null;
         }
         internal void RegisterMark(HuntingCaptureTarget target) { if (!marked.Contains(target)) marked.Add(target); }
+        // Event35 marks/selects only when the native actor phase receives it.
+        internal void AcceptNativeEnclosureMark(HuntingCaptureTarget target)
+        {
+            if (target != null && target.IsBound) BoundTarget = SelectedTarget = target;
+        }
         internal void UnregisterMark(HuntingCaptureTarget target)
         {
             marked.Remove(target);
@@ -422,6 +557,7 @@ namespace ProjectZ.MapEdit
         public bool BeginGesture(Vector2 position)
         {
             CancelGesture();
+            if (pendingNativeBreakTarget != null) return false;
             if (tool != HuntingCaptureTool.Rope || !CanUseVariant(HuntingCaptureTool.Rope, (int)ropeGrade)
                 || !CanInteract || input.targetCamera == null || !input.targetCamera.pixelRect.Contains(position)) return false;
             OwnsPointer = true; PointerPosition = position;
@@ -430,16 +566,25 @@ namespace ProjectZ.MapEdit
             var markedTarget = touched != null ? touched.GetComponent<HuntingCaptureTarget>() : null;
             if (markedTarget != null && marked.Contains(markedTarget) && markedTarget.IsBound)
             {
-                BoundTarget = SelectedTarget = markedTarget;
-                touched.ClearShotStop();
-                IsPulling = true;
-                input.TryScreenBounds(touched, out var body, out _);
-                anchorOffset = (body.center - input.ProjectCapturePoint(touched.transform.position)) / input.targetCamera.pixelHeight;
-                // A tap on the visible body must start slack even on a tall animal.
-                pointerProjectionOffset = (position - input.ProjectCapturePoint(touched.SurfacePosition)) / input.targetCamera.pixelHeight;
-                RopeState = BoundTarget.GetOrCreateRope();
-                MeasureRope();
-                Message = "Drag to pull. Move closer to recover rope durability.";
+                pendingRetouchTarget = markedTarget;
+                var press = position;
+                nativeInputIntents.Enqueue(() =>
+                {
+                    pendingRetouchTarget = null;
+                    if (markedTarget == null || !markedTarget.IsBound || !markedTarget.IsAvailableForCapture) return;
+                    BoundTarget = SelectedTarget = markedTarget;
+                    // Original grip waiting1 emits16/35 before this frame's actor phase.
+                    AlertNearby(press, markedTarget);
+                    markedTarget.QueueNativeEnclosure(this);
+                    IsPulling = true;
+                    input.TryScreenBounds(touched, out var body, out _);
+                    anchorOffset = (body.center - input.ProjectCapturePoint(touched.transform.position)) / input.targetCamera.pixelHeight;
+                    pointerProjectionOffset = (press - input.ProjectCapturePoint(touched.SurfacePosition)) / input.targetCamera.pixelHeight;
+                    RopeState = BoundTarget.GetOrCreateRope();
+                    nativeGripWarmup = true; // waiting1->2; entry2/update2 contain no arithmetic.
+                    MeasureRope();
+                    Message = "Drag to pull. Move closer to recover rope durability.";
+                });
                 return true;
             }
             SampleStroke(position);
@@ -450,7 +595,7 @@ namespace ProjectZ.MapEdit
         {
             if (!OwnsPointer || !CanInteract) return;
             PointerPosition = position;
-            if (IsPulling) { CheckRopeReach(); return; }
+            if (IsPulling || pendingRetouchTarget != null) { if (IsPulling) MeasureRope(); return; }
             if (input.targetCamera == null || !input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position))
             { Message = "Stroke cancelled outside the play area or over a button."; CancelGesture(); return; }
             while (Time.timeAsDouble + 1e-9 >= nextStrokeTick)
@@ -472,36 +617,49 @@ namespace ProjectZ.MapEdit
             squaredReachQ12 = NdsRopeRules.SquaredLength(reachQ12, 0);
             return true;
         }
-        bool CheckRopeReach()
-        {
-            if (!MeasureRope()) return false;
-            if (squaredReachQ12 <= NdsRopeRules.BreakDistanceSquaredQ12)
-                return true;
-
-            // Resolve the final damage tick before snapping, without applying pull movement.
-            StepRope();
-            return false;
-        }
         public void TickRope(float seconds)
         {
-            if (!IsPulling || !CanInteract || seconds <= 0 || RopeState == null) return;
+            if (!CanInteract || seconds <= 0 || float.IsNaN(seconds) || float.IsInfinity(seconds)) return;
             double left = seconds;
-            // Rope balance runs at 60 Hz. Locomotion spends fractional slices
-            // of each tick at the render rate, including 120/144 Hz and slow motion.
-            while (left > 0.0000001 && IsPulling && BoundTarget != null)
+            // The production Area advances the native grip object before actors.
+            // Drawing is a separate post-actor object and never runs in this API.
+            while (left > 0.0000001)
             {
-                if (!CheckRopeReach()) break;
                 if (tickSecondsRemaining <= 0.0000001)
                 {
-                    if (!StepRope()) break;
-                    tickSecondsRemaining = 1.0 / NdsRopeRules.TicksPerSecond;
+                    if (pendingNativeBreakTarget != null)
+                    {
+                        // Broken6 emits20 on its following transition, never on the
+                        // arithmetic update which first selected broken6.
+                        var broken = pendingNativeBreakTarget;
+                        pendingNativeBreakTarget = null;
+                        broken.QueueNativeRopeBreak(this, pendingNativeBreakReason, pendingNativeBreakLength);
+                        broken.ResetNativeRopeWaiting(this);
+                        tickSecondsRemaining = 1d / NdsRopeRules.TicksPerSecond;
+                    }
+                    else if (nativeInputIntents.Count > 0)
+                    {
+                        nativeInputIntents.Dequeue().Invoke();
+                        tickSecondsRemaining = 1d / NdsRopeRules.TicksPerSecond;
+                    }
+                    else if (nativeGripWarmup)
+                    {
+                        // Original2->3 restores capacity but has no HP/wear arithmetic.
+                        nativeGripWarmup = false;
+                        if (RopeState != null) RopeState.capacity = RopeState.maximum;
+                        tickSecondsRemaining = 1d / NdsRopeRules.TicksPerSecond;
+                    }
+                    else
+                    {
+                        if (!IsPulling || RopeState == null || BoundTarget == null || !MeasureRope()) return;
+                        StepRope();
+                        tickSecondsRemaining = 1d / NdsRopeRules.TicksPerSecond;
+                    }
                 }
                 float dt = (float)Math.Min(left, tickSecondsRemaining);
-                if (BoundTarget.IsBeingDragged)
-                    PullTowardPointer(BoundTarget.Agent, dt);
                 left -= dt; tickSecondsRemaining -= dt;
+                if (!IsPulling && pendingNativeBreakTarget == null && nativeInputIntents.Count == 0) break;
             }
-            if (IsPulling) CheckRopeReach();
         }
         void PullTowardPointer(HuntingWildlifeAgent agent, float dt)
         {
@@ -510,7 +668,7 @@ namespace ProjectZ.MapEdit
             direction.y = 0;
             float gap = WorldDistance(NdsRopeRules.PullDestinationGap);
             var destination = RopeLength > gap ? start + direction * (1f - gap / RopeLength) : start;
-            agent.ApplyRopePull(Vector3.MoveTowards(start, destination, RopePullSpeed * BoundTarget.PullSpeedMultiplier * dt), dt);
+            agent.QueueNativeRopePull(Vector3.MoveTowards(start, destination, RopePullSpeed * BoundTarget.PullSpeedMultiplier * dt), dt);
         }
         bool StepRope()
         {
@@ -521,14 +679,17 @@ namespace ProjectZ.MapEdit
             target.Pull(this, damage);
             if (RopeState.IsBroken)
             {
+                // Original arithmetic can emit17 before it selects broken6.
+                if (!bracing && squaredReachQ12 >= NdsRopeRules.StrongDistanceSquaredQ12)
+                    PullTowardPointer(target.Agent, 1f / NdsRopeRules.TicksPerSecond);
                 SnapRope(squaredReachQ12 > NdsRopeRules.BreakDistanceSquaredQ12
                     ? HuntingRopeReleaseReason.Overstretched : HuntingRopeReleaseReason.DurabilityDepleted);
                 return false;
             }
             bool strong = RopeState.phase == NdsRopePhase.Strong;
-            target.SetRopeDragging(strong && !bracing);
-            target.TickRopeResistance(RopeState.phase == NdsRopePhase.Taut || (strong && bracing));
-            Message = target.IsExhausted ? "Ready! Release, select HAND, then tap the animal."
+            if (strong && !bracing) PullTowardPointer(target.Agent, 1f / NdsRopeRules.TicksPerSecond);
+            else target.Agent.QueueNativeRopeReaction(RopeState.phase == NdsRopePhase.Slack ? 37 : 19);
+            Message = target.IsReadyForCollection ? "Ready! Release, select HAND, then tap the animal."
                 : IsRecovering ? "Rope recovering. Drag outward to pull."
                 : !IsApplyingPull ? "Drag outward to pull."
                 : RopeState.damageRate == 0 ? "This rope cannot damage the target. Snap it and bind with another grade."
@@ -539,9 +700,12 @@ namespace ProjectZ.MapEdit
         void SnapRope(HuntingRopeReleaseReason reason)
         {
             var target = BoundTarget;
-            target.Release(reason, RopeLength);
+            pendingNativeBreakTarget = target;
+            pendingNativeBreakReason = reason;
+            pendingNativeBreakLength = RopeLength;
+            CancelGesture();
             Message = (reason == HuntingRopeReleaseReason.Overstretched ? "Rope snapped: stretched too far." : "Rope snapped: durability ran out.")
-                + (target.IsExhausted ? " Select HAND to collect." : " Draw another loop.");
+                + (target.IsReadyForCollection ? " Select HAND to collect." : " Draw another loop.");
         }
         public bool EndGesture(Vector2 position)
         {
@@ -551,7 +715,29 @@ namespace ProjectZ.MapEdit
                 CancelGesture();
                 return false;
             }
-            if (IsPulling) MoveGesture(position);
+            if (IsPulling || pendingRetouchTarget != null)
+            {
+                // Input stores intent. Native grip transitions run before actors.
+                // Release wins before additional distance/durability/HP arithmetic.
+                var released = pendingRetouchTarget != null ? pendingRetouchTarget : BoundTarget;
+                PointerPosition = position;
+                nativeInputIntents.Enqueue(() =>
+                {
+                    if (released != null && released.IsBound)
+                    {
+                        // State2 release returns1 without target event18; states3/4/5 emit18.
+                        if (!nativeGripWarmup) released.QueueNativeRopeRelease(this);
+                        released.ResetNativeRopeWaiting(this);
+                    }
+                    nativeGripWarmup = false;
+                    ClearGesture(false);
+                    Message = released != null && released.IsReadyForCollection
+                        ? "Ready! Select HAND, then tap the animal." : RopeRetouchMessage;
+                });
+                // Preserve controller grip/state until its native phase consumes intent.
+                OwnsPointer = false;
+                return true;
+            }
             else
             {
                 // Release classifies the existing trail; NDS does not append a
@@ -560,29 +746,37 @@ namespace ProjectZ.MapEdit
                 if (!input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position)) CancelGesture();
             }
             if (!OwnsPointer) return false;
-            bool success = IsPulling || TryBindLoop();
-            bool ready = BoundTarget != null && BoundTarget.IsReadyForCollection;
-            CancelGesture();
-            Message = success ? (ready ? "Ready! Select HAND, then tap the animal." : RopeRetouchMessage)
-                : "Draw around the animal. Rough circles and ovals work.";
-            return success;
+            var releasedSlots = new NdsEnclosureSlot[nativeStroke.Slots.Count];
+            for (int i = 0; i < releasedSlots.Length; i++) releasedSlots[i] = nativeStroke.Slots[i];
+            int releasedSamples = nativeStroke.SampleCounter;
+            bool classified = NdsEnclosureRules.Classify(releasedSlots, releasedSamples, out _);
+            nativeDrawingIntents.Enqueue(() =>
+            {
+                bool queued = TryBindLoop(releasedSlots, releasedSamples);
+                Message = queued ? RopeRetouchMessage : "Draw around the animal. Rough circles and ovals work.";
+            });
+            ClearGesture(false);
+            return classified;
         }
-        bool TryBindLoop()
+        bool TryBindLoop(IReadOnlyList<NdsEnclosureSlot> slots, int sampleCounter)
         {
-            if (input.area == null || !NdsEnclosureRules.Classify(nativeStroke.Slots, nativeStroke.SampleCounter, out var nativeCenter)) return false;
-            var center = ScreenPoint(nativeCenter);
+            if (input.area == null || !NdsEnclosureRules.Classify(slots, sampleCounter, out var nativeCenter)) return false;
             int centerX = nativeCenter.X >> 12, centerY = nativeCenter.Y >> 12;
-            HuntingCaptureTarget best = null;
+            // The native notification stores ASR-12 integer coordinates. Keep
+            // its center identical to the geometric query, including fractions.
+            var center = ScreenPoint(NdsEnclosurePoint.Pixels(centerX, centerY));
+            enclosureCandidates.Clear();
             int greatestY = -4096, slotIndex = 0;
             // 0x02065818: scan 32 actor slots and append each overlapping actor
-            // that establishes a new Y maximum. Every appended actor is marked.
+            // that establishes a new Y maximum. Query all candidates before
+            // dispatching: HP/mark eligibility belongs to the event receiver.
             foreach (var animal in input.area.Animals)
             {
                 if (slotIndex++ >= 32) break;
                 if (animal == null || !animal.isActiveAndEnabled || animal.IsHidden
                     || !input.TryScreenBounds(animal, out var rect, out _)) continue;
                 var target = animal.GetComponent<HuntingCaptureTarget>();
-                if (target == null || !target.IsAvailableForCapture || target.IsExhausted) continue;
+                if (target == null || !target.IsAvailableForCapture) continue;
                 var topLeft = NativePoint(new Vector2(rect.xMin, rect.yMax));
                 var bottomRight = NativePoint(new Vector2(rect.xMax, rect.yMin));
                 if (!NdsEnclosureRules.Overlaps(centerX, centerY, Mathf.FloorToInt(topLeft.x), Mathf.FloorToInt(topLeft.y),
@@ -590,34 +784,41 @@ namespace ProjectZ.MapEdit
                 int y = Mathf.FloorToInt(NativePoint(input.ProjectCapturePoint(animal.SurfacePosition)).y * 4096);
                 if (y <= greatestY) continue;
                 greatestY = y;
-                if (target.Bind(this)) best = target;
+                enclosureCandidates.Add(target);
             }
-            AlertNearby(center, best);
-            if (best == null) return false;
-            BoundTarget = SelectedTarget = best;
-            return true;
+            bool queued = false;
+            if (enclosureCandidates.Count == 0) AlertNearby(center, null);
+            foreach (var target in enclosureCandidates)
+            {
+                // 0x02117F24..0x02117F5C: each geometric hit broadcasts first,
+                // then queues the enclosure event (0x23). A target that cannot
+                // accept35 in its current state still causes the hit-radius notification.
+                AlertNearby(center, target);
+                if (target.QueueNativeEnclosure(this)) queued = true;
+            }
+            enclosureCandidates.Clear();
+            return queued;
         }
         void AlertNearby(Vector2 screenCenter, HuntingCaptureTarget enclosed)
         {
             float height = enclosed != null ? enclosed.Agent.SurfacePosition.y
                 : input.curvedWorld != null ? input.curvedWorld.groundHeight : 0;
             if (!input.TryRopeWorldPoint(screenCenter, height, out var center)) return;
-            bool hit = enclosed != null;
-            float awakeRadius = WorldDistance(hit ? NdsRopeRules.BindAlertDistance : NdsRopeRules.MissAlertDistance);
-            float sleepingRadius = WorldDistance(hit ? NdsRopeRules.MissAlertDistance : NdsRopeRules.QuietAlertDistance);
-            // The enclosure broadcasts once on release. The receiver tests the
-            // distance from the stroke center and reacts without getting roped.
+            int strength = enclosed != null ? 2 : 1;
+            // Native broadcast16 carries pointer and strength. The actor decides
+            // state eligibility, drowsy strength reduction and strict distance at
+            // receipt; enclosure35 wins that actor's shared priority slot.
             foreach (var animal in input.area.Animals)
-            {
-                if (animal == null || animal.IsCaptureAttemptActive || animal.IsHidden || animal.IsShotStopped) continue;
-                float radius = animal.IsDrowsy ? sleepingRadius : awakeRadius;
-                if (HuntingWildlifeArea.HorizontalDistanceSquared(center, animal.SurfacePosition) < radius * radius)
-                    animal.BeginCaptureAttempt();
-            }
+                if (animal != null) animal.QueueNativeDisturbance(center, strength);
         }
-        public void CancelGesture()
+        public void CancelGesture() => ClearGesture(true);
+        void ClearGesture(bool discardIntents)
         {
-            // End the grip; the target retains its marker and remaining rope durability.
+            if (discardIntents)
+            {
+                nativeInputIntents.Clear(); nativeDrawingIntents.Clear(); pendingRetouchTarget = null; nativeGripWarmup = false;
+            }
+            // UI cancellation is distinct from a proven native pointer-release18.
             if (BoundTarget != null) BoundTarget.EndRopePull();
             OwnsPointer = IsPulling = false;
             nativeStroke.Clear(); nextStrokeTick = 0;

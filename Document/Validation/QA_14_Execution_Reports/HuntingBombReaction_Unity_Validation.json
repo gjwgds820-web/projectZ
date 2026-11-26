@@ -1,0 +1,159 @@
+{
+  "passed": true,
+  "checks": 1409,
+  "summaries": [
+    {
+      "cls": 1,
+      "fps": 30,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 186,
+      "visited": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "cls": 1,
+      "fps": 60,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 186,
+      "visited": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "cls": 1,
+      "fps": 120,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 186,
+      "visited": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "cls": 1,
+      "fps": 144,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 186,
+      "visited": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "cls": 2,
+      "fps": 30,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 66,
+      "visited": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "cls": 2,
+      "fps": 60,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 66,
+      "visited": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "cls": 2,
+      "fps": 120,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 66,
+      "visited": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "cls": 2,
+      "fps": 144,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 66,
+      "visited": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "cls": 3,
+      "fps": 30,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 5,
+      "visited": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "cls": 3,
+      "fps": 60,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 5,
+      "visited": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "cls": 3,
+      "fps": 120,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 5,
+      "visited": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "cls": 3,
+      "fps": 144,
+      "damageEmissionTick": 254,
+      "damageReceiptTick": 255,
+      "release": 5,
+      "visited": [
+        0,
+        1,
+        4
+      ]
+    }
+  ],
+  "scope": "Actual single bomb placement/controller53 emission254, actor receipt255 and Area60Hz actor-before-controller runner with temporary pre-impact hold removed on impact; no forced sleep. Original Q12 phase trace and real GunKit.Fire payload API at explicitly injected input phases (global raw-pointer scheduling is separate) in every reachable phase, including phase4 expiry vs next tick. Four render rates with an explicit one-native-tick prelude drive actor entry255. Original96-scenario pure helper audit separately covers planar/collision kinematics. Repeated53 airborne reentry and priority58/53/46 use the actual FieldGear emitter with injected event timing and the real actor runner. HP0 readiness and deferred bomb status are covered by separate fixtures."
+}

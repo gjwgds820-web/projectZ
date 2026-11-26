@@ -1,0 +1,20 @@
+PASS: 18 disposable-fixture departure checks.
+No player session completion, calendar advance or archive write.
+PASS Departure fixture is ready and discoverable by the production participant search
+PASS Invalid table rejects departure with a visible error
+PASS Plan failure preserves preparation, clock, equipment and population
+PASS Invalid plan cannot replace live equipment RNG or map-entry flag
+PASS Mid-instantiation failure reaches caller without starting the hunt
+PASS Partial creation failure preserves phase, calendar and equipment
+PASS Partial preparation cannot replace live equipment RNG or map-entry flag
+PASS Partial roots and registrations are removed; spawner remains retryable
+PASS A valid retry successfully departs after both prior failures
+PASS Success activates the full population before locking departure
+PASS Successful commit shares the same native RNG between actors and their own field equipment
+PASS Commit stores the map variant used for entry
+PASS Changing current hour, Inspector variant and inspecting a plan cannot change the committed light gate
+PASS Repeated departure cannot produce another population
+PASS Disabled session uses the existing free-play spawn path
+PASS Unused legacy counts cannot reject the native replacement-based adapter
+PASS Legacy no-replacement constraints remain available through an explicit validator
+PASS Disposable fixtures leave live population and calendar unchanged; player archive saving disabled

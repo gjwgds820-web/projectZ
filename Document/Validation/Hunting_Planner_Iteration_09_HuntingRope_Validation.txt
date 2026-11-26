@@ -1,0 +1,9 @@
+FAIL: System.InvalidOperationException: Circle release marks the target and ends the first gesture
+  at ProjectZ.MapEdit.Editor.NdsRopeValidation+<>c__DisplayClass6_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String message) [0x00016] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRopeValidation.cs:66 
+  at ProjectZ.MapEdit.Editor.NdsRopeValidation.ValidatePlay () [0x005f2] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRopeValidation.cs:155 
+The actual controller coordinator has an explicit rope family slot
+Each fixture enters rest through its own fatigue state
+Half-circle neither binds nor disturbs nearby animals
+A new gesture over the toolbar is blocked
+Drawing a full circle while held does not start capture or damage
+Touch release queues its marker until the actual actor tick

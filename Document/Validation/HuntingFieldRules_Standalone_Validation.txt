@@ -1,0 +1,4 @@
+Assembly: C:\Users\PC1\AppData\Local\Temp\ProjectZ_Compile_fkyytejs\Assembly-CSharp.dll
+SHA-256: 1c5ef79697210e7c97923d2dd69dbd4de7cc3c1ba993c057251c8b456832d735
+PASS: 1393 production field catalog/range/flash/damage assertions.
+Scope: pure rules against statically traced tables, not Unity trigger/state/physics or native full-game execution.

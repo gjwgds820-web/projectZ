@@ -6,11 +6,20 @@ namespace ProjectZ.MapEdit
     public enum HuntingEndReason { None, Returned, Deadline }
 
     // YDIK 0x0211A238: deadline = min(current minute + 8 * 60, 22 * 60).
-    // The Korean help documents a 600-second day.
+    // Native timer conversion is sampled at an explicit nominal 60 Hz scheduler.
     public sealed class HuntingSessionTimeline
     {
         public const double ClosingHour = 22;
         public const double MaximumHuntHours = 8;
+        public const int LogicalTicksPerSecond = 60;
+        const ulong TimerEpoch = 1000000;
+        const double TickSeconds = 1d / LogicalTicksPerSecond;
+        NdsHuntingClock nativeClock;
+        double pendingSeconds;
+        double departureMinutes;
+        ulong logicalTicks;
+        internal NdsHuntingClock NativeClock => nativeClock;
+        internal ulong LogicalTickCount => logicalTicks;
         public HuntingSessionPhase Phase { get; private set; }
         public HuntingEndReason EndReason { get; private set; }
         public double DepartureHour { get; private set; }
@@ -30,27 +39,50 @@ namespace ProjectZ.MapEdit
         {
             if (Phase != HuntingSessionPhase.Preparing || !CanDepart(departureHour, closingHour)) return false;
             DepartureHour = departureHour;
+            departureMinutes = departureHour * 60d;
             DeadlineHour = DeadlineFor(departureHour, closingHour);
             PlannedMinutes = (DeadlineHour - departureHour) * 60d;
             ElapsedMinutes = 0;
+            uint wholeMinutes = (uint)Math.Floor(departureMinutes + 1e-7);
+            // Preserve legacy saved fractions; initialize native carry without rewinding the calendar.
+            uint restoredCarry = (uint)Math.Min(399, Math.Max(0,
+                Math.Floor((departureMinutes - wholeMinutes) * NdsHuntingClock.MinuteInterval + 1e-7)));
+            nativeClock = new NdsHuntingClock(wholeMinutes, restoredCarry,
+                closingHour: (uint)Math.Ceiling(closingHour));
+            nativeClock.Sample(TimerEpoch); // native first sample primes, advances no time
+            pendingSeconds = 0; logicalTicks = 0;
             EndReason = HuntingEndReason.None;
             Phase = HuntingSessionPhase.Hunting;
             return true;
         }
 
-        // Excludes a long frame's overshoot past the deadline.
+        // Render frames and hitches feed the same nominal 60 Hz clock.
+        // This does not emulate the DS's physical 59.826 Hz display schedule.
         public double Advance(double seconds, double dayLengthSeconds)
         {
             if (Phase != HuntingSessionPhase.Hunting || !Finite(seconds) || seconds <= 0
                 || !Finite(dayLengthSeconds) || dayLengthSeconds <= 0) return 0;
-            double minutes = Math.Min(RemainingMinutes, seconds * 1440d / dayLengthSeconds);
-            ElapsedMinutes += minutes;
-            if (RemainingMinutes <= 1e-8)
+            double scale = 600d / dayLengthSeconds;
+            double incoming = seconds * scale;
+            if (!Finite(incoming) || !Finite(pendingSeconds + incoming)) return 0;
+            double before = pendingSeconds;
+            pendingSeconds += incoming;
+            ulong processed = 0;
+            while (pendingSeconds + 1e-10 >= TickSeconds && Phase == HuntingSessionPhase.Hunting)
             {
-                ElapsedMinutes = PlannedMinutes;
-                End(HuntingEndReason.Deadline);
+                pendingSeconds = Math.Max(0, pendingSeconds - TickSeconds);
+                logicalTicks++; processed++;
+                ulong timestamp = TimerEpoch + logicalTicks * NdsHuntingClock.BusClock / (64UL * LogicalTicksPerSecond);
+                nativeClock.Sample(timestamp);
+                ElapsedMinutes = Math.Min(PlannedMinutes, Math.Max(0, nativeClock.Minutes - departureMinutes));
+                if (RemainingMinutes <= 1e-8)
+                {
+                    ElapsedMinutes = PlannedMinutes;
+                    End(HuntingEndReason.Deadline);
+                }
             }
-            return minutes * dayLengthSeconds / 1440d;
+            return Phase == HuntingSessionPhase.Finished
+                ? Math.Max(0, Math.Min(seconds, (processed * TickSeconds - before) / scale)) : seconds;
         }
 
         public bool End(HuntingEndReason reason)

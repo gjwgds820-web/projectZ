@@ -50,6 +50,44 @@ namespace ProjectZ.MapEdit
             bool extra = rng % 3 == 0 && created < limit && species != DuplicateExcludedSpecies;
             return new NdsDuplicateSpawnResult(extra, checked(created + (extra ? 1 : 0)), checked(limit + (extra ? 1 : 0)));
         }
+
+        // Native population branch, adapted to unmapped ProjectZ animals. Each extra is
+        // the SAME selected animal, never another weighted draw. Native species 0x13
+        // cannot be assigned to an arbitrary animal without an explicit species map.
+        public static List<NdsEncounterSelection<T>> BuildAdaptedPopulation<T>(int basePopulation,
+            Func<T> drawAnimal, Func<uint> nextRandom)
+        {
+            if (basePopulation < 1 || basePopulation > 100) throw new ArgumentOutOfRangeException(nameof(basePopulation));
+            if (drawAnimal == null) throw new ArgumentNullException(nameof(drawAnimal));
+            if (nextRandom == null) throw new ArgumentNullException(nameof(nextRandom));
+            var result = new List<NdsEncounterSelection<T>>(basePopulation * 2 - 1);
+            int created = 0, limit = basePopulation, baseSlot = 0;
+            while (created < limit)
+            {
+                var animal = drawAnimal();
+                baseSlot++;
+                result.Add(new NdsEncounterSelection<T>(animal, false, baseSlot, 0));
+                created++;
+                uint roll = nextRandom();
+                // Zero selects the non-excluded branch; it is not a prefab-to-native ID map.
+                var extra = ApplyDuplicateBranch(roll, created, limit, 0);
+                if (!extra.CreatesDuplicate) continue;
+                result.Add(new NdsEncounterSelection<T>(animal, true, baseSlot, roll));
+                created = extra.CreatedCount;
+                limit = extra.PopulationLimit;
+            }
+            return result;
+        }
+    }
+
+    public readonly struct NdsEncounterSelection<T>
+    {
+        public T Value { get; }
+        public bool IsAdditional { get; }
+        public int BaseSlot { get; }
+        public uint DuplicateRoll { get; }
+        internal NdsEncounterSelection(T value, bool additional, int slot, uint roll)
+        { Value = value; IsAdditional = additional; BaseSlot = slot; DuplicateRoll = roll; }
     }
 
     public readonly struct NdsDuplicateSpawnResult

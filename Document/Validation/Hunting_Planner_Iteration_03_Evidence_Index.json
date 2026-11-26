@@ -1,0 +1,62 @@
+{
+  "Hunting_Unity_Integration_Iteration3_2026-11-26.json": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_Hunting_Unity_Integration_Iteration3_2026-11-26.json",
+    "sha256": "5e223aa290f2ee68b79f6a35fc170c07d1a7117ad19e8840257064ca1f15953c"
+  },
+  "HuntingSession_Reload_Unity_Validation.json": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_HuntingSession_Reload_Unity_Validation.json",
+    "sha256": "a8e9f4390afa8a23b50019695e0629581850ed06367f26b9c047e3f18de06727"
+  },
+  "Hunting_Iteration3_Source_Manifest.json": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_Hunting_Iteration3_Source_Manifest.json",
+    "sha256": "d37a2198ebe96c048005c99e1e8687a0af172aea5a159276206a289c98ae033d"
+  },
+  "HuntingRope_Validation.txt": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_HuntingRope_Validation.txt",
+    "sha256": "cf2efe6a5a5cfb49c34cddfc275ec9c144315d49168f904ef3008440aac93136"
+  },
+  "HuntingRope_Hold_Validation.txt": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_HuntingRope_Hold_Validation.txt",
+    "sha256": "1a6208b8ed76bbff44833c662dd6137a3d44506389e5aeb4811af9719167a796"
+  },
+  "HuntingRope_IntegrationAudit_Validation.txt": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_HuntingRope_IntegrationAudit_Validation.txt",
+    "sha256": "40a774a1be037121d77bed0a5af8b20e7ba7a0eb55094d1eeb0a0368e90b280e"
+  },
+  "NdsRefuge_Runtime_Validation.txt": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_NdsRefuge_Runtime_Validation.txt",
+    "sha256": "90b1b44ca75491f70ffda59e240da6e591009d36847191fe5773e80384cfd771"
+  },
+  "HuntingWireGesture_Unity_Validation.json": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_HuntingWireGesture_Unity_Validation.json",
+    "sha256": "12c1228ff7504f5aa60201edbf66b2c7add770d08ef161efd31604dbdcefb073"
+  },
+  "HuntingNativeSpecies_Unity_Validation.json": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_HuntingNativeSpecies_Unity_Validation.json",
+    "sha256": "9c83d0c644a4ae0ec312a0acc581be9ccf4d140495db1e5392ae5fae5709703a"
+  },
+  "HuntingNavigation_Unity_Validation.txt": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_HuntingNavigation_Unity_Validation.txt",
+    "sha256": "639227002dc73ee49119ad1af653aa1533908ae03c77d5782f3f61e9fdea0e89"
+  },
+  "NdsParity_Compile.json": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_NdsParity_Compile.json",
+    "sha256": "03c78f87a62894b78c1bcc8ebe14d83be40fcc6e29987935955ce3cc87866671"
+  },
+  "HuntingEquipmentInput_Validation.txt": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_HuntingEquipmentInput_Validation.txt",
+    "sha256": "94a05e6649d1a8b5a1652f8631eba998303ac7f106217048f3173ac9db32c271"
+  },
+  "HuntingLiveSmoke_Unity_Validation.json": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_HuntingLiveSmoke_Unity_Validation.json",
+    "sha256": "278691f0cc609d4e47d4e96197fb1136df73b07986afd4a52ed24816e3b52221"
+  },
+  "Hunting_Gear_Round3_2026-11-26.md": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_Hunting_Gear_Round3_2026-11-26.md",
+    "sha256": "ec7339ce61a2a44bf96452592c6f35ce4ba85199bbd50a498349d8209563c36c"
+  },
+  "Nds_Roaming_Refuge_Integration_2026-11-26.md": {
+    "path": "Document/Validation/Hunting_Planner_Iteration_03_Nds_Roaming_Refuge_Integration_2026-11-26.md",
+    "sha256": "1a770c11d095601a78a53d0cb282006b20a2746f81172c8e3294a6224384f127"
+  }
+}

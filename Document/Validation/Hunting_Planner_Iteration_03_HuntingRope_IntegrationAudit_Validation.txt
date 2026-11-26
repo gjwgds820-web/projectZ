@@ -1,0 +1,98 @@
+FAIL: System.Exception: A broken rope only clears its own target marker
+  at ProjectZ.MapEdit.Editor.NdsRopeIntegrationValidation+<>c__DisplayClass2_0.<ValidatePlay>g__Check|0 (System.Boolean pass, System.String description) [0x00016] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRopeIntegrationValidation.cs:207 
+  at ProjectZ.MapEdit.Editor.NdsRopeIntegrationValidation.ValidatePlay () [0x010df] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRopeIntegrationValidation.cs:365 
+The distance limit equals three adjacent hex-center intervals
+Runtime population uses the native seasonal base plus bounded same-species extras
+Every initial runtime spawn is registered before the integration fixture starts
+Original session seed reproduces the native population count
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_036 initial HP raw roll, trait velocity and runtime speed match original species
+nds_036 native memory, attribute, stage and rope profile match JSON
+nds_036 all twelve native equipment reaction classes match JSON
+nds_036 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_010 initial HP raw roll, trait velocity and runtime speed match original species
+nds_010 native memory, attribute, stage and rope profile match JSON
+nds_010 all twelve native equipment reaction classes match JSON
+nds_010 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_010 initial HP raw roll, trait velocity and runtime speed match original species
+nds_010 native memory, attribute, stage and rope profile match JSON
+nds_010 all twelve native equipment reaction classes match JSON
+nds_010 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_013 initial HP raw roll, trait velocity and runtime speed match original species
+nds_013 native memory, attribute, stage and rope profile match JSON
+nds_013 all twelve native equipment reaction classes match JSON
+nds_013 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_013 initial HP raw roll, trait velocity and runtime speed match original species
+nds_013 native memory, attribute, stage and rope profile match JSON
+nds_013 all twelve native equipment reaction classes match JSON
+nds_013 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_025 initial HP raw roll, trait velocity and runtime speed match original species
+nds_025 native memory, attribute, stage and rope profile match JSON
+nds_025 all twelve native equipment reaction classes match JSON
+nds_025 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_010 initial HP raw roll, trait velocity and runtime speed match original species
+nds_010 native memory, attribute, stage and rope profile match JSON
+nds_010 all twelve native equipment reaction classes match JSON
+nds_010 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_036 initial HP raw roll, trait velocity and runtime speed match original species
+nds_036 native memory, attribute, stage and rope profile match JSON
+nds_036 all twelve native equipment reaction classes match JSON
+nds_036 runtime stats match JSON
+One enclosure marks both geometrically eligible actors with ascending native Y slots
+Retouch chooses the first marked animal
+Changing equipment before the first grip leaves an existing rope at its bound grade
+Retouching the visible body starts with a slack world reach
+Switching the grip preserves the other marker
+Tool changes end the grip and preserve both markers
+Taut movement is half of 2x fleeing, i.e. base movement speed
+Regrab, tool switch and redraw preserve rope durability and HP
+Retouch clears fractional damage and starts at slack capacity
+Slack restores native durability without damaging HP
+Releasing restores normal fleeing speed
+Animation pose does not shift the mechanical rope anchor
+Same world endpoints give the same reach and tension at zoom 7
+Same world endpoints give the same reach and tension at zoom 15
+Exactly the maximum world reach diagonally does not trigger an early break
+Fast stretch-and-release breaks before a simulation tick

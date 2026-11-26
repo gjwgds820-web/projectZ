@@ -1,0 +1,172 @@
+{
+  "executedUtc": "2026-11-26T03:30:55.772965+00:00",
+  "romSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "scannedSections": [
+    "arm9",
+    "overlay0",
+    "overlay1",
+    "overlay2",
+    "overlay3",
+    "overlay4",
+    "overlay5",
+    "overlay6",
+    "overlay7",
+    "overlay8",
+    "overlay9",
+    "overlay10",
+    "overlay11",
+    "overlay12",
+    "overlay13",
+    "overlay14",
+    "overlay15",
+    "overlay16",
+    "overlay17",
+    "overlay18",
+    "overlay19",
+    "overlay20",
+    "overlay21"
+  ],
+  "skippedCompressedOverlays": [],
+  "references": {
+    "0x211d3f8": {
+      "meaning": "hunting map initialization with encounter selection",
+      "branches": [
+        {
+          "section": "overlay0",
+          "address": "0x211f180",
+          "link": true
+        }
+      ],
+      "literals": []
+    },
+    "0x211f120": {
+      "meaning": "pre-loop hunting initialization",
+      "branches": [
+        {
+          "section": "overlay0",
+          "address": "0x2121198",
+          "link": true
+        }
+      ],
+      "literals": []
+    },
+    "0x2065190": {
+      "meaning": "instantiate creature list",
+      "branches": [
+        {
+          "section": "arm9",
+          "address": "0x2082d30",
+          "link": true
+        },
+        {
+          "section": "overlay0",
+          "address": "0x211dac0",
+          "link": true
+        },
+        {
+          "section": "overlay0",
+          "address": "0x211e00c",
+          "link": true
+        },
+        {
+          "section": "overlay0",
+          "address": "0x211e114",
+          "link": true
+        },
+        {
+          "section": "overlay2",
+          "address": "0x210f628",
+          "link": true
+        },
+        {
+          "section": "overlay8",
+          "address": "0x210e9a4",
+          "link": true
+        },
+        {
+          "section": "overlay12",
+          "address": "0x210f238",
+          "link": true
+        },
+        {
+          "section": "overlay14",
+          "address": "0x210eae4",
+          "link": true
+        },
+        {
+          "section": "overlay19",
+          "address": "0x210ff40",
+          "link": true
+        }
+      ],
+      "literals": []
+    },
+    "0x2063aac": {
+      "meaning": "construct creature object",
+      "branches": [
+        {
+          "section": "arm9",
+          "address": "0x2064d94",
+          "link": true
+        },
+        {
+          "section": "arm9",
+          "address": "0x2065248",
+          "link": true
+        },
+        {
+          "section": "arm9",
+          "address": "0x20652a8",
+          "link": true
+        },
+        {
+          "section": "overlay11",
+          "address": "0x210f444",
+          "link": true
+        },
+        {
+          "section": "overlay11",
+          "address": "0x210f48c",
+          "link": true
+        }
+      ],
+      "literals": [
+        {
+          "section": "overlay11",
+          "address": "0x21102e8"
+        }
+      ]
+    },
+    "0x2063b7c": {
+      "meaning": "initialize creature from record",
+      "branches": [
+        {
+          "section": "arm9",
+          "address": "0x2065288",
+          "link": true
+        },
+        {
+          "section": "arm9",
+          "address": "0x20652e8",
+          "link": true
+        }
+      ],
+      "literals": []
+    }
+  },
+  "incomingBranchesToWholeHuntingInitializer": [
+    {
+      "section": "overlay0",
+      "address": "0x211f180",
+      "target": "0x211d3f8"
+    }
+  ],
+  "finding": "The observed ordinary-hunt list construction is in pre-loop initialization. No timer-driven construction call was found in the ordinary hunting overlay.",
+  "verdict": "Unverified for a universal no-respawn claim; no new respawn rule authorized by this evidence.",
+  "limitations": [
+    "ARM aligned branch/literal patterns are not full control-flow analysis; data can resemble instructions.",
+    "Existing creature slot reuse, data mutations, indirect/computed calls, and other modes are not exhaustively resolved.",
+    "Physical device/full-emulator normal-hunt timeline not executed.",
+    "Temporary hide/reappearance of the same creature is distinct from replacing a captured creature."
+  ]
+}

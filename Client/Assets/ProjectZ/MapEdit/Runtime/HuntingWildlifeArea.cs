@@ -7,7 +7,7 @@ namespace ProjectZ.MapEdit
     public enum WildlifeHabitat { Land, Sea }
 
     // Shared navigation over physical (unbent) hex surfaces, including beaches.
-    [DisallowMultipleComponent]
+    [DisallowMultipleComponent, DefaultExecutionOrder(-40)]
     public sealed class HuntingWildlifeArea : MonoBehaviour
     {
         public ZooMap map;
@@ -52,19 +52,68 @@ namespace ProjectZ.MapEdit
         readonly List<Vector3> reversePath = new List<Vector3>();
         static readonly float[] YieldAngles = { 70, -70, 35, -35, 0 };
         const float AnimalClearance = .12f;
+        const float SurfaceMargin = .02f;
+        readonly HashSet<Vector2Int> checkedSegmentCells = new HashSet<Vector2Int>();
         int[] parents, depth;
         bool built;
+        Vector2Int refugeGridOrigin;
+        int refugeGridWidth, refugeGridHeight;
+        bool[] refugeCells = System.Array.Empty<bool>();
         float waterHeight;
         HuntingFieldGear fieldGear;
+        HuntingRopeCapture ropeCapture;
+        HuntingCaptureInput captureInput;
+        double simulationTickCarry;
+        readonly List<HuntingWildlifeAgent> simulationSnapshot = new List<HuntingWildlifeAgent>();
+        public bool DrivesNativeTicks => Application.isPlaying && isActiveAndEnabled;
+        internal double NativeSimulationCarry => simulationTickCarry;
 
         void Awake() => Rebuild();
+        void OnDisable() => simulationTickCarry = 0;
+        void Update() => TickNativeSimulation(Time.deltaTime);
+        internal void TickNativeSimulation(float seconds)
+        {
+            if (!DrivesNativeTicks || Time.timeScale <= 0 || seconds <= 0 || float.IsNaN(seconds) || float.IsInfinity(seconds)) return;
+            simulationTickCarry += seconds * 60d;
+            int ticks = (int)System.Math.Floor(simulationTickCarry + 1e-7);
+            simulationTickCarry -= ticks;
+            for (int tick = 0; tick < ticks; tick++)
+            {
+                // The selected grip controller (+E0/type4) precedes actors.
+                // Loadout drawing (+74/type1) and field controllers follow them.
+                if (ropeCapture != null && ropeCapture.isActiveAndEnabled) ropeCapture.TickNativeInputControllersForSession();
+                simulationSnapshot.Clear(); simulationSnapshot.AddRange(animals);
+                foreach (var animal in simulationSnapshot)
+                    if (animal != null && animal.isActiveAndEnabled && animal.area == this)
+                    {
+                        bool advanceFood = animal.CanAdvanceNativeSession && fieldGear != null && fieldGear.isActiveAndEnabled;
+                        if (advanceFood) fieldGear.TickNativeFoodActor(animal);
+                        animal.TickNativeForSession();
+                        if (advanceFood) fieldGear.TickNativeFoodAnimation(animal);
+                    }
+                if (ropeCapture != null && ropeCapture.isActiveAndEnabled) ropeCapture.TickNativeControllersForSession();
+                if (captureInput != null && captureInput.isActiveAndEnabled) captureInput.TickNativeHandForSession();
+            }
+        }
         public void Register(HuntingWildlifeAgent animal)
         {
             if (!animals.Contains(animal)) animals.Add(animal);
         }
         public void Unregister(HuntingWildlifeAgent animal) => animals.Remove(animal);
 
+        internal void RegisterRopeCapture(HuntingRopeCapture capture)
+        { ropeCapture = capture; captureInput = capture != null ? capture.GetComponent<HuntingCaptureInput>() : null; }
+        internal void UnregisterRopeCapture(HuntingRopeCapture capture)
+        { if (ropeCapture == capture) { ropeCapture = null; captureInput = null; } }
         public void RegisterFieldGear(HuntingFieldGear gear) => fieldGear = gear;
+        internal void TickNativeFoodIdle(HuntingWildlifeAgent animal)
+        {
+            if (fieldGear != null && fieldGear.isActiveAndEnabled)
+                fieldGear.TickNativeFoodIdle(animal);
+        }
+        internal void ReleaseNativeMagnetHold(HuntingWildlifeAgent animal) => fieldGear?.ReleaseNativeMagnetHold(animal);
+        internal bool TryNativeWireContact(HuntingWildlifeAgent animal, Vector3 candidate)
+            => fieldGear != null && fieldGear.isActiveAndEnabled && fieldGear.TryNativeWireContact(animal, candidate);
 
         public void UnregisterFieldGear(HuntingFieldGear gear)
         {
@@ -75,7 +124,7 @@ namespace ProjectZ.MapEdit
         {
             nodes.Clear(); lookup.Clear(); trunks.Clear(); rocks.Clear();
             LandNodeCount = SeaNodeCount = ExteriorNodeCount = DeepSeaNodeCount = 0;
-            refuges.Clear();
+            refuges.Clear(); refugeCells = System.Array.Empty<bool>();
             built = true;
             if (map == null) return;
             var treeRoot = map.transform.Find("Decorations/Trees_Pass01");
@@ -144,6 +193,7 @@ namespace ProjectZ.MapEdit
             parents = new int[nodes.Count]; depth = new int[nodes.Count];
             FindMainComponent();
             BuildRefuges(cave, treeRoot);
+            BuildHiddenRelocationGrid();
         }
 
         // Curved World changes Renderer.bounds for culling; navigation must stay unbent.
@@ -191,15 +241,23 @@ namespace ProjectZ.MapEdit
             => TrySampleSurface(point, out _, out var current) && current == habitat;
         public bool IsSegmentSafe(Vector3 from, Vector3 to)
         {
+            if (!built) Rebuild();
+            if (map == null) return false;
             Vector3 travel = to - from; travel.y = 0;
             float lengthSquared = travel.sqrMagnitude;
             foreach (var trunk in trunks)
             {
                 var offset = trunk - from; offset.y = 0;
                 float t = lengthSquared > .000001f ? Mathf.Clamp01(Vector3.Dot(offset, travel) / lengthSquared) : 0;
-                if (HorizontalDistanceSquared(from + travel * t, trunk) < obstacleClearance * obstacleClearance) return false;
+                float clearance = obstacleClearance + SurfaceMargin;
+                if (HorizontalDistanceSquared(from + travel * t, trunk) < clearance * clearance) return false;
             }
-            Vector3 side = lengthSquared > .000001f ? Vector3.Cross(Vector3.up, travel).normalized * .02f : Vector3.zero;
+            Vector3 side = lengthSquared > .000001f ? Vector3.Cross(Vector3.up, travel).normalized * SurfaceMargin : Vector3.zero;
+            // Sampling every .2m can miss a brief crossing of an excluded hex corner.
+            // Check the full centre/side segments against missing hexes so a planned
+            // shortcut remains safe when locomotion splits it into shorter steps.
+            if (!HasContinuousSurface(from, to) || (side != Vector3.zero
+                && (!HasContinuousSurface(from + side, to + side) || !HasContinuousSurface(from - side, to - side)))) return false;
             int steps = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(from, to) / .2f));
             float previousHeight = from.y;
             for (int i = 0; i <= steps; i++)
@@ -212,6 +270,54 @@ namespace ProjectZ.MapEdit
             }
             return true;
         }
+        bool HasContinuousSurface(Vector3 from, Vector3 to)
+        {
+            Vector3 localFrom = map.transform.InverseTransformPoint(from);
+            Vector3 localTo = map.transform.InverseTransformPoint(to);
+            float radius = map.hexRadius;
+            int samples = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(HorizontalDistanceSquared(localFrom, localTo)) / (radius * .5f)));
+            checkedSegmentCells.Clear();
+            Vector2Int previous = default;
+            for (int i = 0; i <= samples; i++)
+            {
+                var cell = HexGrid.Cell(Vector3.Lerp(localFrom, localTo, i / (float)samples), radius, map.orientation);
+                if (i > 0 && cell == previous) continue;
+                previous = cell;
+                if (!lookup.ContainsKey(cell)) return false;
+                // At half-radius spacing every hex touched by the line is either
+                // sampled or neighbours a sampled cell, including tiny corner cuts.
+                foreach (var direction in HexGrid.Directions)
+                {
+                    var neighbour = cell + direction;
+                    if (lookup.ContainsKey(neighbour) || !checkedSegmentCells.Add(neighbour)) continue;
+                    if (IntersectsHex(localFrom, localTo, neighbour, radius, map.orientation)) return false;
+                }
+            }
+            return true;
+        }
+
+        static bool IntersectsHex(Vector3 from, Vector3 to, Vector2Int cell, float radius, HexOrientation orientation)
+        {
+            var center = HexGrid.Position(cell, radius, orientation);
+            Vector3 start = from - center, delta = to - from;
+            if (orientation == HexOrientation.PointyTop)
+            { start = new Vector3(start.z, start.y, start.x); delta = new Vector3(delta.z, delta.y, delta.x); }
+            float enter = 0, exit = 1;
+            float extent = radius * .866025404f + radius * .00001f;
+            return ClipHexAxis(start.z, delta.z, extent, ref enter, ref exit)
+                && ClipHexAxis(start.x * .866025404f + start.z * .5f, delta.x * .866025404f + delta.z * .5f, extent, ref enter, ref exit)
+                && ClipHexAxis(start.x * .866025404f - start.z * .5f, delta.x * .866025404f - delta.z * .5f, extent, ref enter, ref exit);
+        }
+
+        static bool ClipHexAxis(float start, float delta, float extent, ref float enter, ref float exit)
+        {
+            if (Mathf.Abs(delta) < .0000001f) return Mathf.Abs(start) <= extent;
+            float first = (-extent - start) / delta, last = (extent - start) / delta;
+            if (first > last) { float swap = first; first = last; last = swap; }
+            enter = Mathf.Max(enter, first); exit = Mathf.Min(exit, last);
+            return enter <= exit;
+        }
+
         int Nearest(Vector3 point, WildlifeHabitat? habitat = null)
         {
             if (!built) Rebuild();
@@ -612,21 +718,44 @@ namespace ProjectZ.MapEdit
             return !float.IsPositiveInfinity(best);
         }
 
+        // 3D adaptation: authored HidePoint hexes represent the ROM's tile flag 0x80.
+        // Columns are axial q-minQ, rows axial r-minR. Bounds include every safe navigation node.
+        // A boolean grid deduplicates zones and makes order independent of hierarchy enumeration.
+        void BuildHiddenRelocationGrid()
+        {
+            if (nodes.Count == 0) return;
+            int minQ = int.MaxValue, minR = int.MaxValue, maxQ = int.MinValue, maxR = int.MinValue;
+            foreach (var node in nodes)
+            { minQ = Mathf.Min(minQ, node.cell.x); minR = Mathf.Min(minR, node.cell.y);
+              maxQ = Mathf.Max(maxQ, node.cell.x); maxR = Mathf.Max(maxR, node.cell.y); }
+            refugeGridOrigin = new Vector2Int(minQ, minR);
+            refugeGridWidth = maxQ - minQ + 1; refugeGridHeight = maxR - minR + 1;
+            refugeCells = new bool[refugeGridWidth * refugeGridHeight];
+            foreach (var refuge in refuges)
+            {
+                var cell = HexGrid.Cell(map.transform.InverseTransformPoint(refuge.point), map.hexRadius, map.orientation);
+                if (!lookup.TryGetValue(cell, out int index) || !nodes[index].mainComponent || nodes[index].neighbours.Count == 0) continue;
+                refugeCells[(cell.y - minR) * refugeGridWidth + cell.x - minQ] = true;
+            }
+        }
+        public bool TryChooseHiddenRelocation(Vector3 source, int rawX, int rawY, out Vector3 position, out WildlifeHabitat habitat)
+        {
+            if (!built) Rebuild();
+            position = source; TrySampleSurface(source, out _, out habitat);
+            if (refugeCells.Length == 0) return false;
+            var sourceCell = HexGrid.Cell(map.transform.InverseTransformPoint(source), map.hexRadius, map.orientation) - refugeGridOrigin;
+            if (!NdsRefugeSelection.TrySelect(refugeCells, refugeGridWidth, refugeGridHeight, sourceCell.x, sourceCell.y,
+                rawX, rawY, out int x, out int y)) return false;
+            var node = nodes[lookup[new Vector2Int(x, y) + refugeGridOrigin]];
+            position = node.point; habitat = node.habitat; return true;
+        }
+
         public bool TryRevealPoint(Vector3 origin, WildlifeHabitat habitat, HuntingWildlifeAgent owner, out Vector3 point)
         {
+            // Preserve the native-selected cell: occupation delays reveal rather than
+            // replacing it with an unflagged neighbouring hex.
             point = origin;
-            if (TrySampleSurface(origin, out point, out var actual) && actual == habitat && Unoccupied(point, owner)) return true;
-            float best = 36; int found = -1;
-            for (int i = 0; i < nodes.Count; i++)
-            {
-                var n = nodes[i];
-                float d = HorizontalDistanceSquared(origin, n.point);
-                if (!n.mainComponent || n.habitat != habitat || n.coast || n.neighbours.Count == 0 || d >= best
-                    || !Unoccupied(n.point, owner) || !IsSegmentSafe(origin, n.point)) continue;
-                best = d; found = i;
-            }
-            if (found < 0) return false;
-            point = nodes[found].point; return true;
+            return TrySampleSurface(origin, out point, out var actual) && actual == habitat && Unoccupied(point, owner);
         }
         bool Unoccupied(Vector3 point, HuntingWildlifeAgent owner)
         {

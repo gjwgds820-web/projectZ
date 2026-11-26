@@ -1,0 +1,5 @@
+FAIL: System.NullReferenceException: Object reference not set to an instance of an object
+  at ProjectZ.MapEdit.Editor.HuntingRopeHoldValidation.ValidatePlay () [0x003c8] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingRopeHoldValidation.cs:100 
+Completed checks:
+The reference fixture has a nonzero sub-HP native per-tick damage rate
+30 FPS: enclosure and retouch start a grip

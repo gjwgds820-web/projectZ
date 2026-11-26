@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "animal_rows_preserved": 15,
+  "spawn_entries_preserved": 15,
+  "existing_group_values_preserved": true,
+  "habitat_weights": {
+    "hunting_land": 7,
+    "hunting_sea": 3
+  },
+  "json_sha256": "82d211128d6a0caeb59c4c2b49379bc88561c0082dd9692eef33e969f0a3ad2d",
+  "runtime_bytes_equal": true
+}

@@ -1,0 +1,4 @@
+UTC 2026-11-26T04:09:12.044307+00:00
+PASS 28375 actual production food clock checks against original ARM SDK/food latch vectors; FPS30/60/120/144, exact boundary, reset, fractional carry, single-frame no-bite, multi-cycle hitch.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsFoodAnimationClock.cs SHA256 69ca88315463e7f5f51dc3bf7cc7887877bf989f92a4ffa5ca1403249d0ab9fa
+Document\Tools\NdsFoodClockStandaloneValidation.cs SHA256 f23ff31748de95872e347ee558791f1a99c6ef712b36c07ec4a2b9296cc3822e

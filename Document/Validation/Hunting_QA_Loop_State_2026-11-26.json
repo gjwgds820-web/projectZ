@@ -1,0 +1,110 @@
+{
+  "updated_utc": "2026-11-26T07:28:26.195187+00:00",
+  "state": "FIRST_REPORT_APPROVED_95_PLUS",
+  "workflow": "Planner test / fixed-rubric scoring / defects to programmers / corrections / retest; lead reviews only at 95+; do not claim completion earlier.",
+  "rubric": "Document/Validation/Hunting_Planner_Rubric_2026-11-26.json",
+  "rubric_definition_hash": "1bec98bf5ba6f1a6ec95411a6b23b70150138c07f1d5e43113bf825a8676f287",
+  "baseline_score": 72,
+  "iteration": 14,
+  "latest_execution": {
+    "passed": 32,
+    "failed": 0,
+    "runtime_mvid": "e1cc8981-611b-461c-86dc-1fb9d37c16ee",
+    "editor_mvid": "9cf6bafa-f9a1-4f2d-a6cf-e203b08c2dec",
+    "report": "Document/Validation/Hunting_Unity_Integration_Iteration14_2026-11-26.json",
+    "manifest": "Document/Validation/Hunting_Iteration14_Source_Manifest.json",
+    "source_hashes_unchanged_during_execution": true,
+    "pdb_document_checksums_matched": 118,
+    "symbol_proof": "Document/Validation/Hunting_Iteration14_Unity_Symbols.json",
+    "source_archive": "Document/Validation/Hunting_Iteration14_Source_Snapshot.zip",
+    "individual_reports": "Document/Validation/QA_14_Execution_Reports"
+  },
+  "additional_execution": {
+    "actual_scene_reload": "PASS20; original save and backup unchanged",
+    "report": "Document/Validation/Hunting_Iteration14_Reload.json",
+    "live_60_seconds": "PASS60.010seconds/4912frames/18alive16moving/144gameminutes/0errors",
+    "live_report": "Document/Validation/Hunting_Iteration14_Live.json",
+    "capacity_choices": "PASS11; original choice restored",
+    "capacity_report": "Document/Validation/Hunting_Iteration14_CapacityChoices.json",
+    "limitation": "Actual current14MVID evidence. No human feel or performance certification."
+  },
+  "in_progress": [],
+  "source_owners": {
+    "root": [
+      "HuntingSession.cs",
+      "HuntingSessionReloadValidation.cs",
+      "HuntingRopeCapture.cs",
+      "HuntingCaptureHUD.cs",
+      "HuntingWildlifeNavigationValidation.cs",
+      "HuntingParityValidation.cs"
+    ],
+    "native_movement_finish": [
+      "HuntingWildlifeAgent.cs",
+      "HuntingWildlifeArea.cs",
+      "NdsWildlifeFatigue.cs",
+      "NdsHuntingRandom.cs",
+      "NdsRoamingRules.cs",
+      "WildlifeRefugeValidation.cs",
+      "HuntingRoamingValidation.cs",
+      "NdsRefugeRuntimeValidation.cs"
+    ],
+    "native_gear_finish": [
+      "HuntingGunKit.cs",
+      "HuntingFieldGear.cs",
+      "HuntingFieldEffectsValidation.cs",
+      "HuntingEquipmentValidation.cs",
+      "HuntingCaptureTarget.cs"
+    ],
+    "native_species_finish": [
+      "HuntingWildlifeSpawner.cs",
+      "WildlifeTable.cs",
+      "HuntingSpeciesTable.cs",
+      "NdsNativePopulation.cs",
+      "HuntingSeasonalSpawnValidation.cs",
+      "HuntingNativeSpeciesValidation.cs",
+      "NdsRopeValidation.cs",
+      "HuntingRopeHoldValidation.cs",
+      "NdsRopeIntegrationValidation.cs",
+      "HuntingRopeValidation.cs",
+      "HuntingBombTimelineValidation.cs",
+      "HuntingDecoyGestureValidation.cs",
+      "HuntingRopeCapture.cs: loadout methods only"
+    ],
+    "native_bomb_controller": [
+      "NdsBombController.cs",
+      "NdsMineController.cs",
+      "NdsSupportLureController.cs"
+    ],
+    "native_trap_wire_review": [
+      "NdsFoodAnimationClock.cs",
+      "NdsWireContact.cs",
+      "HuntingFoodAnimationValidation.cs"
+    ],
+    "native_gun_state_review": [
+      "HuntingWildlifeAgent.cs: gun state methods only",
+      "HuntingNativeGunStateValidation.cs",
+      "NdsBombReaction.cs",
+      "HuntingBombReactionValidation.cs"
+    ],
+    "native_touch_reaction": [
+      "NdsTouchReaction.cs and original state6/7 investigation"
+    ]
+  },
+  "compile_rule": "All owners freeze; snapshot; managed compile; explicit Unity recompile (status alone can refer to old compilation); verify runtime/editorMVID plus verify_unity_symbols.py checksums; start hunt and allow render before paused fixtures.",
+  "git": "Local changes, not committed. Existing Git write rejection remains; no bypass.",
+  "score": 97,
+  "score_reason": "Independent planner55PASS/2UNVERIFIED, root team lead accepted after direct evidence review; no100claim.",
+  "rubric_errata": "Original R8 assumption that release preserves wear corrected by native waiting1 full-entry proof: byte*60 reset and retouch damagecarry reset. Historical definition kept with separate erratum; weights and scope unchanged.",
+  "team_lead_review": "Document/Validation/Hunting_TeamLead_Review_2026-11-26.json",
+  "remaining": [
+    {
+      "id": "G5",
+      "points": 2
+    },
+    {
+      "id": "N7",
+      "points": 1
+    }
+  ],
+  "source_owners_history_note": "Earlier source_owners is historical delegation metadata, not an active ownership lock. All programmers are frozen; Play stopped."
+}

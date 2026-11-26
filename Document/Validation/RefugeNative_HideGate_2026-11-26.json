@@ -1,0 +1,81 @@
+{
+  "utc": "2026-11-26T03:48:15.336370+00:00",
+  "status": "PASS",
+  "assertions": 8,
+  "nativeEntry": "0x02114220",
+  "hpBranch": "0x02114424..0x02114460",
+  "hideMapGate": "0x02114568 -> 0x02111F64",
+  "scope": "Run the original YDIK escape-handler branch to the hide-map gate.\nExternal event queries return false. Animation/event notifications are observed,\nnot executed. The map predicate is recorded and returns false to avoid relocation.\nThis proves HP/marked-flag branching, not the entire bound-rope callback lifecycle.",
+  "cases": [
+    {
+      "marked118": 0,
+      "hp4E8": 0,
+      "reachedHideMapGate": false,
+      "returnedState": 10,
+      "executedInstructions": 60,
+      "externalCalls": [
+        "0x2043594",
+        "0x2043594",
+        "0x2043594",
+        "0x210f5e8",
+        "0x2043594",
+        "0x2043594",
+        "0x2119cc8"
+      ]
+    },
+    {
+      "marked118": 0,
+      "hp4E8": 100,
+      "reachedHideMapGate": true,
+      "returnedState": -1,
+      "executedInstructions": 76,
+      "externalCalls": [
+        "0x2043594",
+        "0x2043594",
+        "0x2043594",
+        "0x210f5e8",
+        "0x2043594",
+        "0x2043594",
+        "0x2043594",
+        "0x2043594",
+        "0x2043594",
+        "0x2043594",
+        "0x2111f64"
+      ]
+    },
+    {
+      "marked118": 1,
+      "hp4E8": 0,
+      "reachedHideMapGate": false,
+      "returnedState": 10,
+      "executedInstructions": 56,
+      "externalCalls": [
+        "0x2043594",
+        "0x2043594",
+        "0x210f5e8",
+        "0x2043594",
+        "0x2043594",
+        "0x2119cc8"
+      ]
+    },
+    {
+      "marked118": 1,
+      "hp4E8": 100,
+      "reachedHideMapGate": true,
+      "returnedState": -1,
+      "executedInstructions": 72,
+      "externalCalls": [
+        "0x2043594",
+        "0x2043594",
+        "0x210f5e8",
+        "0x2043594",
+        "0x2043594",
+        "0x2043594",
+        "0x2043594",
+        "0x2043594",
+        "0x2043594",
+        "0x2111f64"
+      ]
+    }
+  ]
+}

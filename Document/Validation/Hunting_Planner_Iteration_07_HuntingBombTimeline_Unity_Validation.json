@@ -1,0 +1,404 @@
+{
+  "passed": false,
+  "checks": 323866,
+  "context": "mixed actual Bomb -> Rope -> Hand",
+  "summaries": [
+    {
+      "scenarioIndex": 0,
+      "oracleScenario": 0,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 221,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 0,
+      "oracleScenario": 0,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 442,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 0,
+      "oracleScenario": 0,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 884,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 0,
+      "oracleScenario": 0,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 1061,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 1,
+      "oracleScenario": 1,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 221,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 1,
+      "oracleScenario": 1,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 442,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 1,
+      "oracleScenario": 1,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 884,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 1,
+      "oracleScenario": 1,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 1061,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 2,
+      "oracleScenario": 2,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 221,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 2,
+      "oracleScenario": 2,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 442,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 2,
+      "oracleScenario": 2,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 884,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 2,
+      "oracleScenario": 2,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 1061,
+      "endTick": 442,
+      "prelude": 0,
+      "expectedEventTicks": [
+        254,
+        264
+      ],
+      "finalHp": 650.0
+    },
+    {
+      "scenarioIndex": 3,
+      "oracleScenario": 3,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 133,
+      "endTick": 265,
+      "prelude": 0,
+      "expectedEventTicks": [
+        258
+      ],
+      "finalHp": 1000.0
+    },
+    {
+      "scenarioIndex": 3,
+      "oracleScenario": 3,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 265,
+      "endTick": 265,
+      "prelude": 0,
+      "expectedEventTicks": [
+        258
+      ],
+      "finalHp": 1000.0
+    },
+    {
+      "scenarioIndex": 3,
+      "oracleScenario": 3,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 530,
+      "endTick": 265,
+      "prelude": 0,
+      "expectedEventTicks": [
+        258
+      ],
+      "finalHp": 1000.0
+    },
+    {
+      "scenarioIndex": 3,
+      "oracleScenario": 3,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 636,
+      "endTick": 265,
+      "prelude": 0,
+      "expectedEventTicks": [
+        258
+      ],
+      "finalHp": 1000.0
+    },
+    {
+      "scenarioIndex": 4,
+      "oracleScenario": 4,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 228,
+      "endTick": 455,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133,
+        401,
+        411
+      ],
+      "finalHp": 250.0
+    },
+    {
+      "scenarioIndex": 4,
+      "oracleScenario": 4,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 455,
+      "endTick": 455,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133,
+        401,
+        411
+      ],
+      "finalHp": 250.0
+    },
+    {
+      "scenarioIndex": 4,
+      "oracleScenario": 4,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 910,
+      "endTick": 455,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133,
+        401,
+        411
+      ],
+      "finalHp": 250.0
+    },
+    {
+      "scenarioIndex": 4,
+      "oracleScenario": 4,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 1092,
+      "endTick": 455,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133,
+        401,
+        411
+      ],
+      "finalHp": 250.0
+    },
+    {
+      "scenarioIndex": 8,
+      "oracleScenario": 8,
+      "lowHpBoundary": false,
+      "fps": 30,
+      "renderFrames": 15,
+      "endTick": 31,
+      "prelude": 1,
+      "expectedEventTicks": [
+        28,
+        29
+      ],
+      "finalHp": 600.0
+    },
+    {
+      "scenarioIndex": 8,
+      "oracleScenario": 8,
+      "lowHpBoundary": false,
+      "fps": 60,
+      "renderFrames": 30,
+      "endTick": 31,
+      "prelude": 1,
+      "expectedEventTicks": [
+        28,
+        29
+      ],
+      "finalHp": 600.0
+    },
+    {
+      "scenarioIndex": 8,
+      "oracleScenario": 8,
+      "lowHpBoundary": false,
+      "fps": 120,
+      "renderFrames": 60,
+      "endTick": 31,
+      "prelude": 1,
+      "expectedEventTicks": [
+        28,
+        29
+      ],
+      "finalHp": 600.0
+    },
+    {
+      "scenarioIndex": 8,
+      "oracleScenario": 8,
+      "lowHpBoundary": false,
+      "fps": 144,
+      "renderFrames": 72,
+      "endTick": 31,
+      "prelude": 1,
+      "expectedEventTicks": [
+        28,
+        29
+      ],
+      "finalHp": 600.0
+    },
+    {
+      "scenarioIndex": 9,
+      "oracleScenario": 4,
+      "lowHpBoundary": true,
+      "fps": 30,
+      "renderFrames": 183,
+      "endTick": 365,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133
+      ],
+      "finalHp": 50.0
+    },
+    {
+      "scenarioIndex": 9,
+      "oracleScenario": 4,
+      "lowHpBoundary": true,
+      "fps": 60,
+      "renderFrames": 365,
+      "endTick": 365,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133
+      ],
+      "finalHp": 50.0
+    },
+    {
+      "scenarioIndex": 9,
+      "oracleScenario": 4,
+      "lowHpBoundary": true,
+      "fps": 120,
+      "renderFrames": 730,
+      "endTick": 365,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133
+      ],
+      "finalHp": 50.0
+    },
+    {
+      "scenarioIndex": 9,
+      "oracleScenario": 4,
+      "lowHpBoundary": true,
+      "fps": 144,
+      "renderFrames": 876,
+      "endTick": 365,
+      "prelude": 0,
+      "expectedEventTicks": [
+        128,
+        133
+      ],
+      "finalHp": 50.0
+    }
+  ],
+  "error": "System.InvalidOperationException: mixed actual Bomb -> Rope -> Hand: Tick338 enters state11 and creates actual collection readiness.\r\n  at ProjectZ.MapEdit.Editor.HuntingBombTimelineValidation+<>c__DisplayClass3_0.<ValidatePlay>g__Check|1 (System.Boolean ok, System.String message) [0x0002a] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingBombTimelineValidation.cs:74 \r\n  at ProjectZ.MapEdit.Editor.HuntingBombTimelineValidation.ValidatePlay () [0x016cf] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingBombTimelineValidation.cs:310 "
+}

@@ -19,7 +19,7 @@ namespace ProjectZ.MapEdit
         }
         [Serializable] public sealed class GroupRow
         {
-            public string GroupId, SceneId, Habitat, SpawnCount, AllowDuplicates, MinSpacing,
+            public string GroupId, SceneId, Habitat, SpawnCount, HabitatWeight, AllowDuplicates, MinSpacing,
                 CenterX, CenterZ, SpawnRadius, Enabled;
         }
         [Serializable] public sealed class EntryRow
@@ -35,6 +35,9 @@ namespace ProjectZ.MapEdit
         public sealed class Animal
         {
             public string Id, Name, PrefabKey;
+            public int NativeSpeciesId = -1, NativeAttribute, NativeTrait, NativeHpRoll, NativeVelocityQ12, CapacityCost;
+            public int FoodFirstFrameTicks = 25, FoodSecondFrameTicks = 31, MarkedFoodFirstFrameTicks = 25, MarkedFoodSecondFrameTicks = 31;
+            public int FoodFrameCount = 2, MarkedFoodFrameCount = 2;
             public WildlifeHabitat Habitat;
             public float Scale, Speed, TurnSpeed, Radius, RestMin, RestMax, SurfaceOffset;
             public float MaxHp, Strength, CaptureResistance, FleeMultiplier;
@@ -60,7 +63,7 @@ namespace ProjectZ.MapEdit
         {
             public string Id, Scene;
             public WildlifeHabitat Habitat;
-            public int Count;
+            public int Count, HabitatWeight;
             public bool Duplicates, Enabled;
             public float MinSpacing, CenterX, CenterZ, SpawnRadius;
         }
@@ -129,6 +132,7 @@ namespace ProjectZ.MapEdit
                 var g = new Group {
                     Id = id, Scene = Required(r.SceneId, id + ".SceneId"), Habitat = Habitat(r.Habitat, id),
                     Count = Integer(r.SpawnCount, id + ".SpawnCount", 1, 100),
+                    HabitatWeight = Integer(r.HabitatWeight, id + ".HabitatWeight", 1, 1000000),
                     Duplicates = Flag(r.AllowDuplicates, id + ".AllowDuplicates"),
                     MinSpacing = Number(r.MinSpacing, id + ".MinSpacing", .1f, 30),
                     CenterX = Number(r.CenterX, id + ".CenterX", -10000, 10000),
@@ -159,10 +163,16 @@ namespace ProjectZ.MapEdit
             {
                 var pool = table.Pool(group);
                 if (pool.Count == 0) throw new FormatException(group.Id + ": no enabled positive-weight animals.");
-                if (!group.Duplicates && pool.Count < group.Count)
-                    throw new FormatException(group.Id + ": not enough species for sampling without duplicates.");
+                // Count/AllowDuplicates belong to the legacy fixed-count mode. Native seasonal
+                // population draws with replacement and must not be rejected by that unused contract.
             }
             return table;
+        }
+        public void ValidateLegacyFixedCounts()
+        {
+            foreach (var group in Groups.Values.Where(group => group.Enabled))
+                if (!group.Duplicates && Pool(group).Count < group.Count)
+                    throw new FormatException(group.Id + ": not enough species for legacy sampling without duplicates.");
         }
         public List<Entry> Pool(Group group) => Entries.Where(e =>
             e.Group == group && e.Enabled && e.Animal.Enabled && e.Weight > 0).ToList();

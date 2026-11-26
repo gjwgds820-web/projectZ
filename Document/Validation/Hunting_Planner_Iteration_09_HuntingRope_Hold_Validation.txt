@@ -1,0 +1,5 @@
+FAIL: System.InvalidOperationException: 30 FPS: enclosure and retouch start a grip
+  at ProjectZ.MapEdit.Editor.HuntingRopeHoldValidation+<>c__DisplayClass1_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String message) [0x00016] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingRopeHoldValidation.cs:29 
+  at ProjectZ.MapEdit.Editor.HuntingRopeHoldValidation.ValidatePlay () [0x00376] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingRopeHoldValidation.cs:100 
+Completed checks:
+The reference fixture has a nonzero sub-HP native per-tick damage rate

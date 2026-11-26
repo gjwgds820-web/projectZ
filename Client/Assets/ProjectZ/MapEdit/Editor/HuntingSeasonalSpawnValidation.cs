@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace ProjectZ.MapEdit.Editor
+{
+    public static class HuntingSeasonalSpawnValidation
+    {
+        const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        internal sealed class DepartureFixture : IDisposable
+        {
+            public readonly GameObject root;
+            public readonly HuntingDayNightCycle clock;
+            public readonly HuntingSession session;
+            public readonly HuntingRopeCapture capture;
+            public readonly HuntingWildlifeSpawner spawner;
+            public readonly HuntingWildlifeArea area;
+            public DepartureFixture(HuntingWildlifeSpawner source)
+            {
+                // StartHunt discovers participants through FindObjectsByType, which excludes
+                // DontSave objects. Use ordinary scene visibility and dispose synchronously.
+                root = new GameObject("DepartureFailureFixture");
+                root.SetActive(false);
+                SceneManager.MoveGameObjectToScene(root, source.gameObject.scene);
+                clock = root.AddComponent<HuntingDayNightCycle>(); clock.hour = 12; clock.dayLengthSeconds = 600;
+                session = root.AddComponent<HuntingSession>();
+                typeof(HuntingSession).GetField("saveReturnedAnimals", Private).SetValue(session, false);
+                area = root.AddComponent<HuntingWildlifeArea>();
+                area.map = source.area.map;
+                area.obstacleClearance = source.area.obstacleClearance;
+                area.maxStepHeight = source.area.maxStepHeight;
+                area.extraSeaWidth = source.area.extraSeaWidth;
+                area.deepSeaDistance = source.area.deepSeaDistance;
+                area.navigationHeight = source.area.navigationHeight;
+                area.fleeSpeedMultiplier = source.area.fleeSpeedMultiplier;
+                area.refugeRoot = source.area.refugeRoot;
+                var input = root.AddComponent<HuntingCaptureInput>();
+                var sourceInput = UnityEngine.Object.FindFirstObjectByType<HuntingCaptureInput>();
+                input.area = area;
+                input.targetCamera = sourceInput != null ? sourceInput.targetCamera : Camera.main;
+                input.curvedWorld = sourceInput != null ? sourceInput.curvedWorld : null;
+                typeof(HuntingCaptureInput).GetField("session", Private).SetValue(input, session);
+                capture = root.AddComponent<HuntingRopeCapture>();
+                typeof(HuntingSession).GetField("capture", Private).SetValue(session, capture);
+                spawner = root.AddComponent<HuntingWildlifeSpawner>();
+                spawner.area = area; spawner.catalog = source.catalog; spawner.tableJson = source.tableJson;
+                spawner.huntingSession = session; spawner.nativeMapVariant = source.nativeMapVariant;
+                spawner.fixedSeed = 111; spawner.logSpawnDetails = false;
+                root.SetActive(true);
+            }
+            public void Dispose() { if (root != null) UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [MenuItem("ProjectZ/Hunting/Validate Departure Failure Recovery (Play Mode)")]
+        public static void ValidateDepartureFailures()
+        {
+            if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter HuntingGround Play mode first.");
+            var source = UnityEngine.Object.FindFirstObjectByType<HuntingWildlifeSpawner>();
+            if (source == null || source.area == null || source.catalog == null || source.tableJson == null)
+                throw new InvalidOperationException("HuntingGround wildlife setup is required.");
+            var checks = new List<string>();
+            void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); checks.Add("PASS " + message); }
+            float previousScale = Time.timeScale;
+            bool previousPause = EditorApplication.isPaused;
+            int liveCount = source.Spawned.Count, liveRegistered = source.area.Animals.Count;
+            var liveClock = UnityEngine.Object.FindFirstObjectByType<HuntingDayNightCycle>();
+            double liveMinutes = liveClock != null ? liveClock.TotalMinutes : 0;
+            var discardedRoots = new List<GameObject>();
+            var invalidTable = new TextAsset("{broken") { hideFlags = HideFlags.DontSave };
+            try
+            {
+                EditorApplication.isPaused = true;
+                Time.timeScale = 1;
+                using (var fixture = new DepartureFixture(source))
+                {
+                    double initialMinutes = fixture.clock.TotalMinutes;
+                    var gearRngField=typeof(HuntingFieldGear).GetField("nativeRandom",Private);
+                    object initialGearRng=gearRngField.GetValue(fixture.capture.FieldGear);
+                    int initialGearVariant=fixture.capture.FieldGear.NativeMapVariant;
+                    bool initialLightFlag=fixture.capture.FieldGear.NativeLightPulseEnabled;
+                    Check(fixture.session.CanStart && UnityEngine.Object
+                        .FindObjectsByType<HuntingWildlifeSpawner>(FindObjectsSortMode.None).Contains(fixture.spawner),
+                        "Departure fixture is ready and discoverable by the production participant search");
+                    fixture.spawner.tableJson = invalidTable;
+                    Check(!fixture.session.StartHunt() && !string.IsNullOrEmpty(fixture.session.StartError)
+                        && fixture.session.StartError == fixture.spawner.PreparationError,
+                        "Invalid table rejects departure with a visible error");
+                    Check(fixture.session.Phase == HuntingSessionPhase.Preparing && fixture.clock.TotalMinutes == initialMinutes
+                        && !fixture.capture.IsLoadoutLocked && !fixture.capture.CaptureCapacityLocked && fixture.spawner.Spawned.Count == 0,
+                        "Plan failure preserves preparation, clock, equipment and population");
+                    Check(ReferenceEquals(initialGearRng,gearRngField.GetValue(fixture.capture.FieldGear))
+                        && fixture.capture.FieldGear.NativeMapVariant==initialGearVariant && fixture.capture.FieldGear.NativeLightPulseEnabled==initialLightFlag,
+                        "Invalid plan cannot replace live equipment RNG or map-entry flag");
+                    fixture.spawner.tableJson = source.tableJson;
+                    int calls = 0;
+                    Func<GameObject, Transform, GameObject> failure = (prefab, parent) =>
+                    {
+                        if (!discardedRoots.Contains(parent.parent.gameObject)) discardedRoots.Add(parent.parent.gameObject);
+                        if (++calls == 3) throw new InvalidOperationException("Injected third-animal creation failure");
+                        return UnityEngine.Object.Instantiate(prefab, parent);
+                    };
+                    typeof(HuntingWildlifeSpawner).GetField("SpawnFactory", Private).SetValue(fixture.spawner, failure);
+                    Check(!fixture.session.StartHunt() && calls == 3 && fixture.session.StartError.Contains("third-animal"),
+                        "Mid-instantiation failure reaches caller without starting the hunt");
+                    Check(fixture.session.Phase == HuntingSessionPhase.Preparing && fixture.clock.TotalMinutes == initialMinutes
+                        && !fixture.capture.IsLoadoutLocked && !fixture.capture.CaptureCapacityLocked,
+                        "Partial creation failure preserves phase, calendar and equipment");
+                    Check(ReferenceEquals(initialGearRng,gearRngField.GetValue(fixture.capture.FieldGear))
+                        && fixture.capture.FieldGear.NativeMapVariant==initialGearVariant && fixture.capture.FieldGear.NativeLightPulseEnabled==initialLightFlag,
+                        "Partial preparation cannot replace live equipment RNG or map-entry flag");
+                    Check(fixture.spawner.enabled && fixture.spawner.Spawned.Count == 0 && fixture.area.Animals.Count == 0
+                        && fixture.root.transform.Find("Spawned_Wildlife") == null
+                        && discardedRoots.All(item => item == null || !item.activeInHierarchy),
+                        "Partial roots and registrations are removed; spawner remains retryable");
+                    typeof(HuntingWildlifeSpawner).GetField("SpawnFactory", Private).SetValue(fixture.spawner, null);
+                    Check(fixture.session.StartHunt() && fixture.session.StartError == null
+                        && fixture.session.Phase == HuntingSessionPhase.Hunting,
+                        "A valid retry successfully departs after both prior failures");
+                    Check(fixture.spawner.Spawned.Count > 0 && fixture.area.Animals.Count == fixture.spawner.Spawned.Count
+                        && fixture.capture.IsLoadoutLocked && fixture.capture.CaptureCapacityLocked,
+                        "Success activates the full population before locking departure");
+                    object committedRng=typeof(HuntingWildlifeSpawner).GetField("sessionRandom",Private).GetValue(fixture.spawner);
+                    Check(committedRng!=null && ReferenceEquals(committedRng,gearRngField.GetValue(fixture.capture.FieldGear))
+                        && fixture.spawner.Spawned.All(actor=>ReferenceEquals(committedRng,typeof(HuntingWildlifeAgent).GetField("nativeRandom",Private).GetValue(actor))),
+                        "Successful commit shares the same native RNG between actors and their own field equipment");
+                    int committedVariant=fixture.spawner.nativeMapVariant;
+                    bool committedFlag=fixture.capture.FieldGear.NativeLightPulseEnabled;float committedHour=fixture.clock.hour;
+                    Check(fixture.capture.FieldGear.NativeMapVariant==committedVariant,"Commit stores the map variant used for entry");
+                    fixture.clock.hour=committedHour<21?23:12;fixture.spawner.nativeMapVariant=committedVariant^1;
+                    fixture.spawner.BuildPlan(WildlifeTable.Parse(source.tableJson.text),new System.Random(91),(long)initialMinutes);
+                    Check(fixture.capture.FieldGear.NativeMapVariant==committedVariant && fixture.capture.FieldGear.NativeLightPulseEnabled==committedFlag,
+                        "Changing current hour, Inspector variant and inspecting a plan cannot change the committed light gate");
+                    fixture.clock.hour=committedHour;fixture.spawner.nativeMapVariant=committedVariant;
+                    int population = fixture.spawner.Spawned.Count;
+                    Check(!fixture.session.StartHunt() && fixture.spawner.Spawned.Count == population,
+                        "Repeated departure cannot produce another population");
+                }
+                using (var fixture = new DepartureFixture(source))
+                {
+                    fixture.session.enabled = false;
+                    typeof(HuntingWildlifeSpawner).GetMethod("ConnectSession", Private).Invoke(fixture.spawner, null);
+                    Check(fixture.spawner.Spawned.Count > 0 && fixture.session.Phase == HuntingSessionPhase.Preparing
+                        && !fixture.capture.IsLoadoutLocked, "Disabled session uses the existing free-play spawn path");
+                }
+                var nativeTable = WildlifeTable.Parse(source.tableJson.text);
+                foreach (var group in nativeTable.Groups.Values) { group.Count = 100; group.Duplicates = false; }
+                var adapted = source.BuildPlan(nativeTable, new System.Random(92), 0);
+                Check(adapted.Count > 0, "Unused legacy counts cannot reject the native replacement-based adapter");
+                bool legacyRejected = false;
+                try { nativeTable.ValidateLegacyFixedCounts(); } catch (FormatException) { legacyRejected = true; }
+                Check(legacyRejected, "Legacy no-replacement constraints remain available through an explicit validator");
+                Check(source.Spawned.Count == liveCount && source.area.Animals.Count == liveRegistered
+                    && (liveClock == null || liveClock.TotalMinutes == liveMinutes),
+                    "Disposable fixtures leave live population and calendar unchanged; player archive saving disabled");
+            }
+            finally
+            {
+                foreach (var item in discardedRoots) if (item != null) UnityEngine.Object.DestroyImmediate(item);
+                UnityEngine.Object.DestroyImmediate(invalidTable);
+                Time.timeScale = previousScale;
+                EditorApplication.isPaused = previousPause;
+            }
+            string report = Path.GetFullPath(Path.Combine(Application.dataPath, "../../Document/Validation/HuntingDepartureFailure_Unity_Validation.txt"));
+            Directory.CreateDirectory(Path.GetDirectoryName(report));
+            File.WriteAllText(report, "PASS: " + checks.Count + " disposable-fixture departure checks.\n"
+                + "No player session completion, calendar advance or archive write.\n" + string.Join("\n", checks) + "\n");
+            Debug.Log("[Hunting][Departure] PASS " + checks.Count + " failure/retry checks.");
+        }
+
+        [MenuItem("ProjectZ/Hunting/Validate Seasonal Spawn Plans")]
+        public static void Validate()
+        {
+            var source = UnityEngine.Object.FindFirstObjectByType<HuntingWildlifeSpawner>();
+            if (source == null || source.tableJson == null || source.area == null)
+                throw new InvalidOperationException("Open HuntingGround with its wildlife spawner first.");
+            var table = WildlifeTable.Parse(source.tableJson.text);
+            var catalog = HuntingEncounterTable.Load();
+            var checks = new List<string>();
+            void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); checks.Add("PASS " + message); }
+            int originalSpawned = source.Spawned.Count;
+            var originalRng = typeof(HuntingWildlifeSpawner).GetField("sessionRandom",Private).GetValue(source);
+            var cursorField=typeof(NdsHuntingRandom).GetField("cursor",Private);
+            var originalCursor=originalRng==null?null:(int[])((int[])cursorField.GetValue(originalRng)).Clone();
+            var input=UnityEngine.Object.FindObjectsByType<HuntingCaptureInput>(FindObjectsSortMode.None).FirstOrDefault(candidate=>candidate.area==source.area);
+            var gear=input!=null?input.GetComponent<HuntingRopeCapture>()?.FieldGear:null;
+            var gearRngField=typeof(HuntingFieldGear).GetField("nativeRandom",Private);
+            object originalGearRng=gear!=null?gearRngField.GetValue(gear):null;
+            int originalMapVariant=gear!=null?gear.NativeMapVariant:0;bool originalLightFlag=gear!=null&&gear.NativeLightPulseEnabled;
+            var clock = UnityEngine.Object.FindFirstObjectByType<HuntingDayNightCycle>();
+            double originalMinutes = clock != null ? clock.TotalMinutes : 0;
+            for (int season = 0; season < 4; season++)
+            {
+                long time = season * 11520L + 600;
+                int expectedBase = catalog.GetRow(source.nativeMapVariant, time).BasePopulation;
+                for (int seed = 1; seed <= 12; seed++)
+                {
+                    var plan = source.BuildPlan(table, new System.Random(seed), time);
+                    var repeat = source.BuildPlan(table, new System.Random(seed), time);
+                    Check(plan.Count(p => !p.isAdditional) == expectedBase
+                        && plan.Count >= expectedBase && plan.Count <= expectedBase * 2 - 1,
+                        $"Season {season} seed {seed}: native base plus bounded extras");
+                    Check(plan.Count == repeat.Count && plan.Zip(repeat, (a, b) =>
+                        a.animal.Id == b.animal.Id && a.position == b.position && a.seed == b.seed && a.yaw == b.yaw).All(x => x),
+                        $"Season {season} seed {seed}: complete plan reproduces from seed");
+                    for (int i = 0; i < plan.Count; i++)
+                    {
+                        var choice = plan[i];
+                        Check(choice.animal.Habitat == choice.group.Habitat && !source.area.IsBeyondOriginalMap(choice.position),
+                            $"Season {season} seed {seed} slot {i}: initial habitat and map bounds");
+                        if (choice.isAdditional)
+                            Check(i > 0 && !plan[i - 1].isAdditional && choice.baseSlot == plan[i - 1].baseSlot
+                                && (source.useNativeSpecies
+                                    ? choice.animal.NativeSpeciesId == plan[i - 1].animal.NativeSpeciesId
+                                        && choice.animal.NativeSpeciesId != 0x13 && !ReferenceEquals(choice.animal,plan[i - 1].animal)
+                                    : choice.animal == plan[i - 1].animal && choice.draw == plan[i - 1].draw),
+                                $"Season {season} seed {seed} slot {i}: exact same species without probability reroll");
+                        for (int j = 0; j < i; j++)
+                        {
+                            float gap = Mathf.Max(choice.group.MinSpacing, plan[j].group.MinSpacing,
+                                choice.animal.Radius + plan[j].animal.Radius + .2f);
+                            if (HuntingWildlifeArea.HorizontalDistanceSquared(choice.position, plan[j].position) < gap * gap)
+                                throw new InvalidOperationException("Seasonal plan contains overlapping initial animals.");
+                        }
+                    }
+                }
+            }
+            Check(source.Spawned.Count == originalSpawned && ReferenceEquals(originalRng,typeof(HuntingWildlifeSpawner).GetField("sessionRandom",Private).GetValue(source))
+                && (originalCursor==null || originalCursor.SequenceEqual((int[])cursorField.GetValue(originalRng)))
+                && (gear==null || (ReferenceEquals(originalGearRng,gearRngField.GetValue(gear))
+                    && gear.NativeMapVariant==originalMapVariant && gear.NativeLightPulseEnabled==originalLightFlag))
+                && (clock == null || clock.TotalMinutes == originalMinutes),
+                "Plan inspection does not change live actors, calendar, RNG cursors, equipment RNG or map-entry flag");
+            string report = Path.GetFullPath(Path.Combine(Application.dataPath, "../../Document/Validation/HuntingSeasonalSpawn_Unity_Validation.txt"));
+            Directory.CreateDirectory(Path.GetDirectoryName(report));
+            File.WriteAllText(report, "PASS: " + checks.Count + " assertions across 48 seeded actual BuildPlan scenarios.\n"
+                + "Scene navigation/catalog/table integration; native species ID and separately initialized extras verified. Not a full playthrough.\n"
+                + string.Join("\n", checks) + "\n");
+            Debug.Log("[Hunting][SeasonalSpawns] PASS " + checks.Count + " assertions across 48 actual BuildPlan scenarios.");
+        }
+    }
+}

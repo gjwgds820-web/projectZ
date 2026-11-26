@@ -1,0 +1,135 @@
+{
+  "passed": true,
+  "checks": 1408,
+  "summaries": [
+    {
+      "cls": 1,
+      "fps": 30,
+      "release": 186,
+      "visited": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "cls": 1,
+      "fps": 60,
+      "release": 186,
+      "visited": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "cls": 1,
+      "fps": 120,
+      "release": 186,
+      "visited": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "cls": 1,
+      "fps": 144,
+      "release": 186,
+      "visited": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "cls": 2,
+      "fps": 30,
+      "release": 66,
+      "visited": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "cls": 2,
+      "fps": 60,
+      "release": 66,
+      "visited": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "cls": 2,
+      "fps": 120,
+      "release": 66,
+      "visited": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "cls": 2,
+      "fps": 144,
+      "release": 66,
+      "visited": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "cls": 3,
+      "fps": 30,
+      "release": 5,
+      "visited": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "cls": 3,
+      "fps": 60,
+      "release": 5,
+      "visited": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "cls": 3,
+      "fps": 120,
+      "release": 5,
+      "visited": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "cls": 3,
+      "fps": 144,
+      "release": 5,
+      "visited": [
+        0,
+        1,
+        4
+      ]
+    }
+  ],
+  "scope": "Actual single bomb placement/controller53 and Area60Hz runner with temporary pre-impact hold removed on impact; no forced sleep. Original Q12 phase trace and real Fire in every reachable phase, including phase4 expiry vs next tick. Four render rates drive controller entry. Original96-scenario pure helper audit separately covers planar/collision kinematics. Repeated53 airborne reentry and priority58/53/46 use the actual FieldGear emitter with injected event timing and the real actor runner. HP0 readiness and deferred bomb status are covered by separate fixtures."
+}

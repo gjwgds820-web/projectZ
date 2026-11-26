@@ -1,0 +1,16 @@
+UTC 2026-11-26T04:00:41.8556479Z
+Unity 6000.3.11f1 scene=Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity
+Scope: production Agent.Tick/EnterHidden and real scene Area mapping; disposable Rabbit fixtures; no live animal state changes.
+PASS stage=0 hiddenThroughTick=0 returnTick=1 kind=Cave
+PASS stage=1 hiddenThroughTick=200 returnTick=201 kind=Forest
+PASS stage=2 hiddenThroughTick=400 returnTick=401 kind=DeepSea
+PASS stage=3 hiddenThroughTick=800 returnTick=801 kind=Cave
+PASS stage=4 hiddenThroughTick=1600 returnTick=1601 kind=Forest
+PASS stage=5 hiddenThroughTick=2400 returnTick=2401 kind=DeepSea
+PASS stage=6 hiddenThroughTick=3200 returnTick=3201 kind=Cave
+PASS common-update freeze=HP0 entry/800 hidden ticks/pause/return frame; correct next-frame resumption.
+PASS common-update freeze=ActivePoison entry/800 hidden ticks/pause/return frame; correct next-frame resumption.
+PASS common-update freeze=DelayedPoison entry/800 hidden ticks/pause/return frame; correct next-frame resumption.
+PASS scene mapping vectors=114 distinct cells=19 kinds=Forest,DeepSea,Cave sources=inside/exterior sea/outside grid; deterministic and wrapped raw draws.
+PASS zone rebuild: duplicates collapse; inactive/disabled/invalid excluded; activated valid included.
+PASS assertions=11819

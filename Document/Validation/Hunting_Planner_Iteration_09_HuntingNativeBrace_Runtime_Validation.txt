@@ -1,0 +1,11 @@
+UTC 2026-11-26T06:40:33.5638687Z
+Scope: original seeded RNG/brace handler vectors; actual Target/rope input/movement. Coupled component trace explicitly emits controller output then advances its next actor receipt; full global phase is tested separately. No brace timer injection.
+PASS seed=1 original brace frames=600
+PASS seed=3 original brace frames=600
+PASS seed=7 original brace frames=600
+PASS seed=111 original brace frames=600
+PASS seed=173 original brace frames=600
+PASS seed=20261126 original brace frames=600
+FAIL after 14409: System.InvalidOperationException: [Native brace] Circle should create actual rope mark
+  at ProjectZ.MapEdit.Editor.HuntingNativeBraceValidation.Check (System.Boolean value, System.String label) [0x00020] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingNativeBraceValidation.cs:18 
+  at ProjectZ.MapEdit.Editor.HuntingNativeBraceValidation.ValidatePlay () [0x00473] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingNativeBraceValidation.cs:69 

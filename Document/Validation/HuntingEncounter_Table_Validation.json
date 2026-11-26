@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "converter_executed": "D:\\project\\projectZ\\DataTable\\xlcsToJson\\Build\\JSONConverter.exe",
+  "native_tables": 128,
+  "native_entries": 1342,
+  "excel_sha256": "f0624744b46e6bd1127e467ec2819c81d8a88f3d10cd62911d5ba614ef687d7b",
+  "json_sha256": "5820d71c4c48c15f3c97d5dace430bb21889b348897930919cd0737fcae9290c",
+  "runtime_bytes_equal": true,
+  "scope": "Exact source evidence through Excel and real converter. Native IDs do not map to ProjectZ prefabs. No Unity Play Mode assertion."
+}

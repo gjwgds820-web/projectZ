@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": 4667,
+  "gateCases": 2304,
+  "selectionCases": 30,
+  "milestones": [
+    "All2304 original gate vectors within the five saved-slot bound match production LockLoadout.",
+    "All30 saved-order wire subtype vectors reach the real controller lock.",
+    "Real departure spawns the population and retains first Rope plus Gun/Light/Decoy from the first five saved entries.",
+    "Actual HUD buttons expose only the first saved rope/gun and both distinct Bait families after real departure.",
+    "Food/Decoy/Light coexist despite sharing the Bait toolbar; wire subtype is fixed for the session."
+  ],
+  "nativeEvidence": "Nds_Wire_Loadout_2026-11-26.json",
+  "scope": "Original ARM first-family gate and getter compared with production LockLoadout; actual StartHunt, wire-controller snapshot, actual HUD selection. Same-family replacement while preparing is a ProjectZ UI convenience, not a claim of decoded original menu behavior."
+}

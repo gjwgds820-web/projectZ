@@ -1,0 +1,7 @@
+UTC 2026-11-26T03:57:16.843378+00:00
+PASS: 50135 assertions; 206 native duration vectors and 8280 original ARM frame snapshots.
+Scope: production poison counters/ordering and scaled duration helper. Agent HP/update order and hidden freeze require Unity integration checks.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsWildlifePoison.cs SHA256 0fba390499f02691c202210d5cc033c1cf8837cdff3e2140b1780899cd14292b
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsHuntingRandom.cs SHA256 3951e67dd019d4bdd1539de42cef57a5eb58ec5a365101f3d6701d67aa70068d
+Document\Tools\NdsPoisonStandaloneValidation.cs SHA256 b9fe58bd1a59e992700ffbe200044ecb691db3ef8e18552029e0eeed467bbb36
+Document\Validation\RefugeNative_Poison_2026-11-26.json SHA256 5b61fd1bf0cd4428adb41ce656924121d7f697b3e52a9e36a8aaf39ff99eaa8e

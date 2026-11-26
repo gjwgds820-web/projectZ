@@ -1,0 +1,43 @@
+{
+  "rom_sha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "passed": true,
+  "radius_arm_cases": 2012,
+  "event_dispatch_arm_cases": 768,
+  "duplicate_event46_rejected": true,
+  "scatter_payload_byte2_copied_without_normalization": true,
+  "food_nearest_arm_cases": 1000,
+  "food_capacity": 10,
+  "food_portions": [
+    16,
+    32
+  ],
+  "food_decision_ticks": 61,
+  "food_bites": [
+    0,
+    1,
+    1,
+    1,
+    2,
+    3,
+    4
+  ],
+  "radius_function": "0x021121A0..0x021121EC",
+  "ordinary_radius": 96,
+  "flash_radius": 256,
+  "edge_exclusive": true,
+  "flash_event_handlers": 16,
+  "flash_path": "event55 -> range -> status helper; no damage-state15 entry",
+  "status_raw_streams": {
+    "sleep": 178,
+    "stun": 179
+  },
+  "percentile": "NextScaled(32767) % 100",
+  "scope": "Actual radius ARM instructions plus static event/RNG call checks; not native full-game execution",
+  "unresolved": [
+    "multi-bomb shared-counter timing and flash fade",
+    "visual-slot saturation",
+    "scatter payload byte2",
+    "non-food stock and lifetime",
+    "native animation bite cadence and zero-distance food sentinel"
+  ]
+}

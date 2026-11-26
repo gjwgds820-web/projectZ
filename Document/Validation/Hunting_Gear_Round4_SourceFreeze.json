@@ -1,0 +1,10 @@
+{
+  "phase": "round4 sourcefreeze awaiting final compile and Unity validation",
+  "files": {
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingFieldGear.cs": "9c8b9b8b30b48121cdb33a97e3fd0b54aaee775a8edad09e13b0e50ae768b119",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs": "2c53792a5cffec4b0f489256e848e4bf83597ef21fd19589e3f875f4377f78ad",
+    "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureTarget.cs": "74c9faa9e8de8baf6f57e2b97c637e8f267047dcf0f44ab37ce0df6fe958ba50",
+    "Client/Assets/ProjectZ/MapEdit/Editor/HuntingFieldEffectsValidation.cs": "5635b96ca4d22bf034ca9170ac4ea8a3ee186a94ac1785a232c8e95617ac6fbe",
+    "Client/Assets/ProjectZ/MapEdit/Editor/HuntingFieldGearValidation.cs": "dbe7b6ee2a58b7d7e045564d530eace47e9d06f3e86fd221718892092375c276"
+  }
+}

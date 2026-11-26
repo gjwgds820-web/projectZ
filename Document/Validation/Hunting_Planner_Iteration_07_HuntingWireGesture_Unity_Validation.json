@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "checks": [
+    "Wire is equipped for this isolated input fixture",
+    "Three separated flat land wire gestures are available",
+    "Wire gesture point is inside the unobstructed gameplay view",
+    "Wire 0: first tap begins preview without placing or spending",
+    "Wire gesture point is inside the unobstructed gameplay view",
+    "Wire 0: endpoint tap completes placement and spends exactly one",
+    "Wire gesture point is inside the unobstructed gameplay view",
+    "Wire 1: first tap begins preview without placing or spending",
+    "Wire gesture point is inside the unobstructed gameplay view",
+    "Wire 1: endpoint tap completes placement and spends exactly one",
+    "Wire gesture point is inside the unobstructed gameplay view",
+    "Third start tap immediately removes the oldest wire and leaves stock unchanged",
+    "Cancelling the replacement preview neither restores the old wire nor consumes stock",
+    "Wire gesture point is inside the unobstructed gameplay view",
+    "A new attempt with one remaining wire preserves that wire",
+    "Wire gesture point is inside the unobstructed gameplay view",
+    "An invalid short endpoint retains preview and does not spend stock",
+    "Wire gesture point is inside the unobstructed gameplay view",
+    "Completing the replacement consumes exactly one stock and fills the free slot",
+    "An extra release without a new press cannot duplicate placement or inventory consumption",
+    "Wire gesture point is inside the unobstructed gameplay view",
+    "No-stock start is rejected before deleting an existing wire"
+  ],
+  "scope": "Actual BeginPointer/MovePointer/EndPointer routing with disposable gear. Original inventory and placed items are preserved."
+}

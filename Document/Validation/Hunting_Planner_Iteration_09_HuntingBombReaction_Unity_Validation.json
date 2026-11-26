@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "checks": 4,
+  "context": "class=1 fps=30",
+  "summaries": [],
+  "error": "System.InvalidOperationException: class=1 fps=30: Actual event53 enters free state15 and cancels the sole fixture hold.\r\n  at ProjectZ.MapEdit.Editor.HuntingBombReactionValidation+<>c__DisplayClass6_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String label) [0x0002a] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingBombReactionValidation.cs:52 \r\n  at ProjectZ.MapEdit.Editor.HuntingBombReactionValidation.ValidatePlay () [0x0048d] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingBombReactionValidation.cs:96 "
+}

@@ -1,0 +1,161 @@
+PASS: 160 checks
+The distance limit equals three adjacent hex-center intervals
+Runtime population uses the native seasonal base plus bounded same-species extras
+Every initial runtime spawn is registered before the integration fixture starts
+Original session seed reproduces the native population count
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_010 initial HP raw roll, trait velocity and runtime speed match original species
+nds_010 native memory, attribute, stage and rope profile match JSON
+nds_010 all twelve native equipment reaction classes match JSON
+nds_010 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_036 initial HP raw roll, trait velocity and runtime speed match original species
+nds_036 native memory, attribute, stage and rope profile match JSON
+nds_036 all twelve native equipment reaction classes match JSON
+nds_036 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_010 initial HP raw roll, trait velocity and runtime speed match original species
+nds_010 native memory, attribute, stage and rope profile match JSON
+nds_010 all twelve native equipment reaction classes match JSON
+nds_010 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_027 initial HP raw roll, trait velocity and runtime speed match original species
+nds_027 native memory, attribute, stage and rope profile match JSON
+nds_027 all twelve native equipment reaction classes match JSON
+nds_027 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_027 initial HP raw roll, trait velocity and runtime speed match original species
+nds_027 native memory, attribute, stage and rope profile match JSON
+nds_027 all twelve native equipment reaction classes match JSON
+nds_027 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_025 initial HP raw roll, trait velocity and runtime speed match original species
+nds_025 native memory, attribute, stage and rope profile match JSON
+nds_025 all twelve native equipment reaction classes match JSON
+nds_025 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_025 initial HP raw roll, trait velocity and runtime speed match original species
+nds_025 native memory, attribute, stage and rope profile match JSON
+nds_025 all twelve native equipment reaction classes match JSON
+nds_025 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_038 initial HP raw roll, trait velocity and runtime speed match original species
+nds_038 native memory, attribute, stage and rope profile match JSON
+nds_038 all twelve native equipment reaction classes match JSON
+nds_038 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_038 initial HP raw roll, trait velocity and runtime speed match original species
+nds_038 native memory, attribute, stage and rope profile match JSON
+nds_038 all twelve native equipment reaction classes match JSON
+nds_038 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_027 initial HP raw roll, trait velocity and runtime speed match original species
+nds_027 native memory, attribute, stage and rope profile match JSON
+nds_027 all twelve native equipment reaction classes match JSON
+nds_027 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_038 initial HP raw roll, trait velocity and runtime speed match original species
+nds_038 native memory, attribute, stage and rope profile match JSON
+nds_038 all twelve native equipment reaction classes match JSON
+nds_038 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_038 initial HP raw roll, trait velocity and runtime speed match original species
+nds_038 native memory, attribute, stage and rope profile match JSON
+nds_038 all twelve native equipment reaction classes match JSON
+nds_038 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_036 initial HP raw roll, trait velocity and runtime speed match original species
+nds_036 native memory, attribute, stage and rope profile match JSON
+nds_036 all twelve native equipment reaction classes match JSON
+nds_036 runtime stats match JSON
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+One enclosure marks both geometrically eligible actors with ascending native Y slots
+Retouch chooses the first marked animal
+Changing equipment before the first grip leaves an existing rope at its bound grade
+Retouching the visible body starts with a slack world reach
+Switching the grip preserves the other marker
+Tool changes end the grip and preserve both markers
+Taut movement is half of 2x fleeing, i.e. base movement speed
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Redrawing around the Rabbit preserves both existing target markers before retouch
+Regrab, tool switch and redraw preserve rope durability and HP
+Retouch clears fractional damage and starts at slack capacity
+Slack restores native durability without damaging HP
+Releasing restores normal fleeing speed
+Animation pose does not shift the mechanical rope anchor
+Same world endpoints give the same reach and tension at zoom 7
+Same world endpoints give the same reach and tension at zoom 15
+Exactly the maximum world reach diagonally does not trigger an early break
+Fast stretch-and-release breaks before a simulation tick
+A broken rope only clears its own target marker
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+The rope crosses the maximum world distance between native ticks
+A fractional pull frame checks reach before moving the animal
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+A held grip depletes Digi Alpha at the original 292 taut ticks
+Stationary tension damages the stronger profile and preserves other marks
+A wear snap stays visible above the animal with its cause
+A broken rope empties the durability gauge
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+30 FPS frame 0 moves continuously in world units: 0.195
+30 FPS frame 1 moves continuously in world units: 0.195
+30 FPS frame 2 moves continuously in world units: 0.195
+30 FPS frame 3 moves continuously in world units: 0.195
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+60 FPS frame 0 moves continuously in world units: 0.097
+60 FPS frame 1 moves continuously in world units: 0.097
+60 FPS frame 2 moves continuously in world units: 0.097
+60 FPS frame 3 moves continuously in world units: 0.097
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+120 FPS frame 0 moves continuously in world units: 0.049
+120 FPS frame 1 moves continuously in world units: 0.049
+120 FPS frame 2 moves continuously in world units: 0.049
+120 FPS frame 3 moves continuously in world units: 0.049
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+144 FPS frame 0 moves continuously in world units: 0.041
+144 FPS frame 1 moves continuously in world units: 0.041
+144 FPS frame 2 moves continuously in world units: 0.041
+144 FPS frame 3 moves continuously in world units: 0.041
+HP zero animal remains draggable with fractional frame motion
+HP zero does not stop rope wear
+Overstretch still snaps an exhausted target and records its reach
+Distance snap stays visible below READY with the measured reach
+The actual Hand input refuses HP0 before native state10 has completed
+Actual state8 ->10 consumes15 common ticks and retains its final zero-counter update
+The next actor transition enters state11 even after the rope has snapped
+Hand collects on press without waiting for release or a hold timer
+Hand release does not duplicate the collection
+A loaded gun immediately spends one cartridge and starts the native31-update retry interval while its hit waits for the actor tick
+The real gun input queues native actor event46 without applying its stop early
+The next actual actor tick consumes event46 and applies the gun stop without loss of HP
+The cooldown blocks a second shot
+The last cartridge fires after the cooldown
+An empty native trigger consumes its retry interval without firing

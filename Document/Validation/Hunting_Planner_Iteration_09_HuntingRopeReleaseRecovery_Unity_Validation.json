@@ -1,0 +1,10 @@
+{
+  "passed": false,
+  "context": "release18 and waiting1 entry",
+  "checks": [
+    "setup: The isolated hunt explicitly equips its rope controller in the original loadout schedule",
+    "setup: Independent original actor/release/arithmetic/full-entry audit is complete",
+    "setup: Original waiting1 entries reset durability and every controller2 transition performs no arithmetic"
+  ],
+  "error": "System.InvalidOperationException: release18 and waiting1 entry: Actual enclosure reaches marked actor8 [state=1, timer=0, saved=8, HP=1000, mark=False]\r\n  at ProjectZ.MapEdit.Editor.HuntingRopeReleaseRecoveryValidation+<>c__DisplayClass1_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String message) [0x00006] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingRopeReleaseRecoveryValidation.cs:48 \r\n  at ProjectZ.MapEdit.Editor.HuntingRopeReleaseRecoveryValidation+<>c__DisplayClass1_0.<ValidatePlay>g__Fresh|9 () [0x00186] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingRopeReleaseRecoveryValidation.cs:80 \r\n  at ProjectZ.MapEdit.Editor.HuntingRopeReleaseRecoveryValidation.ValidatePlay () [0x003d8] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingRopeReleaseRecoveryValidation.cs:113 "
+}

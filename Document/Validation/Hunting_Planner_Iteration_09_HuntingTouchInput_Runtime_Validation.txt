@@ -1,0 +1,21 @@
+UTC 2026-11-26T06:40:32.5657227Z
+Runtime MVID 92066113-1bc6-4c92-b132-2c2533b8a74c
+Editor MVID b730e636-1f67-4ec8-a82f-92afd945fa6c
+Original state6 shake/priority and state7 Q12 rules; real raw input, actor ticks, gun, rope HP/wear. 3D obstacle adapter is reported separately.
+TRACE fixture requested=(31.50, 0.87, -6.06) sampledHabitat=Land actual=(31.50, 0.87, -6.06) currentHabitat=Land
+PASS raw release/receipt, seven exact shake tuples, actual grip HP/wear, no forced movement/RNG, gun rejection through expiry and next-state acceptance
+TRACE fixture requested=(31.50, 0.87, -6.06) sampledHabitat=Land actual=(31.50, 0.87, -6.06) currentHabitat=Land
+PASS marked8 ignores35; native-RNG brace preserved across actual gun9 then repeated mark6; extra durability wear continues while new brace RNG/countdown is frozen
+TRACE fixture requested=(31.50, 0.87, -6.06) sampledHabitat=Land actual=(31.50, 0.87, -6.06) currentHabitat=Land
+TRACE empty preflight shift=81 cursor=17 center=224,91 actorNativeBounds=(132.92, 80.04)..(175.32, 121.80) overlap=false expectedState3 worldDistance=77.54992
+TRACE empty before release owned=True samples=17 cursor=14 classified=True center=224,91 path=(601.14, 203.51)..(601.14, 203.51)
+TRACE empty release=True message=Draw around the animal. Rough circles and ovals work. actors=RopeValidation_Rabbit:pending16,state1,markFalse
+PASS actual empty loop broadcasts strength1 and selects state3
+TRACE fixture requested=(-48.00, 0.69, -46.77) sampledHabitat=Sea actual=(-48.00, 0.69, -46.77) currentHabitat=Sea
+TRACE fixture requested=(-52.68, 0.69, -46.77) sampledHabitat=Sea actual=(-52.50, 0.69, -45.90) currentHabitat=Sea
+TRACE success-neighbor before release owned=True samples=17 cursor=11 classified=True center=145,86 path=(418.69, 204.17)..(418.69, 204.17)
+TRACE success-neighbor release=True message=Roped. Touch the animal again and drag to pull. actors=RopeValidation_Rabbit:pending35,state1,markFalse;RopeValidation_Rabbit:pending16,state1,markFalse
+PASS actual successful enclosure marks its target and broadcasts strength2 retreat to nearby actor
+TRACE fixture requested=(-48.00, 0.69, -46.77) sampledHabitat=Sea actual=(-48.00, 0.69, -46.77) currentHabitat=Sea
+PASS strong16 integer destination, same-tick base*2 movement, 119 retreat ticks rejecting gun46, native <5-pixel arrival and next-state gun acceptance
+PASS assertions=458

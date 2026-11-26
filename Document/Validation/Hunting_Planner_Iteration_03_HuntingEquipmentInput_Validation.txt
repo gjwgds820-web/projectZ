@@ -1,0 +1,27 @@
+PASS: 26 checks
+Preparation can equip five distinct variants
+The field loadout cannot contain a sixth item
+Removing an item frees its slot and equipping it again does not duplicate it
+Departure locks preparation and selects carried variants
+An uncarried gun cannot be selected in the field
+The Rope picker lists only its 2 carried types
+Choosing an item closes its picker
+The rope picker equips the selected grade
+The Gun picker lists only its 1 carried types
+Choosing an item closes its picker
+The gun picker equips the selected variant
+The Bait picker lists only its 1 carried types
+Choosing an item closes its picker
+The bait picker equips the selected food
+Tapping land places one food and spends its own stock
+An overlapping food does not spend additional stock
+The Wire picker lists only its 1 carried types
+Choosing an item closes its picker
+The wire picker equips the selected variant
+One drag cannot set both the start and direction
+The first tap marks only the start without spending stock
+Aiming from the marked start previews the wire length
+Changing tools cancels an unfinished wire
+Tapping the same spot again keeps the start because the wire is too short
+The second tap on valid ground places one wire and spends its own stock
+Placement clears the temporary wire preview

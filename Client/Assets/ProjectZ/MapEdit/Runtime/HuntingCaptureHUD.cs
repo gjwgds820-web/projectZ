@@ -448,10 +448,13 @@ namespace ProjectZ.MapEdit
                     return capture.GunCooldownRemaining > 0 ? "재발사 대기 중입니다." : "동물을 눌러 마취총을 발사합니다.";
                 case HuntingCaptureTool.Bait:
                 case HuntingCaptureTool.Wire:
+                    if (capture.tool == HuntingCaptureTool.Bait && capture.FieldGear != null && capture.FieldGear.HasDecoyPreview)
+                        return "디코이가 이동할 방향을 한 번 더 눌러 주세요.";
                     return capture.LastPlacement switch
                     {
                         HuntingFieldPlacementResult.Placed => "설치했습니다.",
                         HuntingFieldPlacementResult.NoStock => "남은 장비가 없습니다.",
+                        HuntingFieldPlacementResult.CapacityFull => "해당 장비의 설치 한도를 초과했습니다.",
                         HuntingFieldPlacementResult.Overlap => capture.tool == HuntingCaptureTool.Wire
                             ? "동물과 장비를 피해 놓으세요." : "이미 장비가 놓인 곳입니다.",
                         HuntingFieldPlacementResult.InvalidSurface => capture.IsAimingWire

@@ -1,0 +1,78 @@
+{
+  "Passed": true,
+  "SpeciesCount": 216,
+  "NormalExceptions": [
+    {
+      "SpeciesId": 93,
+      "SequenceIndex": 14,
+      "FrameDurationsTicks": [
+        31,
+        31
+      ],
+      "LoopStartFrame": 0,
+      "PlayMode": 2,
+      "FirstFrame1AfterAnimationTicks": 31,
+      "CycleTicks": 62,
+      "HasFrame1": true
+    },
+    {
+      "SpeciesId": 131,
+      "SequenceIndex": 14,
+      "FrameDurationsTicks": [
+        31,
+        31
+      ],
+      "LoopStartFrame": 0,
+      "PlayMode": 2,
+      "FirstFrame1AfterAnimationTicks": 31,
+      "CycleTicks": 62,
+      "HasFrame1": true
+    }
+  ],
+  "MarkedExceptions": [
+    {
+      "SpeciesId": 93,
+      "SequenceIndex": 24,
+      "FrameDurationsTicks": [
+        31,
+        37
+      ],
+      "LoopStartFrame": 0,
+      "PlayMode": 2,
+      "FirstFrame1AfterAnimationTicks": 31,
+      "CycleTicks": 68,
+      "HasFrame1": true
+    },
+    {
+      "SpeciesId": 131,
+      "SequenceIndex": 24,
+      "FrameDurationsTicks": [
+        31,
+        37
+      ],
+      "LoopStartFrame": 0,
+      "PlayMode": 2,
+      "FirstFrame1AfterAnimationTicks": 31,
+      "CycleTicks": 68,
+      "HasFrame1": true
+    },
+    {
+      "SpeciesId": 191,
+      "SequenceIndex": 24,
+      "FrameDurationsTicks": [
+        31
+      ],
+      "LoopStartFrame": 0,
+      "PlayMode": 2,
+      "FirstFrame1AfterAnimationTicks": null,
+      "CycleTicks": 31,
+      "HasFrame1": false
+    }
+  ],
+  "LoopStarts": [
+    0
+  ],
+  "PlayModes": [
+    2
+  ]
+}

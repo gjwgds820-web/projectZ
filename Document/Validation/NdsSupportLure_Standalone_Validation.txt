@@ -1,0 +1,6 @@
+UTC 2026-11-26T04:18:05.871514+00:00
+PASS 783407 production C# assertions against 114915 original ARM controller frames and 1007 original normalize vectors.
+Scope: native transition/entry routines, SDK normalize and once-animation. Fixture input/map/mine and hardware primitives. Unity gameplay integration must be verified separately.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsSupportLureController.cs SHA256 20e7ba8dbe3198fffabcba1d0f90496f5ce12cb40aa88edffef6370b17b180d9
+Document\Tools\NdsSupportLureStandaloneValidation.cs SHA256 92c2fa8d171794258150234c6675d01cfa939a282ca4a76777afc9ea80dd67fa
+Document\Validation\Nds_Support_Lure_Controller_2026-11-26.json SHA256 8c0eb6cf221bf26458434b21565387d98014fc459ec504c5d7fcb27edc26314f

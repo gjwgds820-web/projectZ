@@ -1,0 +1,5 @@
+Metadata: 1 rows
+EncounterTable: 128 rows
+EncounterEntry: 1342 rows
+Output: D:\project\projectZ\DataTable\Json\NOAH_HuntingEncounter.xlsx.json
+SUCCESS

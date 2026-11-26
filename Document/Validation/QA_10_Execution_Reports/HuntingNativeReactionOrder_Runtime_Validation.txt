@@ -1,0 +1,113 @@
+PASS HpZero8 FPS=30 ticks=17 finalState=11 HP=50
+PASS Poison180 FPS=30 ticks=3 finalState=10 HP=0
+PASS PoisonExpiry FPS=30 ticks=2 finalState=8 HP=51
+PASS ShakeRecovery FPS=30 ticks=2 finalState=8 HP=50
+PASS ReadyRecovery FPS=30 ticks=2 finalState=1 HP=549
+PASS BombIdle FPS=30 ticks=2 finalState=1 HP=50
+PASS HpZero8 FPS=60 ticks=17 finalState=11 HP=50
+PASS Poison180 FPS=60 ticks=3 finalState=10 HP=0
+PASS PoisonExpiry FPS=60 ticks=2 finalState=8 HP=51
+PASS ShakeRecovery FPS=60 ticks=2 finalState=8 HP=50
+PASS ReadyRecovery FPS=60 ticks=2 finalState=1 HP=549
+PASS BombIdle FPS=60 ticks=2 finalState=1 HP=50
+PASS HpZero8 FPS=120 ticks=17 finalState=11 HP=50
+PASS Poison180 FPS=120 ticks=3 finalState=10 HP=0
+PASS PoisonExpiry FPS=120 ticks=2 finalState=8 HP=51
+PASS ShakeRecovery FPS=120 ticks=2 finalState=8 HP=50
+PASS ReadyRecovery FPS=120 ticks=2 finalState=1 HP=549
+PASS BombIdle FPS=120 ticks=2 finalState=1 HP=50
+PASS HpZero8 FPS=144 ticks=17 finalState=11 HP=50
+PASS Poison180 FPS=144 ticks=3 finalState=10 HP=0
+PASS PoisonExpiry FPS=144 ticks=2 finalState=8 HP=51
+PASS ShakeRecovery FPS=144 ticks=2 finalState=8 HP=50
+PASS ReadyRecovery FPS=144 ticks=2 finalState=1 HP=549
+PASS BombIdle FPS=144 ticks=2 finalState=1 HP=50
+PASS ready-field state=10 code=53 range=False expired=False FPS=30
+PASS ready-field state=10 code=53 range=False expired=True FPS=30
+PASS ready-field state=10 code=53 range=True expired=False FPS=30
+PASS ready-field state=10 code=53 range=True expired=True FPS=30
+PASS ready-field state=10 code=55 range=False expired=False FPS=30
+PASS ready-field state=10 code=55 range=False expired=True FPS=30
+PASS ready-field state=10 code=55 range=True expired=False FPS=30
+PASS ready-field state=10 code=55 range=True expired=True FPS=30
+PASS ready-field state=10 code=58 range=False expired=False FPS=30
+PASS ready-field state=10 code=58 range=False expired=True FPS=30
+PASS ready-field state=10 code=58 range=True expired=False FPS=30
+PASS ready-field state=10 code=58 range=True expired=True FPS=30
+PASS ready-field state=11 code=53 range=False expired=False FPS=30
+PASS ready-field state=11 code=53 range=True expired=False FPS=30
+PASS ready-field state=11 code=55 range=False expired=False FPS=30
+PASS ready-field state=11 code=55 range=True expired=False FPS=30
+PASS ready-field state=11 code=58 range=False expired=False FPS=30
+PASS ready-field state=11 code=58 range=True expired=False FPS=30
+PASS ready-field state=10 code=53 range=False expired=False FPS=60
+PASS ready-field state=10 code=53 range=False expired=True FPS=60
+PASS ready-field state=10 code=53 range=True expired=False FPS=60
+PASS ready-field state=10 code=53 range=True expired=True FPS=60
+PASS ready-field state=10 code=55 range=False expired=False FPS=60
+PASS ready-field state=10 code=55 range=False expired=True FPS=60
+PASS ready-field state=10 code=55 range=True expired=False FPS=60
+PASS ready-field state=10 code=55 range=True expired=True FPS=60
+PASS ready-field state=10 code=58 range=False expired=False FPS=60
+PASS ready-field state=10 code=58 range=False expired=True FPS=60
+PASS ready-field state=10 code=58 range=True expired=False FPS=60
+PASS ready-field state=10 code=58 range=True expired=True FPS=60
+PASS ready-field state=11 code=53 range=False expired=False FPS=60
+PASS ready-field state=11 code=53 range=True expired=False FPS=60
+PASS ready-field state=11 code=55 range=False expired=False FPS=60
+PASS ready-field state=11 code=55 range=True expired=False FPS=60
+PASS ready-field state=11 code=58 range=False expired=False FPS=60
+PASS ready-field state=11 code=58 range=True expired=False FPS=60
+PASS ready-field state=10 code=53 range=False expired=False FPS=120
+PASS ready-field state=10 code=53 range=False expired=True FPS=120
+PASS ready-field state=10 code=53 range=True expired=False FPS=120
+PASS ready-field state=10 code=53 range=True expired=True FPS=120
+PASS ready-field state=10 code=55 range=False expired=False FPS=120
+PASS ready-field state=10 code=55 range=False expired=True FPS=120
+PASS ready-field state=10 code=55 range=True expired=False FPS=120
+PASS ready-field state=10 code=55 range=True expired=True FPS=120
+PASS ready-field state=10 code=58 range=False expired=False FPS=120
+PASS ready-field state=10 code=58 range=False expired=True FPS=120
+PASS ready-field state=10 code=58 range=True expired=False FPS=120
+PASS ready-field state=10 code=58 range=True expired=True FPS=120
+PASS ready-field state=11 code=53 range=False expired=False FPS=120
+PASS ready-field state=11 code=53 range=True expired=False FPS=120
+PASS ready-field state=11 code=55 range=False expired=False FPS=120
+PASS ready-field state=11 code=55 range=True expired=False FPS=120
+PASS ready-field state=11 code=58 range=False expired=False FPS=120
+PASS ready-field state=11 code=58 range=True expired=False FPS=120
+PASS ready-field state=10 code=53 range=False expired=False FPS=144
+PASS ready-field state=10 code=53 range=False expired=True FPS=144
+PASS ready-field state=10 code=53 range=True expired=False FPS=144
+PASS ready-field state=10 code=53 range=True expired=True FPS=144
+PASS ready-field state=10 code=55 range=False expired=False FPS=144
+PASS ready-field state=10 code=55 range=False expired=True FPS=144
+PASS ready-field state=10 code=55 range=True expired=False FPS=144
+PASS ready-field state=10 code=55 range=True expired=True FPS=144
+PASS ready-field state=10 code=58 range=False expired=False FPS=144
+PASS ready-field state=10 code=58 range=False expired=True FPS=144
+PASS ready-field state=10 code=58 range=True expired=False FPS=144
+PASS ready-field state=10 code=58 range=True expired=True FPS=144
+PASS ready-field state=11 code=53 range=False expired=False FPS=144
+PASS ready-field state=11 code=53 range=True expired=False FPS=144
+PASS ready-field state=11 code=55 range=False expired=False FPS=144
+PASS ready-field state=11 code=55 range=True expired=False FPS=144
+PASS ready-field state=11 code=58 range=False expired=False FPS=144
+PASS ready-field state=11 code=58 range=True expired=False FPS=144
+PASS recoil adapter FPS=30 blockedEntry=False initializedZero=False
+PASS recoil adapter FPS=30 blockedEntry=False initializedZero=True
+PASS recoil adapter FPS=30 blockedEntry=True initializedZero=False
+PASS recoil adapter FPS=30 blockedEntry=True initializedZero=True
+PASS recoil adapter FPS=60 blockedEntry=False initializedZero=False
+PASS recoil adapter FPS=60 blockedEntry=False initializedZero=True
+PASS recoil adapter FPS=60 blockedEntry=True initializedZero=False
+PASS recoil adapter FPS=60 blockedEntry=True initializedZero=True
+PASS recoil adapter FPS=120 blockedEntry=False initializedZero=False
+PASS recoil adapter FPS=120 blockedEntry=False initializedZero=True
+PASS recoil adapter FPS=120 blockedEntry=True initializedZero=False
+PASS recoil adapter FPS=120 blockedEntry=True initializedZero=True
+PASS recoil adapter FPS=144 blockedEntry=False initializedZero=False
+PASS recoil adapter FPS=144 blockedEntry=False initializedZero=True
+PASS recoil adapter FPS=144 blockedEntry=True initializedZero=False
+PASS recoil adapter FPS=144 blockedEntry=True initializedZero=True
+PASS assertions=1696

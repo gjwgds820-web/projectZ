@@ -1,0 +1,6 @@
+UTC 2026-11-26T04:29:46.253164+00:00
+PASS 306750 production C# assertions against 25200 actual native ARM controller frames; 474 SDK animation tick assertions independently verified.
+Scope: function-level exact controller state/events and numeric native animation completion. Original renderer art, audio and hardware performance are not reproduced.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsMineController.cs SHA256 4d4011b938cb63ddc507a1c0a3cfa3a18c8aa3585e41675d7379de148af63296
+Document\Tools\NdsMineStandaloneValidation.cs SHA256 1c7bee99f79dd14680da9b2a20ec284c1d1b3fdb9c8296be153bb3f31ec5a30a
+Document\Validation\Nds_Mine_Controller_2026-11-26.json SHA256 10c0c30e20ea09ccad6ebb1111099f457f70cf7c0fac4a28f8e864dba2116ba0

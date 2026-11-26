@@ -16,10 +16,11 @@ static class HuntingGunStandaloneValidation
             {
                 var kit = new HuntingGunKit(2);
                 Check(kit.Select(id) && kit.Selected == id, id + " selection");
-                double interval = HuntingGunKit.CooldownTicks(id) / 60d;
+                double interval = HuntingGunKit.RetryIntervalTicks(id) / 60d;
                 Check(Spend(kit, 10) == HuntingGunFireState.Fired && kit.Ammo == 1, id + " spends one cartridge");
                 Check(Spend(kit, 10 + interval - .0001) == HuntingGunFireState.CoolingDown && kit.Ammo == 1, id + " rejects early retry without consumption");
                 Check(Math.Abs(kit.CooldownRemaining(10) - interval) < .000001, id + " cooldown display");
+                Check(Spend(kit, 10 + HuntingGunKit.CooldownTicks(id) / 60d) == HuntingGunFireState.CoolingDown, id + " decrement-to-zero still returns");
                 Check(Spend(kit, 10 + interval) == HuntingGunFireState.Fired && kit.Ammo == 0, id + " exact cooldown boundary");
                 Check(Spend(kit, 100) == HuntingGunFireState.Empty && kit.Ammo == 0, id + " no negative stock");
             }
@@ -36,7 +37,7 @@ static class HuntingGunStandaloneValidation
             var separate = new HuntingGunKit(3);
             Spend(separate, 0);
             separate.Select(HuntingGunId.RapidAlpha);
-            Check(separate.Ammo == 3 && Spend(separate, 0) == HuntingGunFireState.Fired, "Inventory is independent per weapon");
+            Check(separate.Ammo == 3 && Spend(separate, 0) == HuntingGunFireState.CoolingDown, "Separate stock does not bypass shared cooldown");
             separate.Select(HuntingGunId.HandAlpha);
             Check(separate.Ammo == 2 && Spend(separate, .1) == HuntingGunFireState.CoolingDown, "Switching does not reset original cooldown");
             Check(!separate.Select((HuntingGunId)999) && separate.Selected == HuntingGunId.HandAlpha, "Invalid selection preserves equipment");
@@ -47,7 +48,52 @@ static class HuntingGunStandaloneValidation
             Check(new HuntingGunKit(-1).Ammo == 0, "Negative initial ammunition clamps at zero");
             Check(HuntingGunKit.CooldownTicks(HuntingGunId.HandAlpha) == 30, "Hand retry is 30 ticks");
             Check(HuntingGunKit.CooldownTicks(HuntingGunId.RapidAlpha) == 5, "Rapid retry is 5 ticks");
-            Check(HuntingGunKit.CooldownTicks(HuntingGunId.ScatterAlpha) == 60, "Scatter retry is 60 ticks");
+            Check(HuntingGunKit.CooldownTicks(HuntingGunId.ScatterAlpha) == 60, "Scatter retry counter is 60 ticks");
+            Check(HuntingGunKit.RetryIntervalTicks(HuntingGunId.HandAlpha) == 31
+                && HuntingGunKit.RetryIntervalTicks(HuntingGunId.RapidAlpha) == 6
+                && HuntingGunKit.RetryIntervalTicks(HuntingGunId.ScatterAlpha) == 61,
+                "The next handler call fires after 30/5/60 decrement-and-return calls");
+            foreach (var from in HuntingGunKit.All)
+                foreach (var to in HuntingGunKit.All)
+                {
+                    var switched = new HuntingGunKit(3);
+                    switched.Select(from); Spend(switched, 5); switched.Select(to);
+                    int expectedAmmo = from == to ? 2 : 3;
+                    Check(Spend(switched, 5) == HuntingGunFireState.CoolingDown && switched.Ammo == expectedAmmo,
+                        from + " to " + to + " keeps shared gate and selected stock");
+                    double retry = 5 + HuntingGunKit.RetryIntervalTicks(from) / 60d;
+                    Check(Spend(switched, retry - 1d / 60) == HuntingGunFireState.CoolingDown,
+                        from + " to " + to + " cannot fire on decrement-to-zero update");
+                    Check(Spend(switched, retry) == HuntingGunFireState.Fired && switched.Ammo == expectedAmmo - 1,
+                        from + " to " + to + " fires after original weapon delay");
+                }
+            // An independent integer reference follows the original counter branches.
+            // These are traced-reference checks, not ARM-emulator execution.
+            foreach (var id in HuntingGunKit.All)
+            {
+                var held = new HuntingGunKit(3); held.Select(id);
+                int counter = 0, ammo = 3;
+                for (int tick = 0; tick < 200; tick++)
+                {
+                    HuntingGunFireState expected;
+                    if (counter > 0) { counter--; expected = HuntingGunFireState.CoolingDown; }
+                    else
+                    {
+                        counter = HuntingGunKit.CooldownTicks(id);
+                        expected = ammo == 0 ? HuntingGunFireState.Empty : HuntingGunFireState.Fired;
+                        if (ammo > 0) ammo--;
+                    }
+                    Check(Spend(held, 20 + tick / 60d) == expected && held.Ammo == ammo,
+                        id + " held input integer-counter trace tick " + tick);
+                }
+            }
+            var empty = new HuntingGunKit(0);
+            Check(Spend(empty, 0) == HuntingGunFireState.Empty, "Empty cartridge starts a native retry attempt");
+            empty.SetAmmo(HuntingGunId.RapidAlpha, 1); empty.Select(HuntingGunId.RapidAlpha);
+            Check(Spend(empty, .5) == HuntingGunFireState.CoolingDown && empty.Ammo == 1,
+                "Empty attempt shares cooldown with a newly selected loaded weapon");
+            Check(Spend(empty, 31d / 60) == HuntingGunFireState.Fired && empty.Ammo == 0,
+                "Empty attempt delay expires at its original family boundary");
             Console.WriteLine("PASS: " + checks + " production gun inventory, cadence and native rule assertions.");
             Console.WriteLine("Scope: managed cartridge and native-rule formulas. Native effects were traced statically; Unity targeting/visuals were not executed.");
             return 0;

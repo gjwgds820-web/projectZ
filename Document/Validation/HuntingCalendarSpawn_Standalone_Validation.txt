@@ -1,0 +1,10 @@
+UTC: 2026-11-26T03:38:19.010109+00:00
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsEncounterRules.cs SHA-256: 780ac3b269ee57fea631e831b55b6ffbe1defbe00e7f8118927561d899a7d233
+Client\Assets\ProjectZ\MapEdit\Runtime\HuntingCalendar.cs SHA-256: 7ece5754422c5d7f2bcfe78eb9dbd1f799b80962a6d6ba4b20c49c10ff1d9309
+Client\Assets\ProjectZ\MapEdit\Runtime\HuntingSessionTimeline.cs SHA-256: e0912c3439f778bcf56394c1b9b526e8335c9206e45b999400312a9c914b53e6
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsHuntingClock.cs SHA-256: 1501389959dbd844600fed247d8d6fb3f76b6405613b0a2925efcec489812c8e
+Document\Tools\HuntingCalendarSpawnStandaloneValidation.cs SHA-256: 91a85320192f2c825d486aace05df33fa9ca51f8178e3f443cda44e23c3b2921
+Document\Research\NdsHunting_EncounterTables.json SHA-256: a5e75fcd175265e3dcf8b6cbe29c16e74bf41845109b53a4cd506052838a7cc2
+Build directory: C:\Users\PC1\AppData\Local\Temp\ProjectZ_EncounterValidation_0n6itaix
+PASS: 366 production calendar/population assertions.
+Scope: actual C# calendar and same-species population adapter; no Unity placement or native species/probability mapping claim.

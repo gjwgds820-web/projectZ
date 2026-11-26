@@ -2,7 +2,7 @@ using System;
 
 namespace ProjectZ.MapEdit
 {
-    public enum NdsFatigueActivity { Idle, Walk, Flee, Paused }
+    public enum NdsFatigueActivity { Idle, Walk, Flee, Paused, FastWalk }
 
     // YDIK species +0x22; actor +0x51C maximum, data +0x0C counter,
     // actor +0x10C reduced-alert flag. These are independent of world time.
@@ -16,6 +16,7 @@ namespace ProjectZ.MapEdit
         public int RestTicksRemaining { get; private set; }
         public bool IsResting => RestTicksRemaining > 0;
         public bool IsDrowsy { get; private set; }
+        public bool MustLeaveFastWalk => Value >= 9 * (Maximum / 10);
 
         public NdsWildlifeFatigue(int nativeStage)
         {
@@ -31,13 +32,24 @@ namespace ProjectZ.MapEdit
         }
 
         // Sleep ammunition changes the counter, not a fixed-duration sleep timer.
-        public void ApplySleepAmmunition() => Value = 8 * (Maximum / 10);
+        public void EnterFastWalk() => IsDrowsy = false;
+        public void AddEatingFatigue() => Value = Math.Min(Maximum, Value + 1);
 
-        public void InterruptRest(bool clearDrowsiness = true)
+        public void ApplySleepAmmunition() => Value = 8 * (Maximum / 10);
+        public void ApplySleepingDisturbance() => Value = Math.Min(Value, 7 * (Maximum / 10));
+
+        public void InterruptRest(bool clearDrowsiness = true, bool clampFatigue = true)
         {
-            if (IsResting) Value = Math.Min(Value, 7 * (Maximum / 10));
+            if (IsResting && clampFatigue) Value = Math.Min(Value, 7 * (Maximum / 10));
             RestTicksRemaining = 0;
             if (clearDrowsiness) IsDrowsy = false;
+        }
+
+        public bool AdvanceRestTransition()
+        {
+            if (!IsResting) return false;
+            if (--RestTicksRemaining != 0) return false;
+            Value = 0; IsDrowsy = false; return true;
         }
 
         public void Advance(double seconds, NdsFatigueActivity activity, bool full, Func<int> restRoll)
@@ -57,10 +69,10 @@ namespace ProjectZ.MapEdit
             Value = Math.Max(0, Math.Min(Maximum, Value));
             if (IsResting)
             {
-                if (--RestTicksRemaining == 0) { Value = 0; IsDrowsy = false; }
+                AdvanceRestTransition();
                 return;
             }
-            if (activity == NdsFatigueActivity.Flee)
+            if (activity == NdsFatigueActivity.Flee || activity == NdsFatigueActivity.FastWalk)
             {
                 if (Value > 0) Value--;
                 return;

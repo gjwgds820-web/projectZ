@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": 160785,
+  "nativeSpecies": 142,
+  "encounterTables": 128,
+  "plans": 4096,
+  "animals": 49289,
+  "extras": 11657,
+  "specialSpecies": 1,
+  "armOracleCases": 3196,
+  "foodTimingProfiles": 142,
+  "foodTimingFieldsPerProfile": 6,
+  "nativeMapEntryFlagCases": 32,
+  "scope": "Original ARM HP/trait/velocity oracle; all native profiles through Configure and 4096 native population draws; visual assets are substitutions. Not a full original-game RNG call-order equivalence claim."
+}

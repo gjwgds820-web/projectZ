@@ -1,0 +1,5 @@
+UTC 2026-11-26T04:48:16.437441+00:00
+PASS: 12948 production assertions against original ARM wire vectors and explicit empty-slot invariants.
+No Unity input, renderer-cell parity or 3D footprint equivalence is claimed.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsWireContact.cs SHA256 b3264806f28e52e58026791107f8ae3e8208ae4380cfbf6896d050451bcf7c17
+Document\Tools\NdsWireContactStandaloneValidation.cs SHA256 0a60bfe5c082e570de0200f010c0eef47510cc571e15f8afcdb9ccb46542d162

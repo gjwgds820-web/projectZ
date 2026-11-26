@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "executedUtc": "2026-11-26T07:22:38.6524773Z",
+  "runtimeId": "e1cc8981-611b-461c-86dc-1fb9d37c16ee",
+  "editorId": "9cf6bafa-f9a1-4f2d-a6cf-e203b08c2dec",
+  "realSeconds": 60.010170199999266,
+  "gameMinutes": 144.0,
+  "renderedFrames": 4912,
+  "samples": 290,
+  "actorCount": 18,
+  "survivingActors": 18,
+  "movingActors": 16,
+  "observedAnimatorProgress": 16,
+  "maximumFrameDelta": 1.83872986,
+  "errors": [],
+  "scope": "60 seconds of actual Update/LateUpdate/render at timeScale 1. Checks runtime errors, finite positions, hidden visibility/collision, clock and movement. Animation progress is telemetry, not a claim of visual fidelity or human input feel."
+}

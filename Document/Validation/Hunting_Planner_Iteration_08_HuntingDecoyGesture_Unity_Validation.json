@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "checks": [
+    "Decoy is equipped for the isolated input fixture",
+    "Decoy gesture uses unobstructed gameplay coordinates",
+    "Decoy gesture uses unobstructed gameplay coordinates",
+    "First touchdown creates direction preview without spending stock",
+    "The preview occupies exactly one decoy slot",
+    "Moving the continuously held pointer does not commit direction or spend stock",
+    "Releasing the initial touch leaves the direction preview uncommitted",
+    "A visible HUD point exists for the blocked-touch regression",
+    "A touch over the HUD cannot commit the decoy preview",
+    "The second gameplay touchdown resolves to a distinct world direction",
+    "A new gameplay touchdown queues direction without advancing the native controller early",
+    "The next native controller tick commits the queued direction and consumes exactly one stock",
+    "Touch release and duplicate release cannot spend another stock or place another decoy",
+    "Decoy gesture uses unobstructed gameplay coordinates",
+    "An active decoy rejects a new placement through the real input path without consuming stock",
+    "Fixture cleanup removes active and preview controller state"
+  ],
+  "scope": "Actual BeginPointer/MovePointer/EndPointer input contract using disposable field equipment. Native auto-confirm/lifetime arithmetic is checked separately."
+}

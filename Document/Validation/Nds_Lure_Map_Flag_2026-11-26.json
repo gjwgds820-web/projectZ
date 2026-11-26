@@ -1,0 +1,218 @@
+{
+  "romSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "passed": true,
+  "cases": [
+    {
+      "row": 0,
+      "localDarkResult": 0,
+      "mapVariantId": 0,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 0,
+      "localDarkResult": 1,
+      "mapVariantId": 1,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 1,
+      "localDarkResult": 0,
+      "mapVariantId": 2,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 1,
+      "localDarkResult": 1,
+      "mapVariantId": 3,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 2,
+      "localDarkResult": 0,
+      "mapVariantId": 4,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 2,
+      "localDarkResult": 1,
+      "mapVariantId": 5,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 3,
+      "localDarkResult": 0,
+      "mapVariantId": 6,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 3,
+      "localDarkResult": 1,
+      "mapVariantId": 7,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 4,
+      "localDarkResult": 0,
+      "mapVariantId": 8,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 4,
+      "localDarkResult": 1,
+      "mapVariantId": 9,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 5,
+      "localDarkResult": 0,
+      "mapVariantId": 12,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 5,
+      "localDarkResult": 1,
+      "mapVariantId": 13,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 6,
+      "localDarkResult": 0,
+      "mapVariantId": 10,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 6,
+      "localDarkResult": 1,
+      "mapVariantId": 11,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 7,
+      "localDarkResult": 0,
+      "mapVariantId": 14,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 7,
+      "localDarkResult": 1,
+      "mapVariantId": 15,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 8,
+      "localDarkResult": 0,
+      "mapVariantId": 16,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 8,
+      "localDarkResult": 1,
+      "mapVariantId": 17,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 9,
+      "localDarkResult": 0,
+      "mapVariantId": 18,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 9,
+      "localDarkResult": 1,
+      "mapVariantId": 19,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 10,
+      "localDarkResult": 0,
+      "mapVariantId": 20,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 10,
+      "localDarkResult": 1,
+      "mapVariantId": 21,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 11,
+      "localDarkResult": 0,
+      "mapVariantId": 22,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 11,
+      "localDarkResult": 1,
+      "mapVariantId": 23,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 12,
+      "localDarkResult": 0,
+      "mapVariantId": 24,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 12,
+      "localDarkResult": 1,
+      "mapVariantId": 25,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 13,
+      "localDarkResult": 0,
+      "mapVariantId": 26,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 13,
+      "localDarkResult": 1,
+      "mapVariantId": 27,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 14,
+      "localDarkResult": 0,
+      "mapVariantId": 28,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 14,
+      "localDarkResult": 1,
+      "mapVariantId": 29,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 15,
+      "localDarkResult": 0,
+      "mapVariantId": 30,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 15,
+      "localDarkResult": 1,
+      "mapVariantId": 31,
+      "lightPulseEnabled": 1
+    },
+    {
+      "row": 16,
+      "localDarkResult": 0,
+      "mapVariantId": 32,
+      "lightPulseEnabled": 0
+    },
+    {
+      "row": 16,
+      "localDarkResult": 1,
+      "mapVariantId": 32,
+      "lightPulseEnabled": 1
+    }
+  ],
+  "scope": "Original overlay12 instructions reset global light flag and select mapvariant based on supplied local-dark helper result. Native 3D globe/daylight math, scene load and full-game execution are not covered.",
+  "writeAnchors": [
+    "overlay12:0x02111ED8",
+    "overlay12:0x02111F00"
+  ],
+  "readAnchor": "overlay0:0x0211F114",
+  "localDarkFunction": "overlay12:0x02110730..0x0211082C",
+  "conclusion": "Hunting light pulse gate uses the map-variant flag selected on map entry. It is not a fresh current-hour night comparison in the light controller."
+}

@@ -1,4 +1,4 @@
-"""Run production gun cartridge/cadence or archive checks without a Unity Editor.
+"""Run production gun, field-rule or archive checks without a Unity Editor.
 Requires compile_projectz.py to have successfully compiled the current source first.
 Tests no Unity native APIs, targeting, physics, status effects or rendering.
 """
@@ -33,6 +33,8 @@ def managed(path):
 
 
 def run(suite="guns"):
+    suites = {"guns": "HuntingGun", "archive": "HuntingArchive", "field": "HuntingFieldRules"}
+    suite_name = suites[suite]
     root = Path(__file__).resolve().parents[2]
     summary = json.loads((root / "Document/Validation/NdsParity_Compile.json").read_text())
     if not summary.get("passed"):
@@ -55,7 +57,7 @@ def run(suite="guns"):
     arguments += ['/reference:"' + str(path) + '"' for path in runtime.glob("*.dll") if managed(path)]
     arguments += ['/reference:"' + str(compiled) + '"',
                   '/reference:"' + str(data / "Managed/UnityEngine/UnityEngine.CoreModule.dll") + '"',
-                  '"' + str(root / ("Document/Tools/HuntingGunStandaloneValidation.cs" if suite == "guns" else "Document/Tools/HuntingArchiveStandaloneValidation.cs")) + '"']
+                  '"' + str(root / ("Document/Tools/" + suite_name + "StandaloneValidation.cs")) + '"']
     import re
     production_response = Path(summary["results"][0]["response"]).read_text(encoding="utf-8-sig")
     dependency = re.search(r'-r:"([^"]*Newtonsoft.Json.dll)"', production_response)
@@ -74,7 +76,7 @@ def run(suite="guns"):
                             encoding="utf-8", errors="replace")
     report = ("Assembly: " + str(compiled) + "\nSHA-256: " +
               hashlib.sha256(compiled.read_bytes()).hexdigest() + "\n" + result.stdout + result.stderr)
-    (root / ("Document/Validation/HuntingGun_Standalone_Validation.txt" if suite == "guns" else "Document/Validation/HuntingArchive_Standalone_Validation.txt")).write_text(report, encoding="utf-8")
+    (root / ("Document/Validation/" + suite_name + "_Standalone_Validation.txt")).write_text(report, encoding="utf-8")
     print(report)
     return result.returncode
 
@@ -82,5 +84,5 @@ def run(suite="guns"):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=["guns", "archive"], default="guns")
+    parser.add_argument("--suite", choices=["guns", "archive", "field"], default="guns")
     raise SystemExit(run(parser.parse_args().suite))

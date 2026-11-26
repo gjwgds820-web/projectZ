@@ -9,7 +9,7 @@ namespace ProjectZ.MapEdit
     {
         HuntingSession session;
         RectTransform sessionBackdrop, sessionPanel, prepareContent, resultContent, returnContent, loadoutContent, sessionTimer;
-        Text departureText, resultText, timerText, loadoutSummary, loadoutHint;
+        Text departureText, departureDateText, resultText, timerText, loadoutSummary, loadoutHint;
         Button returnButton, sessionAction;
         readonly List<Button> capacityButtons = new List<Button>();
         readonly List<Button> loadoutTabs = new List<Button>();
@@ -41,6 +41,7 @@ namespace ProjectZ.MapEdit
                 () => ChangeDepartureHour(-1));
             SessionButton(prepareContent, "Later", "+", top, new Vector2(99, -79), new Vector2(32, 30),
                 () => ChangeDepartureHour(1));
+            departureDateText = SessionLabel(prepareContent, "DepartureDate", "", 12, -105, 20);
             SessionLabel(prepareContent, "CapacityLabel", Word("포획 용량", "CAPTURE CAPACITY"), 15, -126, 26);
             for (int i = 0; i < HuntingRopeCapture.CaptureCapacities.Count; i++)
             {
@@ -141,7 +142,22 @@ namespace ProjectZ.MapEdit
                 }
                 string window = session.CanStart ? FormatHour(session.DepartureHour) + " – " + FormatHour(session.DeadlineHour)
                     : Word(FormatHour(session.ClosingHour) + "부터 출발 불가", "CLOSED AT " + FormatHour(session.ClosingHour));
-                departureText.text = window;
+                bool saveFailed = !string.IsNullOrEmpty(session.SaveError);
+                bool startFailed = !string.IsNullOrEmpty(session.StartError);
+                departureText.text = saveFailed ? Word("저장 파일 확인 필요", "CHECK SAVE FILE")
+                    : startFailed ? Word("사냥터 준비 실패", "HUNT PREPARATION FAILED") : window;
+                var clock = session.GetComponent<HuntingDayNightCycle>();
+                if (departureDateText != null && clock != null)
+                {
+                    long minutes = (long)System.Math.Floor(clock.PreviewDepartureMinutes);
+                    int season = NdsEncounterRules.SeasonIndex(minutes), day = NdsEncounterRules.DayWithinSeason(minutes) + 1;
+                    string seasonName = season == 0 ? Word("봄", "SPRING") : season == 1 ? Word("여름", "SUMMER")
+                        : season == 2 ? Word("가을", "AUTUMN") : Word("겨울", "WINTER");
+                    departureDateText.text = saveFailed ? Word("저장 파일을 읽지 못해 출발을 중지했습니다.", "Departure blocked: save could not be read.")
+                        : startFailed ? Word("사냥터를 준비하지 못했습니다. 다시 시도해 주세요.", "Please retry preparing the hunting ground.")
+                        : seasonName + " " + day + Word("일", " DAY")
+                        + (minutes / 1440 > (long)clock.TotalMinutes / 1440 ? Word(" · 다음 날 출발", " · NEXT DAY") : "");
+                }
                 loadoutSummary.text = Word("장비 선택 ", "EQUIPMENT ") + capture.EquippedItemCount + "/" + HuntingRopeCapture.MaxEquippedItems;
                 for (int i = 0; i < capacityButtons.Count; i++)
                     capacityButtons[i].image.color = capture.CaptureCapacity == HuntingRopeCapture.CaptureCapacities[i]
@@ -241,7 +257,8 @@ namespace ProjectZ.MapEdit
                 option.GetComponentInChildren<Text>().text = EquipmentName(toolForTab, variant);
             }
             loadoutHint.text = loadoutFull ? Word("장비를 빼면 새 장비를 넣을 수 있습니다.", "Remove an item to equip another.")
-                : Word("장착 ", "EQUIPPED ") + capture.EquippedItemCount + "/" + HuntingRopeCapture.MaxEquippedItems;
+                : Word("장착 ", "EQUIPPED ") + capture.EquippedItemCount + "/" + HuntingRopeCapture.MaxEquippedItems
+                    + Word(" · 같은 계열은 1종", " · One type per family");
         }
 
         static HuntingCaptureTool ToolFor(LoadoutCategory category) => category switch

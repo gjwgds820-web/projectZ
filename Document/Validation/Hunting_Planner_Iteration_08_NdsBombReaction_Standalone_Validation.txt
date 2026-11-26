@@ -1,0 +1,5 @@
+UTC 2026-11-26T05:20:24.230675+00:00
+PASS 125585 production reaction assertions versus 11319 original ARM/SDK frames.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsBombReaction.cs SHA256 07136b1b58d40c8b7d7f8133c0499c3756d6898971a5cb63c38f3670b4beb87e
+Document\Tools\NdsBombReactionStandaloneValidation.cs SHA256 dba6157800a60c127361e183f43162e83cf9a0b3c213ff181bd9520c5920671f
+Document\Validation\NdsBombReaction_2026-11-26.json SHA256 30b849e187516704ce387e3828cca24650a5e9cf4722ee6128fa7fa8084a26f6

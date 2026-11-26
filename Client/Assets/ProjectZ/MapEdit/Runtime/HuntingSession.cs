@@ -17,7 +17,7 @@ namespace ProjectZ.MapEdit
         HuntingDayNightCycle clock;
         HuntingCaptureInput input;
         string sessionId;
-        bool catchSaved, restarting, pausedAtResults;
+        bool catchSaved, restarting, pausedAtResults, calendarLoadFailed, starting;
         float previousTimeScale;
 
         public HuntingSessionPhase Phase => timeline.Phase;
@@ -30,10 +30,26 @@ namespace ProjectZ.MapEdit
             ? HuntingSessionTimeline.CanDepart(DepartureHour, DeadlineHour) ? (DeadlineHour - DepartureHour) * 60d : 0
             : timeline.RemainingMinutes;
         public double RemainingSeconds => clock != null ? RemainingMinutes * Math.Max(30d, clock.dayLengthSeconds) / 1440d : 0;
-        public bool CanStart => isActiveAndEnabled && Phase == HuntingSessionPhase.Preparing && clock != null
+        public bool CanStart => isActiveAndEnabled && !starting && !calendarLoadFailed && Phase == HuntingSessionPhase.Preparing && clock != null
             && capture != null && capture.isActiveAndEnabled && HuntingSessionTimeline.CanDepart(clock.hour, ClosingHour);
         public string SaveError { get; private set; }
-        public string ArchivePath => Path.Combine(Application.persistentDataPath, "ProjectZ", "HuntingCaptures.json");
+        public string StartError { get; private set; }
+#if UNITY_EDITOR
+        // Scoped by the explicit scene-reload validator. Never present in a player build.
+        internal static string ArchivePathOverrideForValidation;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetValidationArchive() => ArchivePathOverrideForValidation = null;
+#endif
+        public string ArchivePath
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (!string.IsNullOrEmpty(ArchivePathOverrideForValidation)) return ArchivePathOverrideForValidation;
+#endif
+                return Path.Combine(Application.persistentDataPath, "ProjectZ", "HuntingCaptures.json");
+            }
+        }
         public event Action<HuntingSessionPhase> PhaseChanged;
 
         void Awake()
@@ -41,11 +57,52 @@ namespace ProjectZ.MapEdit
             clock = GetComponent<HuntingDayNightCycle>();
             if (capture == null) capture = FindFirstObjectByType<HuntingRopeCapture>();
             input = capture != null ? capture.GetComponent<HuntingCaptureInput>() : null;
+            if (saveReturnedAnimals)
+            {
+                try
+                {
+                    var saved = new HuntingCaptureArchive(ArchivePath).Read();
+                    if (saved.totalGameMinutes.HasValue) clock.RestoreCalendar(saved.totalGameMinutes.Value);
+                }
+                catch (Exception error) when (error is IOException || error is UnauthorizedAccessException
+                    || error is ArgumentException || error is NotSupportedException)
+                {
+                    calendarLoadFailed = true;
+                    SaveError = error.Message;
+                    Debug.LogError("[Hunting][Calendar] Existing save could not be read; departure blocked to preserve it: " + SaveError, this);
+                }
+            }
         }
 
         public bool StartHunt()
         {
-            if (!CanStart || Time.timeScale <= 0 || !timeline.Start(clock.hour, ClosingHour)) return false;
+            if (!CanStart || Time.timeScale <= 0) return false;
+            starting = true;
+            StartError = null;
+            bool ready = false;
+            var participants = new List<HuntingWildlifeSpawner>();
+            try
+            {
+                foreach (var spawner in FindObjectsByType<HuntingWildlifeSpawner>(FindObjectsSortMode.None))
+                    if (spawner.IsManagedBy(this)) participants.Add(spawner);
+                long departureMinutes = (long)Math.Floor(clock.PreviewDepartureMinutes + 1e-8);
+                foreach (var spawner in participants)
+                    if (!spawner.TryPrepareSession(departureMinutes, out string error))
+                    { StartError = error; return false; }
+                // Activation is also completed while phase/calendar/equipment remain in preparation.
+                foreach (var spawner in participants)
+                    if (!spawner.TryActivatePrepared(out string error))
+                    { StartError = error; return false; }
+                if (!clock.StartHunt(timeline))
+                { StartError = "The selected departure time is no longer available."; return false; }
+                ready = true;
+            }
+            catch (Exception error) { StartError = error.Message; return false; }
+            finally
+            {
+                if (!ready) foreach (var spawner in participants) spawner.RollbackPreparedSession();
+                starting = false;
+            }
             sessionId = Guid.NewGuid().ToString("N");
             catchSaved = false;
             SaveError = null;
@@ -53,6 +110,7 @@ namespace ProjectZ.MapEdit
             capture.LockCaptureCapacity();
             capture.LockLoadout();
             clock.timeRunning = true;
+            foreach (var spawner in participants) spawner.CommitPreparedSession();
             PhaseChanged?.Invoke(Phase);
             return true;
         }
@@ -60,9 +118,10 @@ namespace ProjectZ.MapEdit
         public void Advance(float seconds)
         {
             if (Phase != HuntingSessionPhase.Hunting || clock == null || Time.timeScale <= 0) return;
+            double previousMinutes = timeline.ElapsedMinutes;
             double usedSeconds = timeline.Advance(seconds, clock.dayLengthSeconds);
             if (usedSeconds <= 0) return;
-            clock.AdvanceToHour((float)timeline.CurrentHour, (float)usedSeconds);
+            clock.AdvanceGameMinutes(timeline.ElapsedMinutes - previousMinutes, (float)usedSeconds);
             if (Phase == HuntingSessionPhase.Finished) Finish();
         }
 
@@ -95,12 +154,13 @@ namespace ProjectZ.MapEdit
         public bool TrySaveCatch()
         {
             if (Phase != HuntingSessionPhase.Finished) return false;
-            if (catchSaved || !saveReturnedAnimals || capture == null || capture.Collected.Count == 0)
+            if (catchSaved || !saveReturnedAnimals)
             { catchSaved = true; SaveError = null; return true; }
+            if (capture == null || clock == null) return false;
             if (string.IsNullOrEmpty(sessionId)) return false;
             try
             {
-                new HuntingCaptureArchive(ArchivePath).Append(sessionId, gameObject.scene.name, EndReason, capture.Collected);
+                new HuntingCaptureArchive(ArchivePath).Append(sessionId, gameObject.scene.name, EndReason, capture.Collected, clock.TotalMinutes);
                 catchSaved = true; SaveError = null;
                 return true;
             }
@@ -164,6 +224,8 @@ namespace ProjectZ.MapEdit
         {
             public int version;
             public List<Hunt> hunts;
+            // Optional field preserves compatibility with version-1 catches saved before calendars.
+            public double? totalGameMinutes;
         }
 
         readonly string path;
@@ -203,6 +265,11 @@ namespace ProjectZ.MapEdit
             catch (JsonException error) { throw new InvalidDataException("Invalid capture archive JSON.", error); }
             if (data == null || data.version != 1 || data.hunts == null)
                 throw new InvalidDataException("Unsupported capture archive.");
+            if (data.totalGameMinutes.HasValue)
+            {
+                try { HuntingCalendar.Validate(data.totalGameMinutes.Value); }
+                catch (ArgumentOutOfRangeException error) { throw new InvalidDataException("Invalid saved game calendar.", error); }
+            }
             var ids = new HashSet<string>();
             foreach (var hunt in data.hunts)
             {
@@ -215,10 +282,12 @@ namespace ProjectZ.MapEdit
             return data;
         }
 
-        public bool Append(string sessionId, string scene, HuntingEndReason reason, IReadOnlyList<HuntingRopeCapture.CaptureRecord> records)
+        public bool Append(string sessionId, string scene, HuntingEndReason reason, IReadOnlyList<HuntingRopeCapture.CaptureRecord> records,
+            double? totalGameMinutes = null)
         {
             if (string.IsNullOrWhiteSpace(sessionId)) throw new ArgumentException("A hunt identifier is required.", nameof(sessionId));
             if (records == null) throw new ArgumentNullException(nameof(records));
+            if (totalGameMinutes.HasValue) HuntingCalendar.Validate(totalGameMinutes.Value);
             var data = Read(out bool recoveredFromBackup);
             if (data.hunts.Exists(hunt => hunt.id == sessionId)) return false;
             var animals = new List<Animal>(records.Count);
@@ -227,6 +296,12 @@ namespace ProjectZ.MapEdit
                 if (record == null || string.IsNullOrWhiteSpace(record.animalId) || record.capacityCost < 0)
                     throw new InvalidDataException("Invalid catch; save aborted without replacing the archive.");
                 animals.Add(new Animal { animalId = record.animalId, name = record.name, habitat = record.habitat, capacityCost = record.capacityCost });
+            }
+            if (totalGameMinutes.HasValue)
+            {
+                if (data.totalGameMinutes.HasValue && totalGameMinutes.Value < data.totalGameMinutes.Value)
+                    throw new InvalidDataException("Calendar cannot move backward; catch retained for review.");
+                data.totalGameMinutes = totalGameMinutes;
             }
             data.hunts.Add(new Hunt { id = sessionId, scene = scene, reason = reason.ToString(), endedUtc = DateTime.UtcNow.ToString("O"), animals = animals });
             Directory.CreateDirectory(Path.GetDirectoryName(path));

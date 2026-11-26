@@ -98,3 +98,7 @@ All 18 checkpoint hashes match. Changed text files have no conflict markers, met
 Official escalated git add was rejected before execution because sandbox approval is disabled. No merge commit or push was made. Do not bypass access controls. Document/Tools/Complete_Hunting_Merge.ps1 is prepared for the user to run from a normal authorized Windows PowerShell terminal. It checks reviewed hashes, merge parents, and remote state before staging explicit files, committing and pushing without force; it verifies remote SHA afterward. It has not been executed by the assistant.
 
 ProjectZ Pipeline still reports no Editor instance. Actual Play Mode remains unverified.
+
+## 2026-11-26 후속 작업
+
+이 메모 이후 변경은 `Hunting_Resume_2026-11-26.md`와 `../Validation/Hunting_Parity_Checkpoint_2026-11-26.json`을 확인하세요. 이전 병합은 8ec2530으로 완료됐으며 이번 후속 개발과 검증 결과는 새 문서에 기록했습니다.

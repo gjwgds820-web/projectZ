@@ -28,22 +28,25 @@ namespace ProjectZ.MapEdit
         static readonly string[] EnglishFamilies = { "HAND GUN", "RAPID GUN", "SLEEP RIFLE", "STUN RIFLE", "SHOT GUN", "STUN SHOT" };
         static readonly string[] KoreanFamilies = { "핸드 건", "래피드 건", "슬립 라이플", "스턴 라이플", "샷 건", "스턴 샷" };
         readonly int[] ammunition = new int[12];
-        readonly double[] nextFire = new double[12];
-        readonly System.Random random;
+        // Native gun object +0x38 is shared by all twelve selections.
+        double nextFire;
+        NdsHuntingRandom nativeRandom;
         public HuntingGunId Selected { get; private set; } = HuntingGunId.HandAlpha;
         public int Ammo => AmmoFor(Selected);
         public int PendingProjectileCount => 0;
         // YDIK ARM9 0x020C90CC: twelve16-byte rows. Catalog verified statically.
         public const bool NativeCatalogVerified = true;
-        // Visual-pool limits, native scatter payload byte2, frame-edge cadence,
-        // weapon-switch cooldown behavior and RNG stream still require verification.
+        // Visual-pool limits, native scatter payload byte2 and RNG stream
+        // still require verification. Shared cadence is traced below.
         public const bool NativeSpecialEffectsVerified = false;
 
         public HuntingGunKit(int startingAmmo, System.Random random = null)
         {
-            this.random = random ?? new System.Random();
+            nativeRandom = new NdsHuntingRandom((random ?? new System.Random()).Next());
             for (int i = 0; i < ammunition.Length; i++) ammunition[i] = Math.Max(0, startingAmmo);
         }
+        public void SetNativeRandom(NdsHuntingRandom generator)
+            => nativeRandom = generator ?? throw new ArgumentNullException(nameof(generator));
         public bool Select(HuntingGunId id)
         {
             if (!Valid(id)) return false;
@@ -56,13 +59,16 @@ namespace ProjectZ.MapEdit
             ammunition[(int)id] = Math.Max(0, count);
         }
         public float CooldownRemaining(double now)
-            => Finite(now) ? (float)Math.Max(0, nextFire[(int)Selected] - now) : 0;
+            => Finite(now) ? (float)Math.Max(0, nextFire - now) : 0;
         public static bool Valid(HuntingGunId id) => (uint)id < 12;
         public static int CooldownTicks(HuntingGunId id)
         {
             if (!Valid(id)) throw new ArgumentOutOfRangeException(nameof(id));
             return ((int)id / 2) switch { 1 => 5, 4 or 5 => 60, _ => 30 };
         }
+        // 0x02125CD0..CE0 decrements a positive counter and returns even when it
+        // becomes zero. The next update may fire: 31/6/61 updates between shots.
+        public static int RetryIntervalTicks(HuntingGunId id) => CooldownTicks(id) + 1;
         // 0x02125C8C increments from0 and exits when >6: center plus six jitter samples.
         // The Korean help says six; this count follows the actual handler.
         public static int PelletCount(HuntingGunId id)
@@ -84,6 +90,9 @@ namespace ProjectZ.MapEdit
         // Native sleep/stun resistance: classes0/1 always,2 parity roll,3 immune.
         public static bool StatusApplies(int nativeClass, int coinRoll)
             => nativeClass >= 0 && (nativeClass <= 1 || (nativeClass == 2 && (coinRoll & 1) == 0));
+        // Native class0/1 and3 do not consume the parity stream at all.
+        internal static bool NativeStatusApplies(HuntingWildlifeAgent animal, int nativeClass, int stream)
+            => StatusApplies(nativeClass, nativeClass == 2 ? animal.RollNativeRaw(stream) : 0);
         public static string DisplayName(HuntingGunId id, bool korean)
             => Valid(id) ? (korean ? KoreanFamilies : EnglishFamilies)[(int)id / 2]
                 + ((int)id % 2 == 0 ? " α" : " β") : string.Empty;
@@ -104,12 +113,16 @@ namespace ProjectZ.MapEdit
             Vector3 right = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
             Vector3 up = Vector3.ProjectOnPlane(camera.transform.up, Vector3.up).normalized;
             HuntingCaptureTarget lastHit = null;
+            // Native event46 occupies one pending actor event slot: equal-priority
+            // repeats before the actor update are rejected (0x02043424..34CC).
+            var struck = new HashSet<HuntingCaptureTarget>();
+            var firedGun = Selected;
             for (int i = 0; i < PelletCount(Selected); i++)
             {
                 var sample = screen;
                 if (i > 0)
                 {
-                    int dx = random.Next(32) - 16, dy = random.Next(32) - 16;
+                    int dx = nativeRandom.NextRaw(178) % 32 - 16, dy = nativeRandom.NextRaw(179) % 32 - 16;
                     if (hasWorld && capture != null)
                         sample = input.ProjectCapturePoint(center + (right * dx - up * dy) * capture.WorldDistance(1));
                     else sample += new Vector2(dx, -dy) * (camera.pixelRect.height / 192f);
@@ -117,37 +130,52 @@ namespace ProjectZ.MapEdit
                 var animal = input.FindProjectileTarget(sample);
                 if (animal == null) continue;
                 var target = animal.GetComponent<HuntingCaptureTarget>();
-                if (ApplyHit(target, Selected)) lastHit = target;
+                if (target != null && struck.Add(target) && animal.QueueNativeActorEvent(46, () => ApplyHit(target, firedGun))) lastHit = target;
             }
-            return new HuntingGunFireResult(HuntingGunFireState.Fired, lastHit, lastHit != null ? "Hit." : "Fired.");
+            return new HuntingGunFireResult(HuntingGunFireState.Fired, lastHit, "Fired.");
         }
         internal HuntingGunFireState TrySpendCartridge(double now)
         {
             if (!Finite(now)) return HuntingGunFireState.Unavailable;
             int index = (int)Selected;
+            if (now + 1e-9 < nextFire) return HuntingGunFireState.CoolingDown;
+            // 0x02125D38..D68 sets the shared retry timer before the ammunition
+            // check at D8C. Even an empty trigger starts the selected retry delay.
+            nextFire = now + RetryIntervalTicks(Selected) / 60d;
             if (ammunition[index] == 0) return HuntingGunFireState.Empty;
-            if (now + 1e-9 < nextFire[index]) return HuntingGunFireState.CoolingDown;
             ammunition[index]--;
-            nextFire[index] = now + CooldownTicks(Selected) / 60d;
             return HuntingGunFireState.Fired;
         }
         internal bool ApplyHit(HuntingCaptureTarget target, HuntingGunId gun)
         {
             if (target == null || !Valid(gun) || !target.isActiveAndEnabled || target.IsCollected || target.IsReadyForCollection
-                || target.Agent == null || target.Agent.IsHidden) return false;
+                || target.Agent == null || target.Agent.IsHidden || target.Agent.IsFieldShocked || target.Agent.IsNativeBombReacting || target.IsTrapApproaching) return false;
+            int state = target.Agent.NativeInteractionState;
+            if (state != 1 && state != 2 && state != 3 && state != 4 && state != 5 && state != 8
+                && state != 9 && state != 13 && state != 17 && state != 18 && state != 19) return false;
+            bool wasNaturallyResting = state == 4;
             if (!target.Agent.ApplyShotStop(StopTicks(gun, target.GunResistanceClass) / 60f)) return false;
+            target.Agent.CancelNativeGunOutcome();
             var effect = Effect(gun);
-            if (effect == HuntingGunEffect.Stop) return true;
+            if (effect == HuntingGunEffect.Stop)
+            {
+                target.Agent.ScheduleNativeGunFastWalk();
+                if (wasNaturallyResting) target.Agent.ClampNativeRestReactionFatigue();
+                return true;
+            }
             target.Agent.ScheduleNativeGunReturnToIdle();
             int family = effect == HuntingGunEffect.Sleep ? 8 : 10;
-            if (StatusApplies(target.GetGearResistanceClass(family), random.Next(2)))
+            if (NativeStatusApplies(target.Agent, target.GetGearResistanceClass(family), effect == HuntingGunEffect.Sleep ? 178 : 179))
             {
                 if (effect == HuntingGunEffect.Sleep) target.Agent.ApplyNativeGunSleep();
-                else target.Agent.ApplyNativeGunStun(20 + random.Next(10));
+                else target.Agent.ApplyNativeGunStun();
             }
+            // Natural-rest transition0x02113924 applies this cap after the gun
+            // helper, so Sleep's80% becomes70% rather than overriding the cap.
+            if (wasNaturallyResting) target.Agent.ClampNativeRestReactionFatigue();
             return true;
         }
-        // Compatibility hooks: native impacts finish in Fire, with no delayed collision queue.
+        // Compatibility hooks: impacts are consumed by the shared native actor event slot.
         public HuntingCaptureTarget Tick(HuntingCaptureInput input, double now) => null;
         public void CancelPending() { }
         static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);

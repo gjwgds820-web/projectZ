@@ -1,0 +1,477 @@
+{
+  "passed": true,
+  "priorityQueueCases": 64,
+  "romSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "commonHelperCases": 8100,
+  "matrix": [
+    {
+      "state": 0,
+      "name": "initial",
+      "transition": "0x2112718",
+      "entry": "0x2112734",
+      "gunDispatch": false,
+      "execution": "static bounded handler scan"
+    },
+    {
+      "state": 1,
+      "name": "idle",
+      "transition": "0x211274c",
+      "entry": "0x21130fc",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    },
+    {
+      "state": 2,
+      "name": "walk",
+      "transition": "0x2113158",
+      "entry": "0x211347c",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    },
+    {
+      "state": 3,
+      "name": "fast_walk",
+      "transition": "0x2113564",
+      "entry": "0x21137f0",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    },
+    {
+      "state": 4,
+      "name": "natural_sleep",
+      "transition": "0x2113864",
+      "entry": "0x2113af0",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    },
+    {
+      "state": 5,
+      "name": "eat",
+      "transition": "0x2113b94",
+      "entry": "0x2113ee4",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    },
+    {
+      "state": 6,
+      "name": "reaction",
+      "transition": "0x2113f44",
+      "entry": "0x2114044",
+      "gunDispatch": false,
+      "execution": "static bounded handler scan"
+    },
+    {
+      "state": 7,
+      "name": "reaction_followup",
+      "transition": "0x2114080",
+      "entry": "0x21141b4",
+      "gunDispatch": false,
+      "execution": "static bounded handler scan"
+    },
+    {
+      "state": 8,
+      "name": "flee_marked_or_dragged",
+      "transition": "0x2114220",
+      "entry": "0x2114874",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    },
+    {
+      "state": 9,
+      "name": "shot_stop",
+      "transition": "0x21149d8",
+      "entry": "0x2114b60",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    },
+    {
+      "state": 10,
+      "name": "hp0_transition",
+      "transition": "0x2114bb8",
+      "entry": "0x2114cb8",
+      "gunDispatch": false,
+      "execution": "static bounded handler scan"
+    },
+    {
+      "state": 11,
+      "name": "hp0_ready",
+      "transition": "0x2114e38",
+      "entry": "0x2115400",
+      "gunDispatch": false,
+      "execution": "static bounded handler scan"
+    },
+    {
+      "state": 12,
+      "name": "collected",
+      "transition": "0x21154d8",
+      "entry": "0x211553c",
+      "gunDispatch": false,
+      "execution": "static bounded handler scan"
+    },
+    {
+      "state": 13,
+      "name": "magnet_hold",
+      "transition": "0x2115620",
+      "entry": "0x211582c",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    },
+    {
+      "state": 14,
+      "name": "spark_shock",
+      "transition": "0x2115864",
+      "entry": "0x2115a68",
+      "gunDispatch": false,
+      "execution": "static bounded handler scan"
+    },
+    {
+      "state": 15,
+      "name": "bomb_reaction",
+      "transition": "0x2115b18",
+      "entry": "0x2115e7c",
+      "gunDispatch": false,
+      "execution": "static bounded handler scan"
+    },
+    {
+      "state": 16,
+      "name": "trap_approach_or_held",
+      "transition": "0x2116058",
+      "entry": "0x2116180",
+      "gunDispatch": false,
+      "execution": "static bounded handler scan"
+    },
+    {
+      "state": 17,
+      "name": "stun",
+      "transition": "0x21161fc",
+      "entry": "0x21163b0",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    },
+    {
+      "state": 18,
+      "name": "light_approach",
+      "transition": "0x2116478",
+      "entry": "0x2116624",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    },
+    {
+      "state": 19,
+      "name": "light_dwell",
+      "transition": "0x21166a4",
+      "entry": "0x2116858",
+      "gunDispatch": true,
+      "execution": "actual event46 payload branch and common helper; competing event precedence excluded"
+    }
+  ],
+  "vectors": [
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 0,
+      "resistanceClass": 0,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 3,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 0,
+      "resistanceClass": 0,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 3,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 0,
+      "resistanceClass": 1,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 3,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 0,
+      "resistanceClass": 1,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 3,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 0,
+      "resistanceClass": 2,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 3,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 0,
+      "resistanceClass": 2,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 3,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 0,
+      "resistanceClass": 3,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 3,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 0,
+      "resistanceClass": 3,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 3,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 1,
+      "resistanceClass": 0,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 800
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 1,
+      "resistanceClass": 0,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 800
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 1,
+      "resistanceClass": 1,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 800
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 1,
+      "resistanceClass": 1,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 800
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 1,
+      "resistanceClass": 2,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 800
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 1,
+      "resistanceClass": 2,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 1,
+      "resistanceClass": 3,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 1,
+      "resistanceClass": 3,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 2,
+      "resistanceClass": 0,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 17,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 2,
+      "resistanceClass": 0,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 17,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 2,
+      "resistanceClass": 1,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 17,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 2,
+      "resistanceClass": 1,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 17,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 2,
+      "resistanceClass": 2,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 17,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 2,
+      "resistanceClass": 2,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 2,
+      "resistanceClass": 3,
+      "raw": 0,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 23
+    },
+    {
+      "power": 1,
+      "multiplier": 1,
+      "effect": 2,
+      "resistanceClass": 3,
+      "raw": 1,
+      "prior": 60,
+      "priorOutcome": 17,
+      "stop": 120,
+      "outcome": 1,
+      "fatigue": 23
+    }
+  ],
+  "repeatedHitExample": {
+    "firstSetting": 60,
+    "remainingBeforeSecond": 30,
+    "secondAdded": 60,
+    "settingAfterSecond": 120,
+    "countdownAfterReentry": 120
+  },
+  "expiryCheckedBeforeEvent46": true,
+  "selfTransitionDispatches": [
+    [
+      9,
+      2
+    ],
+    [
+      9,
+      1
+    ]
+  ],
+  "proofScope": "Common helper instructions, event46 payload branches, state9 expiry/full transition, generic same-state exit/entry, timer setter and30 native decrement instructions executed; state handlers scanned over table-derived boundaries. RNG/resistance/event predicates are controlled arguments. No full original frame dispatch, Nintendo DS hardware, original map targeting or animation rendering is emulated."
+}

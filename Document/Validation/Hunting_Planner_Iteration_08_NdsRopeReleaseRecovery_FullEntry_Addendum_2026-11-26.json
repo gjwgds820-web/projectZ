@@ -1,0 +1,6309 @@
+{
+  "passed": true,
+  "romSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "releaseCases": [
+    {
+      "ropeState": 3,
+      "held": false,
+      "inputEvent": -1,
+      "result": 1,
+      "emitted": [
+        {
+          "event": 18,
+          "target": 3,
+          "pc": "0x211918c"
+        }
+      ],
+      "mathCalls": 0,
+      "remaining": 75,
+      "capacity": 144,
+      "damageCarry": 1200,
+      "mark": 1
+    },
+    {
+      "ropeState": 3,
+      "held": true,
+      "inputEvent": 18,
+      "result": 1,
+      "emitted": [
+        {
+          "event": 18,
+          "target": 3,
+          "pc": "0x211918c"
+        }
+      ],
+      "mathCalls": 0,
+      "remaining": 75,
+      "capacity": 144,
+      "damageCarry": 1200,
+      "mark": 1
+    },
+    {
+      "ropeState": 3,
+      "held": true,
+      "inputEvent": -1,
+      "result": -1,
+      "emitted": [
+        {
+          "event": 37,
+          "target": 3,
+          "pc": "0x21191cc"
+        }
+      ],
+      "mathCalls": 1,
+      "remaining": 75,
+      "capacity": 144,
+      "damageCarry": 1200,
+      "mark": 1
+    },
+    {
+      "ropeState": 4,
+      "held": false,
+      "inputEvent": -1,
+      "result": 1,
+      "emitted": [
+        {
+          "event": 18,
+          "target": 3,
+          "pc": "0x2119374"
+        }
+      ],
+      "mathCalls": 0,
+      "remaining": 75,
+      "capacity": 144,
+      "damageCarry": 1200,
+      "mark": 1
+    },
+    {
+      "ropeState": 4,
+      "held": true,
+      "inputEvent": 18,
+      "result": 1,
+      "emitted": [
+        {
+          "event": 18,
+          "target": 3,
+          "pc": "0x2119374"
+        }
+      ],
+      "mathCalls": 0,
+      "remaining": 75,
+      "capacity": 144,
+      "damageCarry": 1200,
+      "mark": 1
+    },
+    {
+      "ropeState": 4,
+      "held": true,
+      "inputEvent": -1,
+      "result": -1,
+      "emitted": [
+        {
+          "event": 19,
+          "target": 3,
+          "pc": "0x2119428"
+        }
+      ],
+      "mathCalls": 1,
+      "remaining": 75,
+      "capacity": 144,
+      "damageCarry": 1200,
+      "mark": 1
+    },
+    {
+      "ropeState": 5,
+      "held": false,
+      "inputEvent": -1,
+      "result": 1,
+      "emitted": [
+        {
+          "event": 18,
+          "target": 3,
+          "pc": "0x2119500"
+        }
+      ],
+      "mathCalls": 0,
+      "remaining": 75,
+      "capacity": 144,
+      "damageCarry": 1200,
+      "mark": 1
+    },
+    {
+      "ropeState": 5,
+      "held": true,
+      "inputEvent": 18,
+      "result": 1,
+      "emitted": [
+        {
+          "event": 18,
+          "target": 3,
+          "pc": "0x2119500"
+        }
+      ],
+      "mathCalls": 0,
+      "remaining": 75,
+      "capacity": 144,
+      "damageCarry": 1200,
+      "mark": 1
+    },
+    {
+      "ropeState": 5,
+      "held": true,
+      "inputEvent": -1,
+      "result": -1,
+      "emitted": [],
+      "mathCalls": 1,
+      "remaining": 75,
+      "capacity": 144,
+      "damageCarry": 1200,
+      "mark": 1
+    }
+  ],
+  "breakCase": {
+    "state6Result": 1,
+    "emitted": [
+      {
+        "event": 20,
+        "target": 3,
+        "pc": "0x2119624"
+      }
+    ],
+    "scope": "state6 transition emits20; selection of6 on depleted/overextended rope is separately audited in verify_nds_rope.py"
+  },
+  "actorReleaseCases": [
+    {
+      "event": 18,
+      "hp": 0,
+      "priorSaved": 1,
+      "nextState": 10,
+      "savedState": 11,
+      "mark": 1
+    },
+    {
+      "event": 18,
+      "hp": 0,
+      "priorSaved": 8,
+      "nextState": 10,
+      "savedState": 11,
+      "mark": 1
+    },
+    {
+      "event": 18,
+      "hp": 0,
+      "priorSaved": 11,
+      "nextState": 10,
+      "savedState": 11,
+      "mark": 1
+    },
+    {
+      "event": 18,
+      "hp": 100,
+      "priorSaved": 1,
+      "nextState": 10,
+      "savedState": 8,
+      "mark": 1
+    },
+    {
+      "event": 18,
+      "hp": 100,
+      "priorSaved": 8,
+      "nextState": 10,
+      "savedState": 8,
+      "mark": 1
+    },
+    {
+      "event": 18,
+      "hp": 100,
+      "priorSaved": 11,
+      "nextState": 10,
+      "savedState": 8,
+      "mark": 1
+    },
+    {
+      "event": 20,
+      "hp": 0,
+      "priorSaved": 1,
+      "nextState": 10,
+      "savedState": 1,
+      "mark": 0
+    },
+    {
+      "event": 20,
+      "hp": 0,
+      "priorSaved": 8,
+      "nextState": 10,
+      "savedState": 8,
+      "mark": 0
+    },
+    {
+      "event": 20,
+      "hp": 0,
+      "priorSaved": 11,
+      "nextState": 10,
+      "savedState": 11,
+      "mark": 0
+    },
+    {
+      "event": 20,
+      "hp": 100,
+      "priorSaved": 1,
+      "nextState": 10,
+      "savedState": 1,
+      "mark": 0
+    },
+    {
+      "event": 20,
+      "hp": 100,
+      "priorSaved": 8,
+      "nextState": 10,
+      "savedState": 8,
+      "mark": 0
+    },
+    {
+      "event": 20,
+      "hp": 100,
+      "priorSaved": 11,
+      "nextState": 10,
+      "savedState": 11,
+      "mark": 0
+    }
+  ],
+  "state10IgnoredInputs": [
+    {
+      "event": 17,
+      "nextState": -1,
+      "mark": 1,
+      "queries": [
+        53,
+        58,
+        55
+      ]
+    },
+    {
+      "event": 18,
+      "nextState": -1,
+      "mark": 1,
+      "queries": [
+        53,
+        58,
+        55
+      ]
+    },
+    {
+      "event": 19,
+      "nextState": -1,
+      "mark": 1,
+      "queries": [
+        53,
+        58,
+        55
+      ]
+    },
+    {
+      "event": 20,
+      "nextState": -1,
+      "mark": 1,
+      "queries": [
+        53,
+        58,
+        55
+      ]
+    },
+    {
+      "event": 35,
+      "nextState": -1,
+      "mark": 1,
+      "queries": [
+        53,
+        58,
+        55
+      ]
+    },
+    {
+      "event": 37,
+      "nextState": -1,
+      "mark": 1,
+      "queries": [
+        53,
+        58,
+        55
+      ]
+    },
+    {
+      "event": 46,
+      "nextState": -1,
+      "mark": 1,
+      "queries": [
+        53,
+        58,
+        55
+      ]
+    }
+  ],
+  "inertiaCases": [
+    {
+      "initialDeltaX": 0,
+      "initialDeltaY": 0,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 0,
+      "initialDeltaY": 0,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 1,
+      "initialDeltaY": -1,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 3,
+          "vy": -3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 3,
+          "y": -3,
+          "vx": 1,
+          "vy": -1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 4,
+          "y": -4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 1,
+      "initialDeltaY": -1,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 3,
+          "vy": -3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": -1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": -1,
+      "initialDeltaY": 1,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": -3,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": -3,
+          "y": 3,
+          "vx": -1,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": -4,
+          "y": 4,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": -1,
+      "initialDeltaY": 1,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": -3,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": -1,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 3,
+      "initialDeltaY": -7,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 9,
+          "vy": -21,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 9,
+          "y": -21,
+          "vx": 4,
+          "vy": -10,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 13,
+          "y": -31,
+          "vx": 2,
+          "vy": -5,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 15,
+          "y": -36,
+          "vx": 1,
+          "vy": -2,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 16,
+          "y": -38,
+          "vx": 0,
+          "vy": -1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 16,
+          "y": -39,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 3,
+      "initialDeltaY": -7,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 9,
+          "vy": -21,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 4,
+          "vy": -10,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 2,
+          "vy": -5,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": -2,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": -1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 4095,
+      "initialDeltaY": 4097,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 12285,
+          "vy": 12291,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 12285,
+          "y": 12291,
+          "vx": 6142,
+          "vy": 6145,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 18427,
+          "y": 18436,
+          "vx": 3071,
+          "vy": 3072,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 21498,
+          "y": 21508,
+          "vx": 1535,
+          "vy": 1536,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 23033,
+          "y": 23044,
+          "vx": 767,
+          "vy": 768,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 23800,
+          "y": 23812,
+          "vx": 383,
+          "vy": 384,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 24183,
+          "y": 24196,
+          "vx": 191,
+          "vy": 192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 24374,
+          "y": 24388,
+          "vx": 95,
+          "vy": 96,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 24469,
+          "y": 24484,
+          "vx": 47,
+          "vy": 48,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 24516,
+          "y": 24532,
+          "vx": 23,
+          "vy": 24,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 24539,
+          "y": 24556,
+          "vx": 11,
+          "vy": 12,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 24550,
+          "y": 24568,
+          "vx": 5,
+          "vy": 6,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 24555,
+          "y": 24574,
+          "vx": 2,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 24557,
+          "y": 24577,
+          "vx": 1,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 24558,
+          "y": 24578,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 24558,
+          "y": 24578,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 4095,
+      "initialDeltaY": 4097,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 12285,
+          "vy": 12291,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 6142,
+          "vy": 6145,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 3071,
+          "vy": 3072,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 1535,
+          "vy": 1536,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 767,
+          "vy": 768,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 383,
+          "vy": 384,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 191,
+          "vy": 192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 95,
+          "vy": 96,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 47,
+          "vy": 48,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 23,
+          "vy": 24,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 11,
+          "vy": 12,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 5,
+          "vy": 6,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 2,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 4096,
+      "initialDeltaY": 0,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 12288,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 12288,
+          "y": 0,
+          "vx": 6144,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 18432,
+          "y": 0,
+          "vx": 3072,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 21504,
+          "y": 0,
+          "vx": 1536,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 23040,
+          "y": 0,
+          "vx": 768,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 23808,
+          "y": 0,
+          "vx": 384,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 24192,
+          "y": 0,
+          "vx": 192,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 24384,
+          "y": 0,
+          "vx": 96,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 24480,
+          "y": 0,
+          "vx": 48,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 24528,
+          "y": 0,
+          "vx": 24,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 24552,
+          "y": 0,
+          "vx": 12,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 24564,
+          "y": 0,
+          "vx": 6,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 24570,
+          "y": 0,
+          "vx": 3,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 24573,
+          "y": 0,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 24574,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 24574,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 4096,
+      "initialDeltaY": 0,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 12288,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 6144,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 3072,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 1536,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 768,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 384,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 192,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 96,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 48,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 24,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 12,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 6,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 3,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 12288,
+      "initialDeltaY": 0,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 36864,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 36864,
+          "y": 0,
+          "vx": 18432,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 55296,
+          "y": 0,
+          "vx": 9216,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 64512,
+          "y": 0,
+          "vx": 4608,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 69120,
+          "y": 0,
+          "vx": 2304,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 71424,
+          "y": 0,
+          "vx": 1152,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 72576,
+          "y": 0,
+          "vx": 576,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 73152,
+          "y": 0,
+          "vx": 288,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 73440,
+          "y": 0,
+          "vx": 144,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 73584,
+          "y": 0,
+          "vx": 72,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 73656,
+          "y": 0,
+          "vx": 36,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 73692,
+          "y": 0,
+          "vx": 18,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 73710,
+          "y": 0,
+          "vx": 9,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 73719,
+          "y": 0,
+          "vx": 4,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 73723,
+          "y": 0,
+          "vx": 2,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 73725,
+          "y": 0,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 12288,
+      "initialDeltaY": 0,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 36864,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 18432,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 9216,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 4608,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 2304,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 1152,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 576,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 288,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 144,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 72,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 36,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 18,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 9,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 4,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 2,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 40959,
+      "initialDeltaY": 0,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 122877,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 122877,
+          "y": 0,
+          "vx": 61438,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 184315,
+          "y": 0,
+          "vx": 30719,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 215034,
+          "y": 0,
+          "vx": 15359,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 230393,
+          "y": 0,
+          "vx": 7679,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 238072,
+          "y": 0,
+          "vx": 3839,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 241911,
+          "y": 0,
+          "vx": 1919,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 243830,
+          "y": 0,
+          "vx": 959,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 244789,
+          "y": 0,
+          "vx": 479,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 245268,
+          "y": 0,
+          "vx": 239,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 245507,
+          "y": 0,
+          "vx": 119,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 245626,
+          "y": 0,
+          "vx": 59,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 245685,
+          "y": 0,
+          "vx": 29,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 245714,
+          "y": 0,
+          "vx": 14,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 245728,
+          "y": 0,
+          "vx": 7,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 245735,
+          "y": 0,
+          "vx": 3,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 40959,
+      "initialDeltaY": 0,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 122877,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 61438,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 30719,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 15359,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 7679,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 3839,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 1919,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 959,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 479,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 239,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 119,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 59,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 29,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 14,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 7,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 3,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 40960,
+      "initialDeltaY": 0,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 122880,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 122880,
+          "y": 0,
+          "vx": 61440,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 184320,
+          "y": 0,
+          "vx": 30720,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 215040,
+          "y": 0,
+          "vx": 15360,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 230400,
+          "y": 0,
+          "vx": 7680,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 238080,
+          "y": 0,
+          "vx": 3840,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 241920,
+          "y": 0,
+          "vx": 1920,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 243840,
+          "y": 0,
+          "vx": 960,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 244800,
+          "y": 0,
+          "vx": 480,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 245280,
+          "y": 0,
+          "vx": 240,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 245520,
+          "y": 0,
+          "vx": 120,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 245640,
+          "y": 0,
+          "vx": 60,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 245700,
+          "y": 0,
+          "vx": 30,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 245730,
+          "y": 0,
+          "vx": 15,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 245745,
+          "y": 0,
+          "vx": 7,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 245752,
+          "y": 0,
+          "vx": 3,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 40960,
+      "initialDeltaY": 0,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 122880,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 61440,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 30720,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 15360,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 7680,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 3840,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 1920,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 960,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 480,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 240,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 120,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 60,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 30,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 15,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 7,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 3,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 40961,
+      "initialDeltaY": 0,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 20480,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 20480,
+          "y": 0,
+          "vx": 10240,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 30720,
+          "y": 0,
+          "vx": 5120,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 35840,
+          "y": 0,
+          "vx": 2560,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 38400,
+          "y": 0,
+          "vx": 1280,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 39680,
+          "y": 0,
+          "vx": 640,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 40320,
+          "y": 0,
+          "vx": 320,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 40640,
+          "y": 0,
+          "vx": 160,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 40800,
+          "y": 0,
+          "vx": 80,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 40880,
+          "y": 0,
+          "vx": 40,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 40920,
+          "y": 0,
+          "vx": 20,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 40940,
+          "y": 0,
+          "vx": 10,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 40950,
+          "y": 0,
+          "vx": 5,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 40955,
+          "y": 0,
+          "vx": 2,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 40957,
+          "y": 0,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 40958,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 40961,
+      "initialDeltaY": 0,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 20480,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 10240,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 5120,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 2560,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 1280,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 640,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 320,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 160,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 80,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 40,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 20,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 10,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 5,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 2,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 45056,
+      "initialDeltaY": 0,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 20480,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 20480,
+          "y": 0,
+          "vx": 10240,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 30720,
+          "y": 0,
+          "vx": 5120,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 35840,
+          "y": 0,
+          "vx": 2560,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 38400,
+          "y": 0,
+          "vx": 1280,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 39680,
+          "y": 0,
+          "vx": 640,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 40320,
+          "y": 0,
+          "vx": 320,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 40640,
+          "y": 0,
+          "vx": 160,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 40800,
+          "y": 0,
+          "vx": 80,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 40880,
+          "y": 0,
+          "vx": 40,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 40920,
+          "y": 0,
+          "vx": 20,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 40940,
+          "y": 0,
+          "vx": 10,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 40950,
+          "y": 0,
+          "vx": 5,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 40955,
+          "y": 0,
+          "vx": 2,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 40957,
+          "y": 0,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 40958,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 45056,
+      "initialDeltaY": 0,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 20480,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 10240,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 5120,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 2560,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 1280,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 640,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 320,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 160,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 80,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 40,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 20,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 10,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 5,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 2,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": -45056,
+      "initialDeltaY": 0,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": -20480,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": -20480,
+          "y": 0,
+          "vx": -10240,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": -30720,
+          "y": 0,
+          "vx": -5120,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": -35840,
+          "y": 0,
+          "vx": -2560,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": -38400,
+          "y": 0,
+          "vx": -1280,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": -39680,
+          "y": 0,
+          "vx": -640,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": -40320,
+          "y": 0,
+          "vx": -320,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": -40640,
+          "y": 0,
+          "vx": -160,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": -40800,
+          "y": 0,
+          "vx": -80,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": -40880,
+          "y": 0,
+          "vx": -40,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": -40920,
+          "y": 0,
+          "vx": -20,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": -40940,
+          "y": 0,
+          "vx": -10,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": -40950,
+          "y": 0,
+          "vx": -5,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": -40955,
+          "y": 0,
+          "vx": -2,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": -40957,
+          "y": 0,
+          "vx": -1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": -40958,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": -45056,
+      "initialDeltaY": 0,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": -20480,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": -10240,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": -5120,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": -2560,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": -1280,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": -640,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": -320,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": -160,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": -80,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": -40,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": -20,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": -10,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": -5,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": -2,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": -1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": -4096,
+      "initialDeltaY": 4096,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": -12288,
+          "vy": 12288,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": -12288,
+          "y": 12288,
+          "vx": -6144,
+          "vy": 6144,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": -18432,
+          "y": 18432,
+          "vx": -3072,
+          "vy": 3072,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": -21504,
+          "y": 21504,
+          "vx": -1536,
+          "vy": 1536,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": -23040,
+          "y": 23040,
+          "vx": -768,
+          "vy": 768,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": -23808,
+          "y": 23808,
+          "vx": -384,
+          "vy": 384,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": -24192,
+          "y": 24192,
+          "vx": -192,
+          "vy": 192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": -24384,
+          "y": 24384,
+          "vx": -96,
+          "vy": 96,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": -24480,
+          "y": 24480,
+          "vx": -48,
+          "vy": 48,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": -24528,
+          "y": 24528,
+          "vx": -24,
+          "vy": 24,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": -24552,
+          "y": 24552,
+          "vx": -12,
+          "vy": 12,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": -24564,
+          "y": 24564,
+          "vx": -6,
+          "vy": 6,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": -24570,
+          "y": 24570,
+          "vx": -3,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": -24573,
+          "y": 24573,
+          "vx": -1,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": -24574,
+          "y": 24574,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": -24574,
+          "y": 24574,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": -4096,
+      "initialDeltaY": 4096,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": -12288,
+          "vy": 12288,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": -6144,
+          "vy": 6144,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": -3072,
+          "vy": 3072,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": -1536,
+          "vy": 1536,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": -768,
+          "vy": 768,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": -384,
+          "vy": 384,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": -192,
+          "vy": 192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": -96,
+          "vy": 96,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": -48,
+          "vy": 48,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": -24,
+          "vy": 24,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": -12,
+          "vy": 12,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": -6,
+          "vy": 6,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": -3,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": -1,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 24576,
+      "initialDeltaY": 32768,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 73728,
+          "vy": 98304,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 73728,
+          "y": 98304,
+          "vx": 36864,
+          "vy": 49152,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 110592,
+          "y": 147456,
+          "vx": 18432,
+          "vy": 24576,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 129024,
+          "y": 172032,
+          "vx": 9216,
+          "vy": 12288,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 138240,
+          "y": 184320,
+          "vx": 4608,
+          "vy": 6144,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 142848,
+          "y": 190464,
+          "vx": 2304,
+          "vy": 3072,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 145152,
+          "y": 193536,
+          "vx": 1152,
+          "vy": 1536,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 146304,
+          "y": 195072,
+          "vx": 576,
+          "vy": 768,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 146880,
+          "y": 195840,
+          "vx": 288,
+          "vy": 384,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 147168,
+          "y": 196224,
+          "vx": 144,
+          "vy": 192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 147312,
+          "y": 196416,
+          "vx": 72,
+          "vy": 96,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 147384,
+          "y": 196512,
+          "vx": 36,
+          "vy": 48,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 147420,
+          "y": 196560,
+          "vx": 18,
+          "vy": 24,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 147438,
+          "y": 196584,
+          "vx": 9,
+          "vy": 12,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 147447,
+          "y": 196596,
+          "vx": 4,
+          "vy": 6,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 147451,
+          "y": 196602,
+          "vx": 2,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 24576,
+      "initialDeltaY": 32768,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 73728,
+          "vy": 98304,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 36864,
+          "vy": 49152,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 18432,
+          "vy": 24576,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 9216,
+          "vy": 12288,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 4608,
+          "vy": 6144,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 2304,
+          "vy": 3072,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 1152,
+          "vy": 1536,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 576,
+          "vy": 768,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 288,
+          "vy": 384,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 144,
+          "vy": 192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 72,
+          "vy": 96,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 36,
+          "vy": 48,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 18,
+          "vy": 24,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 9,
+          "vy": 12,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 4,
+          "vy": 6,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 2,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 24577,
+      "initialDeltaY": 32768,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 12290,
+          "vy": 16385,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 12290,
+          "y": 16385,
+          "vx": 6145,
+          "vy": 8192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 18435,
+          "y": 24577,
+          "vx": 3072,
+          "vy": 4096,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 21507,
+          "y": 28673,
+          "vx": 1536,
+          "vy": 2048,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 23043,
+          "y": 30721,
+          "vx": 768,
+          "vy": 1024,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 23811,
+          "y": 31745,
+          "vx": 384,
+          "vy": 512,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 24195,
+          "y": 32257,
+          "vx": 192,
+          "vy": 256,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 24387,
+          "y": 32513,
+          "vx": 96,
+          "vy": 128,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 24483,
+          "y": 32641,
+          "vx": 48,
+          "vy": 64,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 24531,
+          "y": 32705,
+          "vx": 24,
+          "vy": 32,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 24555,
+          "y": 32737,
+          "vx": 12,
+          "vy": 16,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 24567,
+          "y": 32753,
+          "vx": 6,
+          "vy": 8,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 24573,
+          "y": 32761,
+          "vx": 3,
+          "vy": 4,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 24576,
+          "y": 32765,
+          "vx": 1,
+          "vy": 2,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 24577,
+          "y": 32767,
+          "vx": 0,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 24577,
+          "y": 32768,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 24577,
+      "initialDeltaY": 32768,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 12290,
+          "vy": 16385,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 6145,
+          "vy": 8192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 3072,
+          "vy": 4096,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 1536,
+          "vy": 2048,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 768,
+          "vy": 1024,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 384,
+          "vy": 512,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 192,
+          "vy": 256,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 96,
+          "vy": 128,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 48,
+          "vy": 64,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 24,
+          "vy": 32,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 12,
+          "vy": 16,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 6,
+          "vy": 8,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 3,
+          "vy": 4,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": 2,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 32768,
+      "initialDeltaY": 24577,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 16385,
+          "vy": 12290,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 16385,
+          "y": 12290,
+          "vx": 8192,
+          "vy": 6145,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 24577,
+          "y": 18435,
+          "vx": 4096,
+          "vy": 3072,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 28673,
+          "y": 21507,
+          "vx": 2048,
+          "vy": 1536,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 30721,
+          "y": 23043,
+          "vx": 1024,
+          "vy": 768,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 31745,
+          "y": 23811,
+          "vx": 512,
+          "vy": 384,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 32257,
+          "y": 24195,
+          "vx": 256,
+          "vy": 192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 32513,
+          "y": 24387,
+          "vx": 128,
+          "vy": 96,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 32641,
+          "y": 24483,
+          "vx": 64,
+          "vy": 48,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 32705,
+          "y": 24531,
+          "vx": 32,
+          "vy": 24,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 32737,
+          "y": 24555,
+          "vx": 16,
+          "vy": 12,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 32753,
+          "y": 24567,
+          "vx": 8,
+          "vy": 6,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 32761,
+          "y": 24573,
+          "vx": 4,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 32765,
+          "y": 24576,
+          "vx": 2,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 32767,
+          "y": 24577,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 32768,
+          "y": 24577,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 32768,
+      "initialDeltaY": 24577,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 16385,
+          "vy": 12290,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 8192,
+          "vy": 6145,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 4096,
+          "vy": 3072,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 2048,
+          "vy": 1536,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 1024,
+          "vy": 768,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 512,
+          "vy": 384,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 256,
+          "vy": 192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 128,
+          "vy": 96,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 64,
+          "vy": 48,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 32,
+          "vy": 24,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 16,
+          "vy": 12,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 8,
+          "vy": 6,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 4,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 2,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": -24577,
+      "initialDeltaY": -32768,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": -12290,
+          "vy": -16385,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": -12290,
+          "y": -16385,
+          "vx": -6145,
+          "vy": -8192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": -18435,
+          "y": -24577,
+          "vx": -3072,
+          "vy": -4096,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": -21507,
+          "y": -28673,
+          "vx": -1536,
+          "vy": -2048,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": -23043,
+          "y": -30721,
+          "vx": -768,
+          "vy": -1024,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": -23811,
+          "y": -31745,
+          "vx": -384,
+          "vy": -512,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": -24195,
+          "y": -32257,
+          "vx": -192,
+          "vy": -256,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": -24387,
+          "y": -32513,
+          "vx": -96,
+          "vy": -128,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": -24483,
+          "y": -32641,
+          "vx": -48,
+          "vy": -64,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": -24531,
+          "y": -32705,
+          "vx": -24,
+          "vy": -32,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": -24555,
+          "y": -32737,
+          "vx": -12,
+          "vy": -16,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": -24567,
+          "y": -32753,
+          "vx": -6,
+          "vy": -8,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": -24573,
+          "y": -32761,
+          "vx": -3,
+          "vy": -4,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": -24576,
+          "y": -32765,
+          "vx": -1,
+          "vy": -2,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": -24577,
+          "y": -32767,
+          "vx": 0,
+          "vy": -1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": -24577,
+          "y": -32768,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": -24577,
+      "initialDeltaY": -32768,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": -12290,
+          "vy": -16385,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": -6145,
+          "vy": -8192,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": -3072,
+          "vy": -4096,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": -1536,
+          "vy": -2048,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": -768,
+          "vy": -1024,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": -384,
+          "vy": -512,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": -192,
+          "vy": -256,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": -96,
+          "vy": -128,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": -48,
+          "vy": -64,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": -24,
+          "vy": -32,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": -12,
+          "vy": -16,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": -6,
+          "vy": -8,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": -3,
+          "vy": -4,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": -1,
+          "vy": -2,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": -1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 126976,
+      "initialDeltaY": -69632,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 17955,
+          "vy": -9845,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 17955,
+          "y": -9845,
+          "vx": 8977,
+          "vy": -4922,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 26932,
+          "y": -14767,
+          "vx": 4488,
+          "vy": -2461,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 31420,
+          "y": -17228,
+          "vx": 2244,
+          "vy": -1230,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 33664,
+          "y": -18458,
+          "vx": 1122,
+          "vy": -615,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 34786,
+          "y": -19073,
+          "vx": 561,
+          "vy": -307,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 35347,
+          "y": -19380,
+          "vx": 280,
+          "vy": -153,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 35627,
+          "y": -19533,
+          "vx": 140,
+          "vy": -76,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 35767,
+          "y": -19609,
+          "vx": 70,
+          "vy": -38,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 35837,
+          "y": -19647,
+          "vx": 35,
+          "vy": -19,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 35872,
+          "y": -19666,
+          "vx": 17,
+          "vy": -9,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 35889,
+          "y": -19675,
+          "vx": 8,
+          "vy": -4,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 35897,
+          "y": -19679,
+          "vx": 4,
+          "vy": -2,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 35901,
+          "y": -19681,
+          "vx": 2,
+          "vy": -1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 35903,
+          "y": -19682,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 35904,
+          "y": -19682,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 126976,
+      "initialDeltaY": -69632,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 17955,
+          "vy": -9845,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 8977,
+          "vy": -4922,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 4488,
+          "vy": -2461,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 2244,
+          "vy": -1230,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 1122,
+          "vy": -615,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 561,
+          "vy": -307,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 280,
+          "vy": -153,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 140,
+          "vy": -76,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 70,
+          "vy": -38,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 35,
+          "vy": -19,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 17,
+          "vy": -9,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 8,
+          "vy": -4,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 4,
+          "vy": -2,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 2,
+          "vy": -1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 409600,
+      "initialDeltaY": 409600,
+      "mapBlocked": false,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 14480,
+          "vy": 14480,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 14480,
+          "y": 14480,
+          "vx": 7240,
+          "vy": 7240,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 21720,
+          "y": 21720,
+          "vx": 3620,
+          "vy": 3620,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 25340,
+          "y": 25340,
+          "vx": 1810,
+          "vy": 1810,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 27150,
+          "y": 27150,
+          "vx": 905,
+          "vy": 905,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 28055,
+          "y": 28055,
+          "vx": 452,
+          "vy": 452,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 28507,
+          "y": 28507,
+          "vx": 226,
+          "vy": 226,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 28733,
+          "y": 28733,
+          "vx": 113,
+          "vy": 113,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 28846,
+          "y": 28846,
+          "vx": 56,
+          "vy": 56,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 28902,
+          "y": 28902,
+          "vx": 28,
+          "vy": 28,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 28930,
+          "y": 28930,
+          "vx": 14,
+          "vy": 14,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 28944,
+          "y": 28944,
+          "vx": 7,
+          "vy": 7,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 28951,
+          "y": 28951,
+          "vx": 3,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 28954,
+          "y": 28954,
+          "vx": 1,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 28955,
+          "y": 28955,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 28955,
+          "y": 28955,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    },
+    {
+      "initialDeltaX": 409600,
+      "initialDeltaY": 409600,
+      "mapBlocked": true,
+      "trace": [
+        {
+          "timer": 15,
+          "x": 0,
+          "y": 0,
+          "vx": 14480,
+          "vy": 14480,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 14,
+          "x": 0,
+          "y": 0,
+          "vx": 7240,
+          "vy": 7240,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 13,
+          "x": 0,
+          "y": 0,
+          "vx": 3620,
+          "vy": 3620,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 12,
+          "x": 0,
+          "y": 0,
+          "vx": 1810,
+          "vy": 1810,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 11,
+          "x": 0,
+          "y": 0,
+          "vx": 905,
+          "vy": 905,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 10,
+          "x": 0,
+          "y": 0,
+          "vx": 452,
+          "vy": 452,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 9,
+          "x": 0,
+          "y": 0,
+          "vx": 226,
+          "vy": 226,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 8,
+          "x": 0,
+          "y": 0,
+          "vx": 113,
+          "vy": 113,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 7,
+          "x": 0,
+          "y": 0,
+          "vx": 56,
+          "vy": 56,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 6,
+          "x": 0,
+          "y": 0,
+          "vx": 28,
+          "vy": 28,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 5,
+          "x": 0,
+          "y": 0,
+          "vx": 14,
+          "vy": 14,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 4,
+          "x": 0,
+          "y": 0,
+          "vx": 7,
+          "vy": 7,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 3,
+          "x": 0,
+          "y": 0,
+          "vx": 3,
+          "vy": 3,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 2,
+          "x": 0,
+          "y": 0,
+          "vx": 1,
+          "vy": 1,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 1,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        },
+        {
+          "timer": 0,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "mark": 1,
+          "hp": 100
+        }
+      ],
+      "nextStateOnFrame16": 8
+    }
+  ],
+  "damageDuringActorStates": [
+    {
+      "actorState": 8,
+      "distance": 50,
+      "ropeNextState": 4,
+      "hp": 99,
+      "durability": 199,
+      "emitted": []
+    },
+    {
+      "actorState": 8,
+      "distance": 100,
+      "ropeNextState": -1,
+      "hp": 98,
+      "durability": 199,
+      "emitted": [
+        {
+          "event": 17,
+          "target": 3,
+          "pc": "0x2118790"
+        }
+      ]
+    },
+    {
+      "actorState": 8,
+      "distance": 161,
+      "ropeNextState": 6,
+      "hp": 98,
+      "durability": 0,
+      "emitted": [
+        {
+          "event": 17,
+          "target": 3,
+          "pc": "0x2118790"
+        }
+      ]
+    },
+    {
+      "actorState": 10,
+      "distance": 50,
+      "ropeNextState": 4,
+      "hp": 99,
+      "durability": 199,
+      "emitted": []
+    },
+    {
+      "actorState": 10,
+      "distance": 100,
+      "ropeNextState": -1,
+      "hp": 98,
+      "durability": 199,
+      "emitted": [
+        {
+          "event": 17,
+          "target": 3,
+          "pc": "0x2118790"
+        }
+      ]
+    },
+    {
+      "actorState": 10,
+      "distance": 161,
+      "ropeNextState": 6,
+      "hp": 98,
+      "durability": 0,
+      "emitted": [
+        {
+          "event": 17,
+          "target": 3,
+          "pc": "0x2118790"
+        }
+      ]
+    },
+    {
+      "actorState": 11,
+      "distance": 50,
+      "ropeNextState": 4,
+      "hp": 99,
+      "durability": 199,
+      "emitted": []
+    },
+    {
+      "actorState": 11,
+      "distance": 100,
+      "ropeNextState": -1,
+      "hp": 98,
+      "durability": 199,
+      "emitted": [
+        {
+          "event": 17,
+          "target": 3,
+          "pc": "0x2118790"
+        }
+      ]
+    },
+    {
+      "actorState": 11,
+      "distance": 161,
+      "ropeNextState": 6,
+      "hp": 98,
+      "durability": 0,
+      "emitted": [
+        {
+          "event": 17,
+          "target": 3,
+          "pc": "0x2118790"
+        }
+      ]
+    }
+  ],
+  "retouchDuringActorStates": [
+    {
+      "actorState": 8,
+      "ropeNextState": 2,
+      "emitted": [
+        {
+          "event": 16,
+          "kind": "broadcast"
+        },
+        {
+          "event": 35,
+          "kind": "direct"
+        }
+      ],
+      "marker": 1,
+      "remaining": 75,
+      "damageCarry": 0
+    },
+    {
+      "actorState": 10,
+      "ropeNextState": 2,
+      "emitted": [
+        {
+          "event": 16,
+          "kind": "broadcast"
+        },
+        {
+          "event": 35,
+          "kind": "direct"
+        }
+      ],
+      "marker": 1,
+      "remaining": 75,
+      "damageCarry": 0
+    },
+    {
+      "actorState": 11,
+      "ropeNextState": 2,
+      "emitted": [
+        {
+          "event": 16,
+          "kind": "broadcast"
+        },
+        {
+          "event": 35,
+          "kind": "direct"
+        }
+      ],
+      "marker": 1,
+      "remaining": 75,
+      "damageCarry": 0
+    }
+  ],
+  "waitingEntryCases": [
+    {
+      "beforeRemaining": 0,
+      "afterRemaining": 360,
+      "afterCapacity": 360,
+      "afterMaximum": 360,
+      "damageCarryAfterEntry": 1200
+    },
+    {
+      "beforeRemaining": 75,
+      "afterRemaining": 360,
+      "afterCapacity": 360,
+      "afterMaximum": 360,
+      "damageCarryAfterEntry": 1200
+    },
+    {
+      "beforeRemaining": 359,
+      "afterRemaining": 360,
+      "afterCapacity": 360,
+      "afterMaximum": 360,
+      "damageCarryAfterEntry": 1200
+    }
+  ],
+  "scope": "Bounded original rope release/break emission and actor state10 recovery audit.\nInput level/event lookup, target lookup and presentation are controlled; native\nrelease/break branches, actor8/10 branches and SDK Q12 inertia execute original ARM.\n",
+  "limits": "Rope held-path arithmetic is a recorded stub in release-emission cases; release exits before it. State6 break emission is real, but preceding durability selection belongs to separate original arithmetic audit. State10 integration explicitly sequences original transition/update then original parent decrement following independently verified parent wrapper order. General 3D navigation and full actor scheduling are not emulated."
+}

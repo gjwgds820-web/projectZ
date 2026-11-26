@@ -1,0 +1,154 @@
+{
+  "rom_sha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "scope": "Static original instruction/table validation; no ARM execution, no Unity play validation.",
+  "instruction_guards": 56,
+  "sprite_metadata_bounds": {
+    "smallmine": {
+      "cell": 0,
+      "bbox": [
+        -15,
+        -9,
+        17,
+        7
+      ],
+      "contact_half_extent": [
+        16,
+        8
+      ]
+    },
+    "hugemine": {
+      "cell": 0,
+      "bbox": [
+        -15,
+        -13,
+        17,
+        11
+      ],
+      "contact_half_extent": [
+        16,
+        12
+      ]
+    },
+    "digicach": {
+      "cell": 0,
+      "bbox": [
+        -15,
+        -15,
+        17,
+        9
+      ],
+      "contact_half_extent": [
+        16,
+        12
+      ]
+    },
+    "digiprison": {
+      "cell": 0,
+      "bbox": [
+        -23,
+        -15,
+        33,
+        17
+      ],
+      "contact_half_extent": [
+        28,
+        16
+      ]
+    }
+  },
+  "mine": {
+    "slots": 10,
+    "slot_stride": 248,
+    "armed_expiry": null,
+    "contact": "strict sprite AABB against animal point",
+    "states": "3 -> contact4 -> update6 -> update7/event53",
+    "single_contact_to_event_updates": 2,
+    "damage_event": 53,
+    "damage_payload_kind": 2,
+    "damage_radius": 96,
+    "damage_percent": [
+      [
+        50,
+        30,
+        10
+      ],
+      [
+        70,
+        40,
+        10
+      ]
+    ],
+    "damage_formula": "floor(maxHp/100)*percentage",
+    "counter": "shared controller u16+0x10"
+  },
+  "capture_trap": {
+    "installation_slots": 1,
+    "active_placement": "ignored; no stock consumption",
+    "render_part_counts": [
+      2,
+      4
+    ],
+    "armed_expiry": null,
+    "held_expiry": null,
+    "contact": "strict sprite AABB against animal point; first ID claims trap",
+    "claim_return": -2,
+    "animal_state": 16,
+    "center_speed_native_pixels_per_update": 1,
+    "center_arrival_distance_squared_lt": 4,
+    "center_arrival_flag": "creature+0x4F8=1, independent of HP",
+    "hand_event": 22,
+    "collect_state": 12,
+    "collect_removes_trap": true
+  },
+  "wire": {
+    "slots": 2,
+    "minimum_length_exclusive": 32,
+    "maximum_lengths": [
+      64,
+      128,
+      64,
+      128,
+      64,
+      128
+    ],
+    "active_countdown_initial": 600,
+    "expire_when": "countdown < 0",
+    "active_update_lifetime": 601,
+    "magnet_table": [
+      [
+        27,
+        0,
+        0
+      ],
+      [
+        27,
+        0,
+        0
+      ]
+    ],
+    "spark_damage_percent": [
+      [
+        20,
+        10,
+        0
+      ],
+      [
+        20,
+        10,
+        0
+      ]
+    ],
+    "magnet_resistance_0_1_2": "state13 while any active wire exists, or until an interrupting event",
+    "magnet_resistance_3": "immune",
+    "magnet_table_semantics": "sprite direction toggle period in seconds; not a release timeout",
+    "third_wire": "previous oldest slot erased on new stroke start, before validation"
+  },
+  "unresolved": [
+    "3D mapping of confirmed native mine/trap sprite rectangles",
+    "Complete active-wire and other simultaneous event priority in Unity adaptation",
+    "All wire geometry edge cases and full damage/effect handler execution",
+    "Native raw saved inventory values are save-dependent; common stock5 is not original evidence",
+    "Table mine+4 (15/45), mine+6 (32/64), trap+4..6 semantics are not established by this trace",
+    "Full ROM play comparison and the fixed planner rubric remain separate requirements"
+  ]
+}

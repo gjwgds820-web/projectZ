@@ -31,6 +31,7 @@ namespace ProjectZ.MapEdit
         Vector2 pressPosition;
         HuntingWildlifeAgent pressedTarget;
         readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+        readonly Queue<Vector2> nativeHandPresses = new Queue<Vector2>();
         sealed class PoseBounds
         {
             public Mesh mesh;
@@ -106,6 +107,20 @@ namespace ProjectZ.MapEdit
                 return;
             }
 
+            // Native decoy preview reads the next touch-down edge (0x0210DC9A),
+            // not release or a continuously held pointer. Other equipped tools
+            // still receive that press; selecting the decoy itself does not place a second one.
+            var gear = capture.FieldGear;
+            if (gear != null && gear.HasDecoyPreview
+                && TryRopeWorldPoint(position, gear.DecoyPreviewPosition.y, out var decoyAim)
+                && gear.TryCommitDecoyDirection(decoyAim)
+                && capture.tool == HuntingCaptureTool.Bait
+                && (capture.BaitKind == HuntingFieldItemKind.Decoy || capture.BaitKind == HuntingFieldItemKind.DecoyEV))
+            {
+                pointerAction = PointerAction.ImmediateTool;
+                return;
+            }
+
             switch (capture.tool)
             {
                 case HuntingCaptureTool.Gun:
@@ -124,13 +139,28 @@ namespace ProjectZ.MapEdit
                     capture.BeginGesture(position);
                     break;
                 case HuntingCaptureTool.Hand:
-                    var animal = FindTarget(position, false);
-                    if (animal == null) return;
                     pointerAction = PointerAction.ImmediateTool;
-                    // The hand dispatches collection or disturbance as soon as the target is pressed.
-                    if (capture.TryCollect(animal) || animal.BeginCaptureAttempt()) LastTarget = animal;
+                    // Native Hand controller (+54,2116F68) runs after the actor
+                    // manager and loadout controllers (2120E40). Picking and READY
+                    // are evaluated in that phase, not early during input sampling.
+                    nativeHandPresses.Enqueue(position);
                     break;
             }
+        }
+
+        internal void TickNativeHandForSession()
+        {
+            if (nativeHandPresses.Count == 0) return;
+            var position = nativeHandPresses.Dequeue();
+            var capture = Rope;
+            if (!AcceptsPlayerInput || Time.timeScale <= 0 || capture == null || capture.tool != HuntingCaptureTool.Hand
+                || targetCamera == null || !targetCamera.pixelRect.Contains(position) || OverUI(position)) return;
+            var animal = FindTarget(position, false);
+            if (animal == null) return;
+            // READY22 collects. NonREADY33 is presentation-only: the selected HUD
+            // target is a3D visual adapter and must never manufacture flee8/READY11.
+            capture.TryCollect(animal);
+            LastTarget = animal;
         }
 
         public void MovePointer(Vector2 position)
@@ -179,6 +209,7 @@ namespace ProjectZ.MapEdit
 
         public void CancelPointer()
         {
+            nativeHandPresses.Clear();
             ResetPointer();
             var capture = Rope;
             if (capture != null) capture.CancelPlacement();

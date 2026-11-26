@@ -1,0 +1,80 @@
+UTC 2026-11-26T07:19:36.6894826Z
+Unity 6000.3.11f1 scene=Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity
+Scope: production Agent.Tick/EnterHidden and real scene Area mapping; disposable Rabbit fixtures; no live animal state changes.
+PASS stage=0 hiddenThroughTick=0 returnTick=1 kind=Cave
+PASS stage=1 hiddenThroughTick=200 returnTick=201 kind=Forest
+PASS stage=2 hiddenThroughTick=400 returnTick=401 kind=DeepSea
+PASS stage=3 hiddenThroughTick=800 returnTick=801 kind=Cave
+PASS stage=4 hiddenThroughTick=1600 returnTick=1601 kind=Forest
+PASS stage=5 hiddenThroughTick=2400 returnTick=2401 kind=DeepSea
+PASS stage=6 hiddenThroughTick=3200 returnTick=3201 kind=Cave
+PASS common-update freeze=HP0 entry/800 hidden ticks/pause/return frame; correct next-frame resumption.
+PASS common-update freeze=ActivePoison entry/800 hidden ticks/pause/return frame; correct next-frame resumption.
+PASS common-update freeze=DelayedPoison entry/800 hidden ticks/pause/return frame; correct next-frame resumption.
+PASS poison/HP361 ordering FPS=30 expires=False recoveryTick=1 poisonTick=1 HP=720
+PASS poison/HP361 ordering FPS=30 expires=False recoveryTick=1 poisonTick=2 HP=770
+PASS poison/HP361 ordering FPS=30 expires=False recoveryTick=2 poisonTick=1 HP=720
+PASS poison/HP361 ordering FPS=30 expires=False recoveryTick=2 poisonTick=2 HP=720
+PASS poison/HP361 ordering FPS=30 expires=True recoveryTick=1 poisonTick=1 HP=770
+PASS poison/HP361 ordering FPS=30 expires=True recoveryTick=1 poisonTick=2 HP=720
+PASS poison/HP361 ordering FPS=30 expires=True recoveryTick=2 poisonTick=1 HP=770
+PASS poison/HP361 ordering FPS=30 expires=True recoveryTick=2 poisonTick=2 HP=770
+PASS poison/HP361 ordering FPS=60 expires=False recoveryTick=1 poisonTick=1 HP=720
+PASS poison/HP361 ordering FPS=60 expires=False recoveryTick=1 poisonTick=2 HP=770
+PASS poison/HP361 ordering FPS=60 expires=False recoveryTick=2 poisonTick=1 HP=720
+PASS poison/HP361 ordering FPS=60 expires=False recoveryTick=2 poisonTick=2 HP=720
+PASS poison/HP361 ordering FPS=60 expires=True recoveryTick=1 poisonTick=1 HP=770
+PASS poison/HP361 ordering FPS=60 expires=True recoveryTick=1 poisonTick=2 HP=720
+PASS poison/HP361 ordering FPS=60 expires=True recoveryTick=2 poisonTick=1 HP=770
+PASS poison/HP361 ordering FPS=60 expires=True recoveryTick=2 poisonTick=2 HP=770
+PASS poison/HP361 ordering FPS=120 expires=False recoveryTick=1 poisonTick=1 HP=720
+PASS poison/HP361 ordering FPS=120 expires=False recoveryTick=1 poisonTick=2 HP=770
+PASS poison/HP361 ordering FPS=120 expires=False recoveryTick=2 poisonTick=1 HP=720
+PASS poison/HP361 ordering FPS=120 expires=False recoveryTick=2 poisonTick=2 HP=720
+PASS poison/HP361 ordering FPS=120 expires=True recoveryTick=1 poisonTick=1 HP=770
+PASS poison/HP361 ordering FPS=120 expires=True recoveryTick=1 poisonTick=2 HP=720
+PASS poison/HP361 ordering FPS=120 expires=True recoveryTick=2 poisonTick=1 HP=770
+PASS poison/HP361 ordering FPS=120 expires=True recoveryTick=2 poisonTick=2 HP=770
+PASS poison/HP361 ordering FPS=144 expires=False recoveryTick=1 poisonTick=1 HP=720
+PASS poison/HP361 ordering FPS=144 expires=False recoveryTick=1 poisonTick=2 HP=770
+PASS poison/HP361 ordering FPS=144 expires=False recoveryTick=2 poisonTick=1 HP=720
+PASS poison/HP361 ordering FPS=144 expires=False recoveryTick=2 poisonTick=2 HP=720
+PASS poison/HP361 ordering FPS=144 expires=True recoveryTick=1 poisonTick=1 HP=770
+PASS poison/HP361 ordering FPS=144 expires=True recoveryTick=1 poisonTick=2 HP=720
+PASS poison/HP361 ordering FPS=144 expires=True recoveryTick=2 poisonTick=1 HP=770
+PASS poison/HP361 ordering FPS=144 expires=True recoveryTick=2 poisonTick=2 HP=770
+PASS reveal-first/next-common-tick FPS=30 carry=0 mode=HP0 HP=50
+PASS reveal-first/next-common-tick FPS=30 carry=0 mode=Readiness HP=500
+PASS reveal-first/next-common-tick FPS=30 carry=0 mode=ActivePoison HP=690
+PASS reveal-first/next-common-tick FPS=30 carry=0 mode=DelayedPoison HP=720
+PASS reveal-first/next-common-tick FPS=30 carry=0.00333333333333333 mode=HP0 HP=50
+PASS reveal-first/next-common-tick FPS=30 carry=0.00333333333333333 mode=Readiness HP=500
+PASS reveal-first/next-common-tick FPS=30 carry=0.00333333333333333 mode=ActivePoison HP=690
+PASS reveal-first/next-common-tick FPS=30 carry=0.00333333333333333 mode=DelayedPoison HP=720
+PASS reveal-first/next-common-tick FPS=60 carry=0 mode=HP0 HP=50
+PASS reveal-first/next-common-tick FPS=60 carry=0 mode=Readiness HP=500
+PASS reveal-first/next-common-tick FPS=60 carry=0 mode=ActivePoison HP=690
+PASS reveal-first/next-common-tick FPS=60 carry=0 mode=DelayedPoison HP=720
+PASS reveal-first/next-common-tick FPS=60 carry=0.00333333333333333 mode=HP0 HP=50
+PASS reveal-first/next-common-tick FPS=60 carry=0.00333333333333333 mode=Readiness HP=500
+PASS reveal-first/next-common-tick FPS=60 carry=0.00333333333333333 mode=ActivePoison HP=690
+PASS reveal-first/next-common-tick FPS=60 carry=0.00333333333333333 mode=DelayedPoison HP=720
+PASS reveal-first/next-common-tick FPS=120 carry=0 mode=HP0 HP=50
+PASS reveal-first/next-common-tick FPS=120 carry=0 mode=Readiness HP=500
+PASS reveal-first/next-common-tick FPS=120 carry=0 mode=ActivePoison HP=690
+PASS reveal-first/next-common-tick FPS=120 carry=0 mode=DelayedPoison HP=720
+PASS reveal-first/next-common-tick FPS=120 carry=0.00333333333333333 mode=HP0 HP=50
+PASS reveal-first/next-common-tick FPS=120 carry=0.00333333333333333 mode=Readiness HP=500
+PASS reveal-first/next-common-tick FPS=120 carry=0.00333333333333333 mode=ActivePoison HP=690
+PASS reveal-first/next-common-tick FPS=120 carry=0.00333333333333333 mode=DelayedPoison HP=720
+PASS reveal-first/next-common-tick FPS=144 carry=0 mode=HP0 HP=50
+PASS reveal-first/next-common-tick FPS=144 carry=0 mode=Readiness HP=500
+PASS reveal-first/next-common-tick FPS=144 carry=0 mode=ActivePoison HP=690
+PASS reveal-first/next-common-tick FPS=144 carry=0 mode=DelayedPoison HP=720
+PASS reveal-first/next-common-tick FPS=144 carry=0.00333333333333333 mode=HP0 HP=50
+PASS reveal-first/next-common-tick FPS=144 carry=0.00333333333333333 mode=Readiness HP=500
+PASS reveal-first/next-common-tick FPS=144 carry=0.00333333333333333 mode=ActivePoison HP=690
+PASS reveal-first/next-common-tick FPS=144 carry=0.00333333333333333 mode=DelayedPoison HP=720
+PASS scene mapping vectors=114 distinct cells=19 kinds=Forest,DeepSea,Cave sources=inside/exterior sea/outside grid; deterministic and wrapped raw draws.
+PASS zone rebuild: duplicates collapse; inactive/disabled/invalid excluded; activated valid included.
+PASS assertions=12836

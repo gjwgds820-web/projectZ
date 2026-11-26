@@ -1,0 +1,851 @@
+{
+    "iteration":  13,
+    "executedUtc":  "2026-11-26T07:14:02.8812006Z",
+    "passed":  true,
+    "checkedDocuments":  118,
+    "assemblies":  [
+                       {
+                           "name":  "Assembly-CSharp",
+                           "mvid":  "e1cc8981-611b-461c-86dc-1fb9d37c16ee",
+                           "dllHash":  "2ca54b301b9d67c56cf475efcc2b6ac20b1d8852a17935021d8abad454d2dcf6",
+                           "checks":  [
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Runtime/ZooMap.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "3c9b20a6d2cdf72cd20783c5a645b217971ed50d1dd3acdf26a7902179416aa9",
+                                              "actualHash":  "3c9b20a6d2cdf72cd20783c5a645b217971ed50d1dd3acdf26a7902179416aa9",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureInput.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "91f833286c3c8bcf8b1c21ac5e3e3d3383bd2cc5f1c641aee0e128262c5ccf3e",
+                                              "actualHash":  "91f833286c3c8bcf8b1c21ac5e3e3d3383bd2cc5f1c641aee0e128262c5ccf3e",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsNativePopulation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "beb6231dc7e76491b3cbc597ce29b95ec9db88fb8a0baccb979bd131d3f2953b",
+                                              "actualHash":  "beb6231dc7e76491b3cbc597ce29b95ec9db88fb8a0baccb979bd131d3f2953b",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingRopeState.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "8bbba25b78232f7af9a24d1495818bb279efbebda048bb26ad03b0c458d3ddff",
+                                              "actualHash":  "8bbba25b78232f7af9a24d1495818bb279efbebda048bb26ad03b0c458d3ddff",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Runtime/HabitatRegion.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "3fb75069253641d64e29ddb5acf62b325318b46372974f28e7d67ca6e093b3c1",
+                                              "actualHash":  "3fb75069253641d64e29ddb5acf62b325318b46372974f28e7d67ca6e093b3c1",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingOceanSurface.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "18c9a1d4bdaf94141dfd941696d9a4c711ddb82182d932486826408c009b23d9",
+                                              "actualHash":  "18c9a1d4bdaf94141dfd941696d9a4c711ddb82182d932486826408c009b23d9",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsBombController.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "14151dceef0751a5f94afecb91c53240c97cc769541ecd57b2bb0a20b64be9bb",
+                                              "actualHash":  "14151dceef0751a5f94afecb91c53240c97cc769541ecd57b2bb0a20b64be9bb",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsTouchReaction.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "428e11ffd7d04eef9788f805a4154d571c1463ae01d58af8f925ea2b216271b7",
+                                              "actualHash":  "428e11ffd7d04eef9788f805a4154d571c1463ae01d58af8f925ea2b216271b7",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsRoamingRules.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "ebed27c713ae30e07dbbe7ed63d06cd31ea60578b492c77fc496978fd6213b20",
+                                              "actualHash":  "ebed27c713ae30e07dbbe7ed63d06cd31ea60578b492c77fc496978fd6213b20",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingRopeCapture.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "0c8769a4c50690f39a34f173078c9fe4561aee1e6a52544eb2eee7a48be012e3",
+                                              "actualHash":  "0c8769a4c50690f39a34f173078c9fe4561aee1e6a52544eb2eee7a48be012e3",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsWildlifeFatigue.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "9435f7c61ce31ff7e3afc2e6dd2f040bffea2b4b7f4e3357b0856e0875f0d5dd",
+                                              "actualHash":  "9435f7c61ce31ff7e3afc2e6dd2f040bffea2b4b7f4e3357b0856e0875f0d5dd",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingDayNightUI.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "0b9651d23ff07194910b5b4d9d41dcb08e536d0de77821ad166c6042f9c67531",
+                                              "actualHash":  "0b9651d23ff07194910b5b4d9d41dcb08e536d0de77821ad166c6042f9c67531",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingRopeGraphic.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "d102ec347b7c5fb70456808884038e35224b1c8ec908efa8171a38293fddbeec",
+                                              "actualHash":  "d102ec347b7c5fb70456808884038e35224b1c8ec908efa8171a38293fddbeec",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingFieldGear.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "b0a6bd785123da319dc546cccbf0644e4ecd4a6a2d137b7a792687b627e767d8",
+                                              "actualHash":  "b0a6bd785123da319dc546cccbf0644e4ecd4a6a2d137b7a792687b627e767d8",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCameraController.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "2c05da29e180bb55d4760b21ea51077efbb87efa510d4256ab3b73d09af0d6e4",
+                                              "actualHash":  "2c05da29e180bb55d4760b21ea51077efbb87efa510d4256ab3b73d09af0d6e4",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsWireResponse.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "81542b71d7e09bd37b00a5c2b01372b77ce6c9b5a6edc328d19f501bdfc37dbc",
+                                              "actualHash":  "81542b71d7e09bd37b00a5c2b01372b77ce6c9b5a6edc328d19f501bdfc37dbc",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureIndicator.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "c5ceb62981c03da18adb60339d562555db5ee847a7fb6df54decaf7a4417e362",
+                                              "actualHash":  "c5ceb62981c03da18adb60339d562555db5ee847a7fb6df54decaf7a4417e362",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsSupportLureController.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "20e7ba8dbe3198fffabcba1d0f90496f5ce12cb40aa88edffef6370b17b180d9",
+                                              "actualHash":  "20e7ba8dbe3198fffabcba1d0f90496f5ce12cb40aa88edffef6370b17b180d9",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSessionTimeline.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "e0912c3439f778bcf56394c1b9b526e8335c9206e45b999400312a9c914b53e6",
+                                              "actualHash":  "e0912c3439f778bcf56394c1b9b526e8335c9206e45b999400312a9c914b53e6",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/CurvedWorldController.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "d510234ce848349e6ebbec99b2f042dd46bc85b7f02733157e1c8610d72e8e4b",
+                                              "actualHash":  "d510234ce848349e6ebbec99b2f042dd46bc85b7f02733157e1c8610d72e8e4b",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSliderDot.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "5451330d5842462361eff5d365b74cb5234bd130e5b831afe33ffab98346b5cd",
+                                              "actualHash":  "5451330d5842462361eff5d365b74cb5234bd130e5b831afe33ffab98346b5cd",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Runtime/HexTilePalette.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "3ceef023a5b84f1d0ffc2451bd287b598dea1d55bd94c23b072237ffc99f9d7a",
+                                              "actualHash":  "3ceef023a5b84f1d0ffc2451bd287b598dea1d55bd94c23b072237ffc99f9d7a",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsEnclosureRules.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "9ca9370a11ceca654958a310ff405cba63757eef0b138cadbb6900258a8006af",
+                                              "actualHash":  "9ca9370a11ceca654958a310ff405cba63757eef0b138cadbb6900258a8006af",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/WildlifeRefuge.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "75d6d9ba3199b20551a5fb38f395fc0290e4f32a57e1c1e4015e612cfac24f4a",
+                                              "actualHash":  "75d6d9ba3199b20551a5fb38f395fc0290e4f32a57e1c1e4015e612cfac24f4a",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/WildlifeTable.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "8718b32fe7e1078feeda6e8d7a07b27ff11e20f7a950f16e0be87ba75dd6ddf3",
+                                              "actualHash":  "8718b32fe7e1078feeda6e8d7a07b27ff11e20f7a950f16e0be87ba75dd6ddf3",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsWildlifePoison.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "0fba390499f02691c202210d5cc033c1cf8837cdff3e2140b1780899cd14292b",
+                                              "actualHash":  "0fba390499f02691c202210d5cc033c1cf8837cdff3e2140b1780899cd14292b",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureHUD.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "633b4a39decc3d953e05c1184aac098801c83d7e7923d1d1e0ed800135c4a66e",
+                                              "actualHash":  "633b4a39decc3d953e05c1184aac098801c83d7e7923d1d1e0ed800135c4a66e",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsHuntingClock.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "1501389959dbd844600fed247d8d6fb3f76b6405613b0a2925efcec489812c8e",
+                                              "actualHash":  "1501389959dbd844600fed247d8d6fb3f76b6405613b0a2925efcec489812c8e",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsRopeRules.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "318f4c2992d5fb7c3d9d205d83bd830cf47a809a1985e5977e61eebed05b3570",
+                                              "actualHash":  "318f4c2992d5fb7c3d9d205d83bd830cf47a809a1985e5977e61eebed05b3570",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSession.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "4796dc79f79ab9afc958200d35b3cfba44daa943b6acbbbecdb35118a7db4528",
+                                              "actualHash":  "4796dc79f79ab9afc958200d35b3cfba44daa943b6acbbbecdb35118a7db4528",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsMineController.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "4d4011b938cb63ddc507a1c0a3cfa3a18c8aa3585e41675d7379de148af63296",
+                                              "actualHash":  "4d4011b938cb63ddc507a1c0a3cfa3a18c8aa3585e41675d7379de148af63296",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsEncounterRules.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "780ac3b269ee57fea631e831b55b6ffbe1defbe00e7f8118927561d899a7d233",
+                                              "actualHash":  "780ac3b269ee57fea631e831b55b6ffbe1defbe00e7f8118927561d899a7d233",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsWireContact.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "b3264806f28e52e58026791107f8ae3e8208ae4380cfbf6896d050451bcf7c17",
+                                              "actualHash":  "b3264806f28e52e58026791107f8ae3e8208ae4380cfbf6896d050451bcf7c17",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCalendar.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "7ece5754422c5d7f2bcfe78eb9dbd1f799b80962a6d6ba4b20c49c10ff1d9309",
+                                              "actualHash":  "7ece5754422c5d7f2bcfe78eb9dbd1f799b80962a6d6ba4b20c49c10ff1d9309",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Runtime/MapTile.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "2192cdaff010388ce6e60bff4be5b30facbdc325629bb97457ad4c1dc34db4ca",
+                                              "actualHash":  "2192cdaff010388ce6e60bff4be5b30facbdc325629bb97457ad4c1dc34db4ca",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsRopeRecoil.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "ac3dda3fb2e1fa43cb0a1314eb27cde7717c10a69c48155b135647afc0266f4a",
+                                              "actualHash":  "ac3dda3fb2e1fa43cb0a1314eb27cde7717c10a69c48155b135647afc0266f4a",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsFoodAnimationClock.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "69ca88315463e7f5f51dc3bf7cc7887877bf989f92a4ffa5ca1403249d0ab9fa",
+                                              "actualHash":  "69ca88315463e7f5f51dc3bf7cc7887877bf989f92a4ffa5ca1403249d0ab9fa",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeAgent.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "a8fda2c3e9bb747669010f61561435c106b4f7203ec7ee419d2fc446326e67cb",
+                                              "actualHash":  "a8fda2c3e9bb747669010f61561435c106b4f7203ec7ee419d2fc446326e67cb",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Runtime/MapFacility.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "21272149a4b14aec2416bf74828bd7be5f0cb7cb7446e4301979910f2d963830",
+                                              "actualHash":  "21272149a4b14aec2416bf74828bd7be5f0cb7cb7446e4301979910f2d963830",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/WildlifeCatalog.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "b467ca8483a831bb97dd33ad5502394092b80db4775f42d0ae2dc6a9fde6de86",
+                                              "actualHash":  "b467ca8483a831bb97dd33ad5502394092b80db4775f42d0ae2dc6a9fde6de86",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeArea.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "bc0c4d1e1afb3dd81d770bd94fde39f9205b7bf9258774e2d2eb8d60a5f0c505",
+                                              "actualHash":  "bc0c4d1e1afb3dd81d770bd94fde39f9205b7bf9258774e2d2eb8d60a5f0c505",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureHUD.Session.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "e4eaadaef2427e4c814b1819815f5f6ad3ab16c2ae81555cd258ae43f82d6c0e",
+                                              "actualHash":  "e4eaadaef2427e4c814b1819815f5f6ad3ab16c2ae81555cd258ae43f82d6c0e",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Runtime/HexGrid.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "98d2fc4aaea97a1623aae49c155c9cc1e08e2522a6ad6b6f57573849999775d7",
+                                              "actualHash":  "98d2fc4aaea97a1623aae49c155c9cc1e08e2522a6ad6b6f57573849999775d7",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingEncounterTable.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "50759733382424d90b6c26d8c05f4c5acebc013cf3a7875c03957ee467ea48e8",
+                                              "actualHash":  "50759733382424d90b6c26d8c05f4c5acebc013cf3a7875c03957ee467ea48e8",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeSpawner.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "6364bab70c41f9745cc923b2a9631ca6078b2a77d07f425af120cf2b12fc8df3",
+                                              "actualHash":  "6364bab70c41f9745cc923b2a9631ca6078b2a77d07f425af120cf2b12fc8df3",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsRefugeSelection.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "48893f323b538cdb0466a53e7459bba84abb65009fe0799efae61cd2e191d982",
+                                              "actualHash":  "48893f323b538cdb0466a53e7459bba84abb65009fe0799efae61cd2e191d982",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsBombReaction.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "07136b1b58d40c8b7d7f8133c0499c3756d6898971a5cb63c38f3670b4beb87e",
+                                              "actualHash":  "07136b1b58d40c8b7d7f8133c0499c3756d6898971a5cb63c38f3670b4beb87e",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCaptureTarget.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "86002656bdee4a15f0da5dd11716b0f4eaa8504df2aa12ea55d67835ff5746a8",
+                                              "actualHash":  "86002656bdee4a15f0da5dd11716b0f4eaa8504df2aa12ea55d67835ff5746a8",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Runtime/BuriedMapTiles.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "b5509d444593a030c89049262a386ace421c7c4dc666bbe61c817b3c740c0a0a",
+                                              "actualHash":  "b5509d444593a030c89049262a386ace421c7c4dc666bbe61c817b3c740c0a0a",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingGunKit.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "7dd44ca468129a2121ac240ab6c80ccebfa3351b04f72e961986fa9117988b41",
+                                              "actualHash":  "7dd44ca468129a2121ac240ab6c80ccebfa3351b04f72e961986fa9117988b41",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/NdsHuntingRandom.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "3951e67dd019d4bdd1539de42cef57a5eb58ec5a365101f3d6701d67aa70068d",
+                                              "actualHash":  "3951e67dd019d4bdd1539de42cef57a5eb58ec5a365101f3d6701d67aa70068d",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSpeciesTable.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "bb2a9f735b1e5be6eae996d72a7da1c5708988d3728e1e506ec3d61efe11ecf4",
+                                              "actualHash":  "bb2a9f735b1e5be6eae996d72a7da1c5708988d3728e1e506ec3d61efe11ecf4",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/WildlifeRefugeZone.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "31aaacda2bc1ba4b324cb734d8e7c171fcf33ac0ca73f9992a47551c7a210a6f",
+                                              "actualHash":  "31aaacda2bc1ba4b324cb734d8e7c171fcf33ac0ca73f9992a47551c7a210a6f",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingDayNightCycle.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "a839b2006ebace8834d126424eaa3cbe82213391641004ee795dc8a9959c1765",
+                                              "actualHash":  "a839b2006ebace8834d126424eaa3cbe82213391641004ee795dc8a9959c1765",
+                                              "matches":  true
+                                          }
+                                      ]
+                       },
+                       {
+                           "name":  "Assembly-CSharp-Editor",
+                           "mvid":  "fbf10d63-935b-4484-87d3-68035bd3cf1a",
+                           "dllHash":  "ce14937c2598f8f7160dba4af417b3ac3f9d1d7f0f729f4442e4d4ca1f2df1cf",
+                           "checks":  [
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingSessionReloadValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "387acef5e696bae608ec072ad4dd3e75de2133c91af89e446f9bcc2a33e2e95f",
+                                              "actualHash":  "387acef5e696bae608ec072ad4dd3e75de2133c91af89e446f9bcc2a33e2e95f",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/HuntingSceneSetup.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "6b5c450136f23bef18a84691693280454a00febb8dfae9e7586ee144d7245e09",
+                                              "actualHash":  "6b5c450136f23bef18a84691693280454a00febb8dfae9e7586ee144d7245e09",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/NdsRopeIntegrationValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "81b318f6db7cad7368e813e8273a25f1807534626d4c3cf2521c0386c6b16ffe",
+                                              "actualHash":  "81b318f6db7cad7368e813e8273a25f1807534626d4c3cf2521c0386c6b16ffe",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingFoodAnimationValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "adcf91637b4ed6a3f4952b22d4563528e359f7ada0a3b20b8116b75faec51952",
+                                              "actualHash":  "adcf91637b4ed6a3f4952b22d4563528e359f7ada0a3b20b8116b75faec51952",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/WildlifeTableEditor.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "c34da3157c7f19a600e9c0f4cbae546cf4d6949c6bc2d2452502d65414cb3017",
+                                              "actualHash":  "c34da3157c7f19a600e9c0f4cbae546cf4d6949c6bc2d2452502d65414cb3017",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingSeasonalSpawnValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "d58c05a3ffa34cb1f196fbda26935a9e87666d107dba1faaaf6d17dddff59e0f",
+                                              "actualHash":  "d58c05a3ffa34cb1f196fbda26935a9e87666d107dba1faaaf6d17dddff59e0f",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingRopeSetup.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "8bd419e59b615ce63890f0bb153b93364b00d7822f5b381a051e76f408836d94",
+                                              "actualHash":  "8bd419e59b615ce63890f0bb153b93364b00d7822f5b381a051e76f408836d94",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/WildlifeCaptureSetup.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "cf07c448940b3abb8a88c8ad40684752bebee61571541b0933cac527cd2bf61e",
+                                              "actualHash":  "cf07c448940b3abb8a88c8ad40684752bebee61571541b0933cac527cd2bf61e",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/AssetRenderingAudit.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "46b3decae02db4f3c297bac278c2054cd45f2d1d9a149e7b65a34759748adcb7",
+                                              "actualHash":  "46b3decae02db4f3c297bac278c2054cd45f2d1d9a149e7b65a34759748adcb7",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingDecoyGestureValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "a17061d16f0b1ed8cec3bc3f1ab8fe2bba9e89eb1b105b6c62e6fd8fb57195e5",
+                                              "actualHash":  "a17061d16f0b1ed8cec3bc3f1ab8fe2bba9e89eb1b105b6c62e6fd8fb57195e5",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingWildlifeNavigationValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "a5abc55cbafb27153ad750cafd85b7849ea4dc20ea70b9aef16bcc8e8a59c825",
+                                              "actualHash":  "a5abc55cbafb27153ad750cafd85b7849ea4dc20ea70b9aef16bcc8e8a59c825",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/WildlifeSleepSetup.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "880e2e34c1db490da6186424e978376cdc8c13f2f34aa74f45aecc0eb8647803",
+                                              "actualHash":  "880e2e34c1db490da6186424e978376cdc8c13f2f34aa74f45aecc0eb8647803",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/KayKitCaveSetup.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "2893f76b523ef50802b5d88ebc85ae88d5194bed61478ed02a3840305babe62d",
+                                              "actualHash":  "2893f76b523ef50802b5d88ebc85ae88d5194bed61478ed02a3840305babe62d",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/WildlifeRefugeValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "19467f5822a0b0370f765b4251a06aa54a1acd820df2a61344ec6509001b68cd",
+                                              "actualHash":  "19467f5822a0b0370f765b4251a06aa54a1acd820df2a61344ec6509001b68cd",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingWildlifeSetup.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "e9f979d8f88b82a81564894f95261c017f8efe97fc77fe1b70a6a889d33cce9a",
+                                              "actualHash":  "e9f979d8f88b82a81564894f95261c017f8efe97fc77fe1b70a6a889d33cce9a",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingRopeReleaseRecoveryValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "f9b0e3f07f7a3bc5c0485b097abc9d892e08cb08a61f519a165f1704db0a1686",
+                                              "actualHash":  "f9b0e3f07f7a3bc5c0485b097abc9d892e08cb08a61f519a165f1704db0a1686",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/KayKitMountainRefinement.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "0775526834d4ffeeb268af3e57b8296d5fb5b43296896db76bee0db2b693e319",
+                                              "actualHash":  "0775526834d4ffeeb268af3e57b8296d5fb5b43296896db76bee0db2b693e319",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingWireGestureValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "43f219beea7739051d384f594efbeffc451603e1a1041b9071adefd4217a5e79",
+                                              "actualHash":  "43f219beea7739051d384f594efbeffc451603e1a1041b9071adefd4217a5e79",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingPresentationSetup.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "804fc216819cdc66222fb6d699d23f1cdea2a904c7fdc6be8f209c2de38dd0f8",
+                                              "actualHash":  "804fc216819cdc66222fb6d699d23f1cdea2a904c7fdc6be8f209c2de38dd0f8",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingCaptureBalanceValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "d049274426cac1bf6194fb0fceda6a32dfeca6b6d4eab0b20b38c01419248658",
+                                              "actualHash":  "d049274426cac1bf6194fb0fceda6a32dfeca6b6d4eab0b20b38c01419248658",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/MapSampleFactory.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "b647fd670d14c981a0759379606e2c7f4bd82651f5516e35ba710daf28f29b6e",
+                                              "actualHash":  "b647fd670d14c981a0759379606e2c7f4bd82651f5516e35ba710daf28f29b6e",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingRopeHoldValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "f754934258bba8dd3ea6e5fe09481c09fd9a1d7381d455d536e503067ffec487",
+                                              "actualHash":  "f754934258bba8dd3ea6e5fe09481c09fd9a1d7381d455d536e503067ffec487",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingFieldGearValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "dbe7b6ee2a58b7d7e045564d530eace47e9d06f3e86fd221718892092375c276",
+                                              "actualHash":  "dbe7b6ee2a58b7d7e045564d530eace47e9d06f3e86fd221718892092375c276",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/BuriedTileOptimizer.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "325132cbca6f5c4ee5c6fb226887f70fb189584204167d96fd3c5653cc62811a",
+                                              "actualHash":  "325132cbca6f5c4ee5c6fb226887f70fb189584204167d96fd3c5653cc62811a",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/KayKitHexSetup.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "97dfecfd17b3e05545a4ae8b8c2e1b8866204f262eac1913656d97caf6cd5b1e",
+                                              "actualHash":  "97dfecfd17b3e05545a4ae8b8c2e1b8866204f262eac1913656d97caf6cd5b1e",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingParityEditValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "7381346a00fbe96453d4b0e247ccb6e2af7886214ec729472ce56d597594695c",
+                                              "actualHash":  "7381346a00fbe96453d4b0e247ccb6e2af7886214ec729472ce56d597594695c",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingBombReactionValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "34699914402b6669d693ce7b2b4cbc4684b739d8991399fbf3770f4b88d5dee8",
+                                              "actualHash":  "34699914402b6669d693ce7b2b4cbc4684b739d8991399fbf3770f4b88d5dee8",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingLiveSmokeValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "e38433ed092075d949556a950774a7628b7f97d688b6eeef7d6a3579bd12841f",
+                                              "actualHash":  "e38433ed092075d949556a950774a7628b7f97d688b6eeef7d6a3579bd12841f",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingSessionValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "0c9df4df2337bceaa725bc20adbf8aa585fa597287c6313145902efe9da3f68d",
+                                              "actualHash":  "0c9df4df2337bceaa725bc20adbf8aa585fa597287c6313145902efe9da3f68d",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingRoamingValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "aedd5da2bfecaa71211136bd2f08c7b43a7c693e3cc66f0a68f5a2083a3216b0",
+                                              "actualHash":  "aedd5da2bfecaa71211136bd2f08c7b43a7c693e3cc66f0a68f5a2083a3216b0",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/WildlifeRefugeZoneEditor.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "eef2329fca6acae53c0d66abd0494b1ff398dc06506f04d0ac79ebb6d6e97f6a",
+                                              "actualHash":  "eef2329fca6acae53c0d66abd0494b1ff398dc06506f04d0ac79ebb6d6e97f6a",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/KayKitCoastRefinement.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "eff69df073ffde8a9de1d956e0eed63160c24143ea980c33a221d97162591081",
+                                              "actualHash":  "eff69df073ffde8a9de1d956e0eed63160c24143ea980c33a221d97162591081",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/CurvedWorldSetup.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "b2421dd1c0f239d5f1335df9fb9d91baba9267e46ef14797edc95d9c66439587",
+                                              "actualHash":  "b2421dd1c0f239d5f1335df9fb9d91baba9267e46ef14797edc95d9c66439587",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/WildlifeSleepValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "778dce04f8eaf4a339ec3f2e9ab90b6533256cbbaa9374472eba5e5ef0288c41",
+                                              "actualHash":  "778dce04f8eaf4a339ec3f2e9ab90b6533256cbbaa9374472eba5e5ef0288c41",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingGunKitValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "d805417c2a2c9e0e42edd208d098dac8a0d67af131956565394288fd3791ad26",
+                                              "actualHash":  "d805417c2a2c9e0e42edd208d098dac8a0d67af131956565394288fd3791ad26",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingRopeValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "b28060152d84003c8ef01ef01260fa68e1623e7dcdae8d32e793e0d969ff52d6",
+                                              "actualHash":  "b28060152d84003c8ef01ef01260fa68e1623e7dcdae8d32e793e0d969ff52d6",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringTools.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "ddf32044e5ddc66b1170b7cac5bc13e5ed30eccff16867cd138ad9bb81775fbd",
+                                              "actualHash":  "ddf32044e5ddc66b1170b7cac5bc13e5ed30eccff16867cd138ad9bb81775fbd",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/RevertMountainSlopes.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "db2ec1869d3be74c4f79c2b2637c64dded1872c412fc14a3268bba485ec40c52",
+                                              "actualHash":  "db2ec1869d3be74c4f79c2b2637c64dded1872c412fc14a3268bba485ec40c52",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingBombTimelineValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "ad9bdb1557783aeb3abf4c4f95d2978837a8c5018058c6da6541594f7c1889f3",
+                                              "actualHash":  "ad9bdb1557783aeb3abf4c4f95d2978837a8c5018058c6da6541594f7c1889f3",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/WildlifeWalkClipBuilder.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "f794160f94b43596b41f8b72ac2b161da7252220f435a05e5fcb057a09bdf3c1",
+                                              "actualHash":  "f794160f94b43596b41f8b72ac2b161da7252220f435a05e5fcb057a09bdf3c1",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingNativeSpeciesValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "b416aba0b4f289383ed1a38c4a13654b395206ba874294b81b5b11da4b544485",
+                                              "actualHash":  "b416aba0b4f289383ed1a38c4a13654b395206ba874294b81b5b11da4b544485",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/WildlifeCaptureValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "b02b01ee49ea5f531e78658555a7cf81bf54022eb171092095222e1f7f1f503f",
+                                              "actualHash":  "b02b01ee49ea5f531e78658555a7cf81bf54022eb171092095222e1f7f1f503f",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/KayKitHexChecks.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "3a480c77eee1d2dd6fde83ed4929a4de6d919f741952956dc34fe5f5c3d5af42",
+                                              "actualHash":  "3a480c77eee1d2dd6fde83ed4929a4de6d919f741952956dc34fe5f5c3d5af42",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/NdsRopeValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "a42bfc5b4df5b34599dadb443e14a8a3245335fccb9c5fbdabd8df8bb2500ddc",
+                                              "actualHash":  "a42bfc5b4df5b34599dadb443e14a8a3245335fccb9c5fbdabd8df8bb2500ddc",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/NdsRefugeRuntimeValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "148301fa8297cce3124de644d0cb4df25acb9361dee4e7a93308cf0c47c5a969",
+                                              "actualHash":  "148301fa8297cce3124de644d0cb4df25acb9361dee4e7a93308cf0c47c5a969",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingNativeGunStateValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "8de36681267d38b7dbbf950a152ddb405a66189b8e5b2989676dcf379820ea41",
+                                              "actualHash":  "8de36681267d38b7dbbf950a152ddb405a66189b8e5b2989676dcf379820ea41",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/MapAuthoringChecks.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "0f1916b7ce6a8591b075ac15c3525a02bd08fa9c482b532a5c6a0a071f82f524",
+                                              "actualHash":  "0f1916b7ce6a8591b075ac15c3525a02bd08fa9c482b532a5c6a0a071f82f524",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/HuntingCameraChecks.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "7c033c198838e65efc0bd6eac0a384b511108cf312c24aa7e577855b26bfbd84",
+                                              "actualHash":  "7c033c198838e65efc0bd6eac0a384b511108cf312c24aa7e577855b26bfbd84",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingRopeGestureValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "23beca024dde42d2233f16f073a50b34276bfe57805e41c9d2aa23c715fed02f",
+                                              "actualHash":  "23beca024dde42d2233f16f073a50b34276bfe57805e41c9d2aa23c715fed02f",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/BuriedTileChecks.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "3ba8771fb5fac0de23e9ba9d0d49c5f89a267afa04ce253519bc8282a4f09706",
+                                              "actualHash":  "3ba8771fb5fac0de23e9ba9d0d49c5f89a267afa04ce253519bc8282a4f09706",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingParityValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "d6f46a47d6bbd38815ac30d5a207b8346a9072b9104a7284fbd83c0832b65681",
+                                              "actualHash":  "d6f46a47d6bbd38815ac30d5a207b8346a9072b9104a7284fbd83c0832b65681",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingLureOwnershipValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "fe51b19882cd6bb17385b4a58b2d38c7c2975523911750441cbe3448ad00a8ca",
+                                              "actualHash":  "fe51b19882cd6bb17385b4a58b2d38c7c2975523911750441cbe3448ad00a8ca",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingLoadoutValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "12c6d5fa7e9f9891c0e281dbcfb919844b09312a8f8a4ff2f3a9c7e499956c0b",
+                                              "actualHash":  "12c6d5fa7e9f9891c0e281dbcfb919844b09312a8f8a4ff2f3a9c7e499956c0b",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingFieldEffectsValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "52416d149c46059482eb68407ba24d05f9fcc61adfdefafb6677668d6de5cf20",
+                                              "actualHash":  "52416d149c46059482eb68407ba24d05f9fcc61adfdefafb6677668d6de5cf20",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingNativeBraceValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "d25dfb3cce60c2c0be4f599faf372dde025b77e56e8f9995c52fe4e2bef9f7b3",
+                                              "actualHash":  "d25dfb3cce60c2c0be4f599faf372dde025b77e56e8f9995c52fe4e2bef9f7b3",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingTouchInputValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "aa1f0ec6eed0351271f43534dd807f3099bbb73e6e53b1b63253a9bf7cc49d0c",
+                                              "actualHash":  "aa1f0ec6eed0351271f43534dd807f3099bbb73e6e53b1b63253a9bf7cc49d0c",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingNativeReactionOrderValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "3d3bf662e34b7cb1569855edf425ee2d1f345aa8e00912dc40b70f40a13a5d4a",
+                                              "actualHash":  "3d3bf662e34b7cb1569855edf425ee2d1f345aa8e00912dc40b70f40a13a5d4a",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingEquipmentValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "8b3c363e3e87d89a981a3c9c6d9e2a0c78f5007d839a7e0e3f65616365312f9e",
+                                              "actualHash":  "8b3c363e3e87d89a981a3c9c6d9e2a0c78f5007d839a7e0e3f65616365312f9e",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/HuntingViewUpgrade.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "f74dcb72dfe3a3e699607f42d6c2f4ae135936910784136a75e9bc17dba0ba03",
+                                              "actualHash":  "f74dcb72dfe3a3e699607f42d6c2f4ae135936910784136a75e9bc17dba0ba03",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/KayKitIslandLayout.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "dc0ae818bce0c82c5052159e7c376173663106e1a43a3c5a5e354111b8200cbf",
+                                              "actualHash":  "dc0ae818bce0c82c5052159e7c376173663106e1a43a3c5a5e354111b8200cbf",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapAuthoring/Editor/ZooMapEditor.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "2a34801070a7bb3dd8af100c59806ca974002c4bbdbfff2a3f185c0ad65e0f2c",
+                                              "actualHash":  "2a34801070a7bb3dd8af100c59806ca974002c4bbdbfff2a3f185c0ad65e0f2c",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingOceanValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "e7b440a4f986e01f0075b94c44af146f4075b0884b908ee6339f767b72e88513",
+                                              "actualHash":  "e7b440a4f986e01f0075b94c44af146f4075b0884b908ee6339f767b72e88513",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingOceanSurfaceEditor.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "eb382c9d8715def0069112caa85c85a22d1ef75a0d8d7fd62fbe5f2a551b44dc",
+                                              "actualHash":  "eb382c9d8715def0069112caa85c85a22d1ef75a0d8d7fd62fbe5f2a551b44dc",
+                                              "matches":  true
+                                          },
+                                          {
+                                              "path":  "Client/Assets/ProjectZ/MapEdit/Editor/HuntingFieldEventBoundaryValidation.cs",
+                                              "algorithm":  "SHA256",
+                                              "symbolHash":  "6335a98583bcb7c2699e59d91ad10c1d4dc2d8808804d0bb2af231ba3ed85a61",
+                                              "actualHash":  "6335a98583bcb7c2699e59d91ad10c1d4dc2d8808804d0bb2af231ba3ed85a61",
+                                              "matches":  true
+                                          }
+                                      ]
+                       }
+                   ],
+    "mismatches":  [
+
+                   ]
+}

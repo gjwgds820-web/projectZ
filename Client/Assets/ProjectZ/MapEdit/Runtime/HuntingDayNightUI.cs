@@ -9,7 +9,8 @@ namespace ProjectZ.MapEdit
         public Slider slider;
         public Text timeLabel;
         public RectTransform safeArea;
-        Text phaseLabel;
+        Text phaseLabel, calendarLabel;
+        long displayedDay = -1;
         Image clockPanel;
         Outline clockBorder;
         bool hasKoreanFont;
@@ -23,6 +24,7 @@ namespace ProjectZ.MapEdit
             if (slider != null) slider.onValueChanged.AddListener(SetTime);
             StyleClock();
             displayedMinute = -1;
+            displayedDay = -1;
             displayedNight = null;
             Refresh();
         }
@@ -33,7 +35,7 @@ namespace ProjectZ.MapEdit
         void StyleClock()
         {
             if (timeLabel == null || timeLabel.transform.parent is not RectTransform panel) return;
-            panel.sizeDelta = new Vector2(172, 60);
+            panel.sizeDelta = new Vector2(172, 80);
             panel.anchoredPosition = new Vector2(-22, -16);
             clockPanel = panel.GetComponent<Image>();
             if (clockPanel != null)
@@ -44,7 +46,7 @@ namespace ProjectZ.MapEdit
                 clockBorder.effectDistance = new Vector2(1, -1);
             }
 
-            timeLabel.rectTransform.anchoredPosition = new Vector2(22, 11);
+            timeLabel.rectTransform.anchoredPosition = new Vector2(22, 6);
             timeLabel.rectTransform.sizeDelta = new Vector2(70, 25);
             timeLabel.fontSize = 19;
             timeLabel.fontStyle = FontStyle.Bold;
@@ -57,17 +59,33 @@ namespace ProjectZ.MapEdit
                 var korean = HuntingCaptureHUD.CreateKoreanFont();
                 hasKoreanFont = korean != null;
                 if (hasKoreanFont) phaseLabel.font = korean;
-                phaseLabel.rectTransform.anchoredPosition = new Vector2(-34, 11);
+                phaseLabel.rectTransform.anchoredPosition = new Vector2(-34, 6);
                 phaseLabel.rectTransform.sizeDelta = new Vector2(54, 25);
                 phaseLabel.fontSize = 16;
                 phaseLabel.color = new Color32(243, 245, 232, 255);
             }
+            var dateObject = panel.Find("CalendarDate");
+            if (dateObject == null)
+            {
+                var created = new GameObject("CalendarDate", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                created.transform.SetParent(panel, false);
+                dateObject = created.transform;
+            }
+            calendarLabel = dateObject.GetComponent<Text>();
+            calendarLabel.font = phaseLabel != null ? phaseLabel.font : timeLabel.font;
+            calendarLabel.fontSize = 12;
+            calendarLabel.alignment = TextAnchor.MiddleCenter;
+            calendarLabel.color = new Color32(243, 245, 232, 255);
+            calendarLabel.raycastTarget = false;
+            calendarLabel.rectTransform.anchorMin = calendarLabel.rectTransform.anchorMax = new Vector2(.5f, .5f);
+            calendarLabel.rectTransform.anchoredPosition = new Vector2(0, 29);
+            calendarLabel.rectTransform.sizeDelta = new Vector2(144, 18);
             var endLabel = panel.Find("Night");
             if (endLabel != null) endLabel.gameObject.SetActive(false);
 
             if (slider != null && slider.transform is RectTransform trackArea)
             {
-                trackArea.anchoredPosition = new Vector2(0, -14);
+                trackArea.anchoredPosition = new Vector2(0, -23);
                 trackArea.sizeDelta = new Vector2(138, 28);
                 if (slider.targetGraphic != null) slider.targetGraphic.color = timeLabel.color;
                 if (slider.handleRect != null)
@@ -83,7 +101,7 @@ namespace ProjectZ.MapEdit
         {
             if (cycle != null)
             {
-                // Full-day selection makes both bedtime and morning wake-up accessible.
+                // Preparation previews the next departure date; wildlife rest is individual fatigue.
                 float hour = Mathf.Clamp(cycle.hour, 0, 24);
                 if (slider != null)
                 {
@@ -96,6 +114,19 @@ namespace ProjectZ.MapEdit
                 {
                     timeLabel.text = $"{minutes / 60:00}:{minutes % 60:00}";
                     displayedMinute = minutes;
+                }
+                double shownMinutes = cycle.Session != null && cycle.Session.Phase == HuntingSessionPhase.Preparing
+                    ? cycle.PreviewDepartureMinutes : cycle.TotalMinutes;
+                long shownDay = (long)System.Math.Floor(shownMinutes / 1440d);
+                if (calendarLabel != null && shownDay != displayedDay)
+                {
+                    int season = NdsEncounterRules.SeasonIndex((long)shownMinutes);
+                    int day = NdsEncounterRules.DayWithinSeason((long)shownMinutes) + 1;
+                    string seasonName = hasKoreanFont
+                        ? (season == 0 ? "봄" : season == 1 ? "여름" : season == 2 ? "가을" : "겨울")
+                        : (season == 0 ? "SPRING" : season == 1 ? "SUMMER" : season == 2 ? "AUTUMN" : "WINTER");
+                    calendarLabel.text = seasonName + " " + day + (hasKoreanFont ? "일" : " DAY");
+                    displayedDay = shownDay;
                 }
                 bool night = cycle.IsWildlifeSleepTime;
                 if (night != displayedNight)

@@ -1,0 +1,33 @@
+{
+  "rom_sha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "scope": "static instruction/table checks; not native handler execution",
+  "gun_shared_counter_offset": "0x38",
+  "handler": "0x02125CC4",
+  "decrement_returns_even_at_zero": true,
+  "counter_initializers": [
+    30,
+    5,
+    60
+  ],
+  "earliest_repeat_handler_updates": [
+    31,
+    6,
+    61
+  ],
+  "empty_ammunition_starts_timer": true,
+  "flash_table": [
+    70,
+    0,
+    0
+  ],
+  "flash_class_mapping": "0/1 first column; 2 second; 3 third",
+  "flash_seconds": [
+    10,
+    29
+  ],
+  "unresolved": [
+    "gun visual pool availability and native scatter payload byte2",
+    "global RNG equivalence",
+    "3D targeting and native full-game timing"
+  ]
+}

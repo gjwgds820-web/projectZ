@@ -1,0 +1,16 @@
+{
+  "Status": "PASS",
+  "Cases": 1008,
+  "OriginalArmInstructions": 98098,
+  "RomSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "Entry": "0x02113B94",
+  "Exit": "0x02113F2C",
+  "Rules": [
+    "Event35 interrupts eating via state6 with nextState8, sets persistent mark, and state5 exit clears food pointer.",
+    "No position recheck occurs within the actual state5 transition handler.",
+    "A first frame1 bite precedes event35; partial non-full bite then enters reaction6.",
+    "Final portion, already inactive food, or reaching fullness on that bite return idle1 before event35 is processed.",
+    "Same-frame interrupted partial bite still consumes food and increments fatigue."
+  ],
+  "Scope": "Actual full state5 transition and exit; SDK frame-index, event test, mark setter, child event queuing execute original instructions. Fixture RAM supplies frame, food and actor fields. Not whole-game scheduler, input queue lifetime, Unity integration, or direct reproduction of an arbitrary external teleport."
+}

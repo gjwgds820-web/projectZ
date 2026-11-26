@@ -1,0 +1,48 @@
+FAIL: System.InvalidOperationException: Release controller skips damage and waiting1 resets durability, capacity and carry
+  at ProjectZ.MapEdit.Editor.HuntingRopeHoldValidation+<>c__DisplayClass1_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String message) [0x00016] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingRopeHoldValidation.cs:29 
+  at ProjectZ.MapEdit.Editor.HuntingRopeHoldValidation.ValidatePlay () [0x0098a] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingRopeHoldValidation.cs:161 
+Completed checks:
+The reference fixture has a nonzero sub-HP native per-tick damage rate
+30 FPS: enclosure and retouch start a grip
+30 FPS: runtime native damage rate ignores custom resistance and strength
+30 FPS: custom strength does not reduce native forced movement
+30 FPS: real native seed 7 preserves the verified 60-tick no-brace window
+30 FPS: fixed pointer stays in the normal tension band
+30 FPS: stationary grip HP loss equals sixty native ARM-rule ticks
+30 FPS: stationary grip wear and capacity match sixty native ticks
+30 FPS: ordinary tension does not force movement of a stationary fixture
+30 FPS: tension deals damage without further pointer motion
+60 FPS: enclosure and retouch start a grip
+60 FPS: runtime native damage rate ignores custom resistance and strength
+60 FPS: custom strength does not reduce native forced movement
+60 FPS: real native seed 7 preserves the verified 60-tick no-brace window
+60 FPS: fixed pointer stays in the normal tension band
+60 FPS: stationary grip HP loss equals sixty native ARM-rule ticks
+60 FPS: stationary grip wear and capacity match sixty native ticks
+60 FPS: ordinary tension does not force movement of a stationary fixture
+60 FPS: tension deals damage without further pointer motion
+120 FPS: enclosure and retouch start a grip
+120 FPS: runtime native damage rate ignores custom resistance and strength
+120 FPS: custom strength does not reduce native forced movement
+120 FPS: real native seed 7 preserves the verified 60-tick no-brace window
+120 FPS: fixed pointer stays in the normal tension band
+120 FPS: stationary grip HP loss equals sixty native ARM-rule ticks
+120 FPS: stationary grip wear and capacity match sixty native ticks
+120 FPS: ordinary tension does not force movement of a stationary fixture
+120 FPS: tension deals damage without further pointer motion
+144 FPS: enclosure and retouch start a grip
+144 FPS: runtime native damage rate ignores custom resistance and strength
+144 FPS: custom strength does not reduce native forced movement
+144 FPS: real native seed 7 preserves the verified 60-tick no-brace window
+144 FPS: fixed pointer stays in the normal tension band
+144 FPS: stationary grip HP loss equals sixty native ARM-rule ticks
+144 FPS: stationary grip wear and capacity match sixty native ticks
+144 FPS: ordinary tension does not force movement of a stationary fixture
+144 FPS: tension deals damage without further pointer motion
+Fixture has a clear short segment for native strong pull
+A stationary strong-tension grip moves the animal toward the stylus
+Stationary strong tension also deals native HP damage
+30 FPS | HP=68 | rope=710 | reference HP=68 | reference rope=710
+60 FPS | HP=68 | rope=710 | reference HP=68 | reference rope=710
+120 FPS | HP=68 | rope=710 | reference HP=68 | reference rope=710
+144 FPS | HP=68 | rope=710 | reference HP=68 | reference rope=710

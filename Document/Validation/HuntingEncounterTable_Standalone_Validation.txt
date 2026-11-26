@@ -1,0 +1,11 @@
+UTC: 2026-11-26T02:28:52.649007+00:00
+Assembly: C:\Users\PC1\AppData\Local\Temp\ProjectZ_Compile_go7ycp0e\Assembly-CSharp.dll
+C:\Users\PC1\AppData\Local\Temp\ProjectZ_Compile_go7ycp0e\Assembly-CSharp.dll SHA-256: d97b09b843eeb57c3c4661a6b6918a1c7efe66a7509c8b401ce08f9612b08578
+D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Runtime\HuntingEncounterTable.cs SHA-256: 50759733382424d90b6c26d8c05f4c5acebc013cf3a7875c03957ee467ea48e8
+D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Runtime\NdsEncounterRules.cs SHA-256: 780ac3b269ee57fea631e831b55b6ffbe1defbe00e7f8118927561d899a7d233
+D:\project\projectZ\DataTable\Json\NOAH_HuntingEncounter.xlsx.json SHA-256: 5820d71c4c48c15f3c97d5dace430bb21889b348897930919cd0737fcae9290c
+D:\project\projectZ\Document\Research\NdsHunting_EncounterTables.json SHA-256: a5e75fcd175265e3dcf8b6cbe29c16e74bf41845109b53a4cd506052838a7cc2
+D:\project\projectZ\Document\Tools\HuntingEncounterTableStandaloneValidation.cs SHA-256: b0818191725fe9aa51b2a3bf98629fa3759752422c9e13dab8edea519c470876
+Build directory: C:\Users\PC1\AppData\Local\Temp\ProjectZ_EncounterTableValidation_4wcn6un5
+PASS: compared production parser output against all 128 source tables and 1342 entries; 43 malformed/schema/boundary rejection cases; total assertions=5100.
+Scope: actual converter JSON and production managed parser/catalog only. Does not run Unity Resources.Load, spawn GameObjects, or prove native-species/prefab mapping.

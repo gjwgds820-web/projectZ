@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "checks": 2447,
+  "context": "scenario=0 fps=30 render=129 native=258",
+  "summaries": [],
+  "error": "System.InvalidOperationException: scenario=0 fps=30 render=129 native=258: The temporary hold keeps the test actor inside the blast radius.\r\n  at ProjectZ.MapEdit.Editor.HuntingBombTimelineValidation+<>c__DisplayClass3_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String message) [0x0002a] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingBombTimelineValidation.cs:57 \r\n  at ProjectZ.MapEdit.Editor.HuntingBombTimelineValidation.ValidatePlay () [0x009ea] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingBombTimelineValidation.cs:153 "
+}

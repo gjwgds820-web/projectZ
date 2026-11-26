@@ -1,0 +1,15 @@
+UTC 2026-11-26T05:58:10.5274684Z
+Runtime MVID f7805e98-bf41-4ac6-97da-f16227c1052a
+Editor MVID ae22ef75-fb76-4fcc-89ee-c43e174c56d0
+Original state6 shake/priority and state7 Q12 rules; real raw input, actor ticks, gun, rope HP/wear. 3D obstacle adapter is reported separately.
+PASS raw release/receipt, seven exact shake tuples, actual grip HP/wear, no forced movement/RNG, gun rejection through expiry and next-state acceptance
+PASS marked8 ignores35; native-RNG brace preserved across actual gun9 then repeated mark6; extra durability wear continues while new brace RNG/countdown is frozen
+TRACE empty preflight shift=81 cursor=14 center=224,91 actorNativeBounds=(132.92, 80.04)..(175.32, 121.80) overlap=false expectedState3 worldDistance=77.54992
+TRACE empty before release owned=True samples=17 cursor=11 classified=True center=224,91 path=(601.14, 203.51)..(601.14, 203.51)
+TRACE empty release=False message=Draw around the animal. Rough circles and ovals work. actors=RopeValidation_Rabbit:pending16,state1,markFalse
+PASS actual empty loop broadcasts strength1 and selects state3
+TRACE success-neighbor before release owned=False samples=0 cursor=11 classified=False center=0,0 path=(975.02, -209.46)..(975.02, -209.46)
+TRACE success-neighbor release=False message=Draw around the animal. Rough circles and ovals work. actors=RopeValidation_Rabbit:pending-1,state1,markFalse;RopeValidation_Rabbit:pending-1,state1,markFalse
+FAIL after 79: System.InvalidOperationException: [Native touch] successful loop gives enclosed35 and nearby16
+  at ProjectZ.MapEdit.Editor.HuntingTouchInputValidation.Check (System.Boolean value, System.String label) [0x00020] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingTouchInputValidation.cs:19 
+  at ProjectZ.MapEdit.Editor.HuntingTouchInputValidation.ValidatePlay () [0x00f15] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingTouchInputValidation.cs:223 

@@ -1,0 +1,60 @@
+{
+  "role": "팀장",
+  "reviewedKst": "2026-11-26T16:26:37.338444+09:00",
+  "decision": "ACCEPT_FIRST_REPORT_95_PLUS",
+  "score": 97,
+  "maximum": 100,
+  "scope": "NDS 사냥·포획 기능 대응의 고정 검증 기준. 게임 전체 완성도, 원본 그래픽·조작감 97% 동일을 뜻하지 않습니다.",
+  "rubricItems": 57,
+  "passedItems": 55,
+  "unverifiedItems": [
+    "G5",
+    "N7"
+  ],
+  "unchangedWeights": true,
+  "errataReviewed": [
+    "R8 원본 waiting entry 내구 초기화와 retouch carry 초기화 정정",
+    "E4 HP0 기하 후보 제외 가정 철회; 상태별 수신 비교"
+  ],
+  "plannerScoreFile": "Document\\Validation\\Hunting_Planner_Iteration_14_2026-11-26.json",
+  "plannerScoreSha256": "b91cac0a10ac706cf1bd18bd30a8a3a268fcad19a665f32ca47928b00e3bc9cb",
+  "runtimeMvid": "e1cc8981-611b-461c-86dc-1fb9d37c16ee",
+  "editorMvid": "9cf6bafa-f9a1-4f2d-a6cf-e203b08c2dec",
+  "sourceHashesVerified": 130,
+  "archivedSourceHashesVerified": 130,
+  "pdbSourceChecksumsVerified": 118,
+  "integrationGroupsPassed": 32,
+  "integrationGroupsFailed": 0,
+  "actualSceneReloadChecks": 20,
+  "originalSaveAndBackupUnchanged": true,
+  "capacityChoiceChecks": 11,
+  "liveSeconds": 60.010170199999266,
+  "liveRenderedFrames": 4912,
+  "liveRuntimeErrors": 0,
+  "liveMaximumFrameDelta": 1.83872986,
+  "directReview": [
+    "기획자 점수와 별도로 57항목 배점·합계·미검증 0점 처리 재계산",
+    "현재 소스·동결 ZIP·실제 DLL/PDB·실행 MVID 교차 대조",
+    "READY11의 HP1 감소가 half-HP 판정보다 앞서는 생산 코드 및 원본 벡터 검사 대조",
+    "RopePlay117/Hold62/IntegrationAudit381의 후반 완주, HP0 4FPS 및 실제 Hand·수용량 검증 확인",
+    "실제 Unity 게임 화면에서 HUD·맵·동물 표시 확인; 미학/사람의 조작감 검증으로 확대하지 않음"
+  ],
+  "remaining": [
+    {
+      "id": "G5",
+      "points": 2,
+      "detail": "산탄 payload 일부와 10개 시각 효과 슬롯의 원본 수명·반환 처리 미확정"
+    },
+    {
+      "id": "N7",
+      "points": 1,
+      "detail": "장시간 경과·이탈·포획 이후 원본의 모든 보충 생성 경로 미확정"
+    }
+  ],
+  "limitations": [
+    "60초 실제 동작은 무오류이나 최대 프레임 지연 1.84초가 관측되었습니다. 성능·무끊김 인증은 아닙니다.",
+    "현재3D 동물/육각 지형은 원본2D 그래픽과 별도 표현입니다.",
+    "수정 저장 완료, 커밋·푸시 미수행."
+  ],
+  "playModeAtClose": false
+}

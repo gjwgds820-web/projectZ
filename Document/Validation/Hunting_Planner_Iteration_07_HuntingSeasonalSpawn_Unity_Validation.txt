@@ -1,0 +1,797 @@
+PASS: 795 assertions across 48 seeded actual BuildPlan scenarios.
+Scene navigation/catalog/table integration; native species ID and separately initialized extras verified. Not a full playthrough.
+PASS Season 0 seed 1: native base plus bounded extras
+PASS Season 0 seed 1: complete plan reproduces from seed
+PASS Season 0 seed 1 slot 0: initial habitat and map bounds
+PASS Season 0 seed 1 slot 1: initial habitat and map bounds
+PASS Season 0 seed 1 slot 2: initial habitat and map bounds
+PASS Season 0 seed 1 slot 3: initial habitat and map bounds
+PASS Season 0 seed 1 slot 4: initial habitat and map bounds
+PASS Season 0 seed 1 slot 5: initial habitat and map bounds
+PASS Season 0 seed 1 slot 6: initial habitat and map bounds
+PASS Season 0 seed 1 slot 7: initial habitat and map bounds
+PASS Season 0 seed 1 slot 8: initial habitat and map bounds
+PASS Season 0 seed 1 slot 9: initial habitat and map bounds
+PASS Season 0 seed 1 slot 9: exact same species without probability reroll
+PASS Season 0 seed 1 slot 10: initial habitat and map bounds
+PASS Season 0 seed 1 slot 11: initial habitat and map bounds
+PASS Season 0 seed 1 slot 12: initial habitat and map bounds
+PASS Season 0 seed 2: native base plus bounded extras
+PASS Season 0 seed 2: complete plan reproduces from seed
+PASS Season 0 seed 2 slot 0: initial habitat and map bounds
+PASS Season 0 seed 2 slot 1: initial habitat and map bounds
+PASS Season 0 seed 2 slot 1: exact same species without probability reroll
+PASS Season 0 seed 2 slot 2: initial habitat and map bounds
+PASS Season 0 seed 2 slot 3: initial habitat and map bounds
+PASS Season 0 seed 2 slot 4: initial habitat and map bounds
+PASS Season 0 seed 2 slot 4: exact same species without probability reroll
+PASS Season 0 seed 2 slot 5: initial habitat and map bounds
+PASS Season 0 seed 2 slot 6: initial habitat and map bounds
+PASS Season 0 seed 2 slot 6: exact same species without probability reroll
+PASS Season 0 seed 2 slot 7: initial habitat and map bounds
+PASS Season 0 seed 2 slot 8: initial habitat and map bounds
+PASS Season 0 seed 2 slot 9: initial habitat and map bounds
+PASS Season 0 seed 2 slot 10: initial habitat and map bounds
+PASS Season 0 seed 2 slot 10: exact same species without probability reroll
+PASS Season 0 seed 2 slot 11: initial habitat and map bounds
+PASS Season 0 seed 2 slot 12: initial habitat and map bounds
+PASS Season 0 seed 2 slot 13: initial habitat and map bounds
+PASS Season 0 seed 2 slot 13: exact same species without probability reroll
+PASS Season 0 seed 2 slot 14: initial habitat and map bounds
+PASS Season 0 seed 2 slot 15: initial habitat and map bounds
+PASS Season 0 seed 2 slot 15: exact same species without probability reroll
+PASS Season 0 seed 2 slot 16: initial habitat and map bounds
+PASS Season 0 seed 2 slot 17: initial habitat and map bounds
+PASS Season 0 seed 3: native base plus bounded extras
+PASS Season 0 seed 3: complete plan reproduces from seed
+PASS Season 0 seed 3 slot 0: initial habitat and map bounds
+PASS Season 0 seed 3 slot 1: initial habitat and map bounds
+PASS Season 0 seed 3 slot 2: initial habitat and map bounds
+PASS Season 0 seed 3 slot 3: initial habitat and map bounds
+PASS Season 0 seed 3 slot 3: exact same species without probability reroll
+PASS Season 0 seed 3 slot 4: initial habitat and map bounds
+PASS Season 0 seed 3 slot 5: initial habitat and map bounds
+PASS Season 0 seed 3 slot 5: exact same species without probability reroll
+PASS Season 0 seed 3 slot 6: initial habitat and map bounds
+PASS Season 0 seed 3 slot 7: initial habitat and map bounds
+PASS Season 0 seed 3 slot 8: initial habitat and map bounds
+PASS Season 0 seed 3 slot 8: exact same species without probability reroll
+PASS Season 0 seed 3 slot 9: initial habitat and map bounds
+PASS Season 0 seed 3 slot 10: initial habitat and map bounds
+PASS Season 0 seed 3 slot 11: initial habitat and map bounds
+PASS Season 0 seed 3 slot 12: initial habitat and map bounds
+PASS Season 0 seed 3 slot 13: initial habitat and map bounds
+PASS Season 0 seed 3 slot 14: initial habitat and map bounds
+PASS Season 0 seed 3 slot 14: exact same species without probability reroll
+PASS Season 0 seed 3 slot 15: initial habitat and map bounds
+PASS Season 0 seed 4: native base plus bounded extras
+PASS Season 0 seed 4: complete plan reproduces from seed
+PASS Season 0 seed 4 slot 0: initial habitat and map bounds
+PASS Season 0 seed 4 slot 1: initial habitat and map bounds
+PASS Season 0 seed 4 slot 1: exact same species without probability reroll
+PASS Season 0 seed 4 slot 2: initial habitat and map bounds
+PASS Season 0 seed 4 slot 3: initial habitat and map bounds
+PASS Season 0 seed 4 slot 4: initial habitat and map bounds
+PASS Season 0 seed 4 slot 4: exact same species without probability reroll
+PASS Season 0 seed 4 slot 5: initial habitat and map bounds
+PASS Season 0 seed 4 slot 6: initial habitat and map bounds
+PASS Season 0 seed 4 slot 7: initial habitat and map bounds
+PASS Season 0 seed 4 slot 7: exact same species without probability reroll
+PASS Season 0 seed 4 slot 8: initial habitat and map bounds
+PASS Season 0 seed 4 slot 9: initial habitat and map bounds
+PASS Season 0 seed 4 slot 9: exact same species without probability reroll
+PASS Season 0 seed 4 slot 10: initial habitat and map bounds
+PASS Season 0 seed 4 slot 11: initial habitat and map bounds
+PASS Season 0 seed 4 slot 12: initial habitat and map bounds
+PASS Season 0 seed 4 slot 13: initial habitat and map bounds
+PASS Season 0 seed 4 slot 13: exact same species without probability reroll
+PASS Season 0 seed 4 slot 14: initial habitat and map bounds
+PASS Season 0 seed 4 slot 15: initial habitat and map bounds
+PASS Season 0 seed 4 slot 16: initial habitat and map bounds
+PASS Season 0 seed 4 slot 16: exact same species without probability reroll
+PASS Season 0 seed 4 slot 17: initial habitat and map bounds
+PASS Season 0 seed 5: native base plus bounded extras
+PASS Season 0 seed 5: complete plan reproduces from seed
+PASS Season 0 seed 5 slot 0: initial habitat and map bounds
+PASS Season 0 seed 5 slot 1: initial habitat and map bounds
+PASS Season 0 seed 5 slot 2: initial habitat and map bounds
+PASS Season 0 seed 5 slot 3: initial habitat and map bounds
+PASS Season 0 seed 5 slot 4: initial habitat and map bounds
+PASS Season 0 seed 5 slot 5: initial habitat and map bounds
+PASS Season 0 seed 5 slot 5: exact same species without probability reroll
+PASS Season 0 seed 5 slot 6: initial habitat and map bounds
+PASS Season 0 seed 5 slot 7: initial habitat and map bounds
+PASS Season 0 seed 5 slot 8: initial habitat and map bounds
+PASS Season 0 seed 5 slot 8: exact same species without probability reroll
+PASS Season 0 seed 5 slot 9: initial habitat and map bounds
+PASS Season 0 seed 5 slot 10: initial habitat and map bounds
+PASS Season 0 seed 5 slot 10: exact same species without probability reroll
+PASS Season 0 seed 5 slot 11: initial habitat and map bounds
+PASS Season 0 seed 5 slot 12: initial habitat and map bounds
+PASS Season 0 seed 5 slot 12: exact same species without probability reroll
+PASS Season 0 seed 5 slot 13: initial habitat and map bounds
+PASS Season 0 seed 5 slot 14: initial habitat and map bounds
+PASS Season 0 seed 5 slot 15: initial habitat and map bounds
+PASS Season 0 seed 5 slot 15: exact same species without probability reroll
+PASS Season 0 seed 5 slot 16: initial habitat and map bounds
+PASS Season 0 seed 6: native base plus bounded extras
+PASS Season 0 seed 6: complete plan reproduces from seed
+PASS Season 0 seed 6 slot 0: initial habitat and map bounds
+PASS Season 0 seed 6 slot 1: initial habitat and map bounds
+PASS Season 0 seed 6 slot 1: exact same species without probability reroll
+PASS Season 0 seed 6 slot 2: initial habitat and map bounds
+PASS Season 0 seed 6 slot 3: initial habitat and map bounds
+PASS Season 0 seed 6 slot 4: initial habitat and map bounds
+PASS Season 0 seed 6 slot 4: exact same species without probability reroll
+PASS Season 0 seed 6 slot 5: initial habitat and map bounds
+PASS Season 0 seed 6 slot 6: initial habitat and map bounds
+PASS Season 0 seed 6 slot 6: exact same species without probability reroll
+PASS Season 0 seed 6 slot 7: initial habitat and map bounds
+PASS Season 0 seed 6 slot 8: initial habitat and map bounds
+PASS Season 0 seed 6 slot 9: initial habitat and map bounds
+PASS Season 0 seed 6 slot 10: initial habitat and map bounds
+PASS Season 0 seed 6 slot 11: initial habitat and map bounds
+PASS Season 0 seed 6 slot 11: exact same species without probability reroll
+PASS Season 0 seed 6 slot 12: initial habitat and map bounds
+PASS Season 0 seed 6 slot 13: initial habitat and map bounds
+PASS Season 0 seed 6 slot 14: initial habitat and map bounds
+PASS Season 0 seed 6 slot 15: initial habitat and map bounds
+PASS Season 0 seed 7: native base plus bounded extras
+PASS Season 0 seed 7: complete plan reproduces from seed
+PASS Season 0 seed 7 slot 0: initial habitat and map bounds
+PASS Season 0 seed 7 slot 1: initial habitat and map bounds
+PASS Season 0 seed 7 slot 2: initial habitat and map bounds
+PASS Season 0 seed 7 slot 2: exact same species without probability reroll
+PASS Season 0 seed 7 slot 3: initial habitat and map bounds
+PASS Season 0 seed 7 slot 4: initial habitat and map bounds
+PASS Season 0 seed 7 slot 5: initial habitat and map bounds
+PASS Season 0 seed 7 slot 6: initial habitat and map bounds
+PASS Season 0 seed 7 slot 6: exact same species without probability reroll
+PASS Season 0 seed 7 slot 7: initial habitat and map bounds
+PASS Season 0 seed 7 slot 8: initial habitat and map bounds
+PASS Season 0 seed 7 slot 9: initial habitat and map bounds
+PASS Season 0 seed 7 slot 10: initial habitat and map bounds
+PASS Season 0 seed 7 slot 10: exact same species without probability reroll
+PASS Season 0 seed 7 slot 11: initial habitat and map bounds
+PASS Season 0 seed 7 slot 12: initial habitat and map bounds
+PASS Season 0 seed 7 slot 13: initial habitat and map bounds
+PASS Season 0 seed 7 slot 14: initial habitat and map bounds
+PASS Season 0 seed 8: native base plus bounded extras
+PASS Season 0 seed 8: complete plan reproduces from seed
+PASS Season 0 seed 8 slot 0: initial habitat and map bounds
+PASS Season 0 seed 8 slot 1: initial habitat and map bounds
+PASS Season 0 seed 8 slot 1: exact same species without probability reroll
+PASS Season 0 seed 8 slot 2: initial habitat and map bounds
+PASS Season 0 seed 8 slot 3: initial habitat and map bounds
+PASS Season 0 seed 8 slot 4: initial habitat and map bounds
+PASS Season 0 seed 8 slot 5: initial habitat and map bounds
+PASS Season 0 seed 8 slot 6: initial habitat and map bounds
+PASS Season 0 seed 8 slot 6: exact same species without probability reroll
+PASS Season 0 seed 8 slot 7: initial habitat and map bounds
+PASS Season 0 seed 8 slot 8: initial habitat and map bounds
+PASS Season 0 seed 8 slot 9: initial habitat and map bounds
+PASS Season 0 seed 8 slot 9: exact same species without probability reroll
+PASS Season 0 seed 8 slot 10: initial habitat and map bounds
+PASS Season 0 seed 8 slot 11: initial habitat and map bounds
+PASS Season 0 seed 8 slot 12: initial habitat and map bounds
+PASS Season 0 seed 8 slot 13: initial habitat and map bounds
+PASS Season 0 seed 8 slot 13: exact same species without probability reroll
+PASS Season 0 seed 8 slot 14: initial habitat and map bounds
+PASS Season 0 seed 8 slot 15: initial habitat and map bounds
+PASS Season 0 seed 9: native base plus bounded extras
+PASS Season 0 seed 9: complete plan reproduces from seed
+PASS Season 0 seed 9 slot 0: initial habitat and map bounds
+PASS Season 0 seed 9 slot 1: initial habitat and map bounds
+PASS Season 0 seed 9 slot 2: initial habitat and map bounds
+PASS Season 0 seed 9 slot 3: initial habitat and map bounds
+PASS Season 0 seed 9 slot 4: initial habitat and map bounds
+PASS Season 0 seed 9 slot 5: initial habitat and map bounds
+PASS Season 0 seed 9 slot 6: initial habitat and map bounds
+PASS Season 0 seed 9 slot 6: exact same species without probability reroll
+PASS Season 0 seed 9 slot 7: initial habitat and map bounds
+PASS Season 0 seed 9 slot 8: initial habitat and map bounds
+PASS Season 0 seed 9 slot 9: initial habitat and map bounds
+PASS Season 0 seed 9 slot 10: initial habitat and map bounds
+PASS Season 0 seed 9 slot 11: initial habitat and map bounds
+PASS Season 0 seed 9 slot 11: exact same species without probability reroll
+PASS Season 0 seed 9 slot 12: initial habitat and map bounds
+PASS Season 0 seed 9 slot 13: initial habitat and map bounds
+PASS Season 0 seed 10: native base plus bounded extras
+PASS Season 0 seed 10: complete plan reproduces from seed
+PASS Season 0 seed 10 slot 0: initial habitat and map bounds
+PASS Season 0 seed 10 slot 1: initial habitat and map bounds
+PASS Season 0 seed 10 slot 2: initial habitat and map bounds
+PASS Season 0 seed 10 slot 3: initial habitat and map bounds
+PASS Season 0 seed 10 slot 4: initial habitat and map bounds
+PASS Season 0 seed 10 slot 5: initial habitat and map bounds
+PASS Season 0 seed 10 slot 6: initial habitat and map bounds
+PASS Season 0 seed 10 slot 7: initial habitat and map bounds
+PASS Season 0 seed 10 slot 7: exact same species without probability reroll
+PASS Season 0 seed 10 slot 8: initial habitat and map bounds
+PASS Season 0 seed 10 slot 9: initial habitat and map bounds
+PASS Season 0 seed 10 slot 9: exact same species without probability reroll
+PASS Season 0 seed 10 slot 10: initial habitat and map bounds
+PASS Season 0 seed 10 slot 11: initial habitat and map bounds
+PASS Season 0 seed 10 slot 12: initial habitat and map bounds
+PASS Season 0 seed 10 slot 13: initial habitat and map bounds
+PASS Season 0 seed 11: native base plus bounded extras
+PASS Season 0 seed 11: complete plan reproduces from seed
+PASS Season 0 seed 11 slot 0: initial habitat and map bounds
+PASS Season 0 seed 11 slot 1: initial habitat and map bounds
+PASS Season 0 seed 11 slot 2: initial habitat and map bounds
+PASS Season 0 seed 11 slot 3: initial habitat and map bounds
+PASS Season 0 seed 11 slot 3: exact same species without probability reroll
+PASS Season 0 seed 11 slot 4: initial habitat and map bounds
+PASS Season 0 seed 11 slot 5: initial habitat and map bounds
+PASS Season 0 seed 11 slot 5: exact same species without probability reroll
+PASS Season 0 seed 11 slot 6: initial habitat and map bounds
+PASS Season 0 seed 11 slot 7: initial habitat and map bounds
+PASS Season 0 seed 11 slot 7: exact same species without probability reroll
+PASS Season 0 seed 11 slot 8: initial habitat and map bounds
+PASS Season 0 seed 11 slot 9: initial habitat and map bounds
+PASS Season 0 seed 11 slot 10: initial habitat and map bounds
+PASS Season 0 seed 11 slot 10: exact same species without probability reroll
+PASS Season 0 seed 11 slot 11: initial habitat and map bounds
+PASS Season 0 seed 11 slot 12: initial habitat and map bounds
+PASS Season 0 seed 11 slot 13: initial habitat and map bounds
+PASS Season 0 seed 11 slot 13: exact same species without probability reroll
+PASS Season 0 seed 11 slot 14: initial habitat and map bounds
+PASS Season 0 seed 11 slot 15: initial habitat and map bounds
+PASS Season 0 seed 11 slot 16: initial habitat and map bounds
+PASS Season 0 seed 12: native base plus bounded extras
+PASS Season 0 seed 12: complete plan reproduces from seed
+PASS Season 0 seed 12 slot 0: initial habitat and map bounds
+PASS Season 0 seed 12 slot 1: initial habitat and map bounds
+PASS Season 0 seed 12 slot 2: initial habitat and map bounds
+PASS Season 0 seed 12 slot 2: exact same species without probability reroll
+PASS Season 0 seed 12 slot 3: initial habitat and map bounds
+PASS Season 0 seed 12 slot 4: initial habitat and map bounds
+PASS Season 0 seed 12 slot 5: initial habitat and map bounds
+PASS Season 0 seed 12 slot 6: initial habitat and map bounds
+PASS Season 0 seed 12 slot 6: exact same species without probability reroll
+PASS Season 0 seed 12 slot 7: initial habitat and map bounds
+PASS Season 0 seed 12 slot 8: initial habitat and map bounds
+PASS Season 0 seed 12 slot 9: initial habitat and map bounds
+PASS Season 0 seed 12 slot 10: initial habitat and map bounds
+PASS Season 0 seed 12 slot 11: initial habitat and map bounds
+PASS Season 0 seed 12 slot 12: initial habitat and map bounds
+PASS Season 0 seed 12 slot 12: exact same species without probability reroll
+PASS Season 0 seed 12 slot 13: initial habitat and map bounds
+PASS Season 0 seed 12 slot 14: initial habitat and map bounds
+PASS Season 1 seed 1: native base plus bounded extras
+PASS Season 1 seed 1: complete plan reproduces from seed
+PASS Season 1 seed 1 slot 0: initial habitat and map bounds
+PASS Season 1 seed 1 slot 1: initial habitat and map bounds
+PASS Season 1 seed 1 slot 2: initial habitat and map bounds
+PASS Season 1 seed 1 slot 3: initial habitat and map bounds
+PASS Season 1 seed 1 slot 4: initial habitat and map bounds
+PASS Season 1 seed 1 slot 5: initial habitat and map bounds
+PASS Season 1 seed 1 slot 6: initial habitat and map bounds
+PASS Season 1 seed 1 slot 7: initial habitat and map bounds
+PASS Season 1 seed 1 slot 8: initial habitat and map bounds
+PASS Season 1 seed 1 slot 9: initial habitat and map bounds
+PASS Season 1 seed 1 slot 9: exact same species without probability reroll
+PASS Season 1 seed 1 slot 10: initial habitat and map bounds
+PASS Season 1 seed 2: native base plus bounded extras
+PASS Season 1 seed 2: complete plan reproduces from seed
+PASS Season 1 seed 2 slot 0: initial habitat and map bounds
+PASS Season 1 seed 2 slot 1: initial habitat and map bounds
+PASS Season 1 seed 2 slot 1: exact same species without probability reroll
+PASS Season 1 seed 2 slot 2: initial habitat and map bounds
+PASS Season 1 seed 2 slot 3: initial habitat and map bounds
+PASS Season 1 seed 2 slot 4: initial habitat and map bounds
+PASS Season 1 seed 2 slot 4: exact same species without probability reroll
+PASS Season 1 seed 2 slot 5: initial habitat and map bounds
+PASS Season 1 seed 2 slot 6: initial habitat and map bounds
+PASS Season 1 seed 2 slot 6: exact same species without probability reroll
+PASS Season 1 seed 2 slot 7: initial habitat and map bounds
+PASS Season 1 seed 2 slot 8: initial habitat and map bounds
+PASS Season 1 seed 2 slot 9: initial habitat and map bounds
+PASS Season 1 seed 2 slot 10: initial habitat and map bounds
+PASS Season 1 seed 2 slot 10: exact same species without probability reroll
+PASS Season 1 seed 2 slot 11: initial habitat and map bounds
+PASS Season 1 seed 2 slot 12: initial habitat and map bounds
+PASS Season 1 seed 2 slot 13: initial habitat and map bounds
+PASS Season 1 seed 2 slot 13: exact same species without probability reroll
+PASS Season 1 seed 2 slot 14: initial habitat and map bounds
+PASS Season 1 seed 3: native base plus bounded extras
+PASS Season 1 seed 3: complete plan reproduces from seed
+PASS Season 1 seed 3 slot 0: initial habitat and map bounds
+PASS Season 1 seed 3 slot 1: initial habitat and map bounds
+PASS Season 1 seed 3 slot 2: initial habitat and map bounds
+PASS Season 1 seed 3 slot 3: initial habitat and map bounds
+PASS Season 1 seed 3 slot 3: exact same species without probability reroll
+PASS Season 1 seed 3 slot 4: initial habitat and map bounds
+PASS Season 1 seed 3 slot 5: initial habitat and map bounds
+PASS Season 1 seed 3 slot 5: exact same species without probability reroll
+PASS Season 1 seed 3 slot 6: initial habitat and map bounds
+PASS Season 1 seed 3 slot 7: initial habitat and map bounds
+PASS Season 1 seed 3 slot 8: initial habitat and map bounds
+PASS Season 1 seed 3 slot 8: exact same species without probability reroll
+PASS Season 1 seed 3 slot 9: initial habitat and map bounds
+PASS Season 1 seed 3 slot 10: initial habitat and map bounds
+PASS Season 1 seed 3 slot 11: initial habitat and map bounds
+PASS Season 1 seed 3 slot 12: initial habitat and map bounds
+PASS Season 1 seed 4: native base plus bounded extras
+PASS Season 1 seed 4: complete plan reproduces from seed
+PASS Season 1 seed 4 slot 0: initial habitat and map bounds
+PASS Season 1 seed 4 slot 1: initial habitat and map bounds
+PASS Season 1 seed 4 slot 1: exact same species without probability reroll
+PASS Season 1 seed 4 slot 2: initial habitat and map bounds
+PASS Season 1 seed 4 slot 3: initial habitat and map bounds
+PASS Season 1 seed 4 slot 4: initial habitat and map bounds
+PASS Season 1 seed 4 slot 4: exact same species without probability reroll
+PASS Season 1 seed 4 slot 5: initial habitat and map bounds
+PASS Season 1 seed 4 slot 6: initial habitat and map bounds
+PASS Season 1 seed 4 slot 7: initial habitat and map bounds
+PASS Season 1 seed 4 slot 7: exact same species without probability reroll
+PASS Season 1 seed 4 slot 8: initial habitat and map bounds
+PASS Season 1 seed 4 slot 9: initial habitat and map bounds
+PASS Season 1 seed 4 slot 9: exact same species without probability reroll
+PASS Season 1 seed 4 slot 10: initial habitat and map bounds
+PASS Season 1 seed 4 slot 11: initial habitat and map bounds
+PASS Season 1 seed 4 slot 12: initial habitat and map bounds
+PASS Season 1 seed 4 slot 13: initial habitat and map bounds
+PASS Season 1 seed 4 slot 13: exact same species without probability reroll
+PASS Season 1 seed 4 slot 14: initial habitat and map bounds
+PASS Season 1 seed 5: native base plus bounded extras
+PASS Season 1 seed 5: complete plan reproduces from seed
+PASS Season 1 seed 5 slot 0: initial habitat and map bounds
+PASS Season 1 seed 5 slot 1: initial habitat and map bounds
+PASS Season 1 seed 5 slot 2: initial habitat and map bounds
+PASS Season 1 seed 5 slot 3: initial habitat and map bounds
+PASS Season 1 seed 5 slot 4: initial habitat and map bounds
+PASS Season 1 seed 5 slot 5: initial habitat and map bounds
+PASS Season 1 seed 5 slot 5: exact same species without probability reroll
+PASS Season 1 seed 5 slot 6: initial habitat and map bounds
+PASS Season 1 seed 5 slot 7: initial habitat and map bounds
+PASS Season 1 seed 5 slot 8: initial habitat and map bounds
+PASS Season 1 seed 5 slot 8: exact same species without probability reroll
+PASS Season 1 seed 5 slot 9: initial habitat and map bounds
+PASS Season 1 seed 5 slot 10: initial habitat and map bounds
+PASS Season 1 seed 5 slot 10: exact same species without probability reroll
+PASS Season 1 seed 5 slot 11: initial habitat and map bounds
+PASS Season 1 seed 5 slot 12: initial habitat and map bounds
+PASS Season 1 seed 5 slot 12: exact same species without probability reroll
+PASS Season 1 seed 5 slot 13: initial habitat and map bounds
+PASS Season 1 seed 6: native base plus bounded extras
+PASS Season 1 seed 6: complete plan reproduces from seed
+PASS Season 1 seed 6 slot 0: initial habitat and map bounds
+PASS Season 1 seed 6 slot 1: initial habitat and map bounds
+PASS Season 1 seed 6 slot 1: exact same species without probability reroll
+PASS Season 1 seed 6 slot 2: initial habitat and map bounds
+PASS Season 1 seed 6 slot 3: initial habitat and map bounds
+PASS Season 1 seed 6 slot 4: initial habitat and map bounds
+PASS Season 1 seed 6 slot 4: exact same species without probability reroll
+PASS Season 1 seed 6 slot 5: initial habitat and map bounds
+PASS Season 1 seed 6 slot 6: initial habitat and map bounds
+PASS Season 1 seed 6 slot 6: exact same species without probability reroll
+PASS Season 1 seed 6 slot 7: initial habitat and map bounds
+PASS Season 1 seed 6 slot 8: initial habitat and map bounds
+PASS Season 1 seed 6 slot 9: initial habitat and map bounds
+PASS Season 1 seed 6 slot 10: initial habitat and map bounds
+PASS Season 1 seed 6 slot 11: initial habitat and map bounds
+PASS Season 1 seed 6 slot 11: exact same species without probability reroll
+PASS Season 1 seed 6 slot 12: initial habitat and map bounds
+PASS Season 1 seed 6 slot 13: initial habitat and map bounds
+PASS Season 1 seed 7: native base plus bounded extras
+PASS Season 1 seed 7: complete plan reproduces from seed
+PASS Season 1 seed 7 slot 0: initial habitat and map bounds
+PASS Season 1 seed 7 slot 1: initial habitat and map bounds
+PASS Season 1 seed 7 slot 2: initial habitat and map bounds
+PASS Season 1 seed 7 slot 2: exact same species without probability reroll
+PASS Season 1 seed 7 slot 3: initial habitat and map bounds
+PASS Season 1 seed 7 slot 4: initial habitat and map bounds
+PASS Season 1 seed 7 slot 5: initial habitat and map bounds
+PASS Season 1 seed 7 slot 6: initial habitat and map bounds
+PASS Season 1 seed 7 slot 6: exact same species without probability reroll
+PASS Season 1 seed 7 slot 7: initial habitat and map bounds
+PASS Season 1 seed 7 slot 8: initial habitat and map bounds
+PASS Season 1 seed 7 slot 9: initial habitat and map bounds
+PASS Season 1 seed 7 slot 10: initial habitat and map bounds
+PASS Season 1 seed 7 slot 10: exact same species without probability reroll
+PASS Season 1 seed 7 slot 11: initial habitat and map bounds
+PASS Season 1 seed 7 slot 12: initial habitat and map bounds
+PASS Season 1 seed 8: native base plus bounded extras
+PASS Season 1 seed 8: complete plan reproduces from seed
+PASS Season 1 seed 8 slot 0: initial habitat and map bounds
+PASS Season 1 seed 8 slot 1: initial habitat and map bounds
+PASS Season 1 seed 8 slot 1: exact same species without probability reroll
+PASS Season 1 seed 8 slot 2: initial habitat and map bounds
+PASS Season 1 seed 8 slot 3: initial habitat and map bounds
+PASS Season 1 seed 8 slot 4: initial habitat and map bounds
+PASS Season 1 seed 8 slot 5: initial habitat and map bounds
+PASS Season 1 seed 8 slot 6: initial habitat and map bounds
+PASS Season 1 seed 8 slot 6: exact same species without probability reroll
+PASS Season 1 seed 8 slot 7: initial habitat and map bounds
+PASS Season 1 seed 8 slot 8: initial habitat and map bounds
+PASS Season 1 seed 8 slot 9: initial habitat and map bounds
+PASS Season 1 seed 8 slot 9: exact same species without probability reroll
+PASS Season 1 seed 8 slot 10: initial habitat and map bounds
+PASS Season 1 seed 8 slot 11: initial habitat and map bounds
+PASS Season 1 seed 8 slot 12: initial habitat and map bounds
+PASS Season 1 seed 9: native base plus bounded extras
+PASS Season 1 seed 9: complete plan reproduces from seed
+PASS Season 1 seed 9 slot 0: initial habitat and map bounds
+PASS Season 1 seed 9 slot 1: initial habitat and map bounds
+PASS Season 1 seed 9 slot 2: initial habitat and map bounds
+PASS Season 1 seed 9 slot 3: initial habitat and map bounds
+PASS Season 1 seed 9 slot 4: initial habitat and map bounds
+PASS Season 1 seed 9 slot 5: initial habitat and map bounds
+PASS Season 1 seed 9 slot 6: initial habitat and map bounds
+PASS Season 1 seed 9 slot 6: exact same species without probability reroll
+PASS Season 1 seed 9 slot 7: initial habitat and map bounds
+PASS Season 1 seed 9 slot 8: initial habitat and map bounds
+PASS Season 1 seed 9 slot 9: initial habitat and map bounds
+PASS Season 1 seed 9 slot 10: initial habitat and map bounds
+PASS Season 1 seed 10: native base plus bounded extras
+PASS Season 1 seed 10: complete plan reproduces from seed
+PASS Season 1 seed 10 slot 0: initial habitat and map bounds
+PASS Season 1 seed 10 slot 1: initial habitat and map bounds
+PASS Season 1 seed 10 slot 2: initial habitat and map bounds
+PASS Season 1 seed 10 slot 3: initial habitat and map bounds
+PASS Season 1 seed 10 slot 4: initial habitat and map bounds
+PASS Season 1 seed 10 slot 5: initial habitat and map bounds
+PASS Season 1 seed 10 slot 6: initial habitat and map bounds
+PASS Season 1 seed 10 slot 7: initial habitat and map bounds
+PASS Season 1 seed 10 slot 7: exact same species without probability reroll
+PASS Season 1 seed 10 slot 8: initial habitat and map bounds
+PASS Season 1 seed 10 slot 9: initial habitat and map bounds
+PASS Season 1 seed 10 slot 9: exact same species without probability reroll
+PASS Season 1 seed 10 slot 10: initial habitat and map bounds
+PASS Season 1 seed 10 slot 11: initial habitat and map bounds
+PASS Season 1 seed 11: native base plus bounded extras
+PASS Season 1 seed 11: complete plan reproduces from seed
+PASS Season 1 seed 11 slot 0: initial habitat and map bounds
+PASS Season 1 seed 11 slot 1: initial habitat and map bounds
+PASS Season 1 seed 11 slot 2: initial habitat and map bounds
+PASS Season 1 seed 11 slot 3: initial habitat and map bounds
+PASS Season 1 seed 11 slot 3: exact same species without probability reroll
+PASS Season 1 seed 11 slot 4: initial habitat and map bounds
+PASS Season 1 seed 11 slot 5: initial habitat and map bounds
+PASS Season 1 seed 11 slot 5: exact same species without probability reroll
+PASS Season 1 seed 11 slot 6: initial habitat and map bounds
+PASS Season 1 seed 11 slot 7: initial habitat and map bounds
+PASS Season 1 seed 11 slot 7: exact same species without probability reroll
+PASS Season 1 seed 11 slot 8: initial habitat and map bounds
+PASS Season 1 seed 11 slot 9: initial habitat and map bounds
+PASS Season 1 seed 11 slot 10: initial habitat and map bounds
+PASS Season 1 seed 11 slot 10: exact same species without probability reroll
+PASS Season 1 seed 11 slot 11: initial habitat and map bounds
+PASS Season 1 seed 11 slot 12: initial habitat and map bounds
+PASS Season 1 seed 11 slot 13: initial habitat and map bounds
+PASS Season 1 seed 11 slot 13: exact same species without probability reroll
+PASS Season 1 seed 11 slot 14: initial habitat and map bounds
+PASS Season 1 seed 12: native base plus bounded extras
+PASS Season 1 seed 12: complete plan reproduces from seed
+PASS Season 1 seed 12 slot 0: initial habitat and map bounds
+PASS Season 1 seed 12 slot 1: initial habitat and map bounds
+PASS Season 1 seed 12 slot 2: initial habitat and map bounds
+PASS Season 1 seed 12 slot 2: exact same species without probability reroll
+PASS Season 1 seed 12 slot 3: initial habitat and map bounds
+PASS Season 1 seed 12 slot 4: initial habitat and map bounds
+PASS Season 1 seed 12 slot 5: initial habitat and map bounds
+PASS Season 1 seed 12 slot 6: initial habitat and map bounds
+PASS Season 1 seed 12 slot 6: exact same species without probability reroll
+PASS Season 1 seed 12 slot 7: initial habitat and map bounds
+PASS Season 1 seed 12 slot 8: initial habitat and map bounds
+PASS Season 1 seed 12 slot 9: initial habitat and map bounds
+PASS Season 1 seed 12 slot 10: initial habitat and map bounds
+PASS Season 1 seed 12 slot 11: initial habitat and map bounds
+PASS Season 2 seed 1: native base plus bounded extras
+PASS Season 2 seed 1: complete plan reproduces from seed
+PASS Season 2 seed 1 slot 0: initial habitat and map bounds
+PASS Season 2 seed 1 slot 1: initial habitat and map bounds
+PASS Season 2 seed 1 slot 2: initial habitat and map bounds
+PASS Season 2 seed 1 slot 3: initial habitat and map bounds
+PASS Season 2 seed 1 slot 4: initial habitat and map bounds
+PASS Season 2 seed 1 slot 5: initial habitat and map bounds
+PASS Season 2 seed 1 slot 6: initial habitat and map bounds
+PASS Season 2 seed 1 slot 7: initial habitat and map bounds
+PASS Season 2 seed 2: native base plus bounded extras
+PASS Season 2 seed 2: complete plan reproduces from seed
+PASS Season 2 seed 2 slot 0: initial habitat and map bounds
+PASS Season 2 seed 2 slot 1: initial habitat and map bounds
+PASS Season 2 seed 2 slot 1: exact same species without probability reroll
+PASS Season 2 seed 2 slot 2: initial habitat and map bounds
+PASS Season 2 seed 2 slot 3: initial habitat and map bounds
+PASS Season 2 seed 2 slot 4: initial habitat and map bounds
+PASS Season 2 seed 2 slot 4: exact same species without probability reroll
+PASS Season 2 seed 2 slot 5: initial habitat and map bounds
+PASS Season 2 seed 2 slot 6: initial habitat and map bounds
+PASS Season 2 seed 2 slot 6: exact same species without probability reroll
+PASS Season 2 seed 2 slot 7: initial habitat and map bounds
+PASS Season 2 seed 2 slot 8: initial habitat and map bounds
+PASS Season 2 seed 2 slot 9: initial habitat and map bounds
+PASS Season 2 seed 2 slot 10: initial habitat and map bounds
+PASS Season 2 seed 2 slot 10: exact same species without probability reroll
+PASS Season 2 seed 2 slot 11: initial habitat and map bounds
+PASS Season 2 seed 3: native base plus bounded extras
+PASS Season 2 seed 3: complete plan reproduces from seed
+PASS Season 2 seed 3 slot 0: initial habitat and map bounds
+PASS Season 2 seed 3 slot 1: initial habitat and map bounds
+PASS Season 2 seed 3 slot 2: initial habitat and map bounds
+PASS Season 2 seed 3 slot 3: initial habitat and map bounds
+PASS Season 2 seed 3 slot 3: exact same species without probability reroll
+PASS Season 2 seed 3 slot 4: initial habitat and map bounds
+PASS Season 2 seed 3 slot 5: initial habitat and map bounds
+PASS Season 2 seed 3 slot 5: exact same species without probability reroll
+PASS Season 2 seed 3 slot 6: initial habitat and map bounds
+PASS Season 2 seed 3 slot 7: initial habitat and map bounds
+PASS Season 2 seed 3 slot 8: initial habitat and map bounds
+PASS Season 2 seed 3 slot 8: exact same species without probability reroll
+PASS Season 2 seed 3 slot 9: initial habitat and map bounds
+PASS Season 2 seed 3 slot 10: initial habitat and map bounds
+PASS Season 2 seed 4: native base plus bounded extras
+PASS Season 2 seed 4: complete plan reproduces from seed
+PASS Season 2 seed 4 slot 0: initial habitat and map bounds
+PASS Season 2 seed 4 slot 1: initial habitat and map bounds
+PASS Season 2 seed 4 slot 1: exact same species without probability reroll
+PASS Season 2 seed 4 slot 2: initial habitat and map bounds
+PASS Season 2 seed 4 slot 3: initial habitat and map bounds
+PASS Season 2 seed 4 slot 4: initial habitat and map bounds
+PASS Season 2 seed 4 slot 4: exact same species without probability reroll
+PASS Season 2 seed 4 slot 5: initial habitat and map bounds
+PASS Season 2 seed 4 slot 6: initial habitat and map bounds
+PASS Season 2 seed 4 slot 7: initial habitat and map bounds
+PASS Season 2 seed 4 slot 7: exact same species without probability reroll
+PASS Season 2 seed 4 slot 8: initial habitat and map bounds
+PASS Season 2 seed 4 slot 9: initial habitat and map bounds
+PASS Season 2 seed 4 slot 9: exact same species without probability reroll
+PASS Season 2 seed 4 slot 10: initial habitat and map bounds
+PASS Season 2 seed 4 slot 11: initial habitat and map bounds
+PASS Season 2 seed 5: native base plus bounded extras
+PASS Season 2 seed 5: complete plan reproduces from seed
+PASS Season 2 seed 5 slot 0: initial habitat and map bounds
+PASS Season 2 seed 5 slot 1: initial habitat and map bounds
+PASS Season 2 seed 5 slot 2: initial habitat and map bounds
+PASS Season 2 seed 5 slot 3: initial habitat and map bounds
+PASS Season 2 seed 5 slot 4: initial habitat and map bounds
+PASS Season 2 seed 5 slot 5: initial habitat and map bounds
+PASS Season 2 seed 5 slot 5: exact same species without probability reroll
+PASS Season 2 seed 5 slot 6: initial habitat and map bounds
+PASS Season 2 seed 5 slot 7: initial habitat and map bounds
+PASS Season 2 seed 5 slot 8: initial habitat and map bounds
+PASS Season 2 seed 5 slot 8: exact same species without probability reroll
+PASS Season 2 seed 5 slot 9: initial habitat and map bounds
+PASS Season 2 seed 6: native base plus bounded extras
+PASS Season 2 seed 6: complete plan reproduces from seed
+PASS Season 2 seed 6 slot 0: initial habitat and map bounds
+PASS Season 2 seed 6 slot 1: initial habitat and map bounds
+PASS Season 2 seed 6 slot 1: exact same species without probability reroll
+PASS Season 2 seed 6 slot 2: initial habitat and map bounds
+PASS Season 2 seed 6 slot 3: initial habitat and map bounds
+PASS Season 2 seed 6 slot 4: initial habitat and map bounds
+PASS Season 2 seed 6 slot 4: exact same species without probability reroll
+PASS Season 2 seed 6 slot 5: initial habitat and map bounds
+PASS Season 2 seed 6 slot 6: initial habitat and map bounds
+PASS Season 2 seed 6 slot 6: exact same species without probability reroll
+PASS Season 2 seed 6 slot 7: initial habitat and map bounds
+PASS Season 2 seed 6 slot 8: initial habitat and map bounds
+PASS Season 2 seed 6 slot 9: initial habitat and map bounds
+PASS Season 2 seed 6 slot 10: initial habitat and map bounds
+PASS Season 2 seed 7: native base plus bounded extras
+PASS Season 2 seed 7: complete plan reproduces from seed
+PASS Season 2 seed 7 slot 0: initial habitat and map bounds
+PASS Season 2 seed 7 slot 1: initial habitat and map bounds
+PASS Season 2 seed 7 slot 2: initial habitat and map bounds
+PASS Season 2 seed 7 slot 2: exact same species without probability reroll
+PASS Season 2 seed 7 slot 3: initial habitat and map bounds
+PASS Season 2 seed 7 slot 4: initial habitat and map bounds
+PASS Season 2 seed 7 slot 5: initial habitat and map bounds
+PASS Season 2 seed 7 slot 6: initial habitat and map bounds
+PASS Season 2 seed 7 slot 6: exact same species without probability reroll
+PASS Season 2 seed 7 slot 7: initial habitat and map bounds
+PASS Season 2 seed 7 slot 8: initial habitat and map bounds
+PASS Season 2 seed 7 slot 9: initial habitat and map bounds
+PASS Season 2 seed 8: native base plus bounded extras
+PASS Season 2 seed 8: complete plan reproduces from seed
+PASS Season 2 seed 8 slot 0: initial habitat and map bounds
+PASS Season 2 seed 8 slot 1: initial habitat and map bounds
+PASS Season 2 seed 8 slot 1: exact same species without probability reroll
+PASS Season 2 seed 8 slot 2: initial habitat and map bounds
+PASS Season 2 seed 8 slot 3: initial habitat and map bounds
+PASS Season 2 seed 8 slot 4: initial habitat and map bounds
+PASS Season 2 seed 8 slot 5: initial habitat and map bounds
+PASS Season 2 seed 8 slot 6: initial habitat and map bounds
+PASS Season 2 seed 8 slot 6: exact same species without probability reroll
+PASS Season 2 seed 8 slot 7: initial habitat and map bounds
+PASS Season 2 seed 8 slot 8: initial habitat and map bounds
+PASS Season 2 seed 8 slot 9: initial habitat and map bounds
+PASS Season 2 seed 8 slot 9: exact same species without probability reroll
+PASS Season 2 seed 8 slot 10: initial habitat and map bounds
+PASS Season 2 seed 9: native base plus bounded extras
+PASS Season 2 seed 9: complete plan reproduces from seed
+PASS Season 2 seed 9 slot 0: initial habitat and map bounds
+PASS Season 2 seed 9 slot 1: initial habitat and map bounds
+PASS Season 2 seed 9 slot 2: initial habitat and map bounds
+PASS Season 2 seed 9 slot 3: initial habitat and map bounds
+PASS Season 2 seed 9 slot 4: initial habitat and map bounds
+PASS Season 2 seed 9 slot 5: initial habitat and map bounds
+PASS Season 2 seed 9 slot 6: initial habitat and map bounds
+PASS Season 2 seed 9 slot 6: exact same species without probability reroll
+PASS Season 2 seed 9 slot 7: initial habitat and map bounds
+PASS Season 2 seed 9 slot 8: initial habitat and map bounds
+PASS Season 2 seed 10: native base plus bounded extras
+PASS Season 2 seed 10: complete plan reproduces from seed
+PASS Season 2 seed 10 slot 0: initial habitat and map bounds
+PASS Season 2 seed 10 slot 1: initial habitat and map bounds
+PASS Season 2 seed 10 slot 2: initial habitat and map bounds
+PASS Season 2 seed 10 slot 3: initial habitat and map bounds
+PASS Season 2 seed 10 slot 4: initial habitat and map bounds
+PASS Season 2 seed 10 slot 5: initial habitat and map bounds
+PASS Season 2 seed 10 slot 6: initial habitat and map bounds
+PASS Season 2 seed 10 slot 7: initial habitat and map bounds
+PASS Season 2 seed 10 slot 7: exact same species without probability reroll
+PASS Season 2 seed 10 slot 8: initial habitat and map bounds
+PASS Season 2 seed 11: native base plus bounded extras
+PASS Season 2 seed 11: complete plan reproduces from seed
+PASS Season 2 seed 11 slot 0: initial habitat and map bounds
+PASS Season 2 seed 11 slot 1: initial habitat and map bounds
+PASS Season 2 seed 11 slot 2: initial habitat and map bounds
+PASS Season 2 seed 11 slot 3: initial habitat and map bounds
+PASS Season 2 seed 11 slot 3: exact same species without probability reroll
+PASS Season 2 seed 11 slot 4: initial habitat and map bounds
+PASS Season 2 seed 11 slot 5: initial habitat and map bounds
+PASS Season 2 seed 11 slot 5: exact same species without probability reroll
+PASS Season 2 seed 11 slot 6: initial habitat and map bounds
+PASS Season 2 seed 11 slot 7: initial habitat and map bounds
+PASS Season 2 seed 11 slot 7: exact same species without probability reroll
+PASS Season 2 seed 11 slot 8: initial habitat and map bounds
+PASS Season 2 seed 11 slot 9: initial habitat and map bounds
+PASS Season 2 seed 11 slot 10: initial habitat and map bounds
+PASS Season 2 seed 11 slot 10: exact same species without probability reroll
+PASS Season 2 seed 11 slot 11: initial habitat and map bounds
+PASS Season 2 seed 12: native base plus bounded extras
+PASS Season 2 seed 12: complete plan reproduces from seed
+PASS Season 2 seed 12 slot 0: initial habitat and map bounds
+PASS Season 2 seed 12 slot 1: initial habitat and map bounds
+PASS Season 2 seed 12 slot 2: initial habitat and map bounds
+PASS Season 2 seed 12 slot 2: exact same species without probability reroll
+PASS Season 2 seed 12 slot 3: initial habitat and map bounds
+PASS Season 2 seed 12 slot 4: initial habitat and map bounds
+PASS Season 2 seed 12 slot 5: initial habitat and map bounds
+PASS Season 2 seed 12 slot 6: initial habitat and map bounds
+PASS Season 2 seed 12 slot 6: exact same species without probability reroll
+PASS Season 2 seed 12 slot 7: initial habitat and map bounds
+PASS Season 2 seed 12 slot 8: initial habitat and map bounds
+PASS Season 2 seed 12 slot 9: initial habitat and map bounds
+PASS Season 3 seed 1: native base plus bounded extras
+PASS Season 3 seed 1: complete plan reproduces from seed
+PASS Season 3 seed 1 slot 0: initial habitat and map bounds
+PASS Season 3 seed 1 slot 1: initial habitat and map bounds
+PASS Season 3 seed 1 slot 2: initial habitat and map bounds
+PASS Season 3 seed 1 slot 3: initial habitat and map bounds
+PASS Season 3 seed 1 slot 4: initial habitat and map bounds
+PASS Season 3 seed 1 slot 5: initial habitat and map bounds
+PASS Season 3 seed 2: native base plus bounded extras
+PASS Season 3 seed 2: complete plan reproduces from seed
+PASS Season 3 seed 2 slot 0: initial habitat and map bounds
+PASS Season 3 seed 2 slot 1: initial habitat and map bounds
+PASS Season 3 seed 2 slot 1: exact same species without probability reroll
+PASS Season 3 seed 2 slot 2: initial habitat and map bounds
+PASS Season 3 seed 2 slot 3: initial habitat and map bounds
+PASS Season 3 seed 2 slot 4: initial habitat and map bounds
+PASS Season 3 seed 2 slot 4: exact same species without probability reroll
+PASS Season 3 seed 2 slot 5: initial habitat and map bounds
+PASS Season 3 seed 2 slot 6: initial habitat and map bounds
+PASS Season 3 seed 2 slot 6: exact same species without probability reroll
+PASS Season 3 seed 2 slot 7: initial habitat and map bounds
+PASS Season 3 seed 2 slot 8: initial habitat and map bounds
+PASS Season 3 seed 3: native base plus bounded extras
+PASS Season 3 seed 3: complete plan reproduces from seed
+PASS Season 3 seed 3 slot 0: initial habitat and map bounds
+PASS Season 3 seed 3 slot 1: initial habitat and map bounds
+PASS Season 3 seed 3 slot 2: initial habitat and map bounds
+PASS Season 3 seed 3 slot 3: initial habitat and map bounds
+PASS Season 3 seed 3 slot 3: exact same species without probability reroll
+PASS Season 3 seed 3 slot 4: initial habitat and map bounds
+PASS Season 3 seed 3 slot 5: initial habitat and map bounds
+PASS Season 3 seed 3 slot 5: exact same species without probability reroll
+PASS Season 3 seed 3 slot 6: initial habitat and map bounds
+PASS Season 3 seed 3 slot 7: initial habitat and map bounds
+PASS Season 3 seed 4: native base plus bounded extras
+PASS Season 3 seed 4: complete plan reproduces from seed
+PASS Season 3 seed 4 slot 0: initial habitat and map bounds
+PASS Season 3 seed 4 slot 1: initial habitat and map bounds
+PASS Season 3 seed 4 slot 1: exact same species without probability reroll
+PASS Season 3 seed 4 slot 2: initial habitat and map bounds
+PASS Season 3 seed 4 slot 3: initial habitat and map bounds
+PASS Season 3 seed 4 slot 4: initial habitat and map bounds
+PASS Season 3 seed 4 slot 4: exact same species without probability reroll
+PASS Season 3 seed 4 slot 5: initial habitat and map bounds
+PASS Season 3 seed 4 slot 6: initial habitat and map bounds
+PASS Season 3 seed 4 slot 7: initial habitat and map bounds
+PASS Season 3 seed 4 slot 7: exact same species without probability reroll
+PASS Season 3 seed 4 slot 8: initial habitat and map bounds
+PASS Season 3 seed 5: native base plus bounded extras
+PASS Season 3 seed 5: complete plan reproduces from seed
+PASS Season 3 seed 5 slot 0: initial habitat and map bounds
+PASS Season 3 seed 5 slot 1: initial habitat and map bounds
+PASS Season 3 seed 5 slot 2: initial habitat and map bounds
+PASS Season 3 seed 5 slot 3: initial habitat and map bounds
+PASS Season 3 seed 5 slot 4: initial habitat and map bounds
+PASS Season 3 seed 5 slot 5: initial habitat and map bounds
+PASS Season 3 seed 5 slot 5: exact same species without probability reroll
+PASS Season 3 seed 5 slot 6: initial habitat and map bounds
+PASS Season 3 seed 6: native base plus bounded extras
+PASS Season 3 seed 6: complete plan reproduces from seed
+PASS Season 3 seed 6 slot 0: initial habitat and map bounds
+PASS Season 3 seed 6 slot 1: initial habitat and map bounds
+PASS Season 3 seed 6 slot 1: exact same species without probability reroll
+PASS Season 3 seed 6 slot 2: initial habitat and map bounds
+PASS Season 3 seed 6 slot 3: initial habitat and map bounds
+PASS Season 3 seed 6 slot 4: initial habitat and map bounds
+PASS Season 3 seed 6 slot 4: exact same species without probability reroll
+PASS Season 3 seed 6 slot 5: initial habitat and map bounds
+PASS Season 3 seed 6 slot 6: initial habitat and map bounds
+PASS Season 3 seed 6 slot 6: exact same species without probability reroll
+PASS Season 3 seed 6 slot 7: initial habitat and map bounds
+PASS Season 3 seed 6 slot 8: initial habitat and map bounds
+PASS Season 3 seed 7: native base plus bounded extras
+PASS Season 3 seed 7: complete plan reproduces from seed
+PASS Season 3 seed 7 slot 0: initial habitat and map bounds
+PASS Season 3 seed 7 slot 1: initial habitat and map bounds
+PASS Season 3 seed 7 slot 2: initial habitat and map bounds
+PASS Season 3 seed 7 slot 2: exact same species without probability reroll
+PASS Season 3 seed 7 slot 3: initial habitat and map bounds
+PASS Season 3 seed 7 slot 4: initial habitat and map bounds
+PASS Season 3 seed 7 slot 5: initial habitat and map bounds
+PASS Season 3 seed 7 slot 6: initial habitat and map bounds
+PASS Season 3 seed 7 slot 6: exact same species without probability reroll
+PASS Season 3 seed 7 slot 7: initial habitat and map bounds
+PASS Season 3 seed 8: native base plus bounded extras
+PASS Season 3 seed 8: complete plan reproduces from seed
+PASS Season 3 seed 8 slot 0: initial habitat and map bounds
+PASS Season 3 seed 8 slot 1: initial habitat and map bounds
+PASS Season 3 seed 8 slot 1: exact same species without probability reroll
+PASS Season 3 seed 8 slot 2: initial habitat and map bounds
+PASS Season 3 seed 8 slot 3: initial habitat and map bounds
+PASS Season 3 seed 8 slot 4: initial habitat and map bounds
+PASS Season 3 seed 8 slot 5: initial habitat and map bounds
+PASS Season 3 seed 8 slot 6: initial habitat and map bounds
+PASS Season 3 seed 8 slot 6: exact same species without probability reroll
+PASS Season 3 seed 8 slot 7: initial habitat and map bounds
+PASS Season 3 seed 9: native base plus bounded extras
+PASS Season 3 seed 9: complete plan reproduces from seed
+PASS Season 3 seed 9 slot 0: initial habitat and map bounds
+PASS Season 3 seed 9 slot 1: initial habitat and map bounds
+PASS Season 3 seed 9 slot 2: initial habitat and map bounds
+PASS Season 3 seed 9 slot 3: initial habitat and map bounds
+PASS Season 3 seed 9 slot 4: initial habitat and map bounds
+PASS Season 3 seed 9 slot 5: initial habitat and map bounds
+PASS Season 3 seed 10: native base plus bounded extras
+PASS Season 3 seed 10: complete plan reproduces from seed
+PASS Season 3 seed 10 slot 0: initial habitat and map bounds
+PASS Season 3 seed 10 slot 1: initial habitat and map bounds
+PASS Season 3 seed 10 slot 2: initial habitat and map bounds
+PASS Season 3 seed 10 slot 3: initial habitat and map bounds
+PASS Season 3 seed 10 slot 4: initial habitat and map bounds
+PASS Season 3 seed 10 slot 5: initial habitat and map bounds
+PASS Season 3 seed 11: native base plus bounded extras
+PASS Season 3 seed 11: complete plan reproduces from seed
+PASS Season 3 seed 11 slot 0: initial habitat and map bounds
+PASS Season 3 seed 11 slot 1: initial habitat and map bounds
+PASS Season 3 seed 11 slot 2: initial habitat and map bounds
+PASS Season 3 seed 11 slot 3: initial habitat and map bounds
+PASS Season 3 seed 11 slot 3: exact same species without probability reroll
+PASS Season 3 seed 11 slot 4: initial habitat and map bounds
+PASS Season 3 seed 11 slot 5: initial habitat and map bounds
+PASS Season 3 seed 11 slot 5: exact same species without probability reroll
+PASS Season 3 seed 11 slot 6: initial habitat and map bounds
+PASS Season 3 seed 11 slot 7: initial habitat and map bounds
+PASS Season 3 seed 11 slot 7: exact same species without probability reroll
+PASS Season 3 seed 11 slot 8: initial habitat and map bounds
+PASS Season 3 seed 12: native base plus bounded extras
+PASS Season 3 seed 12: complete plan reproduces from seed
+PASS Season 3 seed 12 slot 0: initial habitat and map bounds
+PASS Season 3 seed 12 slot 1: initial habitat and map bounds
+PASS Season 3 seed 12 slot 2: initial habitat and map bounds
+PASS Season 3 seed 12 slot 2: exact same species without probability reroll
+PASS Season 3 seed 12 slot 3: initial habitat and map bounds
+PASS Season 3 seed 12 slot 4: initial habitat and map bounds
+PASS Season 3 seed 12 slot 5: initial habitat and map bounds
+PASS Season 3 seed 12 slot 6: initial habitat and map bounds
+PASS Season 3 seed 12 slot 6: exact same species without probability reroll
+PASS Season 3 seed 12 slot 7: initial habitat and map bounds
+PASS Plan inspection does not change live actors, calendar, RNG cursors, equipment RNG or map-entry flag

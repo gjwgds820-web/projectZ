@@ -1,0 +1,8 @@
+UTC: 2026-11-26T02:22:18.265215+00:00
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsEnclosureRules.cs SHA-256: 9ca9370a11ceca654958a310ff405cba63757eef0b138cadbb6900258a8006af
+Document\Tools\NdsEnclosureStandaloneValidation.cs SHA-256: 76fc53b57df258b46a31ac789f5faed4ad97e76c94ad31896906cfc9863ae80a
+Document\Research\HuntingRope_EnclosureOracle.json SHA-256: bf792a906c62e2183771115f0b69e4a2dc482929651f98ef02a31e9c64782f65
+Build directory: C:\Users\PC1\AppData\Local\Temp\ProjectZ_EnclosureValidation_4k41v1l7
+PASS: 1004 production classifier cases vs stored limited-ISA ARM oracle; accepted=318.
+PASS: 28 sampling, trail lifetime and geometric boundary assertions (static native-contract regressions, not ARM execution).
+Total assertions: 3041. Scope: pure rules only; Unity pointer delivery, projection and actor dispatch require Play Mode.

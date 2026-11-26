@@ -142,6 +142,10 @@ namespace ProjectZ.MapEdit.Editor
             if (source == null || source.area == null) throw new InvalidOperationException("HuntingGround input/area is required.");
             var checks = new List<string>();
             void Check(bool ok, string text) { if (!ok) throw new InvalidOperationException(text); checks.Add("PASS " + text); }
+            var area = source.area;
+            var originalRopeRegistration = typeof(HuntingWildlifeArea).GetField("ropeCapture", Private).GetValue(area);
+            var originalInputRegistration = typeof(HuntingWildlifeArea).GetField("captureInput", Private).GetValue(area);
+            var originalGearRegistration = typeof(HuntingWildlifeArea).GetField("fieldGear", Private).GetValue(area);
             float previousScale = Time.timeScale;
             var previousAmbientMode = RenderSettings.ambientMode;
             Color previousAmbientLight = RenderSettings.ambientLight;
@@ -190,6 +194,15 @@ namespace ProjectZ.MapEdit.Editor
             {
                 Time.timeScale = previousScale;
                 UnityEngine.Object.DestroyImmediate(fixture);
+                // This isolated session borrows the production map. Restore its
+                // controller owners immediately, including while Editor is paused.
+                typeof(HuntingWildlifeArea).GetField("ropeCapture", Private).SetValue(area, originalRopeRegistration);
+                typeof(HuntingWildlifeArea).GetField("captureInput", Private).SetValue(area, originalInputRegistration);
+                typeof(HuntingWildlifeArea).GetField("fieldGear", Private).SetValue(area, originalGearRegistration);
+                Check(ReferenceEquals(typeof(HuntingWildlifeArea).GetField("ropeCapture", Private).GetValue(area), originalRopeRegistration)
+                    && ReferenceEquals(typeof(HuntingWildlifeArea).GetField("captureInput", Private).GetValue(area), originalInputRegistration)
+                    && ReferenceEquals(typeof(HuntingWildlifeArea).GetField("fieldGear", Private).GetValue(area), originalGearRegistration),
+                    "The temporary session restores all original map controller registrations before returning.");
                 RenderSettings.ambientMode = previousAmbientMode;
                 RenderSettings.ambientLight = previousAmbientLight;
             }

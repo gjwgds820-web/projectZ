@@ -1,0 +1,1557 @@
+{
+  "passed": true,
+  "romSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "cases": [
+    {
+      "kind": "food_selected_before_light_idle_then_decoy_movement_override",
+      "flags": [
+        0,
+        0
+      ],
+      "nextState": 3,
+      "selected": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 65536,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      },
+      "movement": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 65536,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      },
+      "draws": []
+    },
+    {
+      "kind": "food_selected_before_light_idle_then_decoy_movement_override",
+      "flags": [
+        0,
+        1
+      ],
+      "nextState": 3,
+      "selected": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 65536,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      },
+      "movement": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 290816,
+        "targetY": 331776,
+        "anchorX": 50,
+        "anchorY": 60
+      },
+      "draws": []
+    },
+    {
+      "kind": "food_selected_before_light_idle_then_decoy_movement_override",
+      "flags": [
+        1,
+        0
+      ],
+      "nextState": 3,
+      "selected": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 65536,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      },
+      "movement": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 65536,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      },
+      "draws": []
+    },
+    {
+      "kind": "food_selected_before_light_idle_then_decoy_movement_override",
+      "flags": [
+        1,
+        1
+      ],
+      "nextState": 3,
+      "selected": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 65536,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      },
+      "movement": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 290816,
+        "targetY": 331776,
+        "anchorX": 50,
+        "anchorY": 60
+      },
+      "draws": []
+    },
+    {
+      "kind": "idle_light_ttl_and_range",
+      "ttl": 0,
+      "withinRange": false,
+      "nextState": 2,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 500,
+        "anchorY": 60
+      },
+      "draws": [
+        {
+          "kind": "scaled",
+          "limit": 32767,
+          "value": 0
+        },
+        {
+          "kind": "scaled",
+          "limit": 32767,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "kind": "idle_light_ttl_and_range",
+      "ttl": 0,
+      "withinRange": true,
+      "nextState": 2,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 50,
+        "anchorY": 60
+      },
+      "draws": [
+        {
+          "kind": "scaled",
+          "limit": 32767,
+          "value": 0
+        },
+        {
+          "kind": "scaled",
+          "limit": 32767,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "kind": "idle_light_ttl_and_range",
+      "ttl": 4860,
+      "withinRange": false,
+      "nextState": 2,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 500,
+        "anchorY": 60
+      },
+      "draws": [
+        {
+          "kind": "scaled",
+          "limit": 32767,
+          "value": 0
+        },
+        {
+          "kind": "scaled",
+          "limit": 32767,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "kind": "idle_light_ttl_and_range",
+      "ttl": 4860,
+      "withinRange": true,
+      "nextState": 2,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 204800,
+        "targetY": 245760,
+        "anchorX": 50,
+        "anchorY": 60
+      },
+      "draws": [
+        {
+          "kind": "scaled",
+          "limit": 32767,
+          "value": 0
+        },
+        {
+          "kind": "scaled",
+          "limit": 32767,
+          "value": 1
+        },
+        {
+          "kind": "scaled",
+          "limit": 200,
+          "value": 100
+        },
+        {
+          "kind": "scaled",
+          "limit": 200,
+          "value": 100
+        }
+      ]
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": false,
+      "atFood": false,
+      "light": 0,
+      "decoy": 0,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": false,
+      "atFood": false,
+      "light": 0,
+      "decoy": 1,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": false,
+      "atFood": false,
+      "light": 1,
+      "decoy": 0,
+      "nextState": 19,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": false,
+      "atFood": false,
+      "light": 1,
+      "decoy": 1,
+      "nextState": 19,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": false,
+      "atFood": true,
+      "light": 0,
+      "decoy": 0,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": false,
+      "atFood": true,
+      "light": 0,
+      "decoy": 1,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": false,
+      "atFood": true,
+      "light": 1,
+      "decoy": 0,
+      "nextState": 19,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": false,
+      "atFood": true,
+      "light": 1,
+      "decoy": 1,
+      "nextState": 19,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": true,
+      "atFood": false,
+      "light": 0,
+      "decoy": 0,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": true,
+      "atFood": false,
+      "light": 0,
+      "decoy": 1,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": true,
+      "atFood": false,
+      "light": 1,
+      "decoy": 0,
+      "nextState": 19,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": true,
+      "atFood": false,
+      "light": 1,
+      "decoy": 1,
+      "nextState": 19,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": true,
+      "atFood": true,
+      "light": 0,
+      "decoy": 0,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": true,
+      "atFood": true,
+      "light": 0,
+      "decoy": 1,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": true,
+      "atFood": true,
+      "light": 1,
+      "decoy": 0,
+      "nextState": 19,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": false,
+      "foodActive": true,
+      "atFood": true,
+      "light": 1,
+      "decoy": 1,
+      "nextState": 19,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": false,
+      "atFood": false,
+      "light": 0,
+      "decoy": 0,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": false,
+      "atFood": false,
+      "light": 0,
+      "decoy": 1,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": false,
+      "atFood": false,
+      "light": 1,
+      "decoy": 0,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": false,
+      "atFood": false,
+      "light": 1,
+      "decoy": 1,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": false,
+      "atFood": true,
+      "light": 0,
+      "decoy": 0,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": false,
+      "atFood": true,
+      "light": 0,
+      "decoy": 1,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": false,
+      "atFood": true,
+      "light": 1,
+      "decoy": 0,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": false,
+      "atFood": true,
+      "light": 1,
+      "decoy": 1,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": true,
+      "atFood": false,
+      "light": 0,
+      "decoy": 0,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": true,
+      "atFood": false,
+      "light": 0,
+      "decoy": 1,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": true,
+      "atFood": false,
+      "light": 1,
+      "decoy": 0,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": true,
+      "atFood": false,
+      "light": 1,
+      "decoy": 1,
+      "nextState": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": true,
+      "atFood": true,
+      "light": 0,
+      "decoy": 0,
+      "nextState": 5,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": true,
+      "atFood": true,
+      "light": 0,
+      "decoy": 1,
+      "nextState": 5,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": true,
+      "atFood": true,
+      "light": 1,
+      "decoy": 0,
+      "nextState": 5,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "walk_arrival_ownership",
+      "food": true,
+      "foodActive": true,
+      "atFood": true,
+      "light": 1,
+      "decoy": 1,
+      "nextState": 5,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "eat_exit_only_clears_food_pointer",
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 0,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "eat_exit_only_clears_food_pointer",
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 0,
+        "decoy": 1,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "eat_exit_only_clears_food_pointer",
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "eat_exit_only_clears_food_pointer",
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 0,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 0,
+      "mode": 0,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 0,
+      "mode": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 0,
+      "mode": 2,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 0,
+      "mode": 3,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 1,
+      "mode": 0,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 1,
+      "mode": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 1,
+      "mode": 2,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 1,
+      "mode": 3,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 2,
+      "mode": 0,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 290816,
+        "targetY": 331776,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 2,
+      "mode": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 290816,
+        "targetY": 331776,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 2,
+      "mode": 2,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 2,
+      "mode": 3,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 290816,
+        "targetY": 331776,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 3,
+      "mode": 0,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 3,
+      "mode": 1,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 3,
+      "mode": 2,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 1,
+        "targetX": 28672,
+        "targetY": 36864,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "decoy_movement_prefix",
+      "sourceState": 3,
+      "mode": 3,
+      "state": {
+        "foodInterest": 1,
+        "foodPointer": 51449856,
+        "light": 1,
+        "decoy": 0,
+        "targetX": 0,
+        "targetY": 0,
+        "anchorX": 50,
+        "anchorY": 60
+      }
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 1,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 2,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 3,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 4,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 5,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 6,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 7,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 8,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 9,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 10,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 11,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 0,
+      "family": 12,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 1,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 2,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 3,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 4,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 5,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 6,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 7,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 8,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 9,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 10,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 11,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 0,
+      "decoy": 1,
+      "family": 12,
+      "resistance": 3
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 1,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 2,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 3,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 4,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 5,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 6,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 7,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 8,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 9,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 10,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 11,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 0,
+      "family": 12,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 1,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 2,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 3,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 4,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 5,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 6,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 7,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 8,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 9,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 10,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 11,
+      "resistance": 1
+    },
+    {
+      "kind": "persistent_light_vulnerability_with_food",
+      "light": 1,
+      "decoy": 1,
+      "family": 12,
+      "resistance": 1
+    },
+    {
+      "kind": "both_flags_attach_independently",
+      "order": [
+        54,
+        56
+      ],
+      "trace": [
+        {
+          "event": 54,
+          "state": {
+            "foodInterest": 1,
+            "foodPointer": 0,
+            "light": 0,
+            "decoy": 1,
+            "targetX": 28672,
+            "targetY": 36864,
+            "anchorX": 50,
+            "anchorY": 60
+          }
+        },
+        {
+          "event": 56,
+          "state": {
+            "foodInterest": 1,
+            "foodPointer": 0,
+            "light": 1,
+            "decoy": 1,
+            "targetX": 0,
+            "targetY": 0,
+            "anchorX": 0,
+            "anchorY": 0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "both_flags_attach_independently",
+      "order": [
+        56,
+        54
+      ],
+      "trace": [
+        {
+          "event": 56,
+          "state": {
+            "foodInterest": 1,
+            "foodPointer": 0,
+            "light": 1,
+            "decoy": 0,
+            "targetX": 0,
+            "targetY": 0,
+            "anchorX": 0,
+            "anchorY": 0
+          }
+        },
+        {
+          "event": 54,
+          "state": {
+            "foodInterest": 1,
+            "foodPointer": 0,
+            "light": 1,
+            "decoy": 1,
+            "targetX": 0,
+            "targetY": 0,
+            "anchorX": 0,
+            "anchorY": 0
+          }
+        }
+      ]
+    }
+  ],
+  "scope": "Original actor food/light/decoy ownership branches; controlled RNG/world inputs.\nNo runtime or scene changes. Full original selected transitions and exact movement\nprefix execute; renderer, map traversal and the outer game scheduler are excluded.\n",
+  "limits": [
+    "Controlled scaled RNG values, not a distribution audit.",
+    "Movement executes only original10E54..10EF8 prefix, not terrain/physics tail.",
+    "Actor/render/global scheduler is excluded.",
+    "No Unity runtime result is claimed."
+  ]
+}

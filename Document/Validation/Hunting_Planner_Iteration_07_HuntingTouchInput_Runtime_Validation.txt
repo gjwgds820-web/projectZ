@@ -1,0 +1,9 @@
+UTC 2026-11-26T05:40:08.4495094Z
+Runtime MVID b388c5c7-9836-4e1a-997d-4ded903e9301
+Editor MVID 0d2191b6-7074-4aeb-90a0-20ea005560ca
+Original state6 shake/priority and state7 Q12 rules; real raw input, actor ticks, gun, rope HP/wear. 3D obstacle adapter is reported separately.
+PASS raw release/receipt, seven exact shake tuples, actual grip HP/wear, no forced movement/RNG, gun rejection through expiry and next-state acceptance
+PASS native-RNG brace preserved across repeated mark; extra durability wear continues while new brace RNG/countdown is frozen
+FAIL after 71: System.InvalidOperationException: [Native touch] empty loop broadcasts16 without mark
+  at ProjectZ.MapEdit.Editor.HuntingTouchInputValidation.Check (System.Boolean value, System.String label) [0x00020] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingTouchInputValidation.cs:19 
+  at ProjectZ.MapEdit.Editor.HuntingTouchInputValidation.ValidatePlay () [0x00ba5] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\HuntingTouchInputValidation.cs:160 

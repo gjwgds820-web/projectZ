@@ -1,0 +1,71 @@
+{
+  "executedUtc": "2026-11-26T02:40:31.5793797Z",
+  "unityVersion": "6000.3.11f1",
+  "scene": "Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity",
+  "loadedAssemblyId": "0a4a27e3-db2c-4665-9877-c8fa8dd76468",
+  "scope": "Actual Unity production integration fixtures. Does not establish complete NDS parity, human input feel, rendering quality or a 95/100 score.",
+  "passed": 9,
+  "failed": 3,
+  "checks": [
+    {
+      "name": "Seasonal spawn plans",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Departure failure and retry",
+      "status": "FAIL",
+      "detail": "System.InvalidOperationException: Invalid table rejects departure with a visible error\r\n  at ProjectZ.MapEdit.Editor.HuntingSeasonalSpawnValidation+<>c__DisplayClass2_0.<ValidateDepartureFailures>g__Check|0 (System.Boolean ok, System.String message) [0x00020] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingSeasonalSpawnValidation.cs:66 \r\n  at ProjectZ.MapEdit.Editor.HuntingSeasonalSpawnValidation.ValidateDepartureFailures () [0x00119] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingSeasonalSpawnValidation.cs:82 \r\n  at ProjectZ.MapEdit.Editor.HuntingParityValidation+<>c__DisplayClass2_0.<Run>g__Check|1 (System.String name, System.Action action) [0x0001e] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingParityValidation.cs:38 "
+    },
+    {
+      "name": "Natural rest and animation poses",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Native field status effects",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Gun inventory, cadence and effects",
+      "status": "FAIL",
+      "detail": "System.InvalidOperationException: ScatterAlpha: depleted inventory never becomes negative\r\n  at ProjectZ.MapEdit.Editor.HuntingEquipmentValidation.<ValidateGunContracts>g__Check|4_0 (System.Boolean ok, System.String label, ProjectZ.MapEdit.Editor.HuntingEquipmentValidation+<>c__DisplayClass4_0& ) [0x0001a] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingEquipmentValidation.cs:28 \r\n  at ProjectZ.MapEdit.Editor.HuntingEquipmentValidation.ValidateGunContracts () [0x000f7] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingEquipmentValidation.cs:39 \r\n  at ProjectZ.MapEdit.Editor.HuntingGunKitValidation.ValidatePlay () [0x00000] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingGunKitValidation.cs:14 \r\n  at ProjectZ.MapEdit.Editor.HuntingParityValidation+<>c__DisplayClass2_0.<Run>g__Check|1 (System.String name, System.Action action) [0x0001e] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingParityValidation.cs:38 "
+    },
+    {
+      "name": "Bait and wire placement",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Animal avoidance",
+      "status": "FAIL",
+      "detail": "System.InvalidOperationException: [Navigation validation] Shared forest entrance: Forest_Upper_Edge: crossed a tree, rock, hole or cliff.\r\n  at ProjectZ.MapEdit.Editor.HuntingWildlifeNavigationValidation.Require (System.Boolean ok, System.String message) [0x00014] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingWildlifeNavigationValidation.cs:20 \r\n  at ProjectZ.MapEdit.Editor.HuntingWildlifeNavigationValidation+<>c__DisplayClass7_0.<Validate>g__Run|3 (System.String label, ProjectZ.MapEdit.HuntingWildlifeAgent[] moving, System.Int32 ticks, System.Boolean allowInitialOverlap) [0x00090] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingWildlifeNavigationValidation.cs:79 \r\n  at ProjectZ.MapEdit.Editor.HuntingWildlifeNavigationValidation.Validate () [0x0074a] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingWildlifeNavigationValidation.cs:161 \r\n  at ProjectZ.MapEdit.Editor.HuntingParityValidation+<>c.<Run>b__2_4 () [0x00000] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingParityValidation.cs:53 \r\n  at ProjectZ.MapEdit.Editor.HuntingParityValidation+<>c__DisplayClass2_0.<Run>g__Check|1 (System.String name, System.Action action) [0x0001e] in D:\\project\\projectZ\\Client\\Assets\\ProjectZ\\MapEdit\\Editor\\HuntingParityValidation.cs:38 "
+    },
+    {
+      "name": "Touch capture",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Rope play integration",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Stationary rope hold",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Rope integration audit",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    },
+    {
+      "name": "Equipment input and HUD",
+      "status": "PASS",
+      "detail": "Fixture completed without exceptions or error logs."
+    }
+  ]
+}

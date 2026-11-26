@@ -1,0 +1,43 @@
+FAIL: System.InvalidOperationException: An incompatible wire wears without damaging the target
+  at ProjectZ.MapEdit.Editor.NdsRopeValidation+<>c__DisplayClass6_0.<ValidatePlay>g__Check|0 (System.Boolean ok, System.String message) [0x00016] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRopeValidation.cs:66 
+  at ProjectZ.MapEdit.Editor.NdsRopeValidation.ValidatePlay () [0x014da] in D:\project\projectZ\Client\Assets\ProjectZ\MapEdit\Editor\NdsRopeValidation.cs:273 
+The actual controller coordinator has an explicit rope family slot
+Each fixture enters rest through its own fatigue state
+Half-circle neither binds nor disturbs nearby animals
+A new gesture over the toolbar is blocked
+Drawing a full circle while held does not start capture or damage
+Touch release queues its marker until the actual actor tick
+Circle release marks the target and ends the first gesture
+Native event16 wakes the drowsy neighbor into mode1/state3 repulsion without a rope/refuge attempt; the distant sleeper stays asleep
+Nearby animal moves along its native cursor-repulsion route
+Marked target has no separate 60-second waiting deadline or idle damage
+Touch retouch remains an intent before the controller phase
+Retouching the marked animal starts a fresh native pull
+Second finger releases the grip and preserves the target marker
+Rope mark keeps its target awake while a distant animal sleeps
+Bound animal still flees toward a reachable refuge
+Ten seconds of slack neither damages nor expires the rope
+Only the pull line is rendered, with a pull cue and endpoints following drag (-1.00, 0.00)
+Only the pull line is rendered, with a pull cue and endpoints following drag (0.00, 1.00)
+Only the pull line is rendered, with a pull cue and endpoints following drag (1.00, 0.00)
+Only the pull line is rendered, with a pull cue and endpoints following drag (0.00, -1.00)
+Only the pull line is rendered, with a pull cue and endpoints following drag (-0.71, 0.71)
+Toolbar point can be projected to the map
+Held rope can cross a UI button within its distance limit
+Pointer release ends pulling and preserves the enclosure marker
+Releasing the grip restores the waiting marker and clears the pull cue
+Steady-state fixture completed the bounded native15-tick recovery
+Regrabbing the same marker uses the rope reset by the full waiting entry
+Steady-state fixture completed the bounded native15-tick recovery
+Movement fixture has a safe pull direction
+Controller17 waits for the next actor receipt before moving its root
+Strong pull moves the actual root by one tick of world distance ((-0.0057, 0.0000, -0.0973), expected (-0.0057, 0.0000, -0.0973))
+The accepted strong command owns that actor update
+A braced controller update emits resistance without moving the root
+Actor receipt applies resistance19 and clears the prior strong-drag flag
+Steady-state fixture completed the bounded native15-tick recovery
+Slack or release resumes a valid escape route after displacement
+Pull cannot teleport its logical surface point through invalid terrain: moved=False, before=(34.85, 0.72, -5.01), after=(34.85, 0.72, -5.01)
+The isolated arithmetic window stays unbraced; coupled RNG and actor countdowns have a separate native-brace fixture
+Stationary held tension uses native damage and durability without the authored resistance multiplier
+Moving closer restores durability while held

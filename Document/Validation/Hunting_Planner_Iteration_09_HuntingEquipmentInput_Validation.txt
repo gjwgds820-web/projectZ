@@ -1,0 +1,138 @@
+PASS: 137 checks
+Runtime variant maps to original family 1/0
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/1
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/2
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/3
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/4
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/5
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/6
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/7
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/8
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/9
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/10
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Runtime variant maps to original family 1/11
+Preparation replaces the prior subtype in family 1 without allocating another slot
+Toggling the selected subtype removes its family slot
+Runtime variant maps to original family 2/0
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/1
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/2
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/3
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/4
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/5
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/6
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/7
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/8
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/9
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/10
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Runtime variant maps to original family 2/11
+Preparation replaces the prior subtype in family 2 without allocating another slot
+Toggling the selected subtype removes its family slot
+Runtime variant maps to original family 3/8
+Preparation replaces the prior subtype in family 3 without allocating another slot
+Runtime variant maps to original family 3/9
+Preparation replaces the prior subtype in family 3 without allocating another slot
+Runtime variant maps to original family 3/10
+Preparation replaces the prior subtype in family 3 without allocating another slot
+Runtime variant maps to original family 3/11
+Preparation replaces the prior subtype in family 3 without allocating another slot
+Runtime variant maps to original family 3/12
+Preparation replaces the prior subtype in family 3 without allocating another slot
+Runtime variant maps to original family 3/13
+Preparation replaces the prior subtype in family 3 without allocating another slot
+Toggling the selected subtype removes its family slot
+Runtime variant maps to original family 4/0
+Preparation replaces the prior subtype in family 4 without allocating another slot
+Runtime variant maps to original family 4/14
+Preparation replaces the prior subtype in family 4 without allocating another slot
+Runtime variant maps to original family 4/1
+Preparation replaces the prior subtype in family 4 without allocating another slot
+Runtime variant maps to original family 4/15
+Preparation replaces the prior subtype in family 4 without allocating another slot
+Toggling the selected subtype removes its family slot
+Runtime variant maps to original family 5/16
+Preparation replaces the prior subtype in family 5 without allocating another slot
+Runtime variant maps to original family 5/17
+Preparation replaces the prior subtype in family 5 without allocating another slot
+Toggling the selected subtype removes its family slot
+Runtime variant maps to original family 6/2
+Preparation replaces the prior subtype in family 6 without allocating another slot
+Runtime variant maps to original family 6/3
+Preparation replaces the prior subtype in family 6 without allocating another slot
+Toggling the selected subtype removes its family slot
+Runtime variant maps to original family 7/7
+Preparation replaces the prior subtype in family 7 without allocating another slot
+Runtime variant maps to original family 7/5
+Preparation replaces the prior subtype in family 7 without allocating another slot
+Runtime variant maps to original family 7/6
+Preparation replaces the prior subtype in family 7 without allocating another slot
+Runtime variant maps to original family 7/18
+Preparation replaces the prior subtype in family 7 without allocating another slot
+Toggling the selected subtype removes its family slot
+Runtime variant maps to original family 8/19
+Preparation replaces the prior subtype in family 8 without allocating another slot
+Runtime variant maps to original family 8/20
+Preparation replaces the prior subtype in family 8 without allocating another slot
+Toggling the selected subtype removes its family slot
+Runtime variant maps to original family 9/4
+Preparation replaces the prior subtype in family 9 without allocating another slot
+Runtime variant maps to original family 9/21
+Preparation replaces the prior subtype in family 9 without allocating another slot
+Toggling the selected subtype removes its family slot
+Hands and invalid variants cannot occupy a native family slot
+Legacy duplicate-family entries retain the first original subtype at departure
+Departure snapshots the sole wire subtype into its controller
+An uncarried wire cannot start or consume stock through the controller API
+Departure with no wire locks every wire subtype out
+The isolated preparation scope clears the wire snapshot before rebuilding its fixture
+Preparation can equip five distinct native families
+The field loadout cannot contain a sixth family
+A full five-slot loadout can replace its rope subtype without adding a sixth item
+Removing an item frees its slot and equipping it again does not duplicate it
+Departure locks preparation and selects carried variants
+An uncarried gun cannot be selected in the field
+The Rope picker lists only its 1 carried types
+Choosing an item closes its picker
+The rope picker equips the selected grade
+The Gun picker lists only its 1 carried types
+Choosing an item closes its picker
+The gun picker equips the selected variant
+The Bait picker lists only its 2 carried types
+Choosing an item closes its picker
+The grouped bait toolbar preserves the distinct carried decoy family
+The Bait picker lists only its 2 carried types
+Choosing an item closes its picker
+The bait picker equips the selected food
+Tapping land places one food and spends its own stock
+An overlapping food does not spend additional stock
+The Wire picker lists only its 1 carried types
+Choosing an item closes its picker
+The wire picker equips the selected variant
+One drag cannot set both the start and direction
+The first tap marks only the start without spending stock
+Aiming from the marked start previews the wire length
+Changing tools cancels an unfinished wire
+Tapping the same spot again keeps the start because the wire is too short
+The second tap on valid ground places one wire and spends its own stock
+Placement clears the temporary wire preview

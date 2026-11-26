@@ -51,12 +51,14 @@ namespace ProjectZ.MapEdit.Editor
             for (int seed = 1; seed <= 10; seed++)
             {
                 var plan = spawner.BuildPlan(table, new System.Random(seed));
-                Require(plan.Count == 10 && plan.Count(p => p.group.Habitat == WildlifeHabitat.Land) == 7
-                    && plan.Count(p => p.group.Habitat == WildlifeHabitat.Sea) == 3, "Initial 7/3 split changed.");
+                int baseCount = plan.Count(p => !p.isAdditional);
+                Require(new[] { 6, 8, 10, 12 }.Contains(baseCount) && plan.Count >= baseCount && plan.Count <= baseCount * 2 - 1,
+                    "Invalid seasonal population or same-species extra count.");
+                Require(plan.All(p => p.group.Habitat == p.animal.Habitat), "Initial spawn habitat disagrees with species.");
                 Require(plan.All(p => !area.IsBeyondOriginalMap(p.position)), "Initial animal spawned outside the original map.");
             }
             Debug.Log("[Wildlife][Refuge][PASS] Exterior nodes=" + area.ExteriorNodeCount + "; deep-sea nodes=" + area.DeepSeaNodeCount
-                + "; authored refuge zones=" + area.Refuges.Count + "; off-map wandering routes=" + outwardRoutes + "/40; 10 seeded 7+3 spawn plans passed.");
+                + "; authored refuge zones=" + area.Refuges.Count + "; off-map wandering routes=" + outwardRoutes + "/40; 10 seeded seasonal spawn plans passed.");
         }
 
         static void ValidateForestApproaches(HuntingWildlifeArea area)
@@ -83,13 +85,13 @@ namespace ProjectZ.MapEdit.Editor
             var spawner = UnityEngine.Object.FindFirstObjectByType<HuntingWildlifeSpawner>();
             var area = spawner.area;
             var clock = UnityEngine.Object.FindFirstObjectByType<HuntingDayNightCycle>();
-            float hour = clock.hour;
+            float hour = clock.hour, timeScale = Time.timeScale;
             bool paused = EditorApplication.isPaused, running = clock.timeRunning;
             GameObject probeObject = null, blockerObject = null;
             var liveAgents = area.Animals.ToArray();
             try
             {
-                EditorApplication.isPaused = true; clock.timeRunning = false; clock.hour = 12;
+                EditorApplication.isPaused = true; Time.timeScale = 1; clock.timeRunning = false; clock.hour = 12;
                 foreach (var a in liveAgents) area.Unregister(a);
                 foreach (var kind in new[] { WildlifeRefugeKind.Cave, WildlifeRefugeKind.Forest, WildlifeRefugeKind.DeepSea })
                 {
@@ -110,51 +112,61 @@ namespace ProjectZ.MapEdit.Editor
                     Require(!probe.IsHidden && !probe.IsCaptureAttemptActive, "Unthreatened animal hid automatically.");
                     Require(probe.SeekRefuge(kind), "Could not seek " + kind);
                     Require(!probe.IsHidden, "Animal vanished before reaching HidePoint.");
-                    for (int i = 0; i < 1500 && !probe.IsHidden; i++) Step(probe, .05f);
+                    for (int i = 0; i < 4500 && !probe.IsHidden; i++) Step(probe, 1f / 60f);
                     Require(probe.IsHidden && probe.DistanceTravelled > .8f, "Did not walk inside before hiding at " + kind);
                     Require(probe.GetComponentsInChildren<Renderer>(true).All(r => r.forceRenderingOff), "Hidden renderer remained visible.");
                     Require(!collider.enabled && !disabledCollider.enabled, "Hidden collider remained active.");
+                    Vector3 hiddenDestination = probe.SurfacePosition;
+                    int hiddenFatigue = probe.FatigueTicks;
                     float returnDelay = probe.HiddenSecondsRemaining;
                     Require(Mathf.Abs(returnDelay - 801f / 60f) < .001f, "The same species stage should have the same delay in every refuge.");
                     Step(probe, returnDelay - .05f); Require(probe.HiddenCheckCount == 0, "Return check occurred before the refuge deadline.");
                     Step(probe, 0); Require(probe.HiddenCheckCount == 0, "Paused time advanced the hidden timer.");
                     clock.hour = 21;
-                    Step(probe, .1f);
-                    Require(!probe.IsHidden && probe.IsSleeping && probe.HiddenCheckCount == 1, "Did not return on the first check during night sleep.");
+                    // End at the reveal boundary itself. Overshooting it must resume
+                    // the remaining native updates, as the dedicated32-case fixture proves.
+                    Step(probe, probe.HiddenSecondsRemaining);
+                    Require(!probe.IsHidden && !probe.IsSleeping && probe.HiddenCheckCount == 1, "Clock change altered natural-fatigue return behavior.");
+                    Require(probe.FatigueTicks == hiddenFatigue, "Hidden interval/reveal tick changed fatigue.");
                     Require(probe.GetComponentsInChildren<Renderer>(true).All(r => !r.forceRenderingOff), "Visibility did not restore.");
                     Require(collider.enabled && !disabledCollider.enabled, "Original collider flags did not restore.");
-                    Require(HuntingWildlifeArea.HorizontalDistanceSquared(probe.transform.position, refuge.exit) <= 36, "Return teleported away from its refuge.");
+                    Require(HuntingWildlifeArea.HorizontalDistanceSquared(probe.SurfacePosition, hiddenDestination) < .000001f, "Return did not use the exact selected hidden destination.");
+                    Step(probe, .05f);
+                    Require(probe.FatigueTicks == hiddenFatigue + 3, "Three visible native updates did not resume idle fatigue exactly once.");
                     clock.hour = 12; Step(probe, 0);
 
                     // Explicit capture replaces automatic entry hiding.
                     Require(probe.SeekRefuge(kind), "Second refuge route failed.");
-                    for (int i = 0; i < 1500 && !probe.IsHidden; i++) Step(probe, .05f);
+                    for (int i = 0; i < 4500 && !probe.IsHidden; i++) Step(probe, 1f / 60f);
                     Require(probe.IsHidden, "Capture-triggered hiding failed.");
                     blockerObject = new GameObject("RefugeValidation_Blocker"); blockerObject.SetActive(false);
                     blockerObject.transform.position = probe.transform.position;
-                    var blocker = blockerObject.AddComponent<HuntingWildlifeAgent>(); blocker.area = area; blocker.bodyRadius = 12;
+                    var blocker = blockerObject.AddComponent<HuntingWildlifeAgent>(); blocker.area = area; blocker.bodyRadius = .2f;
                     blockerObject.SetActive(true);
+                    Vector3 occupiedDestination = probe.SurfacePosition;
                     Step(probe, probe.HiddenSecondsRemaining + .05f);
-                    Require(probe.IsHidden && probe.HiddenCheckCount == 1, "Returned into an occupied exit.");
+                    Require(probe.IsHidden && probe.HiddenCheckCount == 1, "Returned into an occupied selected cell.");
+                    Require((probe.SurfacePosition - occupiedDestination).sqrMagnitude < .000001f, "Occupied destination changed to another hex.");
                     UnityEngine.Object.DestroyImmediate(blockerObject); blockerObject = null;
-                    Step(probe, probe.HiddenSecondsRemaining + .05f);
+                    Step(probe, probe.HiddenSecondsRemaining);
                     Require(!probe.IsHidden && probe.HiddenCheckCount == 2, "Did not retry after the exit became free.");
+                    Require((probe.SurfacePosition - occupiedDestination).sqrMagnitude < .000001f, "Did not return to the same selected cell after it became free.");
                     Require(probe.SeekRefuge(kind), "Cleanup seek failed.");
-                    for (int i = 0; i < 1500 && !probe.IsHidden; i++) Step(probe, .05f);
+                    for (int i = 0; i < 4500 && !probe.IsHidden; i++) Step(probe, 1f / 60f);
                     Require(probe.IsHidden, "Final cleanup probe did not hide.");
                     probe.enabled = false;
                     Require(!probe.IsHidden && collider.enabled, "Disabling a hidden agent left stale visibility/collision.");
                     UnityEngine.Object.DestroyImmediate(probeObject); probeObject = null;
                 }
                 Debug.Log("[Wildlife][Refuge][PASS] Cave/Forest/DeepSea: arrival hiding, capture-triggered entry, deterministic return deadlines, "
-                    + "night timer, occupied exit, local reappearance and visibility/collision cleanup passed.");
+                    + "clock-independent timer, occupied destination, native selected-cell reappearance and visibility/collision cleanup passed.");
             }
             finally
             {
                 if (blockerObject != null) UnityEngine.Object.DestroyImmediate(blockerObject);
                 if (probeObject != null) UnityEngine.Object.DestroyImmediate(probeObject);
                 foreach (var a in liveAgents) if (a != null && a.isActiveAndEnabled) area.Register(a);
-                clock.hour = hour; clock.timeRunning = running;
+                clock.hour = hour; clock.timeRunning = running; Time.timeScale = timeScale;
                 EditorApplication.isPaused = paused;
             }
         }

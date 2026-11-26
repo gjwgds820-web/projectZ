@@ -87,7 +87,9 @@ namespace ProjectZ.MapEdit
         public int SampleCounter { get; private set; }
         public int NextSlot => cursor;
         public IReadOnlyList<NdsEnclosureSlot> Slots => slots;
-        public void Clear() { Array.Clear(slots, 0, slots.Length); Array.Clear(age, 0, age.Length); cursor = idleTicks = SampleCounter = 0; started = false; last = default; }
+        // Drawing-state entry/exit clears samples, but the native write cursor
+        // (+0x1118) is initialized only when the tool is created (0x02117B50).
+        public void Clear() { Array.Clear(slots, 0, slots.Length); Array.Clear(age, 0, age.Length); idleTicks = SampleCounter = 0; started = false; last = default; }
         public void Expire(int index)
         {
             if ((uint)index >= slots.Length || !slots[index].Active) return;

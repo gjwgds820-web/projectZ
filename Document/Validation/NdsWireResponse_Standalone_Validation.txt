@@ -1,0 +1,5 @@
+UTC 2026-11-26T04:46:30.300724+00:00
+PASS: 8316 production assertions against original Normal-wire response and movement branch.
+Original SDK executed; DS divide/sqrt peripheral outputs modeled. No full Unity movement/input claim.
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsWireResponse.cs SHA256 81542b71d7e09bd37b00a5c2b01372b77ce6c9b5a6edc328d19f501bdfc37dbc
+Document\Tools\NdsWireResponseStandaloneValidation.cs SHA256 71d7ebaea9d6381999acc965dcc95f62c92b2f09c4ba61cafe5d2b45fa87f5f4

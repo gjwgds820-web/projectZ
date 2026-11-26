@@ -1,0 +1,5576 @@
+{
+  "generatedUtc": "2026-11-26T06:07:33.512715+00:00",
+  "romSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+  "passed": true,
+  "caseCount": 32,
+  "checkCount": 72,
+  "checks": [
+    {
+      "name": "state17_counter1_event-1_insideFalse/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event-1_insideFalse/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event46_insideFalse/state",
+      "actual": 9,
+      "expected": 9,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event46_insideFalse/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event54_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event54_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event54_insideTrue/unsupported_query",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event56_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event56_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event56_insideTrue/unsupported_query",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event55_insideFalse/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event55_insideFalse/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event55_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event55_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event58_insideFalse/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event58_insideFalse/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event58_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state17_counter1_event58_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event-1_insideFalse/state",
+      "actual": 17,
+      "expected": 17,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event-1_insideFalse/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event46_insideFalse/state",
+      "actual": 9,
+      "expected": 9,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event46_insideFalse/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event54_insideTrue/state",
+      "actual": 17,
+      "expected": 17,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event54_insideTrue/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event54_insideTrue/unsupported_query",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event56_insideTrue/state",
+      "actual": 17,
+      "expected": 17,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event56_insideTrue/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event56_insideTrue/unsupported_query",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event55_insideFalse/state",
+      "actual": 17,
+      "expected": 17,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event55_insideFalse/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event55_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event55_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event58_insideFalse/state",
+      "actual": 17,
+      "expected": 17,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event58_insideFalse/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event58_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state17_counter2_event58_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event-1_insideFalse/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event-1_insideFalse/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event46_insideFalse/state",
+      "actual": 9,
+      "expected": 9,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event46_insideFalse/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event54_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event54_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event54_insideTrue/unsupported_query",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event56_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event56_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event56_insideTrue/unsupported_query",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event55_insideFalse/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event55_insideFalse/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event55_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event55_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event58_insideFalse/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event58_insideFalse/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event58_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state19_counter1_event58_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event-1_insideFalse/state",
+      "actual": 19,
+      "expected": 19,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event-1_insideFalse/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event46_insideFalse/state",
+      "actual": 9,
+      "expected": 9,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event46_insideFalse/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event54_insideTrue/state",
+      "actual": 19,
+      "expected": 19,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event54_insideTrue/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event54_insideTrue/unsupported_query",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event56_insideTrue/state",
+      "actual": 19,
+      "expected": 19,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event56_insideTrue/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event56_insideTrue/unsupported_query",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event55_insideFalse/state",
+      "actual": 19,
+      "expected": 19,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event55_insideFalse/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event55_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event55_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event58_insideFalse/state",
+      "actual": 19,
+      "expected": 19,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event58_insideFalse/fatigue",
+      "actual": 100,
+      "expected": 100,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event58_insideTrue/state",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "state19_counter2_event58_insideTrue/fatigue",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    }
+  ],
+  "cases": [
+    {
+      "name": "state17_counter1_event-1_insideFalse",
+      "state": 17,
+      "counter": 1,
+      "event": -1,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 494,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter1_event46_insideFalse",
+      "state": 17,
+      "counter": 1,
+      "event": 46,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 580,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 9,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "gunReactionFixture",
+            "address": "0x2111cbc",
+            "timer": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 9
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2114b60",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x210f5bc",
+            "field": "parentTimer",
+            "value": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2114bb0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter1_event54_insideTrue",
+      "state": 17,
+      "counter": 1,
+      "event": 54,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 612,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter1_event56_insideTrue",
+      "state": 17,
+      "counter": 1,
+      "event": 56,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 612,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter1_event55_insideFalse",
+      "state": 17,
+      "counter": 1,
+      "event": 55,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 621,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter1_event55_insideTrue",
+      "state": 17,
+      "counter": 1,
+      "event": 55,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 1,
+      "steps": 616,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter1_event58_insideFalse",
+      "state": 17,
+      "counter": 1,
+      "event": 58,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 621,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter1_event58_insideTrue",
+      "state": 17,
+      "counter": 1,
+      "event": 58,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 1,
+      "steps": 606,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter2_event-1_insideFalse",
+      "state": 17,
+      "counter": 2,
+      "event": -1,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 406,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x211644c",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter2_event46_insideFalse",
+      "state": 17,
+      "counter": 2,
+      "event": 46,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 580,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 9,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "gunReactionFixture",
+            "address": "0x2111cbc",
+            "timer": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 9
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2114b60",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x210f5bc",
+            "field": "parentTimer",
+            "value": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2114bb0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter2_event54_insideTrue",
+      "state": 17,
+      "counter": 2,
+      "event": 54,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 524,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x211644c",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter2_event56_insideTrue",
+      "state": 17,
+      "counter": 2,
+      "event": 56,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 524,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x211644c",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter2_event55_insideFalse",
+      "state": 17,
+      "counter": 2,
+      "event": 55,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 533,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x211644c",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter2_event55_insideTrue",
+      "state": 17,
+      "counter": 2,
+      "event": 55,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 1,
+      "steps": 616,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter2_event58_insideFalse",
+      "state": 17,
+      "counter": 2,
+      "event": 58,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 533,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x211644c",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state17_counter2_event58_insideTrue",
+      "state": 17,
+      "counter": 2,
+      "event": 58,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 1,
+      "steps": 606,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 17,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21161fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2116444",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 17
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter1_event-1_insideFalse",
+      "state": 19,
+      "counter": 1,
+      "event": -1,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 494,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter1_event46_insideFalse",
+      "state": 19,
+      "counter": 1,
+      "event": 46,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 580,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 9,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "gunReactionFixture",
+            "address": "0x2111cbc",
+            "timer": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 9
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2114b60",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x210f5bc",
+            "field": "parentTimer",
+            "value": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2114bb0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter1_event54_insideTrue",
+      "state": 19,
+      "counter": 1,
+      "event": 54,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 612,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter1_event56_insideTrue",
+      "state": 19,
+      "counter": 1,
+      "event": 56,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 612,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter1_event55_insideFalse",
+      "state": 19,
+      "counter": 1,
+      "event": 55,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 621,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter1_event55_insideTrue",
+      "state": 19,
+      "counter": 1,
+      "event": 55,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 1,
+      "steps": 616,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter1_event58_insideFalse",
+      "state": 19,
+      "counter": 1,
+      "event": 58,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 621,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter1_event58_insideTrue",
+      "state": 19,
+      "counter": 1,
+      "event": 58,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 1,
+      "steps": 606,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter2_event-1_insideFalse",
+      "state": 19,
+      "counter": 2,
+      "event": -1,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 397,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f8",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter2_event46_insideFalse",
+      "state": 19,
+      "counter": 2,
+      "event": 46,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 580,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 9,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "gunReactionFixture",
+            "address": "0x2111cbc",
+            "timer": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 9
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2114b60",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x210f5bc",
+            "field": "parentTimer",
+            "value": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2114bb0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter2_event54_insideTrue",
+      "state": 19,
+      "counter": 2,
+      "event": 54,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 515,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f8",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter2_event56_insideTrue",
+      "state": 19,
+      "counter": 2,
+      "event": 56,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 515,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f8",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter2_event55_insideFalse",
+      "state": 19,
+      "counter": 2,
+      "event": 55,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 524,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f8",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter2_event55_insideTrue",
+      "state": 19,
+      "counter": 2,
+      "event": 55,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 1,
+      "steps": 616,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter2_event58_insideFalse",
+      "state": 19,
+      "counter": 2,
+      "event": 58,
+      "inRange": false,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        55,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 0,
+      "steps": 524,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f8",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "state19_counter2_event58_insideTrue",
+      "state": 19,
+      "counter": 2,
+      "event": 58,
+      "inRange": true,
+      "queries": [
+        35,
+        37,
+        19,
+        17,
+        46,
+        53,
+        58,
+        59,
+        35,
+        33,
+        7,
+        6,
+        45
+      ],
+      "outcomeCalls": 1,
+      "steps": 606,
+      "frame": {
+        "frame": 1,
+        "before": {
+          "state": 19,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 0,
+          "hunger": 10,
+          "fatigue": 100
+        },
+        "after": {
+          "state": 1,
+          "parentState": 1,
+          "hp": 100,
+          "ready": 0,
+          "parentTimer": 0,
+          "shake": 0,
+          "shakeCounter": 0,
+          "marked": 1,
+          "poison": 0,
+          "poisonCounter": 0,
+          "poisonPending": 0,
+          "recoveryCounter": 1,
+          "hunger": 10,
+          "fatigue": 101
+        },
+        "trace": [
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x211097c",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a073c",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21166a4",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2043394",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21168f0",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433ac",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b4",
+            "field": "innerState",
+            "value": 19
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x20433b8",
+            "field": "innerState",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x21130fc",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x2113140",
+            "this": "0x30a073c",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "write",
+            "pc": "0x2110b04",
+            "field": "recoveryCounter",
+            "value": 1
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x210f288",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "call",
+            "address": "0x20435a8",
+            "this": "0x30a0000",
+            "hp": 100
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fc08",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          },
+          {
+            "frame": 1,
+            "kind": "stateCallback",
+            "address": "0x210fd00",
+            "this": "0x30a0000",
+            "hp": 100,
+            "poison": 0
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "Actual original parent210EDFC + inner211097C + FSM20435A8 + state17/19 transition and selected-state update + poison/HP/hunger + parent timers. Physical movement/rendering (including stun visual animation2046E9C)/RNG and gun effect helper are bounded dependencies inherited from CommonArm. Final field outcome is controlled idle1, so this proves event/expiry/update order, not subtype resistance."
+}

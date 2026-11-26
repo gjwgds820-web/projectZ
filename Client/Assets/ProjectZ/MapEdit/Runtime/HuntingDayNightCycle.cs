@@ -13,6 +13,12 @@ namespace ProjectZ.MapEdit
         public bool timeRunning = true;
         [Range(.05f,1)] public float lightingInterval = .1f;
         float elapsed;
+        HuntingCalendar calendar;
+        HuntingCalendar Calendar => calendar ?? (calendar = new HuntingCalendar(Mathf.Repeat(hour, 24) * 60d));
+        public double TotalMinutes => Calendar.TotalMinutes;
+        public int SeasonIndex => Calendar.SeasonIndex;
+        public int DayWithinSeason => Calendar.DayWithinSeason;
+        public double PreviewDepartureMinutes => Calendar.NextDepartureMinutes(Mathf.Repeat(hour, 24));
         public HuntingSession Session { get; private set; }
         public int LightingUpdates { get; private set; }
         public bool IsWildlifeSleepTime => IsWildlifeSleepHour(hour);
@@ -23,7 +29,22 @@ namespace ProjectZ.MapEdit
             float normalizedHour = Mathf.Repeat(value, 24);
             return normalizedHour >= 21 || normalizedHour < 7;
         }
-        void Awake() => Session = GetComponent<HuntingSession>();
+        void Awake()
+        {
+            Session = GetComponent<HuntingSession>();
+            _ = Calendar;
+        }
+        internal void RestoreCalendar(double totalMinutes)
+        {
+            calendar = new HuntingCalendar(totalMinutes);
+            hour = (float)calendar.Hour;
+        }
+        internal bool StartHunt(HuntingSessionTimeline timeline)
+        {
+            if (!Calendar.StartHunt(timeline, hour, HuntingSessionTimeline.ClosingHour)) return false;
+            hour = (float)Calendar.Hour;
+            return true;
+        }
         void Start() { ApplyLighting(); }
         void Update()
         {
@@ -33,12 +54,15 @@ namespace ProjectZ.MapEdit
         }
         public void Advance(float seconds)
         {
-            if (seconds <= 0) return;
-            AdvanceToHour(hour + seconds * 24 / Mathf.Max(30, dayLengthSeconds), seconds);
+            if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds <= 0) return;
+            if (Mathf.Abs((float)Calendar.Hour - Mathf.Repeat(hour, 24)) > .0001f)
+                Calendar.SelectDepartureHour(Mathf.Repeat(hour, 24));
+            AdvanceGameMinutes(seconds * 1440d / Mathf.Max(30, dayLengthSeconds), seconds);
         }
-        internal void AdvanceToHour(float nextHour, float seconds)
+        internal void AdvanceGameMinutes(double minutes, float seconds)
         {
-            hour = Mathf.Repeat(nextHour, 24);
+            Calendar.Advance(minutes);
+            hour = (float)Calendar.Hour;
             elapsed += seconds;
             float interval = Mathf.Max(.05f, lightingInterval);
             if (elapsed < interval) return;

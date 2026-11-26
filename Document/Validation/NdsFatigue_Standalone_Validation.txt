@@ -1,0 +1,6 @@
+UTC: 2026-11-26T02:22:17.474968+00:00
+Client\Assets\ProjectZ\MapEdit\Runtime\NdsWildlifeFatigue.cs SHA-256: 88da72fa3a27d79b6e2328b6336f9e97f6a51fec7c5e6d4a0a8755688304d353
+Document\Tools\NdsFatigueStandaloneValidation.cs SHA-256: 30918992021754648fff65e77b4bb9a69fb21d85e7bb749953dabed3b1dab65e
+Build directory: C:\Users\PC1\AppData\Local\Temp\ProjectZ_FatigueValidation_8m60mkgl
+PASS: 159 production fatigue contract assertions, including natural rest, interruptions and 30/60/120/144 FPS.
+Scope: compiled production pure-state contracts; not a new ARM oracle and not Unity animation/navigation integration.

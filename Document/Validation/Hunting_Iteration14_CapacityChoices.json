@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "executedUtc": "2026-11-26T07:24:16.7987266Z",
+  "runtime": "e1cc8981-611b-461c-86dc-1fb9d37c16ee",
+  "editor": "9cf6bafa-f9a1-4f2d-a6cf-e203b08c2dec",
+  "checks": [
+    "PASS selectable 32",
+    "PASS selectable 64",
+    "PASS selectable 96",
+    "PASS rejects 0",
+    "PASS rejects 31",
+    "PASS rejects 33",
+    "PASS rejects 63",
+    "PASS rejects 65",
+    "PASS rejects 95",
+    "PASS rejects 97",
+    "PASS rejects 2147483647"
+  ],
+  "restored": true
+}

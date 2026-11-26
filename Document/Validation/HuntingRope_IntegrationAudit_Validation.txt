@@ -1,47 +1,382 @@
-PASS: 46 checks
-Runtime spawns 7 land and 3 sea animals
-animal_rhino runtime stats match JSON
-animal_rabbit runtime stats match JSON
-animal_zebra runtime stats match JSON
-animal_fox runtime stats match JSON
-animal_fox runtime stats match JSON
-animal_gazelle runtime stats match JSON
-animal_zebra runtime stats match JSON
-animal_penguin runtime stats match JSON
-animal_penguin runtime stats match JSON
-animal_sea_lion runtime stats match JSON
-One enclosure marks both animals
-Retouch chooses the first marked animal
-Switching the grip preserves the other marker
-Tool changes end the grip and preserve both markers
-Taut movement is half of 2x fleeing, i.e. base movement speed
-Regrab, tool switch and redraw preserve rope durability and HP
-Slack recovers at 10% per second without damaging HP
-Releasing restores normal fleeing speed
+PASS: 381 checks
+The distance limit equals three adjacent hex-center intervals
+Runtime population uses the native seasonal base plus bounded same-species extras
+Every initial runtime spawn is registered before the integration fixture starts
+Original session seed reproduces the native population count
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_013 initial HP raw roll, trait velocity and runtime speed match original species
+nds_013 native memory, attribute, stage and rope profile match JSON
+nds_013 all twelve native equipment reaction classes match JSON
+nds_013 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_013 initial HP raw roll, trait velocity and runtime speed match original species
+nds_013 native memory, attribute, stage and rope profile match JSON
+nds_013 all twelve native equipment reaction classes match JSON
+nds_013 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_010 initial HP raw roll, trait velocity and runtime speed match original species
+nds_010 native memory, attribute, stage and rope profile match JSON
+nds_010 all twelve native equipment reaction classes match JSON
+nds_010 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_023 initial HP raw roll, trait velocity and runtime speed match original species
+nds_023 native memory, attribute, stage and rope profile match JSON
+nds_023 all twelve native equipment reaction classes match JSON
+nds_023 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_036 initial HP raw roll, trait velocity and runtime speed match original species
+nds_036 native memory, attribute, stage and rope profile match JSON
+nds_036 all twelve native equipment reaction classes match JSON
+nds_036 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_036 initial HP raw roll, trait velocity and runtime speed match original species
+nds_036 native memory, attribute, stage and rope profile match JSON
+nds_036 all twelve native equipment reaction classes match JSON
+nds_036 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_038 initial HP raw roll, trait velocity and runtime speed match original species
+nds_038 native memory, attribute, stage and rope profile match JSON
+nds_038 all twelve native equipment reaction classes match JSON
+nds_038 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_038 initial HP raw roll, trait velocity and runtime speed match original species
+nds_038 native memory, attribute, stage and rope profile match JSON
+nds_038 all twelve native equipment reaction classes match JSON
+nds_038 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_038 initial HP raw roll, trait velocity and runtime speed match original species
+nds_038 native memory, attribute, stage and rope profile match JSON
+nds_038 all twelve native equipment reaction classes match JSON
+nds_038 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_013 initial HP raw roll, trait velocity and runtime speed match original species
+nds_013 native memory, attribute, stage and rope profile match JSON
+nds_013 all twelve native equipment reaction classes match JSON
+nds_013 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_044 initial HP raw roll, trait velocity and runtime speed match original species
+nds_044 native memory, attribute, stage and rope profile match JSON
+nds_044 all twelve native equipment reaction classes match JSON
+nds_044 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_010 initial HP raw roll, trait velocity and runtime speed match original species
+nds_010 native memory, attribute, stage and rope profile match JSON
+nds_010 all twelve native equipment reaction classes match JSON
+nds_010 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_010 initial HP raw roll, trait velocity and runtime speed match original species
+nds_010 native memory, attribute, stage and rope profile match JSON
+nds_010 all twelve native equipment reaction classes match JSON
+nds_010 runtime stats match JSON
+Native runtime actor is traceable to a seeded initial spawn slot
+nds_013 initial HP raw roll, trait velocity and runtime speed match original species
+nds_013 native memory, attribute, stage and rope profile match JSON
+nds_013 all twelve native equipment reaction classes match JSON
+nds_013 runtime stats match JSON
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+One enclosure marks both geometrically eligible actors with ascending native Y slots
+Native controller accepts the selected marked actor after contact warmup
+Changing equipment before the first grip preserves the original bound grade
+Visible-body retouch starts at slack world reach
+Release helper starts with the intended actor's active grip
+Release18 clears the active grip, restores waiting durability and preserves target HP/fractional carry
+Actor8 receives18 and enters native recovery10
+Fifteen subsequent actor updates finish recovery10
+Native controller accepts the selected marked actor after contact warmup
+Changing the selected grip preserves both existing markers
+Release helper starts with the intended actor's active grip
+Release18 clears the active grip, restores waiting durability and preserves target HP/fractional carry
+Actor8 receives18 and enters native recovery10
+Fifteen subsequent actor updates finish recovery10
+Native controller accepts the selected marked actor after contact warmup
+Actor19 sets half of normal fleeing speed after taut controller receipt
+Taut native arithmetic wears the attached rope
+Release helper starts with the intended actor's active grip
+Release18 clears the active grip, restores waiting durability and preserves target HP/fractional carry
+Actor8 receives18 and enters native recovery10
+Fifteen subsequent actor updates finish recovery10
+Native controller accepts the selected marked actor after contact warmup
+Regrab uses the waiting-reset rope and preserves target HP
+Slack restores ten native units per update without HP damage: 1
+Slack restores ten native units per update without HP damage: 2
+Slack restores ten native units per update without HP damage: 3
 Animation pose does not shift the mechanical rope anchor
-Exactly 160 reference units diagonally does not trigger an early break
-Fast stretch-and-release breaks before a simulation tick
-A broken rope only clears its own target marker
-Elephant stats break held rope before HP reaches zero
-Durability break preserves another animal marker
-HUD shows empty red rope gauge and break label
-30 FPS frame 0 moves continuously: 6.000
-30 FPS frame 1 moves continuously: 6.000
-30 FPS frame 2 moves continuously: 6.000
-30 FPS frame 3 moves continuously: 6.005
-60 FPS frame 0 moves continuously: 3.005
-60 FPS frame 1 moves continuously: 3.010
-60 FPS frame 2 moves continuously: 3.004
-60 FPS frame 3 moves continuously: 3.004
-120 FPS frame 0 moves continuously: 1.502
-120 FPS frame 1 moves continuously: 1.502
-120 FPS frame 2 moves continuously: 1.502
-120 FPS frame 3 moves continuously: 1.502
-144 FPS frame 0 moves continuously: 1.252
-144 FPS frame 1 moves continuously: 1.252
-144 FPS frame 2 moves continuously: 1.252
-144 FPS frame 3 moves continuously: 1.252
-HP zero animal remains draggable with fractional frame motion
-HP zero does not stop rope wear
-Hand collects on press without waiting for release or a hold timer
-Hand release does not duplicate the collection
+World reach and tension are independent of zoom/viewport: 7
+World reach and tension are independent of zoom/viewport: 15
+Exactly maximum diagonal world reach remains a valid input measurement
+Fast stretch-and-release takes native release18 before new break/damage arithmetic
+Native controller accepts the selected marked actor after contact warmup
+A pointer sample has not run native distance arithmetic
+Controller arithmetic selects broken6 while the actor marker persists
+Following broken6 transition emits20 then waiting1 resets durability before receipt
+Actor8 receipt20 clears only the broken rope marker
+Actor8 distance-snap HUD retains the measured reach and its limit
+Breaking one rope preserves the other marker
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Native controller accepts the selected marked actor after contact warmup
+Original 292 taut arithmetic updates deplete Digi Alpha and retain its mark until20
+Next controller20 receipt reports durability depletion and preserves unrelated marks
+The durability-snap cause remains visible above the target
+Actor8 durability snap empties the displayed rope gauge
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Native controller accepts the selected marked actor after contact warmup
+30 FPS frame0: native60Hz preactor grip17 is consumed in the same update
+30 FPS frame1: native60Hz preactor grip17 is consumed in the same update
+30 FPS frame2: native60Hz preactor grip17 is consumed in the same update
+30 FPS frame3: native60Hz preactor grip17 is consumed in the same update
+30 FPS all emitted preactor grip17 events are consumed once
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Native controller accepts the selected marked actor after contact warmup
+60 FPS frame0: native60Hz preactor grip17 is consumed in the same update
+60 FPS frame1: native60Hz preactor grip17 is consumed in the same update
+60 FPS frame2: native60Hz preactor grip17 is consumed in the same update
+60 FPS frame3: native60Hz preactor grip17 is consumed in the same update
+60 FPS all emitted preactor grip17 events are consumed once
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Native controller accepts the selected marked actor after contact warmup
+120 FPS frame0: native60Hz preactor grip17 is consumed in the same update
+120 FPS frame1: native60Hz preactor grip17 is consumed in the same update
+120 FPS frame2: native60Hz preactor grip17 is consumed in the same update
+120 FPS frame3: native60Hz preactor grip17 is consumed in the same update
+120 FPS all emitted preactor grip17 events are consumed once
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Native controller accepts the selected marked actor after contact warmup
+144 FPS frame0: native60Hz preactor grip17 is consumed in the same update
+144 FPS frame1: native60Hz preactor grip17 is consumed in the same update
+144 FPS frame2: native60Hz preactor grip17 is consumed in the same update
+144 FPS frame3: native60Hz preactor grip17 is consumed in the same update
+144 FPS all emitted preactor grip17 events are consumed once
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Native controller accepts the selected marked actor after contact warmup
+30 FPS HP0 enters original recovery10 without an early READY flag
+30 FPS recovery frame0: event17 is rejected; only decaying original recoil contributes movement
+30 FPS recovery frame0: HP0 retains positive residual durability and wears only on emitted native ticks
+30 FPS recovery frame1: event17 is rejected; only decaying original recoil contributes movement
+30 FPS recovery frame1: HP0 retains positive residual durability and wears only on emitted native ticks
+30 FPS recovery frame2: event17 is rejected; only decaying original recoil contributes movement
+30 FPS recovery frame2: HP0 retains positive residual durability and wears only on emitted native ticks
+30 FPS recovery frame3: event17 is rejected; only decaying original recoil contributes movement
+30 FPS recovery frame3: HP0 retains positive residual durability and wears only on emitted native ticks
+30 FPS recovery expiry enters READY11 with its existing rope mark
+30 FPS READY frame0: event17 moves an HP0 animal exactly3 native pixels per accepted update
+30 FPS READY frame0: residual rope durability is consumed; fractional render frames invent no wear or movement
+30 FPS READY frame1: event17 moves an HP0 animal exactly3 native pixels per accepted update
+30 FPS READY frame1: residual rope durability is consumed; fractional render frames invent no wear or movement
+30 FPS READY frame2: event17 moves an HP0 animal exactly3 native pixels per accepted update
+30 FPS READY frame2: residual rope durability is consumed; fractional render frames invent no wear or movement
+30 FPS READY frame3: event17 moves an HP0 animal exactly3 native pixels per accepted update
+30 FPS READY frame3: residual rope durability is consumed; fractional render frames invent no wear or movement
+30 FPS READY release resets controller durability while actor11 ignores18
+30 FPS HP0 actual closed loop is a valid drawing gesture, not a marked retouch
+30 FPS HP0 drawing exit clears its visible stroke and native sample counter
+30 FPS HP0 actor remains a geometric enclosure candidate and receives queued35
+30 FPS HP0 READY11 consumes enclosure35 without restarting shake or removing the existing mark
+Native controller accepts the selected marked actor after contact warmup
+30 FPS HP0 last-unit wear: pointer measurement alone cannot break the rope
+30 FPS HP0 last-unit wear frame0: READY11 keeps its mark through controller break20
+30 FPS break frame0: arithmetic selects broken6, then the following controller update restores waiting durability
+30 FPS HP0 break: the final arithmetic17 moves3 pixels; actor11 ignores20 instead of inventing a mark-release record
+30 FPS HP0 break HUD retains the native mark and shows waiting-reset durability
+Native controller accepts the selected marked actor after contact warmup
+30 FPS HP0 distance: pointer measurement alone cannot break the rope
+30 FPS HP0 distance frame0: READY11 keeps its mark through controller break20
+30 FPS break frame0: arithmetic selects broken6, then the following controller update restores waiting durability
+30 FPS HP0 break: the final arithmetic17 moves3 pixels; actor11 ignores20 instead of inventing a mark-release record
+30 FPS HP0 break HUD retains the native mark and shows waiting-reset durability
+30 FPS HP0 after break: raw Hand press waits for its native phase
+30 FPS HP0 after break: actual Hand phase collects READY11 exactly once
+30 FPS HP0 Hand release does not duplicate collection
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Native controller accepts the selected marked actor after contact warmup
+60 FPS HP0 enters original recovery10 without an early READY flag
+60 FPS recovery frame0: event17 is rejected; only decaying original recoil contributes movement
+60 FPS recovery frame0: HP0 retains positive residual durability and wears only on emitted native ticks
+60 FPS recovery frame1: event17 is rejected; only decaying original recoil contributes movement
+60 FPS recovery frame1: HP0 retains positive residual durability and wears only on emitted native ticks
+60 FPS recovery frame2: event17 is rejected; only decaying original recoil contributes movement
+60 FPS recovery frame2: HP0 retains positive residual durability and wears only on emitted native ticks
+60 FPS recovery frame3: event17 is rejected; only decaying original recoil contributes movement
+60 FPS recovery frame3: HP0 retains positive residual durability and wears only on emitted native ticks
+60 FPS recovery expiry enters READY11 with its existing rope mark
+60 FPS READY frame0: event17 moves an HP0 animal exactly3 native pixels per accepted update
+60 FPS READY frame0: residual rope durability is consumed; fractional render frames invent no wear or movement
+60 FPS READY frame1: event17 moves an HP0 animal exactly3 native pixels per accepted update
+60 FPS READY frame1: residual rope durability is consumed; fractional render frames invent no wear or movement
+60 FPS READY frame2: event17 moves an HP0 animal exactly3 native pixels per accepted update
+60 FPS READY frame2: residual rope durability is consumed; fractional render frames invent no wear or movement
+60 FPS READY frame3: event17 moves an HP0 animal exactly3 native pixels per accepted update
+60 FPS READY frame3: residual rope durability is consumed; fractional render frames invent no wear or movement
+60 FPS READY release resets controller durability while actor11 ignores18
+60 FPS HP0 actual closed loop is a valid drawing gesture, not a marked retouch
+60 FPS HP0 drawing exit clears its visible stroke and native sample counter
+60 FPS HP0 actor remains a geometric enclosure candidate and receives queued35
+60 FPS HP0 READY11 consumes enclosure35 without restarting shake or removing the existing mark
+Native controller accepts the selected marked actor after contact warmup
+60 FPS HP0 last-unit wear: pointer measurement alone cannot break the rope
+60 FPS HP0 last-unit wear frame0: READY11 keeps its mark through controller break20
+60 FPS break frame0: arithmetic selects broken6, then the following controller update restores waiting durability
+60 FPS HP0 last-unit wear frame1: READY11 keeps its mark through controller break20
+60 FPS break frame1: arithmetic selects broken6, then the following controller update restores waiting durability
+60 FPS HP0 break: the final arithmetic17 moves3 pixels; actor11 ignores20 instead of inventing a mark-release record
+60 FPS HP0 break HUD retains the native mark and shows waiting-reset durability
+Native controller accepts the selected marked actor after contact warmup
+60 FPS HP0 distance: pointer measurement alone cannot break the rope
+60 FPS HP0 distance frame0: READY11 keeps its mark through controller break20
+60 FPS break frame0: arithmetic selects broken6, then the following controller update restores waiting durability
+60 FPS HP0 distance frame1: READY11 keeps its mark through controller break20
+60 FPS break frame1: arithmetic selects broken6, then the following controller update restores waiting durability
+60 FPS HP0 break: the final arithmetic17 moves3 pixels; actor11 ignores20 instead of inventing a mark-release record
+60 FPS HP0 break HUD retains the native mark and shows waiting-reset durability
+60 FPS HP0 after break: raw Hand press waits for its native phase
+60 FPS HP0 after break: actual Hand phase collects READY11 exactly once
+60 FPS HP0 Hand release does not duplicate collection
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Native controller accepts the selected marked actor after contact warmup
+120 FPS HP0 enters original recovery10 without an early READY flag
+120 FPS recovery frame0: event17 is rejected; only decaying original recoil contributes movement
+120 FPS recovery frame0: HP0 retains positive residual durability and wears only on emitted native ticks
+120 FPS recovery frame1: event17 is rejected; only decaying original recoil contributes movement
+120 FPS recovery frame1: HP0 retains positive residual durability and wears only on emitted native ticks
+120 FPS recovery frame2: event17 is rejected; only decaying original recoil contributes movement
+120 FPS recovery frame2: HP0 retains positive residual durability and wears only on emitted native ticks
+120 FPS recovery frame3: event17 is rejected; only decaying original recoil contributes movement
+120 FPS recovery frame3: HP0 retains positive residual durability and wears only on emitted native ticks
+120 FPS recovery expiry enters READY11 with its existing rope mark
+120 FPS READY frame0: event17 moves an HP0 animal exactly3 native pixels per accepted update
+120 FPS READY frame0: residual rope durability is consumed; fractional render frames invent no wear or movement
+120 FPS READY frame1: event17 moves an HP0 animal exactly3 native pixels per accepted update
+120 FPS READY frame1: residual rope durability is consumed; fractional render frames invent no wear or movement
+120 FPS READY frame2: event17 moves an HP0 animal exactly3 native pixels per accepted update
+120 FPS READY frame2: residual rope durability is consumed; fractional render frames invent no wear or movement
+120 FPS READY frame3: event17 moves an HP0 animal exactly3 native pixels per accepted update
+120 FPS READY frame3: residual rope durability is consumed; fractional render frames invent no wear or movement
+120 FPS READY release resets controller durability while actor11 ignores18
+120 FPS HP0 actual closed loop is a valid drawing gesture, not a marked retouch
+120 FPS HP0 drawing exit clears its visible stroke and native sample counter
+120 FPS HP0 actor remains a geometric enclosure candidate and receives queued35
+120 FPS HP0 READY11 consumes enclosure35 without restarting shake or removing the existing mark
+Native controller accepts the selected marked actor after contact warmup
+120 FPS HP0 last-unit wear: pointer measurement alone cannot break the rope
+120 FPS HP0 last-unit wear frame0: READY11 keeps its mark through controller break20
+120 FPS fractional break frame0: no native update means no break, damage or movement
+120 FPS HP0 last-unit wear frame1: READY11 keeps its mark through controller break20
+120 FPS break frame1: arithmetic selects broken6, then the following controller update restores waiting durability
+120 FPS HP0 last-unit wear frame2: READY11 keeps its mark through controller break20
+120 FPS break frame2: arithmetic selects broken6, then the following controller update restores waiting durability
+120 FPS HP0 last-unit wear frame3: READY11 keeps its mark through controller break20
+120 FPS break frame3: arithmetic selects broken6, then the following controller update restores waiting durability
+120 FPS HP0 break: the final arithmetic17 moves3 pixels; actor11 ignores20 instead of inventing a mark-release record
+120 FPS HP0 break HUD retains the native mark and shows waiting-reset durability
+Native controller accepts the selected marked actor after contact warmup
+120 FPS HP0 distance: pointer measurement alone cannot break the rope
+120 FPS HP0 distance frame0: READY11 keeps its mark through controller break20
+120 FPS fractional break frame0: no native update means no break, damage or movement
+120 FPS HP0 distance frame1: READY11 keeps its mark through controller break20
+120 FPS break frame1: arithmetic selects broken6, then the following controller update restores waiting durability
+120 FPS HP0 distance frame2: READY11 keeps its mark through controller break20
+120 FPS break frame2: arithmetic selects broken6, then the following controller update restores waiting durability
+120 FPS HP0 distance frame3: READY11 keeps its mark through controller break20
+120 FPS break frame3: arithmetic selects broken6, then the following controller update restores waiting durability
+120 FPS HP0 break: the final arithmetic17 moves3 pixels; actor11 ignores20 instead of inventing a mark-release record
+120 FPS HP0 break HUD retains the native mark and shows waiting-reset durability
+120 FPS HP0 after break: raw Hand press waits for its native phase
+120 FPS HP0 after break: actual Hand phase collects READY11 exactly once
+120 FPS HP0 Hand release does not duplicate collection
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Native controller accepts the selected marked actor after contact warmup
+144 FPS HP0 enters original recovery10 without an early READY flag
+144 FPS recovery frame0: event17 is rejected; only decaying original recoil contributes movement
+144 FPS recovery frame0: HP0 retains positive residual durability and wears only on emitted native ticks
+144 FPS recovery frame1: event17 is rejected; only decaying original recoil contributes movement
+144 FPS recovery frame1: HP0 retains positive residual durability and wears only on emitted native ticks
+144 FPS recovery frame2: event17 is rejected; only decaying original recoil contributes movement
+144 FPS recovery frame2: HP0 retains positive residual durability and wears only on emitted native ticks
+144 FPS recovery frame3: event17 is rejected; only decaying original recoil contributes movement
+144 FPS recovery frame3: HP0 retains positive residual durability and wears only on emitted native ticks
+144 FPS recovery expiry enters READY11 with its existing rope mark
+144 FPS READY frame0: event17 moves an HP0 animal exactly3 native pixels per accepted update
+144 FPS READY frame0: residual rope durability is consumed; fractional render frames invent no wear or movement
+144 FPS READY frame1: event17 moves an HP0 animal exactly3 native pixels per accepted update
+144 FPS READY frame1: residual rope durability is consumed; fractional render frames invent no wear or movement
+144 FPS READY frame2: event17 moves an HP0 animal exactly3 native pixels per accepted update
+144 FPS READY frame2: residual rope durability is consumed; fractional render frames invent no wear or movement
+144 FPS READY frame3: event17 moves an HP0 animal exactly3 native pixels per accepted update
+144 FPS READY frame3: residual rope durability is consumed; fractional render frames invent no wear or movement
+144 FPS READY release resets controller durability while actor11 ignores18
+144 FPS HP0 actual closed loop is a valid drawing gesture, not a marked retouch
+144 FPS HP0 drawing exit clears its visible stroke and native sample counter
+144 FPS HP0 actor remains a geometric enclosure candidate and receives queued35
+144 FPS HP0 READY11 consumes enclosure35 without restarting shake or removing the existing mark
+Native controller accepts the selected marked actor after contact warmup
+144 FPS HP0 last-unit wear: pointer measurement alone cannot break the rope
+144 FPS HP0 last-unit wear frame0: READY11 keeps its mark through controller break20
+144 FPS fractional break frame0: no native update means no break, damage or movement
+144 FPS HP0 last-unit wear frame1: READY11 keeps its mark through controller break20
+144 FPS fractional break frame1: no native update means no break, damage or movement
+144 FPS HP0 last-unit wear frame2: READY11 keeps its mark through controller break20
+144 FPS break frame2: arithmetic selects broken6, then the following controller update restores waiting durability
+144 FPS HP0 last-unit wear frame3: READY11 keeps its mark through controller break20
+144 FPS break frame3: arithmetic selects broken6, then the following controller update restores waiting durability
+144 FPS HP0 last-unit wear frame4: READY11 keeps its mark through controller break20
+144 FPS break frame4: arithmetic selects broken6, then the following controller update restores waiting durability
+144 FPS HP0 break: the final arithmetic17 moves3 pixels; actor11 ignores20 instead of inventing a mark-release record
+144 FPS HP0 break HUD retains the native mark and shows waiting-reset durability
+Native controller accepts the selected marked actor after contact warmup
+144 FPS HP0 distance: pointer measurement alone cannot break the rope
+144 FPS HP0 distance frame0: READY11 keeps its mark through controller break20
+144 FPS fractional break frame0: no native update means no break, damage or movement
+144 FPS HP0 distance frame1: READY11 keeps its mark through controller break20
+144 FPS fractional break frame1: no native update means no break, damage or movement
+144 FPS HP0 distance frame2: READY11 keeps its mark through controller break20
+144 FPS break frame2: arithmetic selects broken6, then the following controller update restores waiting durability
+144 FPS HP0 distance frame3: READY11 keeps its mark through controller break20
+144 FPS break frame3: arithmetic selects broken6, then the following controller update restores waiting durability
+144 FPS HP0 distance frame4: READY11 keeps its mark through controller break20
+144 FPS break frame4: arithmetic selects broken6, then the following controller update restores waiting durability
+144 FPS HP0 break: the final arithmetic17 moves3 pixels; actor11 ignores20 instead of inventing a mark-release record
+144 FPS HP0 break HUD retains the native mark and shows waiting-reset durability
+144 FPS HP0 after break: raw Hand press waits for its native phase
+144 FPS HP0 after break: actual Hand phase collects READY11 exactly once
+144 FPS HP0 Hand release does not duplicate collection
+Fixture stroke is a closed loop
+Loop starts on clear gameplay space instead of retouching an actor
+Native controller accepts the selected marked actor after contact warmup
+HP zero enters recovery10 before the native READY flag
+Controller HP0 wear continues while state10 rejects forced pull17
+Actual postactor Hand phase refuses the animal before READY11
+Recovery timer expiry enters state11 with an explicit READY flag
+Ready Hand press waits for its postactor native phase
+Postactor Hand phase collects the ready animal
+Hand release does not duplicate collection
+Raw gun press retains an input intent until the original postactor family2 phase
+The postactor gun family phase spends one cartridge and starts the native31-update retry interval while its hit waits for the actor tick
+The real gun input queues native actor event46 without applying its stop early
+The next actual actor tick consumes event46 and applies the gun stop without loss of HP
+The cooldown blocks a second postactor gun intent
+The last cartridge fires after the cooldown
+An empty native trigger consumes its retry interval without firing

@@ -1,0 +1,9220 @@
+{
+  "Metadata": [
+    {
+      "RomSha256": "2092998ee80d6646c7115ef8f008f955e72e1860c718dc8d7cbc3b8cea9f2234",
+      "SeasonsPerYear": "4",
+      "DaysPerSeason": "8",
+      "HoursPerDay": "24",
+      "MinutesPerHour": "60",
+      "PointerTable": "0x020cba20"
+    }
+  ],
+  "EncounterTable": [
+    {
+      "TableIndex": "0",
+      "MapVariantId": "0",
+      "RegionPairIndex": "0",
+      "SeasonIndex": "0",
+      "BasePopulation": "12",
+      "MapResource": "field_hm01_01",
+      "RecordAddress": "0x209ff90"
+    },
+    {
+      "TableIndex": "1",
+      "MapVariantId": "0",
+      "RegionPairIndex": "0",
+      "SeasonIndex": "1",
+      "BasePopulation": "10",
+      "MapResource": "field_hm01_01",
+      "RecordAddress": "0x20a00ee"
+    },
+    {
+      "TableIndex": "2",
+      "MapVariantId": "0",
+      "RegionPairIndex": "0",
+      "SeasonIndex": "2",
+      "BasePopulation": "8",
+      "MapResource": "field_hm01_01",
+      "RecordAddress": "0x209feb6"
+    },
+    {
+      "TableIndex": "3",
+      "MapVariantId": "0",
+      "RegionPairIndex": "0",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm01_01",
+      "RecordAddress": "0x209fd82"
+    },
+    {
+      "TableIndex": "4",
+      "MapVariantId": "1",
+      "RegionPairIndex": "0",
+      "SeasonIndex": "0",
+      "BasePopulation": "12",
+      "MapResource": "field_hm01_02",
+      "RecordAddress": "0x209fe14"
+    },
+    {
+      "TableIndex": "5",
+      "MapVariantId": "1",
+      "RegionPairIndex": "0",
+      "SeasonIndex": "1",
+      "BasePopulation": "10",
+      "MapResource": "field_hm01_02",
+      "RecordAddress": "0x209ff68"
+    },
+    {
+      "TableIndex": "6",
+      "MapVariantId": "1",
+      "RegionPairIndex": "0",
+      "SeasonIndex": "2",
+      "BasePopulation": "8",
+      "MapResource": "field_hm01_02",
+      "RecordAddress": "0x209fdf0"
+    },
+    {
+      "TableIndex": "7",
+      "MapVariantId": "1",
+      "RegionPairIndex": "0",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm01_02",
+      "RecordAddress": "0x209fda0"
+    },
+    {
+      "TableIndex": "8",
+      "MapVariantId": "2",
+      "RegionPairIndex": "1",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm02_01",
+      "RecordAddress": "0x20a06bc"
+    },
+    {
+      "TableIndex": "9",
+      "MapVariantId": "2",
+      "RegionPairIndex": "1",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm02_01",
+      "RecordAddress": "0x20a06da"
+    },
+    {
+      "TableIndex": "10",
+      "MapVariantId": "2",
+      "RegionPairIndex": "1",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm02_01",
+      "RecordAddress": "0x20a0848"
+    },
+    {
+      "TableIndex": "11",
+      "MapVariantId": "2",
+      "RegionPairIndex": "1",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm02_01",
+      "RecordAddress": "0x20a0280"
+    },
+    {
+      "TableIndex": "12",
+      "MapVariantId": "3",
+      "RegionPairIndex": "1",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm02_02",
+      "RecordAddress": "0x20a06f8"
+    },
+    {
+      "TableIndex": "13",
+      "MapVariantId": "3",
+      "RegionPairIndex": "1",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm02_02",
+      "RecordAddress": "0x20a0716"
+    },
+    {
+      "TableIndex": "14",
+      "MapVariantId": "3",
+      "RegionPairIndex": "1",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm02_02",
+      "RecordAddress": "0x20a0734"
+    },
+    {
+      "TableIndex": "15",
+      "MapVariantId": "3",
+      "RegionPairIndex": "1",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm02_02",
+      "RecordAddress": "0x20a0250"
+    },
+    {
+      "TableIndex": "16",
+      "MapVariantId": "4",
+      "RegionPairIndex": "2",
+      "SeasonIndex": "0",
+      "BasePopulation": "12",
+      "MapResource": "field_hm03_01",
+      "RecordAddress": "0x20a0454"
+    },
+    {
+      "TableIndex": "17",
+      "MapVariantId": "4",
+      "RegionPairIndex": "2",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm03_01",
+      "RecordAddress": "0x20a05d6"
+    },
+    {
+      "TableIndex": "18",
+      "MapVariantId": "4",
+      "RegionPairIndex": "2",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm03_01",
+      "RecordAddress": "0x209ff54"
+    },
+    {
+      "TableIndex": "19",
+      "MapVariantId": "4",
+      "RegionPairIndex": "2",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm03_01",
+      "RecordAddress": "0x209fd74"
+    },
+    {
+      "TableIndex": "20",
+      "MapVariantId": "5",
+      "RegionPairIndex": "2",
+      "SeasonIndex": "0",
+      "BasePopulation": "12",
+      "MapResource": "field_hm03_02",
+      "RecordAddress": "0x20a05f2"
+    },
+    {
+      "TableIndex": "21",
+      "MapVariantId": "5",
+      "RegionPairIndex": "2",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm03_02",
+      "RecordAddress": "0x20a0752"
+    },
+    {
+      "TableIndex": "22",
+      "MapVariantId": "5",
+      "RegionPairIndex": "2",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm03_02",
+      "RecordAddress": "0x209ff18"
+    },
+    {
+      "TableIndex": "23",
+      "MapVariantId": "5",
+      "RegionPairIndex": "2",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm03_02",
+      "RecordAddress": "0x209fe4a"
+    },
+    {
+      "TableIndex": "24",
+      "MapVariantId": "6",
+      "RegionPairIndex": "3",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm04_01",
+      "RecordAddress": "0x20a09c8"
+    },
+    {
+      "TableIndex": "25",
+      "MapVariantId": "6",
+      "RegionPairIndex": "3",
+      "SeasonIndex": "1",
+      "BasePopulation": "10",
+      "MapResource": "field_hm04_01",
+      "RecordAddress": "0x20a097a"
+    },
+    {
+      "TableIndex": "26",
+      "MapVariantId": "6",
+      "RegionPairIndex": "3",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm04_01",
+      "RecordAddress": "0x20a0932"
+    },
+    {
+      "TableIndex": "27",
+      "MapVariantId": "6",
+      "RegionPairIndex": "3",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm04_01",
+      "RecordAddress": "0x20a08ca"
+    },
+    {
+      "TableIndex": "28",
+      "MapVariantId": "7",
+      "RegionPairIndex": "3",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm04_02",
+      "RecordAddress": "0x20a0770"
+    },
+    {
+      "TableIndex": "29",
+      "MapVariantId": "7",
+      "RegionPairIndex": "3",
+      "SeasonIndex": "1",
+      "BasePopulation": "10",
+      "MapResource": "field_hm04_02",
+      "RecordAddress": "0x20a078e"
+    },
+    {
+      "TableIndex": "30",
+      "MapVariantId": "7",
+      "RegionPairIndex": "3",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm04_02",
+      "RecordAddress": "0x20a062a"
+    },
+    {
+      "TableIndex": "31",
+      "MapVariantId": "7",
+      "RegionPairIndex": "3",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm04_02",
+      "RecordAddress": "0x20a0888"
+    },
+    {
+      "TableIndex": "32",
+      "MapVariantId": "8",
+      "RegionPairIndex": "4",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm05_01",
+      "RecordAddress": "0x20a0488"
+    },
+    {
+      "TableIndex": "33",
+      "MapVariantId": "8",
+      "RegionPairIndex": "4",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm05_01",
+      "RecordAddress": "0x20a07ac"
+    },
+    {
+      "TableIndex": "34",
+      "MapVariantId": "8",
+      "RegionPairIndex": "4",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm05_01",
+      "RecordAddress": "0x20a0646"
+    },
+    {
+      "TableIndex": "35",
+      "MapVariantId": "8",
+      "RegionPairIndex": "4",
+      "SeasonIndex": "3",
+      "BasePopulation": "8",
+      "MapResource": "field_hm05_01",
+      "RecordAddress": "0x20a0104"
+    },
+    {
+      "TableIndex": "36",
+      "MapVariantId": "9",
+      "RegionPairIndex": "4",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm05_02",
+      "RecordAddress": "0x20a043a"
+    },
+    {
+      "TableIndex": "37",
+      "MapVariantId": "9",
+      "RegionPairIndex": "4",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm05_02",
+      "RecordAddress": "0x20a0662"
+    },
+    {
+      "TableIndex": "38",
+      "MapVariantId": "9",
+      "RegionPairIndex": "4",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm05_02",
+      "RecordAddress": "0x20a04be"
+    },
+    {
+      "TableIndex": "39",
+      "MapVariantId": "9",
+      "RegionPairIndex": "4",
+      "SeasonIndex": "3",
+      "BasePopulation": "8",
+      "MapResource": "field_hm05_02",
+      "RecordAddress": "0x20a011a"
+    },
+    {
+      "TableIndex": "40",
+      "MapVariantId": "10",
+      "RegionPairIndex": "5",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm08_01",
+      "RecordAddress": "0x20a029a"
+    },
+    {
+      "TableIndex": "41",
+      "MapVariantId": "10",
+      "RegionPairIndex": "5",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm08_01",
+      "RecordAddress": "0x20a0238"
+    },
+    {
+      "TableIndex": "42",
+      "MapVariantId": "10",
+      "RegionPairIndex": "5",
+      "SeasonIndex": "2",
+      "BasePopulation": "10",
+      "MapResource": "field_hm08_01",
+      "RecordAddress": "0x20a02b4"
+    },
+    {
+      "TableIndex": "43",
+      "MapVariantId": "10",
+      "RegionPairIndex": "5",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm08_01",
+      "RecordAddress": "0x209ffa4"
+    },
+    {
+      "TableIndex": "44",
+      "MapVariantId": "11",
+      "RegionPairIndex": "5",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm08_02",
+      "RecordAddress": "0x20a02ce"
+    },
+    {
+      "TableIndex": "45",
+      "MapVariantId": "11",
+      "RegionPairIndex": "5",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm08_02",
+      "RecordAddress": "0x20a0268"
+    },
+    {
+      "TableIndex": "46",
+      "MapVariantId": "11",
+      "RegionPairIndex": "5",
+      "SeasonIndex": "2",
+      "BasePopulation": "10",
+      "MapResource": "field_hm08_02",
+      "RecordAddress": "0x20a02e8"
+    },
+    {
+      "TableIndex": "47",
+      "MapVariantId": "11",
+      "RegionPairIndex": "5",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm08_02",
+      "RecordAddress": "0x20a0302"
+    },
+    {
+      "TableIndex": "48",
+      "MapVariantId": "12",
+      "RegionPairIndex": "6",
+      "SeasonIndex": "0",
+      "BasePopulation": "12",
+      "MapResource": "field_hm06_01",
+      "RecordAddress": "0x209fe80"
+    },
+    {
+      "TableIndex": "49",
+      "MapVariantId": "12",
+      "RegionPairIndex": "6",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm06_01",
+      "RecordAddress": "0x209fe5c"
+    },
+    {
+      "TableIndex": "50",
+      "MapVariantId": "12",
+      "RegionPairIndex": "6",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm06_01",
+      "RecordAddress": "0x209fedc"
+    },
+    {
+      "TableIndex": "51",
+      "MapVariantId": "12",
+      "RegionPairIndex": "6",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm06_01",
+      "RecordAddress": "0x209fe92"
+    },
+    {
+      "TableIndex": "52",
+      "MapVariantId": "13",
+      "RegionPairIndex": "6",
+      "SeasonIndex": "0",
+      "BasePopulation": "12",
+      "MapResource": "field_hm06_02",
+      "RecordAddress": "0x20a01d8"
+    },
+    {
+      "TableIndex": "53",
+      "MapVariantId": "13",
+      "RegionPairIndex": "6",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm06_02",
+      "RecordAddress": "0x20a0148"
+    },
+    {
+      "TableIndex": "54",
+      "MapVariantId": "13",
+      "RegionPairIndex": "6",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm06_02",
+      "RecordAddress": "0x20a0160"
+    },
+    {
+      "TableIndex": "55",
+      "MapVariantId": "13",
+      "RegionPairIndex": "6",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm06_02",
+      "RecordAddress": "0x209ffd0"
+    },
+    {
+      "TableIndex": "56",
+      "MapVariantId": "14",
+      "RegionPairIndex": "7",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm09_01",
+      "RecordAddress": "0x209fd90"
+    },
+    {
+      "TableIndex": "57",
+      "MapVariantId": "14",
+      "RegionPairIndex": "7",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm09_01",
+      "RecordAddress": "0x209ff7c"
+    },
+    {
+      "TableIndex": "58",
+      "MapVariantId": "14",
+      "RegionPairIndex": "7",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm09_01",
+      "RecordAddress": "0x209fef0"
+    },
+    {
+      "TableIndex": "59",
+      "MapVariantId": "14",
+      "RegionPairIndex": "7",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm09_01",
+      "RecordAddress": "0x209fea4"
+    },
+    {
+      "TableIndex": "60",
+      "MapVariantId": "15",
+      "RegionPairIndex": "7",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm09_01",
+      "RecordAddress": "0x209fec8"
+    },
+    {
+      "TableIndex": "61",
+      "MapVariantId": "15",
+      "RegionPairIndex": "7",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm09_01",
+      "RecordAddress": "0x20a0178"
+    },
+    {
+      "TableIndex": "62",
+      "MapVariantId": "15",
+      "RegionPairIndex": "7",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm09_01",
+      "RecordAddress": "0x20a00c2"
+    },
+    {
+      "TableIndex": "63",
+      "MapVariantId": "15",
+      "RegionPairIndex": "7",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm09_01",
+      "RecordAddress": "0x20a0012"
+    },
+    {
+      "TableIndex": "64",
+      "MapVariantId": "16",
+      "RegionPairIndex": "8",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm10_01",
+      "RecordAddress": "0x20a0336"
+    },
+    {
+      "TableIndex": "65",
+      "MapVariantId": "16",
+      "RegionPairIndex": "8",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm10_01",
+      "RecordAddress": "0x20a0190"
+    },
+    {
+      "TableIndex": "66",
+      "MapVariantId": "16",
+      "RegionPairIndex": "8",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm10_01",
+      "RecordAddress": "0x20a01a8"
+    },
+    {
+      "TableIndex": "67",
+      "MapVariantId": "16",
+      "RegionPairIndex": "8",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm10_01",
+      "RecordAddress": "0x20a0350"
+    },
+    {
+      "TableIndex": "68",
+      "MapVariantId": "17",
+      "RegionPairIndex": "8",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm10_01",
+      "RecordAddress": "0x20a01f0"
+    },
+    {
+      "TableIndex": "69",
+      "MapVariantId": "17",
+      "RegionPairIndex": "8",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm10_01",
+      "RecordAddress": "0x20a036a"
+    },
+    {
+      "TableIndex": "70",
+      "MapVariantId": "17",
+      "RegionPairIndex": "8",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm10_01",
+      "RecordAddress": "0x20a003e"
+    },
+    {
+      "TableIndex": "71",
+      "MapVariantId": "17",
+      "RegionPairIndex": "8",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm10_01",
+      "RecordAddress": "0x20a01c0"
+    },
+    {
+      "TableIndex": "72",
+      "MapVariantId": "18",
+      "RegionPairIndex": "9",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm11_01",
+      "RecordAddress": "0x20a0512"
+    },
+    {
+      "TableIndex": "73",
+      "MapVariantId": "18",
+      "RegionPairIndex": "9",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm11_01",
+      "RecordAddress": "0x20a052e"
+    },
+    {
+      "TableIndex": "74",
+      "MapVariantId": "18",
+      "RegionPairIndex": "9",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm11_01",
+      "RecordAddress": "0x20a054a"
+    },
+    {
+      "TableIndex": "75",
+      "MapVariantId": "18",
+      "RegionPairIndex": "9",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm11_01",
+      "RecordAddress": "0x20a039e"
+    },
+    {
+      "TableIndex": "76",
+      "MapVariantId": "19",
+      "RegionPairIndex": "9",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm11_01",
+      "RecordAddress": "0x20a07e8"
+    },
+    {
+      "TableIndex": "77",
+      "MapVariantId": "19",
+      "RegionPairIndex": "9",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm11_01",
+      "RecordAddress": "0x20a08a8"
+    },
+    {
+      "TableIndex": "78",
+      "MapVariantId": "19",
+      "RegionPairIndex": "9",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm11_01",
+      "RecordAddress": "0x20a0808"
+    },
+    {
+      "TableIndex": "79",
+      "MapVariantId": "19",
+      "RegionPairIndex": "9",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm11_01",
+      "RecordAddress": "0x20a0828"
+    },
+    {
+      "TableIndex": "80",
+      "MapVariantId": "20",
+      "RegionPairIndex": "10",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm13_01",
+      "RecordAddress": "0x20a03d2"
+    },
+    {
+      "TableIndex": "81",
+      "MapVariantId": "20",
+      "RegionPairIndex": "10",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm13_01",
+      "RecordAddress": "0x20a0096"
+    },
+    {
+      "TableIndex": "82",
+      "MapVariantId": "20",
+      "RegionPairIndex": "10",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm13_01",
+      "RecordAddress": "0x20a03ec"
+    },
+    {
+      "TableIndex": "83",
+      "MapVariantId": "20",
+      "RegionPairIndex": "10",
+      "SeasonIndex": "3",
+      "BasePopulation": "10",
+      "MapResource": "field_hm13_01",
+      "RecordAddress": "0x20a0566"
+    },
+    {
+      "TableIndex": "84",
+      "MapVariantId": "21",
+      "RegionPairIndex": "10",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm13_02",
+      "RecordAddress": "0x20a0582"
+    },
+    {
+      "TableIndex": "85",
+      "MapVariantId": "21",
+      "RegionPairIndex": "10",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm13_02",
+      "RecordAddress": "0x20a0420"
+    },
+    {
+      "TableIndex": "86",
+      "MapVariantId": "21",
+      "RegionPairIndex": "10",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm13_02",
+      "RecordAddress": "0x20a0208"
+    },
+    {
+      "TableIndex": "87",
+      "MapVariantId": "21",
+      "RegionPairIndex": "10",
+      "SeasonIndex": "3",
+      "BasePopulation": "10",
+      "MapResource": "field_hm13_02",
+      "RecordAddress": "0x20a046e"
+    },
+    {
+      "TableIndex": "88",
+      "MapVariantId": "22",
+      "RegionPairIndex": "11",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm14_01",
+      "RecordAddress": "0x209fffc"
+    },
+    {
+      "TableIndex": "89",
+      "MapVariantId": "22",
+      "RegionPairIndex": "11",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm14_01",
+      "RecordAddress": "0x20a05ba"
+    },
+    {
+      "TableIndex": "90",
+      "MapVariantId": "22",
+      "RegionPairIndex": "11",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm14_01",
+      "RecordAddress": "0x209ff2c"
+    },
+    {
+      "TableIndex": "91",
+      "MapVariantId": "22",
+      "RegionPairIndex": "11",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm14_01",
+      "RecordAddress": "0x209fe26"
+    },
+    {
+      "TableIndex": "92",
+      "MapVariantId": "23",
+      "RegionPairIndex": "11",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm14_02",
+      "RecordAddress": "0x20a0080"
+    },
+    {
+      "TableIndex": "93",
+      "MapVariantId": "23",
+      "RegionPairIndex": "11",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm14_02",
+      "RecordAddress": "0x20a060e"
+    },
+    {
+      "TableIndex": "94",
+      "MapVariantId": "23",
+      "RegionPairIndex": "11",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm14_02",
+      "RecordAddress": "0x20a00d8"
+    },
+    {
+      "TableIndex": "95",
+      "MapVariantId": "23",
+      "RegionPairIndex": "11",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm14_02",
+      "RecordAddress": "0x209fe38"
+    },
+    {
+      "TableIndex": "96",
+      "MapVariantId": "24",
+      "RegionPairIndex": "12",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm15_01",
+      "RecordAddress": "0x20a08ec"
+    },
+    {
+      "TableIndex": "97",
+      "MapVariantId": "24",
+      "RegionPairIndex": "12",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm15_01",
+      "RecordAddress": "0x20a0956"
+    },
+    {
+      "TableIndex": "98",
+      "MapVariantId": "24",
+      "RegionPairIndex": "12",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm15_01",
+      "RecordAddress": "0x20a07ca"
+    },
+    {
+      "TableIndex": "99",
+      "MapVariantId": "24",
+      "RegionPairIndex": "12",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm15_01",
+      "RecordAddress": "0x209ff40"
+    },
+    {
+      "TableIndex": "100",
+      "MapVariantId": "25",
+      "RegionPairIndex": "12",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm15_02",
+      "RecordAddress": "0x20a04a2"
+    },
+    {
+      "TableIndex": "101",
+      "MapVariantId": "25",
+      "RegionPairIndex": "12",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm15_02",
+      "RecordAddress": "0x20a04da"
+    },
+    {
+      "TableIndex": "102",
+      "MapVariantId": "25",
+      "RegionPairIndex": "12",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm15_02",
+      "RecordAddress": "0x20a00ac"
+    },
+    {
+      "TableIndex": "103",
+      "MapVariantId": "25",
+      "RegionPairIndex": "12",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm15_02",
+      "RecordAddress": "0x209fde0"
+    },
+    {
+      "TableIndex": "104",
+      "MapVariantId": "26",
+      "RegionPairIndex": "13",
+      "SeasonIndex": "0",
+      "BasePopulation": "12",
+      "MapResource": "field_hm16_01",
+      "RecordAddress": "0x20a0028"
+    },
+    {
+      "TableIndex": "105",
+      "MapVariantId": "26",
+      "RegionPairIndex": "13",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm16_01",
+      "RecordAddress": "0x20a0130"
+    },
+    {
+      "TableIndex": "106",
+      "MapVariantId": "26",
+      "RegionPairIndex": "13",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm16_01",
+      "RecordAddress": "0x209ffba"
+    },
+    {
+      "TableIndex": "107",
+      "MapVariantId": "26",
+      "RegionPairIndex": "13",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm16_01",
+      "RecordAddress": "0x209fe02"
+    },
+    {
+      "TableIndex": "108",
+      "MapVariantId": "27",
+      "RegionPairIndex": "13",
+      "SeasonIndex": "0",
+      "BasePopulation": "12",
+      "MapResource": "field_hm16_02",
+      "RecordAddress": "0x209fdd0"
+    },
+    {
+      "TableIndex": "109",
+      "MapVariantId": "27",
+      "RegionPairIndex": "13",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm16_02",
+      "RecordAddress": "0x209fdc0"
+    },
+    {
+      "TableIndex": "110",
+      "MapVariantId": "27",
+      "RegionPairIndex": "13",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm16_02",
+      "RecordAddress": "0x209ffe6"
+    },
+    {
+      "TableIndex": "111",
+      "MapVariantId": "27",
+      "RegionPairIndex": "13",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm16_02",
+      "RecordAddress": "0x20a04f6"
+    },
+    {
+      "TableIndex": "112",
+      "MapVariantId": "28",
+      "RegionPairIndex": "14",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm17_01",
+      "RecordAddress": "0x20a0680"
+    },
+    {
+      "TableIndex": "113",
+      "MapVariantId": "28",
+      "RegionPairIndex": "14",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm17_01",
+      "RecordAddress": "0x20a031c"
+    },
+    {
+      "TableIndex": "114",
+      "MapVariantId": "28",
+      "RegionPairIndex": "14",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm17_01",
+      "RecordAddress": "0x209fdb0"
+    },
+    {
+      "TableIndex": "115",
+      "MapVariantId": "28",
+      "RegionPairIndex": "14",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm17_01",
+      "RecordAddress": "0x209fe6e"
+    },
+    {
+      "TableIndex": "116",
+      "MapVariantId": "29",
+      "RegionPairIndex": "14",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm17_02",
+      "RecordAddress": "0x20a0384"
+    },
+    {
+      "TableIndex": "117",
+      "MapVariantId": "29",
+      "RegionPairIndex": "14",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm17_02",
+      "RecordAddress": "0x20a0054"
+    },
+    {
+      "TableIndex": "118",
+      "MapVariantId": "29",
+      "RegionPairIndex": "14",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm17_02",
+      "RecordAddress": "0x209ff04"
+    },
+    {
+      "TableIndex": "119",
+      "MapVariantId": "29",
+      "RegionPairIndex": "14",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm17_02",
+      "RecordAddress": "0x20a006a"
+    },
+    {
+      "TableIndex": "120",
+      "MapVariantId": "30",
+      "RegionPairIndex": "15",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm18_01",
+      "RecordAddress": "0x20a03b8"
+    },
+    {
+      "TableIndex": "121",
+      "MapVariantId": "30",
+      "RegionPairIndex": "15",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm18_01",
+      "RecordAddress": "0x20a069e"
+    },
+    {
+      "TableIndex": "122",
+      "MapVariantId": "30",
+      "RegionPairIndex": "15",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm18_01",
+      "RecordAddress": "0x20a090e"
+    },
+    {
+      "TableIndex": "123",
+      "MapVariantId": "30",
+      "RegionPairIndex": "15",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm18_01",
+      "RecordAddress": "0x20a0406"
+    },
+    {
+      "TableIndex": "124",
+      "MapVariantId": "31",
+      "RegionPairIndex": "15",
+      "SeasonIndex": "0",
+      "BasePopulation": "10",
+      "MapResource": "field_hm18_02",
+      "RecordAddress": "0x20a0220"
+    },
+    {
+      "TableIndex": "125",
+      "MapVariantId": "31",
+      "RegionPairIndex": "15",
+      "SeasonIndex": "1",
+      "BasePopulation": "8",
+      "MapResource": "field_hm18_02",
+      "RecordAddress": "0x20a059e"
+    },
+    {
+      "TableIndex": "126",
+      "MapVariantId": "31",
+      "RegionPairIndex": "15",
+      "SeasonIndex": "2",
+      "BasePopulation": "12",
+      "MapResource": "field_hm18_02",
+      "RecordAddress": "0x20a09a0"
+    },
+    {
+      "TableIndex": "127",
+      "MapVariantId": "31",
+      "RegionPairIndex": "15",
+      "SeasonIndex": "3",
+      "BasePopulation": "6",
+      "MapResource": "field_hm18_02",
+      "RecordAddress": "0x20a0868"
+    }
+  ],
+  "EncounterEntry": [
+    {
+      "TableIndex": "0",
+      "SpeciesId": "10",
+      "BaseWeight": "4",
+      "RawPacked": "16394"
+    },
+    {
+      "TableIndex": "0",
+      "SpeciesId": "13",
+      "BaseWeight": "3",
+      "RawPacked": "12301"
+    },
+    {
+      "TableIndex": "0",
+      "SpeciesId": "23",
+      "BaseWeight": "3",
+      "RawPacked": "12311"
+    },
+    {
+      "TableIndex": "0",
+      "SpeciesId": "25",
+      "BaseWeight": "1",
+      "RawPacked": "4121"
+    },
+    {
+      "TableIndex": "0",
+      "SpeciesId": "27",
+      "BaseWeight": "2",
+      "RawPacked": "8219"
+    },
+    {
+      "TableIndex": "0",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "0",
+      "SpeciesId": "38",
+      "BaseWeight": "2",
+      "RawPacked": "8230"
+    },
+    {
+      "TableIndex": "0",
+      "SpeciesId": "44",
+      "BaseWeight": "3",
+      "RawPacked": "12332"
+    },
+    {
+      "TableIndex": "1",
+      "SpeciesId": "10",
+      "BaseWeight": "4",
+      "RawPacked": "16394"
+    },
+    {
+      "TableIndex": "1",
+      "SpeciesId": "13",
+      "BaseWeight": "2",
+      "RawPacked": "8205"
+    },
+    {
+      "TableIndex": "1",
+      "SpeciesId": "23",
+      "BaseWeight": "2",
+      "RawPacked": "8215"
+    },
+    {
+      "TableIndex": "1",
+      "SpeciesId": "25",
+      "BaseWeight": "1",
+      "RawPacked": "4121"
+    },
+    {
+      "TableIndex": "1",
+      "SpeciesId": "27",
+      "BaseWeight": "2",
+      "RawPacked": "8219"
+    },
+    {
+      "TableIndex": "1",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "1",
+      "SpeciesId": "38",
+      "BaseWeight": "1",
+      "RawPacked": "4134"
+    },
+    {
+      "TableIndex": "1",
+      "SpeciesId": "44",
+      "BaseWeight": "2",
+      "RawPacked": "8236"
+    },
+    {
+      "TableIndex": "1",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "2",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "2",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "2",
+      "SpeciesId": "15",
+      "BaseWeight": "4",
+      "RawPacked": "16399"
+    },
+    {
+      "TableIndex": "2",
+      "SpeciesId": "24",
+      "BaseWeight": "2",
+      "RawPacked": "8216"
+    },
+    {
+      "TableIndex": "2",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "2",
+      "SpeciesId": "93",
+      "BaseWeight": "3",
+      "RawPacked": "12381"
+    },
+    {
+      "TableIndex": "2",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "3",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "3",
+      "SpeciesId": "15",
+      "BaseWeight": "3",
+      "RawPacked": "12303"
+    },
+    {
+      "TableIndex": "3",
+      "SpeciesId": "24",
+      "BaseWeight": "2",
+      "RawPacked": "8216"
+    },
+    {
+      "TableIndex": "3",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "3",
+      "SpeciesId": "93",
+      "BaseWeight": "1",
+      "RawPacked": "4189"
+    },
+    {
+      "TableIndex": "4",
+      "SpeciesId": "10",
+      "BaseWeight": "4",
+      "RawPacked": "16394"
+    },
+    {
+      "TableIndex": "4",
+      "SpeciesId": "13",
+      "BaseWeight": "3",
+      "RawPacked": "12301"
+    },
+    {
+      "TableIndex": "4",
+      "SpeciesId": "23",
+      "BaseWeight": "3",
+      "RawPacked": "12311"
+    },
+    {
+      "TableIndex": "4",
+      "SpeciesId": "25",
+      "BaseWeight": "1",
+      "RawPacked": "4121"
+    },
+    {
+      "TableIndex": "4",
+      "SpeciesId": "27",
+      "BaseWeight": "2",
+      "RawPacked": "8219"
+    },
+    {
+      "TableIndex": "4",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "4",
+      "SpeciesId": "38",
+      "BaseWeight": "2",
+      "RawPacked": "8230"
+    },
+    {
+      "TableIndex": "5",
+      "SpeciesId": "10",
+      "BaseWeight": "4",
+      "RawPacked": "16394"
+    },
+    {
+      "TableIndex": "5",
+      "SpeciesId": "13",
+      "BaseWeight": "2",
+      "RawPacked": "8205"
+    },
+    {
+      "TableIndex": "5",
+      "SpeciesId": "23",
+      "BaseWeight": "2",
+      "RawPacked": "8215"
+    },
+    {
+      "TableIndex": "5",
+      "SpeciesId": "25",
+      "BaseWeight": "1",
+      "RawPacked": "4121"
+    },
+    {
+      "TableIndex": "5",
+      "SpeciesId": "27",
+      "BaseWeight": "2",
+      "RawPacked": "8219"
+    },
+    {
+      "TableIndex": "5",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "5",
+      "SpeciesId": "38",
+      "BaseWeight": "1",
+      "RawPacked": "4134"
+    },
+    {
+      "TableIndex": "5",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "6",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "6",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "6",
+      "SpeciesId": "15",
+      "BaseWeight": "4",
+      "RawPacked": "16399"
+    },
+    {
+      "TableIndex": "6",
+      "SpeciesId": "24",
+      "BaseWeight": "2",
+      "RawPacked": "8216"
+    },
+    {
+      "TableIndex": "6",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "6",
+      "SpeciesId": "93",
+      "BaseWeight": "3",
+      "RawPacked": "12381"
+    },
+    {
+      "TableIndex": "6",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "7",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "7",
+      "SpeciesId": "15",
+      "BaseWeight": "3",
+      "RawPacked": "12303"
+    },
+    {
+      "TableIndex": "7",
+      "SpeciesId": "18",
+      "BaseWeight": "1",
+      "RawPacked": "4114"
+    },
+    {
+      "TableIndex": "7",
+      "SpeciesId": "24",
+      "BaseWeight": "2",
+      "RawPacked": "8216"
+    },
+    {
+      "TableIndex": "7",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "7",
+      "SpeciesId": "93",
+      "BaseWeight": "1",
+      "RawPacked": "4189"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "14",
+      "BaseWeight": "1",
+      "RawPacked": "4110"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "21",
+      "BaseWeight": "1",
+      "RawPacked": "4117"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "34",
+      "BaseWeight": "1",
+      "RawPacked": "4130"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "35",
+      "BaseWeight": "1",
+      "RawPacked": "4131"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "48",
+      "BaseWeight": "3",
+      "RawPacked": "12336"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "79",
+      "BaseWeight": "2",
+      "RawPacked": "8271"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "81",
+      "BaseWeight": "1",
+      "RawPacked": "4177"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "85",
+      "BaseWeight": "2",
+      "RawPacked": "8277"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "8",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "9",
+      "BaseWeight": "2",
+      "RawPacked": "8201"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "10",
+      "BaseWeight": "3",
+      "RawPacked": "12298"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "14",
+      "BaseWeight": "1",
+      "RawPacked": "4110"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "21",
+      "BaseWeight": "1",
+      "RawPacked": "4117"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "48",
+      "BaseWeight": "2",
+      "RawPacked": "8240"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "79",
+      "BaseWeight": "2",
+      "RawPacked": "8271"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "81",
+      "BaseWeight": "1",
+      "RawPacked": "4177"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "85",
+      "BaseWeight": "2",
+      "RawPacked": "8277"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "119",
+      "BaseWeight": "2",
+      "RawPacked": "8311"
+    },
+    {
+      "TableIndex": "9",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "14",
+      "BaseWeight": "2",
+      "RawPacked": "8206"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "21",
+      "BaseWeight": "1",
+      "RawPacked": "4117"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "34",
+      "BaseWeight": "2",
+      "RawPacked": "8226"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "48",
+      "BaseWeight": "3",
+      "RawPacked": "12336"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "51",
+      "BaseWeight": "1",
+      "RawPacked": "4147"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "81",
+      "BaseWeight": "1",
+      "RawPacked": "4177"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "85",
+      "BaseWeight": "2",
+      "RawPacked": "8277"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "119",
+      "BaseWeight": "2",
+      "RawPacked": "8311"
+    },
+    {
+      "TableIndex": "10",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "14",
+      "BaseWeight": "2",
+      "RawPacked": "8206"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "21",
+      "BaseWeight": "1",
+      "RawPacked": "4117"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "48",
+      "BaseWeight": "1",
+      "RawPacked": "4144"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "51",
+      "BaseWeight": "1",
+      "RawPacked": "4147"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "70",
+      "BaseWeight": "1",
+      "RawPacked": "4166"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "81",
+      "BaseWeight": "1",
+      "RawPacked": "4177"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "85",
+      "BaseWeight": "1",
+      "RawPacked": "4181"
+    },
+    {
+      "TableIndex": "11",
+      "SpeciesId": "115",
+      "BaseWeight": "1",
+      "RawPacked": "4211"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "14",
+      "BaseWeight": "1",
+      "RawPacked": "4110"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "21",
+      "BaseWeight": "1",
+      "RawPacked": "4117"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "34",
+      "BaseWeight": "1",
+      "RawPacked": "4130"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "35",
+      "BaseWeight": "1",
+      "RawPacked": "4131"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "48",
+      "BaseWeight": "3",
+      "RawPacked": "12336"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "79",
+      "BaseWeight": "2",
+      "RawPacked": "8271"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "81",
+      "BaseWeight": "1",
+      "RawPacked": "4177"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "85",
+      "BaseWeight": "2",
+      "RawPacked": "8277"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "12",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "9",
+      "BaseWeight": "2",
+      "RawPacked": "8201"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "10",
+      "BaseWeight": "3",
+      "RawPacked": "12298"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "14",
+      "BaseWeight": "1",
+      "RawPacked": "4110"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "21",
+      "BaseWeight": "1",
+      "RawPacked": "4117"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "48",
+      "BaseWeight": "2",
+      "RawPacked": "8240"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "79",
+      "BaseWeight": "2",
+      "RawPacked": "8271"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "81",
+      "BaseWeight": "1",
+      "RawPacked": "4177"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "85",
+      "BaseWeight": "2",
+      "RawPacked": "8277"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "119",
+      "BaseWeight": "2",
+      "RawPacked": "8311"
+    },
+    {
+      "TableIndex": "13",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "14",
+      "BaseWeight": "2",
+      "RawPacked": "8206"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "21",
+      "BaseWeight": "1",
+      "RawPacked": "4117"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "34",
+      "BaseWeight": "2",
+      "RawPacked": "8226"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "48",
+      "BaseWeight": "3",
+      "RawPacked": "12336"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "81",
+      "BaseWeight": "1",
+      "RawPacked": "4177"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "85",
+      "BaseWeight": "2",
+      "RawPacked": "8277"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "119",
+      "BaseWeight": "2",
+      "RawPacked": "8311"
+    },
+    {
+      "TableIndex": "14",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "15",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "15",
+      "SpeciesId": "14",
+      "BaseWeight": "2",
+      "RawPacked": "8206"
+    },
+    {
+      "TableIndex": "15",
+      "SpeciesId": "21",
+      "BaseWeight": "1",
+      "RawPacked": "4117"
+    },
+    {
+      "TableIndex": "15",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "15",
+      "SpeciesId": "48",
+      "BaseWeight": "1",
+      "RawPacked": "4144"
+    },
+    {
+      "TableIndex": "15",
+      "SpeciesId": "70",
+      "BaseWeight": "1",
+      "RawPacked": "4166"
+    },
+    {
+      "TableIndex": "15",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "15",
+      "SpeciesId": "81",
+      "BaseWeight": "1",
+      "RawPacked": "4177"
+    },
+    {
+      "TableIndex": "15",
+      "SpeciesId": "85",
+      "BaseWeight": "1",
+      "RawPacked": "4181"
+    },
+    {
+      "TableIndex": "15",
+      "SpeciesId": "115",
+      "BaseWeight": "1",
+      "RawPacked": "4211"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "10",
+      "BaseWeight": "4",
+      "RawPacked": "16394"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "22",
+      "BaseWeight": "4",
+      "RawPacked": "16406"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "25",
+      "BaseWeight": "2",
+      "RawPacked": "8217"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "39",
+      "BaseWeight": "1",
+      "RawPacked": "4135"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "54",
+      "BaseWeight": "1",
+      "RawPacked": "4150"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "60",
+      "BaseWeight": "3",
+      "RawPacked": "12348"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "78",
+      "BaseWeight": "2",
+      "RawPacked": "8270"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "111",
+      "BaseWeight": "1",
+      "RawPacked": "4207"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "16",
+      "SpeciesId": "156",
+      "BaseWeight": "2",
+      "RawPacked": "8348"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "10",
+      "BaseWeight": "3",
+      "RawPacked": "12298"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "22",
+      "BaseWeight": "3",
+      "RawPacked": "12310"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "25",
+      "BaseWeight": "1",
+      "RawPacked": "4121"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "39",
+      "BaseWeight": "1",
+      "RawPacked": "4135"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "54",
+      "BaseWeight": "1",
+      "RawPacked": "4150"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "56",
+      "BaseWeight": "2",
+      "RawPacked": "8248"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "60",
+      "BaseWeight": "1",
+      "RawPacked": "4156"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "78",
+      "BaseWeight": "2",
+      "RawPacked": "8270"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "111",
+      "BaseWeight": "3",
+      "RawPacked": "12399"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "17",
+      "SpeciesId": "156",
+      "BaseWeight": "2",
+      "RawPacked": "8348"
+    },
+    {
+      "TableIndex": "18",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "18",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "18",
+      "SpeciesId": "44",
+      "BaseWeight": "3",
+      "RawPacked": "12332"
+    },
+    {
+      "TableIndex": "18",
+      "SpeciesId": "56",
+      "BaseWeight": "2",
+      "RawPacked": "8248"
+    },
+    {
+      "TableIndex": "18",
+      "SpeciesId": "60",
+      "BaseWeight": "4",
+      "RawPacked": "16444"
+    },
+    {
+      "TableIndex": "18",
+      "SpeciesId": "78",
+      "BaseWeight": "3",
+      "RawPacked": "12366"
+    },
+    {
+      "TableIndex": "18",
+      "SpeciesId": "111",
+      "BaseWeight": "3",
+      "RawPacked": "12399"
+    },
+    {
+      "TableIndex": "18",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "19",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "19",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "19",
+      "SpeciesId": "44",
+      "BaseWeight": "2",
+      "RawPacked": "8236"
+    },
+    {
+      "TableIndex": "19",
+      "SpeciesId": "78",
+      "BaseWeight": "2",
+      "RawPacked": "8270"
+    },
+    {
+      "TableIndex": "19",
+      "SpeciesId": "111",
+      "BaseWeight": "1",
+      "RawPacked": "4207"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "10",
+      "BaseWeight": "4",
+      "RawPacked": "16394"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "22",
+      "BaseWeight": "4",
+      "RawPacked": "16406"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "25",
+      "BaseWeight": "2",
+      "RawPacked": "8217"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "26",
+      "BaseWeight": "2",
+      "RawPacked": "8218"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "39",
+      "BaseWeight": "1",
+      "RawPacked": "4135"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "54",
+      "BaseWeight": "1",
+      "RawPacked": "4150"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "60",
+      "BaseWeight": "3",
+      "RawPacked": "12348"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "78",
+      "BaseWeight": "2",
+      "RawPacked": "8270"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "111",
+      "BaseWeight": "1",
+      "RawPacked": "4207"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "20",
+      "SpeciesId": "156",
+      "BaseWeight": "2",
+      "RawPacked": "8348"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "10",
+      "BaseWeight": "3",
+      "RawPacked": "12298"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "22",
+      "BaseWeight": "3",
+      "RawPacked": "12310"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "25",
+      "BaseWeight": "1",
+      "RawPacked": "4121"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "26",
+      "BaseWeight": "2",
+      "RawPacked": "8218"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "39",
+      "BaseWeight": "1",
+      "RawPacked": "4135"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "54",
+      "BaseWeight": "1",
+      "RawPacked": "4150"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "56",
+      "BaseWeight": "2",
+      "RawPacked": "8248"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "60",
+      "BaseWeight": "1",
+      "RawPacked": "4156"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "78",
+      "BaseWeight": "2",
+      "RawPacked": "8270"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "111",
+      "BaseWeight": "3",
+      "RawPacked": "12399"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "21",
+      "SpeciesId": "156",
+      "BaseWeight": "2",
+      "RawPacked": "8348"
+    },
+    {
+      "TableIndex": "22",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "22",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "22",
+      "SpeciesId": "18",
+      "BaseWeight": "3",
+      "RawPacked": "12306"
+    },
+    {
+      "TableIndex": "22",
+      "SpeciesId": "56",
+      "BaseWeight": "2",
+      "RawPacked": "8248"
+    },
+    {
+      "TableIndex": "22",
+      "SpeciesId": "60",
+      "BaseWeight": "4",
+      "RawPacked": "16444"
+    },
+    {
+      "TableIndex": "22",
+      "SpeciesId": "78",
+      "BaseWeight": "3",
+      "RawPacked": "12366"
+    },
+    {
+      "TableIndex": "22",
+      "SpeciesId": "111",
+      "BaseWeight": "3",
+      "RawPacked": "12399"
+    },
+    {
+      "TableIndex": "22",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "23",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "23",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "23",
+      "SpeciesId": "18",
+      "BaseWeight": "3",
+      "RawPacked": "12306"
+    },
+    {
+      "TableIndex": "23",
+      "SpeciesId": "55",
+      "BaseWeight": "2",
+      "RawPacked": "8247"
+    },
+    {
+      "TableIndex": "23",
+      "SpeciesId": "78",
+      "BaseWeight": "2",
+      "RawPacked": "8270"
+    },
+    {
+      "TableIndex": "23",
+      "SpeciesId": "111",
+      "BaseWeight": "1",
+      "RawPacked": "4207"
+    },
+    {
+      "TableIndex": "23",
+      "SpeciesId": "159",
+      "BaseWeight": "1",
+      "RawPacked": "4255"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "22",
+      "BaseWeight": "3",
+      "RawPacked": "12310"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "49",
+      "BaseWeight": "1",
+      "RawPacked": "4145"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "54",
+      "BaseWeight": "1",
+      "RawPacked": "4150"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "59",
+      "BaseWeight": "2",
+      "RawPacked": "8251"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "68",
+      "BaseWeight": "2",
+      "RawPacked": "8260"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "75",
+      "BaseWeight": "2",
+      "RawPacked": "8267"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "80",
+      "BaseWeight": "1",
+      "RawPacked": "4176"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "89",
+      "BaseWeight": "1",
+      "RawPacked": "4185"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "108",
+      "BaseWeight": "1",
+      "RawPacked": "4204"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "122",
+      "BaseWeight": "3",
+      "RawPacked": "12410"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "150",
+      "BaseWeight": "1",
+      "RawPacked": "4246"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "158",
+      "BaseWeight": "1",
+      "RawPacked": "4254"
+    },
+    {
+      "TableIndex": "24",
+      "SpeciesId": "175",
+      "BaseWeight": "1",
+      "RawPacked": "4271"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "22",
+      "BaseWeight": "3",
+      "RawPacked": "12310"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "30",
+      "BaseWeight": "1",
+      "RawPacked": "4126"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "49",
+      "BaseWeight": "3",
+      "RawPacked": "12337"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "54",
+      "BaseWeight": "1",
+      "RawPacked": "4150"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "59",
+      "BaseWeight": "2",
+      "RawPacked": "8251"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "68",
+      "BaseWeight": "2",
+      "RawPacked": "8260"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "75",
+      "BaseWeight": "3",
+      "RawPacked": "12363"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "80",
+      "BaseWeight": "3",
+      "RawPacked": "12368"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "89",
+      "BaseWeight": "3",
+      "RawPacked": "12377"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "108",
+      "BaseWeight": "1",
+      "RawPacked": "4204"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "122",
+      "BaseWeight": "3",
+      "RawPacked": "12410"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "141",
+      "BaseWeight": "2",
+      "RawPacked": "8333"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "150",
+      "BaseWeight": "1",
+      "RawPacked": "4246"
+    },
+    {
+      "TableIndex": "25",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "22",
+      "BaseWeight": "2",
+      "RawPacked": "8214"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "30",
+      "BaseWeight": "1",
+      "RawPacked": "4126"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "44",
+      "BaseWeight": "1",
+      "RawPacked": "4140"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "49",
+      "BaseWeight": "2",
+      "RawPacked": "8241"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "54",
+      "BaseWeight": "3",
+      "RawPacked": "12342"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "56",
+      "BaseWeight": "2",
+      "RawPacked": "8248"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "59",
+      "BaseWeight": "1",
+      "RawPacked": "4155"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "68",
+      "BaseWeight": "2",
+      "RawPacked": "8260"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "75",
+      "BaseWeight": "3",
+      "RawPacked": "12363"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "80",
+      "BaseWeight": "3",
+      "RawPacked": "12368"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "89",
+      "BaseWeight": "3",
+      "RawPacked": "12377"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "122",
+      "BaseWeight": "2",
+      "RawPacked": "8314"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "26",
+      "SpeciesId": "150",
+      "BaseWeight": "1",
+      "RawPacked": "4246"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "46",
+      "BaseWeight": "3",
+      "RawPacked": "12334"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "54",
+      "BaseWeight": "3",
+      "RawPacked": "12342"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "56",
+      "BaseWeight": "1",
+      "RawPacked": "4152"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "59",
+      "BaseWeight": "1",
+      "RawPacked": "4155"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "62",
+      "BaseWeight": "2",
+      "RawPacked": "8254"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "68",
+      "BaseWeight": "2",
+      "RawPacked": "8260"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "75",
+      "BaseWeight": "1",
+      "RawPacked": "4171"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "80",
+      "BaseWeight": "1",
+      "RawPacked": "4176"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "89",
+      "BaseWeight": "1",
+      "RawPacked": "4185"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "122",
+      "BaseWeight": "2",
+      "RawPacked": "8314"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "27",
+      "SpeciesId": "150",
+      "BaseWeight": "1",
+      "RawPacked": "4246"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "22",
+      "BaseWeight": "3",
+      "RawPacked": "12310"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "54",
+      "BaseWeight": "1",
+      "RawPacked": "4150"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "59",
+      "BaseWeight": "2",
+      "RawPacked": "8251"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "68",
+      "BaseWeight": "2",
+      "RawPacked": "8260"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "75",
+      "BaseWeight": "2",
+      "RawPacked": "8267"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "108",
+      "BaseWeight": "1",
+      "RawPacked": "4204"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "122",
+      "BaseWeight": "3",
+      "RawPacked": "12410"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "150",
+      "BaseWeight": "1",
+      "RawPacked": "4246"
+    },
+    {
+      "TableIndex": "28",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "22",
+      "BaseWeight": "3",
+      "RawPacked": "12310"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "30",
+      "BaseWeight": "1",
+      "RawPacked": "4126"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "54",
+      "BaseWeight": "1",
+      "RawPacked": "4150"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "59",
+      "BaseWeight": "2",
+      "RawPacked": "8251"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "68",
+      "BaseWeight": "2",
+      "RawPacked": "8260"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "75",
+      "BaseWeight": "3",
+      "RawPacked": "12363"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "108",
+      "BaseWeight": "1",
+      "RawPacked": "4204"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "122",
+      "BaseWeight": "3",
+      "RawPacked": "12410"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "150",
+      "BaseWeight": "1",
+      "RawPacked": "4246"
+    },
+    {
+      "TableIndex": "29",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "22",
+      "BaseWeight": "2",
+      "RawPacked": "8214"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "30",
+      "BaseWeight": "1",
+      "RawPacked": "4126"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "54",
+      "BaseWeight": "3",
+      "RawPacked": "12342"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "56",
+      "BaseWeight": "2",
+      "RawPacked": "8248"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "59",
+      "BaseWeight": "1",
+      "RawPacked": "4155"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "68",
+      "BaseWeight": "2",
+      "RawPacked": "8260"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "75",
+      "BaseWeight": "3",
+      "RawPacked": "12363"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "122",
+      "BaseWeight": "2",
+      "RawPacked": "8314"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "30",
+      "SpeciesId": "150",
+      "BaseWeight": "1",
+      "RawPacked": "4246"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "18",
+      "BaseWeight": "2",
+      "RawPacked": "8210"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "46",
+      "BaseWeight": "3",
+      "RawPacked": "12334"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "54",
+      "BaseWeight": "3",
+      "RawPacked": "12342"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "56",
+      "BaseWeight": "1",
+      "RawPacked": "4152"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "59",
+      "BaseWeight": "1",
+      "RawPacked": "4155"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "62",
+      "BaseWeight": "2",
+      "RawPacked": "8254"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "68",
+      "BaseWeight": "2",
+      "RawPacked": "8260"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "75",
+      "BaseWeight": "1",
+      "RawPacked": "4171"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "122",
+      "BaseWeight": "2",
+      "RawPacked": "8314"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "31",
+      "SpeciesId": "150",
+      "BaseWeight": "1",
+      "RawPacked": "4246"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "15",
+      "BaseWeight": "2",
+      "RawPacked": "8207"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "22",
+      "BaseWeight": "2",
+      "RawPacked": "8214"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "30",
+      "BaseWeight": "1",
+      "RawPacked": "4126"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "37",
+      "BaseWeight": "3",
+      "RawPacked": "12325"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "42",
+      "BaseWeight": "2",
+      "RawPacked": "8234"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "90",
+      "BaseWeight": "1",
+      "RawPacked": "4186"
+    },
+    {
+      "TableIndex": "32",
+      "SpeciesId": "129",
+      "BaseWeight": "2",
+      "RawPacked": "8321"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "15",
+      "BaseWeight": "2",
+      "RawPacked": "8207"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "22",
+      "BaseWeight": "2",
+      "RawPacked": "8214"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "30",
+      "BaseWeight": "1",
+      "RawPacked": "4126"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "37",
+      "BaseWeight": "4",
+      "RawPacked": "16421"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "41",
+      "BaseWeight": "2",
+      "RawPacked": "8233"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "42",
+      "BaseWeight": "2",
+      "RawPacked": "8234"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "90",
+      "BaseWeight": "2",
+      "RawPacked": "8282"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "129",
+      "BaseWeight": "2",
+      "RawPacked": "8321"
+    },
+    {
+      "TableIndex": "33",
+      "SpeciesId": "151",
+      "BaseWeight": "1",
+      "RawPacked": "4247"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "11",
+      "BaseWeight": "3",
+      "RawPacked": "12299"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "12",
+      "BaseWeight": "3",
+      "RawPacked": "12300"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "15",
+      "BaseWeight": "2",
+      "RawPacked": "8207"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "37",
+      "BaseWeight": "1",
+      "RawPacked": "4133"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "41",
+      "BaseWeight": "2",
+      "RawPacked": "8233"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "42",
+      "BaseWeight": "1",
+      "RawPacked": "4138"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "60",
+      "BaseWeight": "1",
+      "RawPacked": "4156"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "90",
+      "BaseWeight": "3",
+      "RawPacked": "12378"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "34",
+      "SpeciesId": "151",
+      "BaseWeight": "1",
+      "RawPacked": "4247"
+    },
+    {
+      "TableIndex": "35",
+      "SpeciesId": "11",
+      "BaseWeight": "3",
+      "RawPacked": "12299"
+    },
+    {
+      "TableIndex": "35",
+      "SpeciesId": "12",
+      "BaseWeight": "3",
+      "RawPacked": "12300"
+    },
+    {
+      "TableIndex": "35",
+      "SpeciesId": "15",
+      "BaseWeight": "3",
+      "RawPacked": "12303"
+    },
+    {
+      "TableIndex": "35",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "35",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "35",
+      "SpeciesId": "37",
+      "BaseWeight": "1",
+      "RawPacked": "4133"
+    },
+    {
+      "TableIndex": "35",
+      "SpeciesId": "42",
+      "BaseWeight": "1",
+      "RawPacked": "4138"
+    },
+    {
+      "TableIndex": "35",
+      "SpeciesId": "60",
+      "BaseWeight": "1",
+      "RawPacked": "4156"
+    },
+    {
+      "TableIndex": "35",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "15",
+      "BaseWeight": "2",
+      "RawPacked": "8207"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "22",
+      "BaseWeight": "2",
+      "RawPacked": "8214"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "30",
+      "BaseWeight": "1",
+      "RawPacked": "4126"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "37",
+      "BaseWeight": "3",
+      "RawPacked": "12325"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "42",
+      "BaseWeight": "2",
+      "RawPacked": "8234"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "90",
+      "BaseWeight": "1",
+      "RawPacked": "4186"
+    },
+    {
+      "TableIndex": "36",
+      "SpeciesId": "129",
+      "BaseWeight": "2",
+      "RawPacked": "8321"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "11",
+      "BaseWeight": "2",
+      "RawPacked": "8203"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "15",
+      "BaseWeight": "2",
+      "RawPacked": "8207"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "22",
+      "BaseWeight": "2",
+      "RawPacked": "8214"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "30",
+      "BaseWeight": "1",
+      "RawPacked": "4126"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "37",
+      "BaseWeight": "4",
+      "RawPacked": "16421"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "41",
+      "BaseWeight": "2",
+      "RawPacked": "8233"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "42",
+      "BaseWeight": "2",
+      "RawPacked": "8234"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "90",
+      "BaseWeight": "2",
+      "RawPacked": "8282"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "129",
+      "BaseWeight": "2",
+      "RawPacked": "8321"
+    },
+    {
+      "TableIndex": "37",
+      "SpeciesId": "151",
+      "BaseWeight": "1",
+      "RawPacked": "4247"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "11",
+      "BaseWeight": "3",
+      "RawPacked": "12299"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "12",
+      "BaseWeight": "3",
+      "RawPacked": "12300"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "15",
+      "BaseWeight": "2",
+      "RawPacked": "8207"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "37",
+      "BaseWeight": "1",
+      "RawPacked": "4133"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "41",
+      "BaseWeight": "2",
+      "RawPacked": "8233"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "42",
+      "BaseWeight": "1",
+      "RawPacked": "4138"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "60",
+      "BaseWeight": "1",
+      "RawPacked": "4156"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "90",
+      "BaseWeight": "3",
+      "RawPacked": "12378"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "38",
+      "SpeciesId": "151",
+      "BaseWeight": "1",
+      "RawPacked": "4247"
+    },
+    {
+      "TableIndex": "39",
+      "SpeciesId": "11",
+      "BaseWeight": "3",
+      "RawPacked": "12299"
+    },
+    {
+      "TableIndex": "39",
+      "SpeciesId": "12",
+      "BaseWeight": "3",
+      "RawPacked": "12300"
+    },
+    {
+      "TableIndex": "39",
+      "SpeciesId": "15",
+      "BaseWeight": "3",
+      "RawPacked": "12303"
+    },
+    {
+      "TableIndex": "39",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "39",
+      "SpeciesId": "30",
+      "BaseWeight": "2",
+      "RawPacked": "8222"
+    },
+    {
+      "TableIndex": "39",
+      "SpeciesId": "37",
+      "BaseWeight": "1",
+      "RawPacked": "4133"
+    },
+    {
+      "TableIndex": "39",
+      "SpeciesId": "42",
+      "BaseWeight": "1",
+      "RawPacked": "4138"
+    },
+    {
+      "TableIndex": "39",
+      "SpeciesId": "60",
+      "BaseWeight": "1",
+      "RawPacked": "4156"
+    },
+    {
+      "TableIndex": "39",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "16",
+      "BaseWeight": "1",
+      "RawPacked": "4112"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "46",
+      "BaseWeight": "2",
+      "RawPacked": "8238"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "53",
+      "BaseWeight": "2",
+      "RawPacked": "8245"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "56",
+      "BaseWeight": "3",
+      "RawPacked": "12344"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "70",
+      "BaseWeight": "1",
+      "RawPacked": "4166"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "92",
+      "BaseWeight": "2",
+      "RawPacked": "8284"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "110",
+      "BaseWeight": "1",
+      "RawPacked": "4206"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "131",
+      "BaseWeight": "1",
+      "RawPacked": "4227"
+    },
+    {
+      "TableIndex": "40",
+      "SpeciesId": "139",
+      "BaseWeight": "1",
+      "RawPacked": "4235"
+    },
+    {
+      "TableIndex": "41",
+      "SpeciesId": "16",
+      "BaseWeight": "1",
+      "RawPacked": "4112"
+    },
+    {
+      "TableIndex": "41",
+      "SpeciesId": "27",
+      "BaseWeight": "1",
+      "RawPacked": "4123"
+    },
+    {
+      "TableIndex": "41",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "41",
+      "SpeciesId": "46",
+      "BaseWeight": "2",
+      "RawPacked": "8238"
+    },
+    {
+      "TableIndex": "41",
+      "SpeciesId": "53",
+      "BaseWeight": "2",
+      "RawPacked": "8245"
+    },
+    {
+      "TableIndex": "41",
+      "SpeciesId": "70",
+      "BaseWeight": "1",
+      "RawPacked": "4166"
+    },
+    {
+      "TableIndex": "41",
+      "SpeciesId": "92",
+      "BaseWeight": "2",
+      "RawPacked": "8284"
+    },
+    {
+      "TableIndex": "41",
+      "SpeciesId": "110",
+      "BaseWeight": "2",
+      "RawPacked": "8302"
+    },
+    {
+      "TableIndex": "41",
+      "SpeciesId": "131",
+      "BaseWeight": "1",
+      "RawPacked": "4227"
+    },
+    {
+      "TableIndex": "41",
+      "SpeciesId": "139",
+      "BaseWeight": "1",
+      "RawPacked": "4235"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "16",
+      "BaseWeight": "1",
+      "RawPacked": "4112"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "24",
+      "BaseWeight": "1",
+      "RawPacked": "4120"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "46",
+      "BaseWeight": "2",
+      "RawPacked": "8238"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "53",
+      "BaseWeight": "2",
+      "RawPacked": "8245"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "92",
+      "BaseWeight": "1",
+      "RawPacked": "4188"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "110",
+      "BaseWeight": "2",
+      "RawPacked": "8302"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "112",
+      "BaseWeight": "1",
+      "RawPacked": "4208"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "131",
+      "BaseWeight": "2",
+      "RawPacked": "8323"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "42",
+      "SpeciesId": "156",
+      "BaseWeight": "1",
+      "RawPacked": "4252"
+    },
+    {
+      "TableIndex": "43",
+      "SpeciesId": "16",
+      "BaseWeight": "1",
+      "RawPacked": "4112"
+    },
+    {
+      "TableIndex": "43",
+      "SpeciesId": "24",
+      "BaseWeight": "1",
+      "RawPacked": "4120"
+    },
+    {
+      "TableIndex": "43",
+      "SpeciesId": "27",
+      "BaseWeight": "2",
+      "RawPacked": "8219"
+    },
+    {
+      "TableIndex": "43",
+      "SpeciesId": "56",
+      "BaseWeight": "2",
+      "RawPacked": "8248"
+    },
+    {
+      "TableIndex": "43",
+      "SpeciesId": "92",
+      "BaseWeight": "1",
+      "RawPacked": "4188"
+    },
+    {
+      "TableIndex": "43",
+      "SpeciesId": "112",
+      "BaseWeight": "1",
+      "RawPacked": "4208"
+    },
+    {
+      "TableIndex": "43",
+      "SpeciesId": "131",
+      "BaseWeight": "2",
+      "RawPacked": "8323"
+    },
+    {
+      "TableIndex": "43",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "43",
+      "SpeciesId": "156",
+      "BaseWeight": "1",
+      "RawPacked": "4252"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "16",
+      "BaseWeight": "1",
+      "RawPacked": "4112"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "46",
+      "BaseWeight": "2",
+      "RawPacked": "8238"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "53",
+      "BaseWeight": "2",
+      "RawPacked": "8245"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "56",
+      "BaseWeight": "3",
+      "RawPacked": "12344"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "70",
+      "BaseWeight": "1",
+      "RawPacked": "4166"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "92",
+      "BaseWeight": "2",
+      "RawPacked": "8284"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "110",
+      "BaseWeight": "1",
+      "RawPacked": "4206"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "131",
+      "BaseWeight": "1",
+      "RawPacked": "4227"
+    },
+    {
+      "TableIndex": "44",
+      "SpeciesId": "139",
+      "BaseWeight": "1",
+      "RawPacked": "4235"
+    },
+    {
+      "TableIndex": "45",
+      "SpeciesId": "16",
+      "BaseWeight": "1",
+      "RawPacked": "4112"
+    },
+    {
+      "TableIndex": "45",
+      "SpeciesId": "27",
+      "BaseWeight": "1",
+      "RawPacked": "4123"
+    },
+    {
+      "TableIndex": "45",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "45",
+      "SpeciesId": "46",
+      "BaseWeight": "2",
+      "RawPacked": "8238"
+    },
+    {
+      "TableIndex": "45",
+      "SpeciesId": "53",
+      "BaseWeight": "2",
+      "RawPacked": "8245"
+    },
+    {
+      "TableIndex": "45",
+      "SpeciesId": "70",
+      "BaseWeight": "1",
+      "RawPacked": "4166"
+    },
+    {
+      "TableIndex": "45",
+      "SpeciesId": "92",
+      "BaseWeight": "2",
+      "RawPacked": "8284"
+    },
+    {
+      "TableIndex": "45",
+      "SpeciesId": "110",
+      "BaseWeight": "2",
+      "RawPacked": "8302"
+    },
+    {
+      "TableIndex": "45",
+      "SpeciesId": "131",
+      "BaseWeight": "1",
+      "RawPacked": "4227"
+    },
+    {
+      "TableIndex": "45",
+      "SpeciesId": "139",
+      "BaseWeight": "1",
+      "RawPacked": "4235"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "16",
+      "BaseWeight": "1",
+      "RawPacked": "4112"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "24",
+      "BaseWeight": "1",
+      "RawPacked": "4120"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "46",
+      "BaseWeight": "2",
+      "RawPacked": "8238"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "53",
+      "BaseWeight": "2",
+      "RawPacked": "8245"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "92",
+      "BaseWeight": "1",
+      "RawPacked": "4188"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "110",
+      "BaseWeight": "2",
+      "RawPacked": "8302"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "112",
+      "BaseWeight": "1",
+      "RawPacked": "4208"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "131",
+      "BaseWeight": "2",
+      "RawPacked": "8323"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "46",
+      "SpeciesId": "156",
+      "BaseWeight": "1",
+      "RawPacked": "4252"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "16",
+      "BaseWeight": "1",
+      "RawPacked": "4112"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "24",
+      "BaseWeight": "1",
+      "RawPacked": "4120"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "27",
+      "BaseWeight": "2",
+      "RawPacked": "8219"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "55",
+      "BaseWeight": "1",
+      "RawPacked": "4151"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "56",
+      "BaseWeight": "2",
+      "RawPacked": "8248"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "69",
+      "BaseWeight": "2",
+      "RawPacked": "8261"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "92",
+      "BaseWeight": "1",
+      "RawPacked": "4188"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "112",
+      "BaseWeight": "1",
+      "RawPacked": "4208"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "131",
+      "BaseWeight": "2",
+      "RawPacked": "8323"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "47",
+      "SpeciesId": "156",
+      "BaseWeight": "1",
+      "RawPacked": "4252"
+    },
+    {
+      "TableIndex": "48",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "48",
+      "SpeciesId": "28",
+      "BaseWeight": "1",
+      "RawPacked": "4124"
+    },
+    {
+      "TableIndex": "48",
+      "SpeciesId": "41",
+      "BaseWeight": "2",
+      "RawPacked": "8233"
+    },
+    {
+      "TableIndex": "48",
+      "SpeciesId": "91",
+      "BaseWeight": "1",
+      "RawPacked": "4187"
+    },
+    {
+      "TableIndex": "48",
+      "SpeciesId": "95",
+      "BaseWeight": "1",
+      "RawPacked": "4191"
+    },
+    {
+      "TableIndex": "48",
+      "SpeciesId": "151",
+      "BaseWeight": "2",
+      "RawPacked": "8343"
+    },
+    {
+      "TableIndex": "48",
+      "SpeciesId": "155",
+      "BaseWeight": "2",
+      "RawPacked": "8347"
+    },
+    {
+      "TableIndex": "49",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "49",
+      "SpeciesId": "28",
+      "BaseWeight": "1",
+      "RawPacked": "4124"
+    },
+    {
+      "TableIndex": "49",
+      "SpeciesId": "41",
+      "BaseWeight": "3",
+      "RawPacked": "12329"
+    },
+    {
+      "TableIndex": "49",
+      "SpeciesId": "91",
+      "BaseWeight": "1",
+      "RawPacked": "4187"
+    },
+    {
+      "TableIndex": "49",
+      "SpeciesId": "95",
+      "BaseWeight": "1",
+      "RawPacked": "4191"
+    },
+    {
+      "TableIndex": "49",
+      "SpeciesId": "148",
+      "BaseWeight": "1",
+      "RawPacked": "4244"
+    },
+    {
+      "TableIndex": "49",
+      "SpeciesId": "155",
+      "BaseWeight": "2",
+      "RawPacked": "8347"
+    },
+    {
+      "TableIndex": "50",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "50",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "50",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "50",
+      "SpeciesId": "91",
+      "BaseWeight": "3",
+      "RawPacked": "12379"
+    },
+    {
+      "TableIndex": "50",
+      "SpeciesId": "95",
+      "BaseWeight": "3",
+      "RawPacked": "12383"
+    },
+    {
+      "TableIndex": "50",
+      "SpeciesId": "148",
+      "BaseWeight": "1",
+      "RawPacked": "4244"
+    },
+    {
+      "TableIndex": "50",
+      "SpeciesId": "155",
+      "BaseWeight": "1",
+      "RawPacked": "4251"
+    },
+    {
+      "TableIndex": "50",
+      "SpeciesId": "161",
+      "BaseWeight": "1",
+      "RawPacked": "4257"
+    },
+    {
+      "TableIndex": "51",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "51",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "51",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "51",
+      "SpeciesId": "91",
+      "BaseWeight": "4",
+      "RawPacked": "16475"
+    },
+    {
+      "TableIndex": "51",
+      "SpeciesId": "95",
+      "BaseWeight": "2",
+      "RawPacked": "8287"
+    },
+    {
+      "TableIndex": "51",
+      "SpeciesId": "155",
+      "BaseWeight": "1",
+      "RawPacked": "4251"
+    },
+    {
+      "TableIndex": "51",
+      "SpeciesId": "161",
+      "BaseWeight": "1",
+      "RawPacked": "4257"
+    },
+    {
+      "TableIndex": "52",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "52",
+      "SpeciesId": "28",
+      "BaseWeight": "1",
+      "RawPacked": "4124"
+    },
+    {
+      "TableIndex": "52",
+      "SpeciesId": "41",
+      "BaseWeight": "2",
+      "RawPacked": "8233"
+    },
+    {
+      "TableIndex": "52",
+      "SpeciesId": "91",
+      "BaseWeight": "1",
+      "RawPacked": "4187"
+    },
+    {
+      "TableIndex": "52",
+      "SpeciesId": "95",
+      "BaseWeight": "1",
+      "RawPacked": "4191"
+    },
+    {
+      "TableIndex": "52",
+      "SpeciesId": "97",
+      "BaseWeight": "2",
+      "RawPacked": "8289"
+    },
+    {
+      "TableIndex": "52",
+      "SpeciesId": "120",
+      "BaseWeight": "1",
+      "RawPacked": "4216"
+    },
+    {
+      "TableIndex": "52",
+      "SpeciesId": "151",
+      "BaseWeight": "2",
+      "RawPacked": "8343"
+    },
+    {
+      "TableIndex": "52",
+      "SpeciesId": "155",
+      "BaseWeight": "2",
+      "RawPacked": "8347"
+    },
+    {
+      "TableIndex": "52",
+      "SpeciesId": "166",
+      "BaseWeight": "1",
+      "RawPacked": "4262"
+    },
+    {
+      "TableIndex": "53",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "53",
+      "SpeciesId": "28",
+      "BaseWeight": "1",
+      "RawPacked": "4124"
+    },
+    {
+      "TableIndex": "53",
+      "SpeciesId": "41",
+      "BaseWeight": "3",
+      "RawPacked": "12329"
+    },
+    {
+      "TableIndex": "53",
+      "SpeciesId": "91",
+      "BaseWeight": "1",
+      "RawPacked": "4187"
+    },
+    {
+      "TableIndex": "53",
+      "SpeciesId": "95",
+      "BaseWeight": "1",
+      "RawPacked": "4191"
+    },
+    {
+      "TableIndex": "53",
+      "SpeciesId": "97",
+      "BaseWeight": "2",
+      "RawPacked": "8289"
+    },
+    {
+      "TableIndex": "53",
+      "SpeciesId": "120",
+      "BaseWeight": "1",
+      "RawPacked": "4216"
+    },
+    {
+      "TableIndex": "53",
+      "SpeciesId": "148",
+      "BaseWeight": "1",
+      "RawPacked": "4244"
+    },
+    {
+      "TableIndex": "53",
+      "SpeciesId": "155",
+      "BaseWeight": "2",
+      "RawPacked": "8347"
+    },
+    {
+      "TableIndex": "53",
+      "SpeciesId": "166",
+      "BaseWeight": "1",
+      "RawPacked": "4262"
+    },
+    {
+      "TableIndex": "54",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "54",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "54",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "54",
+      "SpeciesId": "91",
+      "BaseWeight": "3",
+      "RawPacked": "12379"
+    },
+    {
+      "TableIndex": "54",
+      "SpeciesId": "95",
+      "BaseWeight": "3",
+      "RawPacked": "12383"
+    },
+    {
+      "TableIndex": "54",
+      "SpeciesId": "97",
+      "BaseWeight": "1",
+      "RawPacked": "4193"
+    },
+    {
+      "TableIndex": "54",
+      "SpeciesId": "120",
+      "BaseWeight": "1",
+      "RawPacked": "4216"
+    },
+    {
+      "TableIndex": "54",
+      "SpeciesId": "148",
+      "BaseWeight": "1",
+      "RawPacked": "4244"
+    },
+    {
+      "TableIndex": "54",
+      "SpeciesId": "155",
+      "BaseWeight": "1",
+      "RawPacked": "4251"
+    },
+    {
+      "TableIndex": "54",
+      "SpeciesId": "161",
+      "BaseWeight": "1",
+      "RawPacked": "4257"
+    },
+    {
+      "TableIndex": "55",
+      "SpeciesId": "12",
+      "BaseWeight": "2",
+      "RawPacked": "8204"
+    },
+    {
+      "TableIndex": "55",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "55",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "55",
+      "SpeciesId": "91",
+      "BaseWeight": "4",
+      "RawPacked": "16475"
+    },
+    {
+      "TableIndex": "55",
+      "SpeciesId": "95",
+      "BaseWeight": "2",
+      "RawPacked": "8287"
+    },
+    {
+      "TableIndex": "55",
+      "SpeciesId": "97",
+      "BaseWeight": "1",
+      "RawPacked": "4193"
+    },
+    {
+      "TableIndex": "55",
+      "SpeciesId": "120",
+      "BaseWeight": "1",
+      "RawPacked": "4216"
+    },
+    {
+      "TableIndex": "55",
+      "SpeciesId": "155",
+      "BaseWeight": "1",
+      "RawPacked": "4251"
+    },
+    {
+      "TableIndex": "55",
+      "SpeciesId": "161",
+      "BaseWeight": "1",
+      "RawPacked": "4257"
+    },
+    {
+      "TableIndex": "56",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "56",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "56",
+      "SpeciesId": "45",
+      "BaseWeight": "2",
+      "RawPacked": "8237"
+    },
+    {
+      "TableIndex": "56",
+      "SpeciesId": "50",
+      "BaseWeight": "2",
+      "RawPacked": "8242"
+    },
+    {
+      "TableIndex": "56",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "56",
+      "SpeciesId": "101",
+      "BaseWeight": "2",
+      "RawPacked": "8293"
+    },
+    {
+      "TableIndex": "57",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "57",
+      "SpeciesId": "36",
+      "BaseWeight": "1",
+      "RawPacked": "4132"
+    },
+    {
+      "TableIndex": "57",
+      "SpeciesId": "45",
+      "BaseWeight": "2",
+      "RawPacked": "8237"
+    },
+    {
+      "TableIndex": "57",
+      "SpeciesId": "50",
+      "BaseWeight": "2",
+      "RawPacked": "8242"
+    },
+    {
+      "TableIndex": "57",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "57",
+      "SpeciesId": "101",
+      "BaseWeight": "2",
+      "RawPacked": "8293"
+    },
+    {
+      "TableIndex": "57",
+      "SpeciesId": "108",
+      "BaseWeight": "1",
+      "RawPacked": "4204"
+    },
+    {
+      "TableIndex": "57",
+      "SpeciesId": "170",
+      "BaseWeight": "1",
+      "RawPacked": "4266"
+    },
+    {
+      "TableIndex": "58",
+      "SpeciesId": "16",
+      "BaseWeight": "2",
+      "RawPacked": "8208"
+    },
+    {
+      "TableIndex": "58",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "58",
+      "SpeciesId": "39",
+      "BaseWeight": "2",
+      "RawPacked": "8231"
+    },
+    {
+      "TableIndex": "58",
+      "SpeciesId": "45",
+      "BaseWeight": "2",
+      "RawPacked": "8237"
+    },
+    {
+      "TableIndex": "58",
+      "SpeciesId": "78",
+      "BaseWeight": "2",
+      "RawPacked": "8270"
+    },
+    {
+      "TableIndex": "58",
+      "SpeciesId": "108",
+      "BaseWeight": "1",
+      "RawPacked": "4204"
+    },
+    {
+      "TableIndex": "58",
+      "SpeciesId": "115",
+      "BaseWeight": "2",
+      "RawPacked": "8307"
+    },
+    {
+      "TableIndex": "58",
+      "SpeciesId": "170",
+      "BaseWeight": "1",
+      "RawPacked": "4266"
+    },
+    {
+      "TableIndex": "59",
+      "SpeciesId": "16",
+      "BaseWeight": "2",
+      "RawPacked": "8208"
+    },
+    {
+      "TableIndex": "59",
+      "SpeciesId": "36",
+      "BaseWeight": "1",
+      "RawPacked": "4132"
+    },
+    {
+      "TableIndex": "59",
+      "SpeciesId": "39",
+      "BaseWeight": "2",
+      "RawPacked": "8231"
+    },
+    {
+      "TableIndex": "59",
+      "SpeciesId": "45",
+      "BaseWeight": "2",
+      "RawPacked": "8237"
+    },
+    {
+      "TableIndex": "59",
+      "SpeciesId": "78",
+      "BaseWeight": "2",
+      "RawPacked": "8270"
+    },
+    {
+      "TableIndex": "59",
+      "SpeciesId": "115",
+      "BaseWeight": "2",
+      "RawPacked": "8307"
+    },
+    {
+      "TableIndex": "59",
+      "SpeciesId": "170",
+      "BaseWeight": "1",
+      "RawPacked": "4266"
+    },
+    {
+      "TableIndex": "60",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "60",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "60",
+      "SpeciesId": "45",
+      "BaseWeight": "2",
+      "RawPacked": "8237"
+    },
+    {
+      "TableIndex": "60",
+      "SpeciesId": "55",
+      "BaseWeight": "1",
+      "RawPacked": "4151"
+    },
+    {
+      "TableIndex": "60",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "60",
+      "SpeciesId": "101",
+      "BaseWeight": "2",
+      "RawPacked": "8293"
+    },
+    {
+      "TableIndex": "60",
+      "SpeciesId": "132",
+      "BaseWeight": "2",
+      "RawPacked": "8324"
+    },
+    {
+      "TableIndex": "60",
+      "SpeciesId": "146",
+      "BaseWeight": "2",
+      "RawPacked": "8338"
+    },
+    {
+      "TableIndex": "61",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "61",
+      "SpeciesId": "36",
+      "BaseWeight": "1",
+      "RawPacked": "4132"
+    },
+    {
+      "TableIndex": "61",
+      "SpeciesId": "45",
+      "BaseWeight": "2",
+      "RawPacked": "8237"
+    },
+    {
+      "TableIndex": "61",
+      "SpeciesId": "55",
+      "BaseWeight": "1",
+      "RawPacked": "4151"
+    },
+    {
+      "TableIndex": "61",
+      "SpeciesId": "60",
+      "BaseWeight": "2",
+      "RawPacked": "8252"
+    },
+    {
+      "TableIndex": "61",
+      "SpeciesId": "101",
+      "BaseWeight": "2",
+      "RawPacked": "8293"
+    },
+    {
+      "TableIndex": "61",
+      "SpeciesId": "108",
+      "BaseWeight": "1",
+      "RawPacked": "4204"
+    },
+    {
+      "TableIndex": "61",
+      "SpeciesId": "109",
+      "BaseWeight": "4",
+      "RawPacked": "16493"
+    },
+    {
+      "TableIndex": "61",
+      "SpeciesId": "132",
+      "BaseWeight": "2",
+      "RawPacked": "8324"
+    },
+    {
+      "TableIndex": "61",
+      "SpeciesId": "170",
+      "BaseWeight": "1",
+      "RawPacked": "4266"
+    },
+    {
+      "TableIndex": "62",
+      "SpeciesId": "16",
+      "BaseWeight": "2",
+      "RawPacked": "8208"
+    },
+    {
+      "TableIndex": "62",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "62",
+      "SpeciesId": "39",
+      "BaseWeight": "2",
+      "RawPacked": "8231"
+    },
+    {
+      "TableIndex": "62",
+      "SpeciesId": "45",
+      "BaseWeight": "2",
+      "RawPacked": "8237"
+    },
+    {
+      "TableIndex": "62",
+      "SpeciesId": "66",
+      "BaseWeight": "1",
+      "RawPacked": "4162"
+    },
+    {
+      "TableIndex": "62",
+      "SpeciesId": "78",
+      "BaseWeight": "2",
+      "RawPacked": "8270"
+    },
+    {
+      "TableIndex": "62",
+      "SpeciesId": "108",
+      "BaseWeight": "1",
+      "RawPacked": "4204"
+    },
+    {
+      "TableIndex": "62",
+      "SpeciesId": "115",
+      "BaseWeight": "2",
+      "RawPacked": "8307"
+    },
+    {
+      "TableIndex": "62",
+      "SpeciesId": "170",
+      "BaseWeight": "1",
+      "RawPacked": "4266"
+    },
+    {
+      "TableIndex": "63",
+      "SpeciesId": "16",
+      "BaseWeight": "2",
+      "RawPacked": "8208"
+    },
+    {
+      "TableIndex": "63",
+      "SpeciesId": "36",
+      "BaseWeight": "1",
+      "RawPacked": "4132"
+    },
+    {
+      "TableIndex": "63",
+      "SpeciesId": "39",
+      "BaseWeight": "2",
+      "RawPacked": "8231"
+    },
+    {
+      "TableIndex": "63",
+      "SpeciesId": "45",
+      "BaseWeight": "2",
+      "RawPacked": "8237"
+    },
+    {
+      "TableIndex": "63",
+      "SpeciesId": "78",
+      "BaseWeight": "2",
+      "RawPacked": "8270"
+    },
+    {
+      "TableIndex": "63",
+      "SpeciesId": "104",
+      "BaseWeight": "1",
+      "RawPacked": "4200"
+    },
+    {
+      "TableIndex": "63",
+      "SpeciesId": "115",
+      "BaseWeight": "2",
+      "RawPacked": "8307"
+    },
+    {
+      "TableIndex": "63",
+      "SpeciesId": "159",
+      "BaseWeight": "1",
+      "RawPacked": "4255"
+    },
+    {
+      "TableIndex": "63",
+      "SpeciesId": "170",
+      "BaseWeight": "1",
+      "RawPacked": "4266"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "9",
+      "BaseWeight": "2",
+      "RawPacked": "8201"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "50",
+      "BaseWeight": "2",
+      "RawPacked": "8242"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "52",
+      "BaseWeight": "3",
+      "RawPacked": "12340"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "84",
+      "BaseWeight": "1",
+      "RawPacked": "4180"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "99",
+      "BaseWeight": "1",
+      "RawPacked": "4195"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "138",
+      "BaseWeight": "1",
+      "RawPacked": "4234"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "164",
+      "BaseWeight": "2",
+      "RawPacked": "8356"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "170",
+      "BaseWeight": "1",
+      "RawPacked": "4266"
+    },
+    {
+      "TableIndex": "64",
+      "SpeciesId": "171",
+      "BaseWeight": "2",
+      "RawPacked": "8363"
+    },
+    {
+      "TableIndex": "65",
+      "SpeciesId": "9",
+      "BaseWeight": "2",
+      "RawPacked": "8201"
+    },
+    {
+      "TableIndex": "65",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "65",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "65",
+      "SpeciesId": "50",
+      "BaseWeight": "2",
+      "RawPacked": "8242"
+    },
+    {
+      "TableIndex": "65",
+      "SpeciesId": "52",
+      "BaseWeight": "3",
+      "RawPacked": "12340"
+    },
+    {
+      "TableIndex": "65",
+      "SpeciesId": "84",
+      "BaseWeight": "1",
+      "RawPacked": "4180"
+    },
+    {
+      "TableIndex": "65",
+      "SpeciesId": "88",
+      "BaseWeight": "1",
+      "RawPacked": "4184"
+    },
+    {
+      "TableIndex": "65",
+      "SpeciesId": "138",
+      "BaseWeight": "1",
+      "RawPacked": "4234"
+    },
+    {
+      "TableIndex": "65",
+      "SpeciesId": "164",
+      "BaseWeight": "1",
+      "RawPacked": "4260"
+    },
+    {
+      "TableIndex": "65",
+      "SpeciesId": "170",
+      "BaseWeight": "1",
+      "RawPacked": "4266"
+    },
+    {
+      "TableIndex": "66",
+      "SpeciesId": "9",
+      "BaseWeight": "2",
+      "RawPacked": "8201"
+    },
+    {
+      "TableIndex": "66",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "66",
+      "SpeciesId": "43",
+      "BaseWeight": "1",
+      "RawPacked": "4139"
+    },
+    {
+      "TableIndex": "66",
+      "SpeciesId": "50",
+      "BaseWeight": "2",
+      "RawPacked": "8242"
+    },
+    {
+      "TableIndex": "66",
+      "SpeciesId": "52",
+      "BaseWeight": "1",
+      "RawPacked": "4148"
+    },
+    {
+      "TableIndex": "66",
+      "SpeciesId": "84",
+      "BaseWeight": "1",
+      "RawPacked": "4180"
+    },
+    {
+      "TableIndex": "66",
+      "SpeciesId": "88",
+      "BaseWeight": "1",
+      "RawPacked": "4184"
+    },
+    {
+      "TableIndex": "66",
+      "SpeciesId": "94",
+      "BaseWeight": "3",
+      "RawPacked": "12382"
+    },
+    {
+      "TableIndex": "66",
+      "SpeciesId": "171",
+      "BaseWeight": "1",
+      "RawPacked": "4267"
+    },
+    {
+      "TableIndex": "66",
+      "SpeciesId": "184",
+      "BaseWeight": "2",
+      "RawPacked": "8376"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "9",
+      "BaseWeight": "2",
+      "RawPacked": "8201"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "43",
+      "BaseWeight": "1",
+      "RawPacked": "4139"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "50",
+      "BaseWeight": "2",
+      "RawPacked": "8242"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "52",
+      "BaseWeight": "1",
+      "RawPacked": "4148"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "88",
+      "BaseWeight": "1",
+      "RawPacked": "4184"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "94",
+      "BaseWeight": "3",
+      "RawPacked": "12382"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "99",
+      "BaseWeight": "1",
+      "RawPacked": "4195"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "133",
+      "BaseWeight": "2",
+      "RawPacked": "8325"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "171",
+      "BaseWeight": "1",
+      "RawPacked": "4267"
+    },
+    {
+      "TableIndex": "67",
+      "SpeciesId": "184",
+      "BaseWeight": "2",
+      "RawPacked": "8376"
+    },
+    {
+      "TableIndex": "68",
+      "SpeciesId": "9",
+      "BaseWeight": "2",
+      "RawPacked": "8201"
+    },
+    {
+      "TableIndex": "68",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "68",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "68",
+      "SpeciesId": "52",
+      "BaseWeight": "3",
+      "RawPacked": "12340"
+    },
+    {
+      "TableIndex": "68",
+      "SpeciesId": "84",
+      "BaseWeight": "1",
+      "RawPacked": "4180"
+    },
+    {
+      "TableIndex": "68",
+      "SpeciesId": "99",
+      "BaseWeight": "1",
+      "RawPacked": "4195"
+    },
+    {
+      "TableIndex": "68",
+      "SpeciesId": "138",
+      "BaseWeight": "1",
+      "RawPacked": "4234"
+    },
+    {
+      "TableIndex": "68",
+      "SpeciesId": "164",
+      "BaseWeight": "2",
+      "RawPacked": "8356"
+    },
+    {
+      "TableIndex": "68",
+      "SpeciesId": "170",
+      "BaseWeight": "1",
+      "RawPacked": "4266"
+    },
+    {
+      "TableIndex": "68",
+      "SpeciesId": "171",
+      "BaseWeight": "2",
+      "RawPacked": "8363"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "9",
+      "BaseWeight": "2",
+      "RawPacked": "8201"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "36",
+      "BaseWeight": "2",
+      "RawPacked": "8228"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "52",
+      "BaseWeight": "3",
+      "RawPacked": "12340"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "84",
+      "BaseWeight": "1",
+      "RawPacked": "4180"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "88",
+      "BaseWeight": "1",
+      "RawPacked": "4184"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "109",
+      "BaseWeight": "4",
+      "RawPacked": "16493"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "120",
+      "BaseWeight": "1",
+      "RawPacked": "4216"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "138",
+      "BaseWeight": "1",
+      "RawPacked": "4234"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "164",
+      "BaseWeight": "1",
+      "RawPacked": "4260"
+    },
+    {
+      "TableIndex": "69",
+      "SpeciesId": "170",
+      "BaseWeight": "1",
+      "RawPacked": "4266"
+    },
+    {
+      "TableIndex": "70",
+      "SpeciesId": "9",
+      "BaseWeight": "2",
+      "RawPacked": "8201"
+    },
+    {
+      "TableIndex": "70",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "70",
+      "SpeciesId": "52",
+      "BaseWeight": "1",
+      "RawPacked": "4148"
+    },
+    {
+      "TableIndex": "70",
+      "SpeciesId": "84",
+      "BaseWeight": "1",
+      "RawPacked": "4180"
+    },
+    {
+      "TableIndex": "70",
+      "SpeciesId": "88",
+      "BaseWeight": "1",
+      "RawPacked": "4184"
+    },
+    {
+      "TableIndex": "70",
+      "SpeciesId": "94",
+      "BaseWeight": "3",
+      "RawPacked": "12382"
+    },
+    {
+      "TableIndex": "70",
+      "SpeciesId": "120",
+      "BaseWeight": "1",
+      "RawPacked": "4216"
+    },
+    {
+      "TableIndex": "70",
+      "SpeciesId": "171",
+      "BaseWeight": "1",
+      "RawPacked": "4267"
+    },
+    {
+      "TableIndex": "70",
+      "SpeciesId": "184",
+      "BaseWeight": "2",
+      "RawPacked": "8376"
+    },
+    {
+      "TableIndex": "71",
+      "SpeciesId": "9",
+      "BaseWeight": "2",
+      "RawPacked": "8201"
+    },
+    {
+      "TableIndex": "71",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "71",
+      "SpeciesId": "52",
+      "BaseWeight": "1",
+      "RawPacked": "4148"
+    },
+    {
+      "TableIndex": "71",
+      "SpeciesId": "74",
+      "BaseWeight": "2",
+      "RawPacked": "8266"
+    },
+    {
+      "TableIndex": "71",
+      "SpeciesId": "88",
+      "BaseWeight": "1",
+      "RawPacked": "4184"
+    },
+    {
+      "TableIndex": "71",
+      "SpeciesId": "94",
+      "BaseWeight": "3",
+      "RawPacked": "12382"
+    },
+    {
+      "TableIndex": "71",
+      "SpeciesId": "99",
+      "BaseWeight": "1",
+      "RawPacked": "4195"
+    },
+    {
+      "TableIndex": "71",
+      "SpeciesId": "133",
+      "BaseWeight": "2",
+      "RawPacked": "8325"
+    },
+    {
+      "TableIndex": "71",
+      "SpeciesId": "171",
+      "BaseWeight": "1",
+      "RawPacked": "4267"
+    },
+    {
+      "TableIndex": "71",
+      "SpeciesId": "184",
+      "BaseWeight": "2",
+      "RawPacked": "8376"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "15",
+      "BaseWeight": "2",
+      "RawPacked": "8207"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "20",
+      "BaseWeight": "3",
+      "RawPacked": "12308"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "42",
+      "BaseWeight": "2",
+      "RawPacked": "8234"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "88",
+      "BaseWeight": "2",
+      "RawPacked": "8280"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "91",
+      "BaseWeight": "2",
+      "RawPacked": "8283"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "98",
+      "BaseWeight": "3",
+      "RawPacked": "12386"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "129",
+      "BaseWeight": "1",
+      "RawPacked": "4225"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "143",
+      "BaseWeight": "1",
+      "RawPacked": "4239"
+    },
+    {
+      "TableIndex": "72",
+      "SpeciesId": "160",
+      "BaseWeight": "1",
+      "RawPacked": "4256"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "15",
+      "BaseWeight": "2",
+      "RawPacked": "8207"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "41",
+      "BaseWeight": "2",
+      "RawPacked": "8233"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "88",
+      "BaseWeight": "2",
+      "RawPacked": "8280"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "91",
+      "BaseWeight": "2",
+      "RawPacked": "8283"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "98",
+      "BaseWeight": "3",
+      "RawPacked": "12386"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "129",
+      "BaseWeight": "1",
+      "RawPacked": "4225"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "143",
+      "BaseWeight": "1",
+      "RawPacked": "4239"
+    },
+    {
+      "TableIndex": "73",
+      "SpeciesId": "160",
+      "BaseWeight": "1",
+      "RawPacked": "4256"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "8",
+      "BaseWeight": "3",
+      "RawPacked": "12296"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "15",
+      "BaseWeight": "3",
+      "RawPacked": "12303"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "37",
+      "BaseWeight": "3",
+      "RawPacked": "12325"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "41",
+      "BaseWeight": "2",
+      "RawPacked": "8233"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "88",
+      "BaseWeight": "2",
+      "RawPacked": "8280"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "91",
+      "BaseWeight": "2",
+      "RawPacked": "8283"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "98",
+      "BaseWeight": "1",
+      "RawPacked": "4194"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "129",
+      "BaseWeight": "1",
+      "RawPacked": "4225"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "143",
+      "BaseWeight": "1",
+      "RawPacked": "4239"
+    },
+    {
+      "TableIndex": "74",
+      "SpeciesId": "160",
+      "BaseWeight": "1",
+      "RawPacked": "4256"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "8",
+      "BaseWeight": "3",
+      "RawPacked": "12296"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "15",
+      "BaseWeight": "3",
+      "RawPacked": "12303"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "42",
+      "BaseWeight": "2",
+      "RawPacked": "8234"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "88",
+      "BaseWeight": "2",
+      "RawPacked": "8280"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "91",
+      "BaseWeight": "2",
+      "RawPacked": "8283"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "98",
+      "BaseWeight": "1",
+      "RawPacked": "4194"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "129",
+      "BaseWeight": "1",
+      "RawPacked": "4225"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "143",
+      "BaseWeight": "1",
+      "RawPacked": "4239"
+    },
+    {
+      "TableIndex": "75",
+      "SpeciesId": "160",
+      "BaseWeight": "1",
+      "RawPacked": "4256"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "15",
+      "BaseWeight": "2",
+      "RawPacked": "8207"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "20",
+      "BaseWeight": "3",
+      "RawPacked": "12308"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "42",
+      "BaseWeight": "2",
+      "RawPacked": "8234"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "69",
+      "BaseWeight": "2",
+      "RawPacked": "8261"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "88",
+      "BaseWeight": "2",
+      "RawPacked": "8280"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "91",
+      "BaseWeight": "2",
+      "RawPacked": "8283"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "98",
+      "BaseWeight": "3",
+      "RawPacked": "12386"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "120",
+      "BaseWeight": "2",
+      "RawPacked": "8312"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "129",
+      "BaseWeight": "1",
+      "RawPacked": "4225"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "143",
+      "BaseWeight": "1",
+      "RawPacked": "4239"
+    },
+    {
+      "TableIndex": "76",
+      "SpeciesId": "160",
+      "BaseWeight": "1",
+      "RawPacked": "4256"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "15",
+      "BaseWeight": "2",
+      "RawPacked": "8207"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "41",
+      "BaseWeight": "2",
+      "RawPacked": "8233"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "69",
+      "BaseWeight": "1",
+      "RawPacked": "4165"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "88",
+      "BaseWeight": "2",
+      "RawPacked": "8280"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "91",
+      "BaseWeight": "2",
+      "RawPacked": "8283"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "98",
+      "BaseWeight": "3",
+      "RawPacked": "12386"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "109",
+      "BaseWeight": "4",
+      "RawPacked": "16493"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "120",
+      "BaseWeight": "2",
+      "RawPacked": "8312"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "129",
+      "BaseWeight": "1",
+      "RawPacked": "4225"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "143",
+      "BaseWeight": "1",
+      "RawPacked": "4239"
+    },
+    {
+      "TableIndex": "77",
+      "SpeciesId": "160",
+      "BaseWeight": "1",
+      "RawPacked": "4256"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "8",
+      "BaseWeight": "3",
+      "RawPacked": "12296"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "15",
+      "BaseWeight": "3",
+      "RawPacked": "12303"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "37",
+      "BaseWeight": "3",
+      "RawPacked": "12325"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "41",
+      "BaseWeight": "2",
+      "RawPacked": "8233"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "55",
+      "BaseWeight": "2",
+      "RawPacked": "8247"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "88",
+      "BaseWeight": "2",
+      "RawPacked": "8280"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "91",
+      "BaseWeight": "2",
+      "RawPacked": "8283"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "98",
+      "BaseWeight": "1",
+      "RawPacked": "4194"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "120",
+      "BaseWeight": "2",
+      "RawPacked": "8312"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "129",
+      "BaseWeight": "1",
+      "RawPacked": "4225"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "143",
+      "BaseWeight": "1",
+      "RawPacked": "4239"
+    },
+    {
+      "TableIndex": "78",
+      "SpeciesId": "160",
+      "BaseWeight": "1",
+      "RawPacked": "4256"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "8",
+      "BaseWeight": "3",
+      "RawPacked": "12296"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "9",
+      "BaseWeight": "1",
+      "RawPacked": "4105"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "15",
+      "BaseWeight": "3",
+      "RawPacked": "12303"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "42",
+      "BaseWeight": "2",
+      "RawPacked": "8234"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "55",
+      "BaseWeight": "2",
+      "RawPacked": "8247"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "88",
+      "BaseWeight": "2",
+      "RawPacked": "8280"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "91",
+      "BaseWeight": "2",
+      "RawPacked": "8283"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "98",
+      "BaseWeight": "1",
+      "RawPacked": "4194"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "108",
+      "BaseWeight": "2",
+      "RawPacked": "8300"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "120",
+      "BaseWeight": "2",
+      "RawPacked": "8312"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "129",
+      "BaseWeight": "1",
+      "RawPacked": "4225"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "143",
+      "BaseWeight": "1",
+      "RawPacked": "4239"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "159",
+      "BaseWeight": "1",
+      "RawPacked": "4255"
+    },
+    {
+      "TableIndex": "79",
+      "SpeciesId": "160",
+      "BaseWeight": "1",
+      "RawPacked": "4256"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "23",
+      "BaseWeight": "1",
+      "RawPacked": "4119"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "40",
+      "BaseWeight": "2",
+      "RawPacked": "8232"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "61",
+      "BaseWeight": "1",
+      "RawPacked": "4157"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "83",
+      "BaseWeight": "1",
+      "RawPacked": "4179"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "116",
+      "BaseWeight": "1",
+      "RawPacked": "4212"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "128",
+      "BaseWeight": "2",
+      "RawPacked": "8320"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "133",
+      "BaseWeight": "2",
+      "RawPacked": "8325"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "165",
+      "BaseWeight": "2",
+      "RawPacked": "8357"
+    },
+    {
+      "TableIndex": "80",
+      "SpeciesId": "179",
+      "BaseWeight": "2",
+      "RawPacked": "8371"
+    },
+    {
+      "TableIndex": "81",
+      "SpeciesId": "23",
+      "BaseWeight": "1",
+      "RawPacked": "4119"
+    },
+    {
+      "TableIndex": "81",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "81",
+      "SpeciesId": "40",
+      "BaseWeight": "2",
+      "RawPacked": "8232"
+    },
+    {
+      "TableIndex": "81",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "81",
+      "SpeciesId": "83",
+      "BaseWeight": "2",
+      "RawPacked": "8275"
+    },
+    {
+      "TableIndex": "81",
+      "SpeciesId": "128",
+      "BaseWeight": "2",
+      "RawPacked": "8320"
+    },
+    {
+      "TableIndex": "81",
+      "SpeciesId": "133",
+      "BaseWeight": "1",
+      "RawPacked": "4229"
+    },
+    {
+      "TableIndex": "81",
+      "SpeciesId": "165",
+      "BaseWeight": "1",
+      "RawPacked": "4261"
+    },
+    {
+      "TableIndex": "81",
+      "SpeciesId": "179",
+      "BaseWeight": "1",
+      "RawPacked": "4275"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "17",
+      "BaseWeight": "3",
+      "RawPacked": "12305"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "28",
+      "BaseWeight": "1",
+      "RawPacked": "4124"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "40",
+      "BaseWeight": "2",
+      "RawPacked": "8232"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "61",
+      "BaseWeight": "1",
+      "RawPacked": "4157"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "73",
+      "BaseWeight": "2",
+      "RawPacked": "8265"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "82",
+      "BaseWeight": "2",
+      "RawPacked": "8274"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "116",
+      "BaseWeight": "2",
+      "RawPacked": "8308"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "133",
+      "BaseWeight": "2",
+      "RawPacked": "8325"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "165",
+      "BaseWeight": "1",
+      "RawPacked": "4261"
+    },
+    {
+      "TableIndex": "82",
+      "SpeciesId": "178",
+      "BaseWeight": "1",
+      "RawPacked": "4274"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "17",
+      "BaseWeight": "3",
+      "RawPacked": "12305"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "28",
+      "BaseWeight": "1",
+      "RawPacked": "4124"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "40",
+      "BaseWeight": "2",
+      "RawPacked": "8232"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "61",
+      "BaseWeight": "2",
+      "RawPacked": "8253"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "67",
+      "BaseWeight": "2",
+      "RawPacked": "8259"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "73",
+      "BaseWeight": "2",
+      "RawPacked": "8265"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "82",
+      "BaseWeight": "1",
+      "RawPacked": "4178"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "116",
+      "BaseWeight": "3",
+      "RawPacked": "12404"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "133",
+      "BaseWeight": "3",
+      "RawPacked": "12421"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "165",
+      "BaseWeight": "2",
+      "RawPacked": "8357"
+    },
+    {
+      "TableIndex": "83",
+      "SpeciesId": "178",
+      "BaseWeight": "2",
+      "RawPacked": "8370"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "18",
+      "BaseWeight": "3",
+      "RawPacked": "12306"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "23",
+      "BaseWeight": "1",
+      "RawPacked": "4119"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "40",
+      "BaseWeight": "2",
+      "RawPacked": "8232"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "83",
+      "BaseWeight": "1",
+      "RawPacked": "4179"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "114",
+      "BaseWeight": "2",
+      "RawPacked": "8306"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "116",
+      "BaseWeight": "1",
+      "RawPacked": "4212"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "128",
+      "BaseWeight": "2",
+      "RawPacked": "8320"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "133",
+      "BaseWeight": "2",
+      "RawPacked": "8325"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "165",
+      "BaseWeight": "2",
+      "RawPacked": "8357"
+    },
+    {
+      "TableIndex": "84",
+      "SpeciesId": "179",
+      "BaseWeight": "2",
+      "RawPacked": "8371"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "18",
+      "BaseWeight": "3",
+      "RawPacked": "12306"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "23",
+      "BaseWeight": "1",
+      "RawPacked": "4119"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "28",
+      "BaseWeight": "2",
+      "RawPacked": "8220"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "40",
+      "BaseWeight": "2",
+      "RawPacked": "8232"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "83",
+      "BaseWeight": "2",
+      "RawPacked": "8275"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "114",
+      "BaseWeight": "2",
+      "RawPacked": "8306"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "128",
+      "BaseWeight": "2",
+      "RawPacked": "8320"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "133",
+      "BaseWeight": "1",
+      "RawPacked": "4229"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "165",
+      "BaseWeight": "1",
+      "RawPacked": "4261"
+    },
+    {
+      "TableIndex": "85",
+      "SpeciesId": "179",
+      "BaseWeight": "1",
+      "RawPacked": "4275"
+    },
+    {
+      "TableIndex": "86",
+      "SpeciesId": "28",
+      "BaseWeight": "1",
+      "RawPacked": "4124"
+    },
+    {
+      "TableIndex": "86",
+      "SpeciesId": "40",
+      "BaseWeight": "2",
+      "RawPacked": "8232"
+    },
+    {
+      "TableIndex": "86",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "86",
+      "SpeciesId": "73",
+      "BaseWeight": "2",
+      "RawPacked": "8265"
+    },
+    {
+      "TableIndex": "86",
+      "SpeciesId": "82",
+      "BaseWeight": "2",
+      "RawPacked": "8274"
+    },
+    {
+      "TableIndex": "86",
+      "SpeciesId": "114",
+      "BaseWeight": "2",
+      "RawPacked": "8306"
+    },
+    {
+      "TableIndex": "86",
+      "SpeciesId": "116",
+      "BaseWeight": "2",
+      "RawPacked": "8308"
+    },
+    {
+      "TableIndex": "86",
+      "SpeciesId": "133",
+      "BaseWeight": "2",
+      "RawPacked": "8325"
+    },
+    {
+      "TableIndex": "86",
+      "SpeciesId": "165",
+      "BaseWeight": "1",
+      "RawPacked": "4261"
+    },
+    {
+      "TableIndex": "86",
+      "SpeciesId": "178",
+      "BaseWeight": "1",
+      "RawPacked": "4274"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "28",
+      "BaseWeight": "1",
+      "RawPacked": "4124"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "40",
+      "BaseWeight": "2",
+      "RawPacked": "8232"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "47",
+      "BaseWeight": "2",
+      "RawPacked": "8239"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "67",
+      "BaseWeight": "2",
+      "RawPacked": "8259"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "73",
+      "BaseWeight": "2",
+      "RawPacked": "8265"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "82",
+      "BaseWeight": "1",
+      "RawPacked": "4178"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "114",
+      "BaseWeight": "2",
+      "RawPacked": "8306"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "116",
+      "BaseWeight": "3",
+      "RawPacked": "12404"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "133",
+      "BaseWeight": "3",
+      "RawPacked": "12421"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "165",
+      "BaseWeight": "2",
+      "RawPacked": "8357"
+    },
+    {
+      "TableIndex": "87",
+      "SpeciesId": "178",
+      "BaseWeight": "2",
+      "RawPacked": "8370"
+    },
+    {
+      "TableIndex": "88",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "88",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "88",
+      "SpeciesId": "53",
+      "BaseWeight": "2",
+      "RawPacked": "8245"
+    },
+    {
+      "TableIndex": "88",
+      "SpeciesId": "57",
+      "BaseWeight": "3",
+      "RawPacked": "12345"
+    },
+    {
+      "TableIndex": "88",
+      "SpeciesId": "76",
+      "BaseWeight": "2",
+      "RawPacked": "8268"
+    },
+    {
+      "TableIndex": "88",
+      "SpeciesId": "87",
+      "BaseWeight": "2",
+      "RawPacked": "8279"
+    },
+    {
+      "TableIndex": "88",
+      "SpeciesId": "112",
+      "BaseWeight": "2",
+      "RawPacked": "8304"
+    },
+    {
+      "TableIndex": "88",
+      "SpeciesId": "117",
+      "BaseWeight": "2",
+      "RawPacked": "8309"
+    },
+    {
+      "TableIndex": "88",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "24",
+      "BaseWeight": "2",
+      "RawPacked": "8216"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "27",
+      "BaseWeight": "2",
+      "RawPacked": "8219"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "53",
+      "BaseWeight": "2",
+      "RawPacked": "8245"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "57",
+      "BaseWeight": "1",
+      "RawPacked": "4153"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "76",
+      "BaseWeight": "2",
+      "RawPacked": "8268"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "87",
+      "BaseWeight": "2",
+      "RawPacked": "8279"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "110",
+      "BaseWeight": "2",
+      "RawPacked": "8302"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "112",
+      "BaseWeight": "2",
+      "RawPacked": "8304"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "117",
+      "BaseWeight": "3",
+      "RawPacked": "12405"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "139",
+      "BaseWeight": "1",
+      "RawPacked": "4235"
+    },
+    {
+      "TableIndex": "89",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "90",
+      "SpeciesId": "24",
+      "BaseWeight": "2",
+      "RawPacked": "8216"
+    },
+    {
+      "TableIndex": "90",
+      "SpeciesId": "27",
+      "BaseWeight": "1",
+      "RawPacked": "4123"
+    },
+    {
+      "TableIndex": "90",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "90",
+      "SpeciesId": "53",
+      "BaseWeight": "1",
+      "RawPacked": "4149"
+    },
+    {
+      "TableIndex": "90",
+      "SpeciesId": "57",
+      "BaseWeight": "1",
+      "RawPacked": "4153"
+    },
+    {
+      "TableIndex": "90",
+      "SpeciesId": "76",
+      "BaseWeight": "1",
+      "RawPacked": "4172"
+    },
+    {
+      "TableIndex": "90",
+      "SpeciesId": "110",
+      "BaseWeight": "2",
+      "RawPacked": "8302"
+    },
+    {
+      "TableIndex": "90",
+      "SpeciesId": "117",
+      "BaseWeight": "1",
+      "RawPacked": "4213"
+    },
+    {
+      "TableIndex": "91",
+      "SpeciesId": "24",
+      "BaseWeight": "3",
+      "RawPacked": "12312"
+    },
+    {
+      "TableIndex": "91",
+      "SpeciesId": "27",
+      "BaseWeight": "1",
+      "RawPacked": "4123"
+    },
+    {
+      "TableIndex": "91",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "91",
+      "SpeciesId": "53",
+      "BaseWeight": "1",
+      "RawPacked": "4149"
+    },
+    {
+      "TableIndex": "91",
+      "SpeciesId": "61",
+      "BaseWeight": "1",
+      "RawPacked": "4157"
+    },
+    {
+      "TableIndex": "91",
+      "SpeciesId": "76",
+      "BaseWeight": "1",
+      "RawPacked": "4172"
+    },
+    {
+      "TableIndex": "91",
+      "SpeciesId": "117",
+      "BaseWeight": "1",
+      "RawPacked": "4213"
+    },
+    {
+      "TableIndex": "92",
+      "SpeciesId": "27",
+      "BaseWeight": "3",
+      "RawPacked": "12315"
+    },
+    {
+      "TableIndex": "92",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "92",
+      "SpeciesId": "53",
+      "BaseWeight": "2",
+      "RawPacked": "8245"
+    },
+    {
+      "TableIndex": "92",
+      "SpeciesId": "57",
+      "BaseWeight": "3",
+      "RawPacked": "12345"
+    },
+    {
+      "TableIndex": "92",
+      "SpeciesId": "76",
+      "BaseWeight": "2",
+      "RawPacked": "8268"
+    },
+    {
+      "TableIndex": "92",
+      "SpeciesId": "87",
+      "BaseWeight": "2",
+      "RawPacked": "8279"
+    },
+    {
+      "TableIndex": "92",
+      "SpeciesId": "112",
+      "BaseWeight": "2",
+      "RawPacked": "8304"
+    },
+    {
+      "TableIndex": "92",
+      "SpeciesId": "117",
+      "BaseWeight": "2",
+      "RawPacked": "8309"
+    },
+    {
+      "TableIndex": "92",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "24",
+      "BaseWeight": "2",
+      "RawPacked": "8216"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "27",
+      "BaseWeight": "2",
+      "RawPacked": "8219"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "53",
+      "BaseWeight": "2",
+      "RawPacked": "8245"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "57",
+      "BaseWeight": "1",
+      "RawPacked": "4153"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "76",
+      "BaseWeight": "2",
+      "RawPacked": "8268"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "87",
+      "BaseWeight": "2",
+      "RawPacked": "8279"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "110",
+      "BaseWeight": "2",
+      "RawPacked": "8302"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "112",
+      "BaseWeight": "2",
+      "RawPacked": "8304"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "117",
+      "BaseWeight": "3",
+      "RawPacked": "12405"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "139",
+      "BaseWeight": "1",
+      "RawPacked": "4235"
+    },
+    {
+      "TableIndex": "93",
+      "SpeciesId": "154",
+      "BaseWeight": "1",
+      "RawPacked": "4250"
+    },
+    {
+      "TableIndex": "94",
+      "SpeciesId": "24",
+      "BaseWeight": "2",
+      "RawPacked": "8216"
+    },
+    {
+      "TableIndex": "94",
+      "SpeciesId": "27",
+      "BaseWeight": "1",
+      "RawPacked": "4123"
+    },
+    {
+      "TableIndex": "94",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "94",
+      "SpeciesId": "53",
+      "BaseWeight": "1",
+      "RawPacked": "4149"
+    },
+    {
+      "TableIndex": "94",
+      "SpeciesId": "57",
+      "BaseWeight": "1",
+      "RawPacked": "4153"
+    },
+    {
+      "TableIndex": "94",
+      "SpeciesId": "76",
+      "BaseWeight": "1",
+      "RawPacked": "4172"
+    },
+    {
+      "TableIndex": "94",
+      "SpeciesId": "110",
+      "BaseWeight": "2",
+      "RawPacked": "8302"
+    },
+    {
+      "TableIndex": "94",
+      "SpeciesId": "117",
+      "BaseWeight": "1",
+      "RawPacked": "4213"
+    },
+    {
+      "TableIndex": "94",
+      "SpeciesId": "132",
+      "BaseWeight": "2",
+      "RawPacked": "8324"
+    },
+    {
+      "TableIndex": "95",
+      "SpeciesId": "24",
+      "BaseWeight": "3",
+      "RawPacked": "12312"
+    },
+    {
+      "TableIndex": "95",
+      "SpeciesId": "27",
+      "BaseWeight": "1",
+      "RawPacked": "4123"
+    },
+    {
+      "TableIndex": "95",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "95",
+      "SpeciesId": "53",
+      "BaseWeight": "1",
+      "RawPacked": "4149"
+    },
+    {
+      "TableIndex": "95",
+      "SpeciesId": "76",
+      "BaseWeight": "1",
+      "RawPacked": "4172"
+    },
+    {
+      "TableIndex": "95",
+      "SpeciesId": "117",
+      "BaseWeight": "1",
+      "RawPacked": "4213"
+    },
+    {
+      "TableIndex": "95",
+      "SpeciesId": "132",
+      "BaseWeight": "2",
+      "RawPacked": "8324"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "14",
+      "BaseWeight": "2",
+      "RawPacked": "8206"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "16",
+      "BaseWeight": "4",
+      "RawPacked": "16400"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "21",
+      "BaseWeight": "2",
+      "RawPacked": "8213"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "29",
+      "BaseWeight": "2",
+      "RawPacked": "8221"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "34",
+      "BaseWeight": "2",
+      "RawPacked": "8226"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "64",
+      "BaseWeight": "2",
+      "RawPacked": "8256"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "71",
+      "BaseWeight": "1",
+      "RawPacked": "4167"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "96",
+      "BaseWeight": "4",
+      "RawPacked": "16480"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "113",
+      "BaseWeight": "2",
+      "RawPacked": "8305"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "119",
+      "BaseWeight": "3",
+      "RawPacked": "12407"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "122",
+      "BaseWeight": "1",
+      "RawPacked": "4218"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "96",
+      "SpeciesId": "168",
+      "BaseWeight": "1",
+      "RawPacked": "4264"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "14",
+      "BaseWeight": "2",
+      "RawPacked": "8206"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "16",
+      "BaseWeight": "4",
+      "RawPacked": "16400"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "21",
+      "BaseWeight": "4",
+      "RawPacked": "16405"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "29",
+      "BaseWeight": "4",
+      "RawPacked": "16413"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "32",
+      "BaseWeight": "1",
+      "RawPacked": "4128"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "34",
+      "BaseWeight": "2",
+      "RawPacked": "8226"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "64",
+      "BaseWeight": "2",
+      "RawPacked": "8256"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "71",
+      "BaseWeight": "2",
+      "RawPacked": "8263"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "96",
+      "BaseWeight": "2",
+      "RawPacked": "8288"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "113",
+      "BaseWeight": "4",
+      "RawPacked": "16497"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "119",
+      "BaseWeight": "3",
+      "RawPacked": "12407"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "122",
+      "BaseWeight": "1",
+      "RawPacked": "4218"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "97",
+      "SpeciesId": "168",
+      "BaseWeight": "1",
+      "RawPacked": "4264"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "16",
+      "BaseWeight": "2",
+      "RawPacked": "8208"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "21",
+      "BaseWeight": "3",
+      "RawPacked": "12309"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "29",
+      "BaseWeight": "2",
+      "RawPacked": "8221"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "32",
+      "BaseWeight": "1",
+      "RawPacked": "4128"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "34",
+      "BaseWeight": "2",
+      "RawPacked": "8226"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "64",
+      "BaseWeight": "1",
+      "RawPacked": "4160"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "96",
+      "BaseWeight": "1",
+      "RawPacked": "4192"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "110",
+      "BaseWeight": "1",
+      "RawPacked": "4206"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "113",
+      "BaseWeight": "2",
+      "RawPacked": "8305"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "122",
+      "BaseWeight": "1",
+      "RawPacked": "4218"
+    },
+    {
+      "TableIndex": "98",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "99",
+      "SpeciesId": "16",
+      "BaseWeight": "2",
+      "RawPacked": "8208"
+    },
+    {
+      "TableIndex": "99",
+      "SpeciesId": "29",
+      "BaseWeight": "2",
+      "RawPacked": "8221"
+    },
+    {
+      "TableIndex": "99",
+      "SpeciesId": "34",
+      "BaseWeight": "1",
+      "RawPacked": "4130"
+    },
+    {
+      "TableIndex": "99",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "99",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "99",
+      "SpeciesId": "110",
+      "BaseWeight": "1",
+      "RawPacked": "4206"
+    },
+    {
+      "TableIndex": "99",
+      "SpeciesId": "113",
+      "BaseWeight": "1",
+      "RawPacked": "4209"
+    },
+    {
+      "TableIndex": "99",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "14",
+      "BaseWeight": "2",
+      "RawPacked": "8206"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "16",
+      "BaseWeight": "4",
+      "RawPacked": "16400"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "21",
+      "BaseWeight": "2",
+      "RawPacked": "8213"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "34",
+      "BaseWeight": "2",
+      "RawPacked": "8226"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "71",
+      "BaseWeight": "1",
+      "RawPacked": "4167"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "96",
+      "BaseWeight": "4",
+      "RawPacked": "16480"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "119",
+      "BaseWeight": "3",
+      "RawPacked": "12407"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "122",
+      "BaseWeight": "1",
+      "RawPacked": "4218"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "100",
+      "SpeciesId": "168",
+      "BaseWeight": "1",
+      "RawPacked": "4264"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "14",
+      "BaseWeight": "2",
+      "RawPacked": "8206"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "16",
+      "BaseWeight": "4",
+      "RawPacked": "16400"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "21",
+      "BaseWeight": "4",
+      "RawPacked": "16405"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "34",
+      "BaseWeight": "2",
+      "RawPacked": "8226"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "71",
+      "BaseWeight": "2",
+      "RawPacked": "8263"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "96",
+      "BaseWeight": "2",
+      "RawPacked": "8288"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "119",
+      "BaseWeight": "3",
+      "RawPacked": "12407"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "122",
+      "BaseWeight": "1",
+      "RawPacked": "4218"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "101",
+      "SpeciesId": "168",
+      "BaseWeight": "1",
+      "RawPacked": "4264"
+    },
+    {
+      "TableIndex": "102",
+      "SpeciesId": "16",
+      "BaseWeight": "2",
+      "RawPacked": "8208"
+    },
+    {
+      "TableIndex": "102",
+      "SpeciesId": "21",
+      "BaseWeight": "3",
+      "RawPacked": "12309"
+    },
+    {
+      "TableIndex": "102",
+      "SpeciesId": "34",
+      "BaseWeight": "2",
+      "RawPacked": "8226"
+    },
+    {
+      "TableIndex": "102",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "102",
+      "SpeciesId": "96",
+      "BaseWeight": "1",
+      "RawPacked": "4192"
+    },
+    {
+      "TableIndex": "102",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "102",
+      "SpeciesId": "110",
+      "BaseWeight": "1",
+      "RawPacked": "4206"
+    },
+    {
+      "TableIndex": "102",
+      "SpeciesId": "122",
+      "BaseWeight": "1",
+      "RawPacked": "4218"
+    },
+    {
+      "TableIndex": "102",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "103",
+      "SpeciesId": "16",
+      "BaseWeight": "2",
+      "RawPacked": "8208"
+    },
+    {
+      "TableIndex": "103",
+      "SpeciesId": "34",
+      "BaseWeight": "1",
+      "RawPacked": "4130"
+    },
+    {
+      "TableIndex": "103",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "103",
+      "SpeciesId": "102",
+      "BaseWeight": "2",
+      "RawPacked": "8294"
+    },
+    {
+      "TableIndex": "103",
+      "SpeciesId": "110",
+      "BaseWeight": "1",
+      "RawPacked": "4206"
+    },
+    {
+      "TableIndex": "103",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "104",
+      "SpeciesId": "13",
+      "BaseWeight": "2",
+      "RawPacked": "8205"
+    },
+    {
+      "TableIndex": "104",
+      "SpeciesId": "16",
+      "BaseWeight": "1",
+      "RawPacked": "4112"
+    },
+    {
+      "TableIndex": "104",
+      "SpeciesId": "23",
+      "BaseWeight": "1",
+      "RawPacked": "4119"
+    },
+    {
+      "TableIndex": "104",
+      "SpeciesId": "29",
+      "BaseWeight": "1",
+      "RawPacked": "4125"
+    },
+    {
+      "TableIndex": "104",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "104",
+      "SpeciesId": "43",
+      "BaseWeight": "2",
+      "RawPacked": "8235"
+    },
+    {
+      "TableIndex": "104",
+      "SpeciesId": "51",
+      "BaseWeight": "1",
+      "RawPacked": "4147"
+    },
+    {
+      "TableIndex": "104",
+      "SpeciesId": "106",
+      "BaseWeight": "4",
+      "RawPacked": "16490"
+    },
+    {
+      "TableIndex": "104",
+      "SpeciesId": "119",
+      "BaseWeight": "3",
+      "RawPacked": "12407"
+    },
+    {
+      "TableIndex": "105",
+      "SpeciesId": "13",
+      "BaseWeight": "3",
+      "RawPacked": "12301"
+    },
+    {
+      "TableIndex": "105",
+      "SpeciesId": "16",
+      "BaseWeight": "4",
+      "RawPacked": "16400"
+    },
+    {
+      "TableIndex": "105",
+      "SpeciesId": "29",
+      "BaseWeight": "4",
+      "RawPacked": "16413"
+    },
+    {
+      "TableIndex": "105",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "105",
+      "SpeciesId": "43",
+      "BaseWeight": "3",
+      "RawPacked": "12331"
+    },
+    {
+      "TableIndex": "105",
+      "SpeciesId": "51",
+      "BaseWeight": "1",
+      "RawPacked": "4147"
+    },
+    {
+      "TableIndex": "105",
+      "SpeciesId": "64",
+      "BaseWeight": "2",
+      "RawPacked": "8256"
+    },
+    {
+      "TableIndex": "105",
+      "SpeciesId": "106",
+      "BaseWeight": "3",
+      "RawPacked": "12394"
+    },
+    {
+      "TableIndex": "105",
+      "SpeciesId": "115",
+      "BaseWeight": "1",
+      "RawPacked": "4211"
+    },
+    {
+      "TableIndex": "105",
+      "SpeciesId": "119",
+      "BaseWeight": "2",
+      "RawPacked": "8311"
+    },
+    {
+      "TableIndex": "106",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "106",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "106",
+      "SpeciesId": "29",
+      "BaseWeight": "2",
+      "RawPacked": "8221"
+    },
+    {
+      "TableIndex": "106",
+      "SpeciesId": "45",
+      "BaseWeight": "2",
+      "RawPacked": "8237"
+    },
+    {
+      "TableIndex": "106",
+      "SpeciesId": "57",
+      "BaseWeight": "2",
+      "RawPacked": "8249"
+    },
+    {
+      "TableIndex": "106",
+      "SpeciesId": "64",
+      "BaseWeight": "1",
+      "RawPacked": "4160"
+    },
+    {
+      "TableIndex": "106",
+      "SpeciesId": "76",
+      "BaseWeight": "2",
+      "RawPacked": "8268"
+    },
+    {
+      "TableIndex": "106",
+      "SpeciesId": "106",
+      "BaseWeight": "1",
+      "RawPacked": "4202"
+    },
+    {
+      "TableIndex": "106",
+      "SpeciesId": "115",
+      "BaseWeight": "2",
+      "RawPacked": "8307"
+    },
+    {
+      "TableIndex": "107",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "107",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "107",
+      "SpeciesId": "23",
+      "BaseWeight": "1",
+      "RawPacked": "4119"
+    },
+    {
+      "TableIndex": "107",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "107",
+      "SpeciesId": "57",
+      "BaseWeight": "1",
+      "RawPacked": "4153"
+    },
+    {
+      "TableIndex": "107",
+      "SpeciesId": "76",
+      "BaseWeight": "1",
+      "RawPacked": "4172"
+    },
+    {
+      "TableIndex": "107",
+      "SpeciesId": "115",
+      "BaseWeight": "2",
+      "RawPacked": "8307"
+    },
+    {
+      "TableIndex": "108",
+      "SpeciesId": "13",
+      "BaseWeight": "2",
+      "RawPacked": "8205"
+    },
+    {
+      "TableIndex": "108",
+      "SpeciesId": "16",
+      "BaseWeight": "1",
+      "RawPacked": "4112"
+    },
+    {
+      "TableIndex": "108",
+      "SpeciesId": "23",
+      "BaseWeight": "1",
+      "RawPacked": "4119"
+    },
+    {
+      "TableIndex": "108",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "108",
+      "SpeciesId": "106",
+      "BaseWeight": "4",
+      "RawPacked": "16490"
+    },
+    {
+      "TableIndex": "108",
+      "SpeciesId": "119",
+      "BaseWeight": "3",
+      "RawPacked": "12407"
+    },
+    {
+      "TableIndex": "109",
+      "SpeciesId": "13",
+      "BaseWeight": "3",
+      "RawPacked": "12301"
+    },
+    {
+      "TableIndex": "109",
+      "SpeciesId": "16",
+      "BaseWeight": "4",
+      "RawPacked": "16400"
+    },
+    {
+      "TableIndex": "109",
+      "SpeciesId": "35",
+      "BaseWeight": "2",
+      "RawPacked": "8227"
+    },
+    {
+      "TableIndex": "109",
+      "SpeciesId": "106",
+      "BaseWeight": "3",
+      "RawPacked": "12394"
+    },
+    {
+      "TableIndex": "109",
+      "SpeciesId": "115",
+      "BaseWeight": "1",
+      "RawPacked": "4211"
+    },
+    {
+      "TableIndex": "109",
+      "SpeciesId": "119",
+      "BaseWeight": "2",
+      "RawPacked": "8311"
+    },
+    {
+      "TableIndex": "110",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "110",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "110",
+      "SpeciesId": "33",
+      "BaseWeight": "1",
+      "RawPacked": "4129"
+    },
+    {
+      "TableIndex": "110",
+      "SpeciesId": "45",
+      "BaseWeight": "2",
+      "RawPacked": "8237"
+    },
+    {
+      "TableIndex": "110",
+      "SpeciesId": "57",
+      "BaseWeight": "2",
+      "RawPacked": "8249"
+    },
+    {
+      "TableIndex": "110",
+      "SpeciesId": "76",
+      "BaseWeight": "2",
+      "RawPacked": "8268"
+    },
+    {
+      "TableIndex": "110",
+      "SpeciesId": "106",
+      "BaseWeight": "1",
+      "RawPacked": "4202"
+    },
+    {
+      "TableIndex": "110",
+      "SpeciesId": "115",
+      "BaseWeight": "2",
+      "RawPacked": "8307"
+    },
+    {
+      "TableIndex": "110",
+      "SpeciesId": "146",
+      "BaseWeight": "1",
+      "RawPacked": "4242"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "8",
+      "BaseWeight": "2",
+      "RawPacked": "8200"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "18",
+      "BaseWeight": "2",
+      "RawPacked": "8210"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "20",
+      "BaseWeight": "2",
+      "RawPacked": "8212"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "23",
+      "BaseWeight": "1",
+      "RawPacked": "4119"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "33",
+      "BaseWeight": "1",
+      "RawPacked": "4129"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "45",
+      "BaseWeight": "1",
+      "RawPacked": "4141"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "57",
+      "BaseWeight": "1",
+      "RawPacked": "4153"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "76",
+      "BaseWeight": "1",
+      "RawPacked": "4172"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "105",
+      "BaseWeight": "1",
+      "RawPacked": "4201"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "115",
+      "BaseWeight": "2",
+      "RawPacked": "8307"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "146",
+      "BaseWeight": "1",
+      "RawPacked": "4242"
+    },
+    {
+      "TableIndex": "111",
+      "SpeciesId": "159",
+      "BaseWeight": "1",
+      "RawPacked": "4255"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "81",
+      "BaseWeight": "2",
+      "RawPacked": "8273"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "92",
+      "BaseWeight": "2",
+      "RawPacked": "8284"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "113",
+      "BaseWeight": "2",
+      "RawPacked": "8305"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "117",
+      "BaseWeight": "2",
+      "RawPacked": "8309"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "148",
+      "BaseWeight": "2",
+      "RawPacked": "8340"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "151",
+      "BaseWeight": "2",
+      "RawPacked": "8343"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "158",
+      "BaseWeight": "1",
+      "RawPacked": "4254"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "175",
+      "BaseWeight": "1",
+      "RawPacked": "4271"
+    },
+    {
+      "TableIndex": "112",
+      "SpeciesId": "184",
+      "BaseWeight": "2",
+      "RawPacked": "8376"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "81",
+      "BaseWeight": "2",
+      "RawPacked": "8273"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "92",
+      "BaseWeight": "2",
+      "RawPacked": "8284"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "113",
+      "BaseWeight": "2",
+      "RawPacked": "8305"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "117",
+      "BaseWeight": "2",
+      "RawPacked": "8309"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "148",
+      "BaseWeight": "2",
+      "RawPacked": "8340"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "151",
+      "BaseWeight": "2",
+      "RawPacked": "8343"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "158",
+      "BaseWeight": "1",
+      "RawPacked": "4254"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "175",
+      "BaseWeight": "1",
+      "RawPacked": "4271"
+    },
+    {
+      "TableIndex": "113",
+      "SpeciesId": "184",
+      "BaseWeight": "2",
+      "RawPacked": "8376"
+    },
+    {
+      "TableIndex": "114",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "114",
+      "SpeciesId": "76",
+      "BaseWeight": "2",
+      "RawPacked": "8268"
+    },
+    {
+      "TableIndex": "114",
+      "SpeciesId": "107",
+      "BaseWeight": "2",
+      "RawPacked": "8299"
+    },
+    {
+      "TableIndex": "114",
+      "SpeciesId": "139",
+      "BaseWeight": "1",
+      "RawPacked": "4235"
+    },
+    {
+      "TableIndex": "114",
+      "SpeciesId": "158",
+      "BaseWeight": "1",
+      "RawPacked": "4254"
+    },
+    {
+      "TableIndex": "114",
+      "SpeciesId": "171",
+      "BaseWeight": "1",
+      "RawPacked": "4267"
+    },
+    {
+      "TableIndex": "115",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "115",
+      "SpeciesId": "76",
+      "BaseWeight": "2",
+      "RawPacked": "8268"
+    },
+    {
+      "TableIndex": "115",
+      "SpeciesId": "107",
+      "BaseWeight": "2",
+      "RawPacked": "8299"
+    },
+    {
+      "TableIndex": "115",
+      "SpeciesId": "145",
+      "BaseWeight": "2",
+      "RawPacked": "8337"
+    },
+    {
+      "TableIndex": "115",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "115",
+      "SpeciesId": "158",
+      "BaseWeight": "1",
+      "RawPacked": "4254"
+    },
+    {
+      "TableIndex": "115",
+      "SpeciesId": "171",
+      "BaseWeight": "1",
+      "RawPacked": "4267"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "33",
+      "BaseWeight": "2",
+      "RawPacked": "8225"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "81",
+      "BaseWeight": "2",
+      "RawPacked": "8273"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "92",
+      "BaseWeight": "2",
+      "RawPacked": "8284"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "117",
+      "BaseWeight": "2",
+      "RawPacked": "8309"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "145",
+      "BaseWeight": "1",
+      "RawPacked": "4241"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "148",
+      "BaseWeight": "2",
+      "RawPacked": "8340"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "151",
+      "BaseWeight": "2",
+      "RawPacked": "8343"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "116",
+      "SpeciesId": "184",
+      "BaseWeight": "2",
+      "RawPacked": "8376"
+    },
+    {
+      "TableIndex": "117",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "117",
+      "SpeciesId": "33",
+      "BaseWeight": "2",
+      "RawPacked": "8225"
+    },
+    {
+      "TableIndex": "117",
+      "SpeciesId": "72",
+      "BaseWeight": "2",
+      "RawPacked": "8264"
+    },
+    {
+      "TableIndex": "117",
+      "SpeciesId": "81",
+      "BaseWeight": "2",
+      "RawPacked": "8273"
+    },
+    {
+      "TableIndex": "117",
+      "SpeciesId": "92",
+      "BaseWeight": "2",
+      "RawPacked": "8284"
+    },
+    {
+      "TableIndex": "117",
+      "SpeciesId": "117",
+      "BaseWeight": "2",
+      "RawPacked": "8309"
+    },
+    {
+      "TableIndex": "117",
+      "SpeciesId": "148",
+      "BaseWeight": "2",
+      "RawPacked": "8340"
+    },
+    {
+      "TableIndex": "117",
+      "SpeciesId": "151",
+      "BaseWeight": "2",
+      "RawPacked": "8343"
+    },
+    {
+      "TableIndex": "117",
+      "SpeciesId": "184",
+      "BaseWeight": "2",
+      "RawPacked": "8376"
+    },
+    {
+      "TableIndex": "118",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "118",
+      "SpeciesId": "76",
+      "BaseWeight": "2",
+      "RawPacked": "8268"
+    },
+    {
+      "TableIndex": "118",
+      "SpeciesId": "97",
+      "BaseWeight": "2",
+      "RawPacked": "8289"
+    },
+    {
+      "TableIndex": "118",
+      "SpeciesId": "104",
+      "BaseWeight": "2",
+      "RawPacked": "8296"
+    },
+    {
+      "TableIndex": "118",
+      "SpeciesId": "107",
+      "BaseWeight": "2",
+      "RawPacked": "8299"
+    },
+    {
+      "TableIndex": "118",
+      "SpeciesId": "139",
+      "BaseWeight": "1",
+      "RawPacked": "4235"
+    },
+    {
+      "TableIndex": "118",
+      "SpeciesId": "166",
+      "BaseWeight": "1",
+      "RawPacked": "4262"
+    },
+    {
+      "TableIndex": "118",
+      "SpeciesId": "171",
+      "BaseWeight": "1",
+      "RawPacked": "4267"
+    },
+    {
+      "TableIndex": "119",
+      "SpeciesId": "10",
+      "BaseWeight": "2",
+      "RawPacked": "8202"
+    },
+    {
+      "TableIndex": "119",
+      "SpeciesId": "76",
+      "BaseWeight": "2",
+      "RawPacked": "8268"
+    },
+    {
+      "TableIndex": "119",
+      "SpeciesId": "97",
+      "BaseWeight": "2",
+      "RawPacked": "8289"
+    },
+    {
+      "TableIndex": "119",
+      "SpeciesId": "104",
+      "BaseWeight": "2",
+      "RawPacked": "8296"
+    },
+    {
+      "TableIndex": "119",
+      "SpeciesId": "107",
+      "BaseWeight": "2",
+      "RawPacked": "8299"
+    },
+    {
+      "TableIndex": "119",
+      "SpeciesId": "145",
+      "BaseWeight": "2",
+      "RawPacked": "8337"
+    },
+    {
+      "TableIndex": "119",
+      "SpeciesId": "152",
+      "BaseWeight": "1",
+      "RawPacked": "4248"
+    },
+    {
+      "TableIndex": "119",
+      "SpeciesId": "166",
+      "BaseWeight": "1",
+      "RawPacked": "4262"
+    },
+    {
+      "TableIndex": "119",
+      "SpeciesId": "171",
+      "BaseWeight": "1",
+      "RawPacked": "4267"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "32",
+      "BaseWeight": "2",
+      "RawPacked": "8224"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "58",
+      "BaseWeight": "2",
+      "RawPacked": "8250"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "64",
+      "BaseWeight": "2",
+      "RawPacked": "8256"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "70",
+      "BaseWeight": "1",
+      "RawPacked": "4166"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "84",
+      "BaseWeight": "2",
+      "RawPacked": "8276"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "137",
+      "BaseWeight": "1",
+      "RawPacked": "4233"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "153",
+      "BaseWeight": "1",
+      "RawPacked": "4249"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "158",
+      "BaseWeight": "1",
+      "RawPacked": "4254"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "120",
+      "SpeciesId": "175",
+      "BaseWeight": "1",
+      "RawPacked": "4271"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "32",
+      "BaseWeight": "2",
+      "RawPacked": "8224"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "58",
+      "BaseWeight": "2",
+      "RawPacked": "8250"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "64",
+      "BaseWeight": "2",
+      "RawPacked": "8256"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "70",
+      "BaseWeight": "2",
+      "RawPacked": "8262"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "84",
+      "BaseWeight": "2",
+      "RawPacked": "8276"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "137",
+      "BaseWeight": "1",
+      "RawPacked": "4233"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "153",
+      "BaseWeight": "1",
+      "RawPacked": "4249"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "158",
+      "BaseWeight": "1",
+      "RawPacked": "4254"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "168",
+      "BaseWeight": "2",
+      "RawPacked": "8360"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "171",
+      "BaseWeight": "2",
+      "RawPacked": "8363"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "121",
+      "SpeciesId": "175",
+      "BaseWeight": "1",
+      "RawPacked": "4271"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "32",
+      "BaseWeight": "2",
+      "RawPacked": "8224"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "51",
+      "BaseWeight": "3",
+      "RawPacked": "12339"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "58",
+      "BaseWeight": "2",
+      "RawPacked": "8250"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "61",
+      "BaseWeight": "2",
+      "RawPacked": "8253"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "64",
+      "BaseWeight": "2",
+      "RawPacked": "8256"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "70",
+      "BaseWeight": "3",
+      "RawPacked": "12358"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "84",
+      "BaseWeight": "2",
+      "RawPacked": "8276"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "133",
+      "BaseWeight": "2",
+      "RawPacked": "8325"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "137",
+      "BaseWeight": "2",
+      "RawPacked": "8329"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "153",
+      "BaseWeight": "1",
+      "RawPacked": "4249"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "154",
+      "BaseWeight": "2",
+      "RawPacked": "8346"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "158",
+      "BaseWeight": "2",
+      "RawPacked": "8350"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "168",
+      "BaseWeight": "2",
+      "RawPacked": "8360"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "122",
+      "SpeciesId": "175",
+      "BaseWeight": "1",
+      "RawPacked": "4271"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "17",
+      "BaseWeight": "2",
+      "RawPacked": "8209"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "51",
+      "BaseWeight": "2",
+      "RawPacked": "8243"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "58",
+      "BaseWeight": "2",
+      "RawPacked": "8250"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "61",
+      "BaseWeight": "2",
+      "RawPacked": "8253"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "84",
+      "BaseWeight": "2",
+      "RawPacked": "8276"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "133",
+      "BaseWeight": "2",
+      "RawPacked": "8325"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "137",
+      "BaseWeight": "2",
+      "RawPacked": "8329"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "153",
+      "BaseWeight": "1",
+      "RawPacked": "4249"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "154",
+      "BaseWeight": "2",
+      "RawPacked": "8346"
+    },
+    {
+      "TableIndex": "123",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "124",
+      "SpeciesId": "58",
+      "BaseWeight": "2",
+      "RawPacked": "8250"
+    },
+    {
+      "TableIndex": "124",
+      "SpeciesId": "66",
+      "BaseWeight": "2",
+      "RawPacked": "8258"
+    },
+    {
+      "TableIndex": "124",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "124",
+      "SpeciesId": "70",
+      "BaseWeight": "1",
+      "RawPacked": "4166"
+    },
+    {
+      "TableIndex": "124",
+      "SpeciesId": "74",
+      "BaseWeight": "1",
+      "RawPacked": "4170"
+    },
+    {
+      "TableIndex": "124",
+      "SpeciesId": "84",
+      "BaseWeight": "2",
+      "RawPacked": "8276"
+    },
+    {
+      "TableIndex": "124",
+      "SpeciesId": "104",
+      "BaseWeight": "1",
+      "RawPacked": "4200"
+    },
+    {
+      "TableIndex": "124",
+      "SpeciesId": "137",
+      "BaseWeight": "1",
+      "RawPacked": "4233"
+    },
+    {
+      "TableIndex": "124",
+      "SpeciesId": "153",
+      "BaseWeight": "1",
+      "RawPacked": "4249"
+    },
+    {
+      "TableIndex": "124",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "58",
+      "BaseWeight": "2",
+      "RawPacked": "8250"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "66",
+      "BaseWeight": "2",
+      "RawPacked": "8258"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "70",
+      "BaseWeight": "2",
+      "RawPacked": "8262"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "74",
+      "BaseWeight": "1",
+      "RawPacked": "4170"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "84",
+      "BaseWeight": "2",
+      "RawPacked": "8276"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "104",
+      "BaseWeight": "1",
+      "RawPacked": "4200"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "137",
+      "BaseWeight": "1",
+      "RawPacked": "4233"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "153",
+      "BaseWeight": "1",
+      "RawPacked": "4249"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "168",
+      "BaseWeight": "2",
+      "RawPacked": "8360"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "171",
+      "BaseWeight": "2",
+      "RawPacked": "8363"
+    },
+    {
+      "TableIndex": "125",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "18",
+      "BaseWeight": "2",
+      "RawPacked": "8210"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "19",
+      "BaseWeight": "1",
+      "RawPacked": "4115"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "33",
+      "BaseWeight": "2",
+      "RawPacked": "8225"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "58",
+      "BaseWeight": "2",
+      "RawPacked": "8250"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "65",
+      "BaseWeight": "2",
+      "RawPacked": "8257"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "66",
+      "BaseWeight": "2",
+      "RawPacked": "8258"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "70",
+      "BaseWeight": "3",
+      "RawPacked": "12358"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "74",
+      "BaseWeight": "1",
+      "RawPacked": "4170"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "84",
+      "BaseWeight": "2",
+      "RawPacked": "8276"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "104",
+      "BaseWeight": "1",
+      "RawPacked": "4200"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "133",
+      "BaseWeight": "2",
+      "RawPacked": "8325"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "137",
+      "BaseWeight": "2",
+      "RawPacked": "8329"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "153",
+      "BaseWeight": "1",
+      "RawPacked": "4249"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "154",
+      "BaseWeight": "2",
+      "RawPacked": "8346"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "159",
+      "BaseWeight": "2",
+      "RawPacked": "8351"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "168",
+      "BaseWeight": "2",
+      "RawPacked": "8360"
+    },
+    {
+      "TableIndex": "126",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "18",
+      "BaseWeight": "2",
+      "RawPacked": "8210"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "33",
+      "BaseWeight": "2",
+      "RawPacked": "8225"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "58",
+      "BaseWeight": "2",
+      "RawPacked": "8250"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "65",
+      "BaseWeight": "2",
+      "RawPacked": "8257"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "66",
+      "BaseWeight": "2",
+      "RawPacked": "8258"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "67",
+      "BaseWeight": "1",
+      "RawPacked": "4163"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "74",
+      "BaseWeight": "1",
+      "RawPacked": "4170"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "84",
+      "BaseWeight": "2",
+      "RawPacked": "8276"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "104",
+      "BaseWeight": "1",
+      "RawPacked": "4200"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "133",
+      "BaseWeight": "2",
+      "RawPacked": "8325"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "137",
+      "BaseWeight": "2",
+      "RawPacked": "8329"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "153",
+      "BaseWeight": "1",
+      "RawPacked": "4249"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "154",
+      "BaseWeight": "2",
+      "RawPacked": "8346"
+    },
+    {
+      "TableIndex": "127",
+      "SpeciesId": "174",
+      "BaseWeight": "1",
+      "RawPacked": "4270"
+    }
+  ]
+}
