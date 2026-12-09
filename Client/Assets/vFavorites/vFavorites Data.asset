@@ -15,6 +15,15 @@ MonoBehaviour:
   pages:
   - items:
     - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-19e1a7a3c89b4084d987d7b3563f68ef-3382066683718272459-0
+      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 3382066683718272459, guid: 19e1a7a3c89b4084d987d7b3563f68ef, type: 3}
+      isSceneGameObject: 0
+      isFolder: 0
+      isAsset: 1
+      _id: 1063491808
+    - globalId:
         globalObjectIdString: GlobalObjectId_V1-1-f708dca494a0beb4983d27425257b230-3802807959534103811-0
       _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
@@ -32,15 +41,6 @@ MonoBehaviour:
       isFolder: 0
       isAsset: 1
       _id: 1017501313
-    - globalId:
-        globalObjectIdString: GlobalObjectId_V1-1-19e1a7a3c89b4084d987d7b3563f68ef-3382066683718272459-0
-      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
-        Culture=neutral, PublicKeyToken=null
-      _obj: {fileID: 3382066683718272459, guid: 19e1a7a3c89b4084d987d7b3563f68ef, type: 3}
-      isSceneGameObject: 0
-      isFolder: 0
-      isAsset: 1
-      _id: 1063491808
     name: Page 1
     _id: 1048986109
   - items: []
