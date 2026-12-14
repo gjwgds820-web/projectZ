@@ -285,7 +285,9 @@ namespace ProjectZ.MapEdit
 
         void ChangeDepartureHour(int hours)
         {
-            clock.hour = Mathf.Repeat(clock.hour + hours, 24);
+            const int day = NdsEncounterRules.MinutesPerDay;
+            double minutes = HuntingSessionTimeline.MinutesFromHour(clock.hour);
+            clock.hour = (float)(((minutes + hours * 60d + day) % day) / 60d);
             clock.ApplyLighting();
         }
 

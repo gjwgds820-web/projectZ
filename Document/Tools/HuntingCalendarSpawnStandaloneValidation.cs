@@ -15,10 +15,42 @@ static class HuntingCalendarSpawnStandaloneValidation
         try { action(); } catch (ArgumentOutOfRangeException) { rejected = true; }
         Check(rejected, message);
     }
+
+    static void ValidateDepartureMinutes()
+    {
+        const int day8 = 7 * NdsEncounterRules.MinutesPerDay;
+        const int closing = (int)HuntingSessionTimeline.ClosingHour * 60;
+        for (int minute = 0; minute < closing; minute++)
+        {
+            var saved = new HuntingCalendar(day8 + minute);
+            float displayed = (float)saved.Hour; // HuntingDayNightCycle.RestoreCalendar
+            double deadline = Math.Min(minute + 480, closing);
+            Check(saved.NextDepartureMinutes(displayed) == day8 + minute, "Restored preview changed date at " + minute);
+            Check(Near(HuntingSessionTimeline.DeadlineFor(displayed) * 60, deadline), "Wrong HUD deadline at " + minute);
+            var hunt = new HuntingSessionTimeline();
+            Check(saved.StartHunt(hunt, displayed, 22) && saved.TotalMinutes == day8 + minute
+                && saved.SeasonIndex == 0 && saved.DayWithinSeason == 7, "Restored departure changed season at " + minute);
+            Check(Near(hunt.DeadlineHour * 60, deadline), "Restored deadline lost a minute at " + minute);
+
+            var fresh = new HuntingCalendar(0);
+            var selected = new HuntingSessionTimeline();
+            Check(fresh.StartHunt(selected, minute / 60f, 22) && fresh.TotalMinutes == minute
+                && Near(selected.DeadlineHour * 60, deadline), "Slider selected the wrong minute at " + minute);
+        }
+        var previous = new HuntingCalendar(day8 + 722.75);
+        Check(previous.NextDepartureMinutes(721 / 60f) == day8 + 1440 + 721, "An earlier minute must roll exactly once");
+        Check(previous.NextDepartureMinutes(723 / 60f) == day8 + 723, "A later minute stays on the current day");
+        Check(previous.NextDepartureMinutes((float)previous.Hour) == previous.TotalMinutes, "Restoring fractional minutes must not drift");
+        Check(previous.NextDepartureMinutes(722 / 60f) == previous.TotalMinutes, "Reselecting the displayed minute keeps saved seconds");
+        Check(previous.StartHunt(new HuntingSessionTimeline(), 721 / 60f, 22) && previous.SeasonIndex == 1
+            && previous.DayWithinSeason == 0 && previous.TotalMinutes == day8 + 1440 + 721, "Earlier minute starts the next season");
+    }
+
     static int Main(string[] args)
     {
         try
         {
+            ValidateDepartureMinutes();
             var c = new HuntingCalendar(600);
             Check(c.SeasonIndex == 0 && c.DayWithinSeason == 0 && c.Hour == 10, "Initial spring/day/hour");
             c.Advance(480);

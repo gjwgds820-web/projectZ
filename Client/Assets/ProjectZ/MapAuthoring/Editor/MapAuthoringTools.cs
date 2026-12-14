@@ -31,7 +31,8 @@ namespace ProjectZ.MapAuthoring.Editor
             foreach (var h in map.GetHabitats()) used.Add(h.habitatId);
             int index = 1;
             while (used.Contains("habitat_" + index.ToString("00"))) index++;
-            var go = Child("Habitat_" + index.ToString("00"), map.transform);
+            var layout = map.GetComponent<ZooLayout>();
+            var go = Child("Habitat_" + index.ToString("00"), layout ? layout.habitats : map.transform);
             var region = Undo.AddComponent<HabitatRegion>(go);
             region.habitatId = "habitat_" + index.ToString("00");
             region.displayName = "서식지 " + index;
@@ -45,7 +46,15 @@ namespace ProjectZ.MapAuthoring.Editor
             foreach (var f in map.GetFacilities()) ids.Add(f.facilityId);
             int index = 1;
             while (ids.Contains("facility_" + index.ToString("00"))) index++;
-            var go = Child(kind + "_" + index.ToString("00"), map.transform);
+            var layout = map.GetComponent<ZooLayout>();
+            var parent = map.transform;
+            if (layout)
+            {
+                if (kind == MapFacilityKind.Entrance)
+                    throw new InvalidOperationException("동물원 정문은 고정 시설입니다.");
+                parent = kind == MapFacilityKind.Decoration ? layout.decorations : layout.buildings;
+            }
+            var go = Child(kind + "_" + index.ToString("00"), parent);
             var facility = Undo.AddComponent<MapFacility>(go);
             facility.facilityId = "facility_" + index.ToString("00");
             facility.kind = kind;
@@ -69,7 +78,10 @@ namespace ProjectZ.MapAuthoring.Editor
             if (float.IsNaN(map.layerHeight) || float.IsInfinity(map.layerHeight) || map.layerHeight < .01f)
                 throw new InvalidOperationException("Layer Height는 0.01 이상이어야 합니다.");
             int level = previous != null ? checked(previous.level + 1) : 0;
-            var go = Child("Tile_" + coordinate.x + "_" + coordinate.y + "_L" + level, map.transform);
+            var layout = map.GetComponent<ZooLayout>();
+            var parent = layout ? layout.TileParent(coordinate, level) : map.transform;
+            if (layout && previous && previous.kind == MapTileKind.Reserved) parent = previous.transform.parent;
+            var go = Child("Tile_" + coordinate.x + "_" + coordinate.y + "_L" + level, parent);
             var tile = Undo.AddComponent<MapTile>(go);
             tile.coordinate = coordinate;
             tile.level = level;
@@ -77,7 +89,7 @@ namespace ProjectZ.MapAuthoring.Editor
             tile.rotationSteps = ((rotationSteps % 6) + 6) % 6;
             tile.kind = kind;
             tile.habitat = kind == MapTileKind.Habitat ? habitat : null;
-            go.transform.localPosition = map.TilePosition(tile);
+            go.transform.position = map.transform.TransformPoint(map.TilePosition(tile));
             var visual = (GameObject)PrefabUtility.InstantiatePrefab(prefab, map.gameObject.scene);
             visual.name = "Visual";
             visual.transform.SetParent(go.transform, false);
@@ -150,7 +162,8 @@ namespace ProjectZ.MapAuthoring.Editor
             // A rebuild touches only explicitly generated fence containers, never user decoration.
             foreach (var marker in map.GetComponentsInChildren<GeneratedMapFences>(true))
                 Undo.DestroyObjectImmediate(marker.gameObject);
-            var root = Child("Generated_Fences", map.transform);
+            var layout = map.GetComponent<ZooLayout>();
+            var root = layout ? Child("GeneratedFences", layout.habitats) : Child("Generated_Fences", map.transform);
             Undo.AddComponent<GeneratedMapFences>(root);
             var occupiedEdges = new HashSet<string>();
             foreach (var region in map.GetHabitats())
@@ -175,6 +188,11 @@ namespace ProjectZ.MapAuthoring.Editor
                         var fence = (GameObject)PrefabUtility.InstantiatePrefab(map.fencePrefab, map.gameObject.scene);
                         fence.name = "Fence_" + cell.x + "_" + cell.y + "_E" + edge;
                         fence.transform.SetParent(root.transform, false);
+                        if (layout && !region.initiallyUnlocked)
+                        {
+                            fence.SetActive(false);
+                            PrefabUtility.RecordPrefabInstancePropertyModifications(fence);
+                        }
                         fence.transform.localPosition = (a + b) * .5f + Vector3.up * map.fenceHeightOffset;
                         fence.transform.localRotation = Quaternion.FromToRotation(Vector3.right, (b - a).normalized);
                         var scale = map.fencePrefab.transform.localScale;

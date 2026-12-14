@@ -14,7 +14,7 @@ namespace ProjectZ.MapEdit
         [Range(.05f,1)] public float lightingInterval = .1f;
         float elapsed;
         HuntingCalendar calendar;
-        HuntingCalendar Calendar => calendar ?? (calendar = new HuntingCalendar(Mathf.Repeat(hour, 24) * 60d));
+        HuntingCalendar Calendar => calendar ?? (calendar = new HuntingCalendar(HuntingSessionTimeline.MinutesFromHour(Mathf.Repeat(hour, 24))));
         public double TotalMinutes => Calendar.TotalMinutes;
         public int SeasonIndex => Calendar.SeasonIndex;
         public int DayWithinSeason => Calendar.DayWithinSeason;

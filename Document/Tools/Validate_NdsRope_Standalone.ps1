@@ -42,9 +42,11 @@ $runtime = Get-ChildItem -LiteralPath $runtimeRoot -Directory |
 if ($null -eq $runtime) { throw 'Unity bundled .NET runtime not found.' }
 $source = Join-Path $repository 'Client\Assets\ProjectZ\MapEdit\Runtime\NdsRopeRules.cs'
 $timeline = Join-Path $repository 'Client\Assets\ProjectZ\MapEdit\Runtime\HuntingSessionTimeline.cs'
+$clock = Join-Path $repository 'Client\Assets\ProjectZ\MapEdit\Runtime\NdsHuntingClock.cs'
 $runner = Join-Path $PSScriptRoot 'NdsRopeStandaloneValidation.cs'
 $oracle = Join-Path $repository 'Document\Research\HuntingRope_NdsOracle.json'
-foreach ($path in @($dotnet, $compiler, $source, $timeline, $runner, $oracle)) {
+$production = @($source, $timeline, $clock)
+foreach ($path in ($production + @($dotnet, $compiler, $runner, $oracle))) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required file not found: $path" }
 }
 if ([string]::IsNullOrEmpty($OutputPath)) {
@@ -68,11 +70,11 @@ $references = @(Get-ChildItem -LiteralPath $runtime.FullName -Filter '*.dll' -Fi
     })
 # Avoid Windows' process command-line limit when referencing the runtime assemblies.
 $responsePath = Join-Path $buildRoot 'compile.rsp'
-$compilerArguments = @('/nostdlib+', '/target:exe', '/langversion:latest', '/warn:4',
-    ('/out:"' + $assembly + '"')) + $references + @('"' + $source + '"', '"' + $timeline + '"', '"' + $runner + '"')
+$sources = ($production + $runner) | ForEach-Object { '"' + $_ + '"' }
+$compilerArguments = @('/nostdlib+', '/target:exe', '/langversion:latest', '/warn:4', '/utf8output',
+    ('/out:"' + $assembly + '"')) + $references + $sources
 $compilerArguments | Set-Content -LiteralPath $responsePath -Encoding utf8
-$sourceHashBefore = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
-$timelineHashBefore = (Get-FileHash -LiteralPath $timeline -Algorithm SHA256).Hash
+$hashes = Get-FileHash -LiteralPath $production -Algorithm SHA256
 $compilation = Invoke-ValidationProcess -Executable $dotnet -ProcessArguments @($compiler, '/noconfig', ('@' + $responsePath))
 if ($compilation.ExitCode -ne 0) {
     Write-Output $compilation.Output
@@ -81,14 +83,16 @@ if ($compilation.ExitCode -ne 0) {
 $execution = Invoke-ValidationProcess -Executable $dotnet -ProcessArguments @($assembly, $oracle, $source, $timeline)
 $output = $execution.Output
 $validationExitCode = $execution.ExitCode
-$sourceHashAfter = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
-$timelineHashAfter = (Get-FileHash -LiteralPath $timeline -Algorithm SHA256).Hash
+foreach ($file in $hashes) {
+    if ($file.Hash -ne (Get-FileHash -LiteralPath $file.Path -Algorithm SHA256).Hash) {
+        throw "Production file changed during validation. Rerun after edits finish: $($file.Path)"
+    }
+}
 [IO.Directory]::CreateDirectory((Split-Path -Parent ([IO.Path]::GetFullPath($OutputPath)))) | Out-Null
-@('Compiled unmodified production rope rules and session timeline with Unity bundled Roslyn/.NET; Unity Editor was not launched.',
+@('Compiled production rope rules, session timeline and hunting clock with Unity bundled Roslyn/.NET.',
+  ('Clock SHA-256: ' + ($hashes | Where-Object { $_.Path -eq $clock }).Hash),
   ('Runner build: ' + $buildRoot), $output) |
     Set-Content -LiteralPath $OutputPath -Encoding utf8
 $output | ForEach-Object { Write-Output $_ }
-if ($sourceHashBefore -ne $sourceHashAfter) { throw 'Production source changed during validation; rerun after edits finish.' }
-if ($timelineHashBefore -ne $timelineHashAfter) { throw 'Production timeline changed during validation; rerun after edits finish.' }
 if ($validationExitCode -ne 0) { throw "Standalone rope validation failed with exit code $validationExitCode. See $OutputPath" }
 Write-Output ('Saved validation: ' + $OutputPath)

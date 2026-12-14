@@ -12,6 +12,10 @@ namespace ProjectZ.MapEdit
         [Min(0)] public float boundaryInset = 3;
         [Min(1)] public float moveSpeed = 15;
         public float minZoom = 6, maxZoom = 22;
+        [Tooltip("Keep the whole island in frame when the viewport extends past one of its edges.")]
+        public bool allowMapOverview;
+        [Tooltip("Optional clearance above terrain at the near edge of a north-facing orthographic view.")]
+        public AnimationCurve clearanceByZ;
         [Min(.0001f)] public float wheelSensitivity = .0015f;
         [HideInInspector] public Vector3 focus;
         Camera view;
@@ -123,6 +127,15 @@ namespace ProjectZ.MapEdit
         public void ApplyView()
         {
             if(view==null) InitializeFromTransform();
+            if(allowMapOverview && view.orthographic)
+            {
+                // Leave room for the hills at the near edge while zooming out.
+                float groundSpan=view.orthographicSize/Mathf.Max(.01f, Mathf.Abs(transform.forward.y));
+                float clearance=15f;
+                if(clearanceByZ!=null && clearanceByZ.length>0)
+                    clearance=Mathf.Max(clearance,clearanceByZ.Evaluate(focus.z-groundSpan));
+                offset=-transform.forward*(groundSpan*Mathf.Abs(transform.up.y)+clearance);
+            }
             transform.position=focus+offset;
             Vector2 low=Vector2.one*float.PositiveInfinity, high=Vector2.one*float.NegativeInfinity;
             for(int i=0;i<4;i++)
@@ -134,6 +147,13 @@ namespace ProjectZ.MapEdit
             }
             Vector2 safeMin=mapMin+Vector2.one*boundaryInset, safeMax=mapMax-Vector2.one*boundaryInset;
             var span=high-low;
+            if(allowMapOverview && view.orthographic)
+            {
+                // On the axis where the island fits, centre it instead of cropping the other axis.
+                Vector2 padding=Vector2.Max(Vector2.zero, (span-(safeMax-safeMin))*.5f);
+                safeMin-=padding;
+                safeMax+=padding;
+            }
             float fit=Mathf.Min(1,Mathf.Min((safeMax.x-safeMin.x)/span.x,(safeMax.y-safeMin.y)/span.y));
             if(fit<1) { view.orthographicSize*=fit; low*=fit; high*=fit; }
             focus.x=Mathf.Clamp(focus.x,safeMin.x-low.x,safeMax.x-high.x);

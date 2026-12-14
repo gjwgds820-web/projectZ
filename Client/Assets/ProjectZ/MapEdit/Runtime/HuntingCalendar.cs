@@ -27,9 +27,13 @@ namespace ProjectZ.MapEdit
         {
             if (double.IsNaN(hour) || double.IsInfinity(hour) || hour < 0 || hour >= 24)
                 throw new ArgumentOutOfRangeException(nameof(hour));
-            double selected = Math.Floor(TotalMinutes / 1440d) * 1440d + hour * 60d;
-            // The minute-only slider must not add a day when only seconds differ.
-            if (Math.Floor(selected + 1e-7) < Math.Floor(TotalMinutes + 1e-7)) selected += 1440d;
+            // Leaving the restored float untouched must preserve even sub-minute precision.
+            if (hour == (float)Hour) return TotalMinutes;
+            const int day = NdsEncounterRules.MinutesPerDay;
+            long currentMinute = WholeMinutes % day;
+            double selectedMinute = HuntingSessionTimeline.MinutesFromHour(hour);
+            double selected = WholeMinutes - currentMinute + selectedMinute;
+            if ((long)Math.Floor(selectedMinute + 1e-8) < currentMinute) selected += day;
             double result = Math.Max(TotalMinutes, selected);
             Validate(result);
             return result;
@@ -41,7 +45,7 @@ namespace ProjectZ.MapEdit
             if (timeline.Phase != HuntingSessionPhase.Preparing || !HuntingSessionTimeline.CanDepart(selectedHour, closingHour)) return false;
             double departure = NextDepartureMinutes(selectedHour);
             // The displayed float hour must not discard seconds restored from the save.
-            if (!timeline.Start(departure % 1440d / 60d, closingHour)) return false;
+            if (!timeline.Start(departure % NdsEncounterRules.MinutesPerDay / 60d, closingHour)) return false;
             TotalMinutes = departure;
             return true;
         }

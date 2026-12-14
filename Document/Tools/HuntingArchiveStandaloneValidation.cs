@@ -7,6 +7,24 @@ static class HuntingArchiveStandaloneValidation
     static int checks;
     static void Check(bool condition, string message)
     { if (!condition) throw new Exception(message); checks++; }
+
+    static void CheckBlocked<T>(string path, string primary, string backup) where T : Exception
+    {
+        File.WriteAllText(path, primary);
+        if (backup != null) File.WriteAllText(path + ".backup", backup);
+        var archive = new HuntingCaptureArchive(path);
+        bool readBlocked = false, writeBlocked = false;
+        try { archive.Read(); }
+        catch (T) { readBlocked = true; }
+        try { archive.Append("retry", "HuntingGround", HuntingEndReason.Returned,
+            Array.Empty<HuntingRopeCapture.CaptureRecord>(), 200); }
+        catch (T) { writeBlocked = true; }
+        Check(readBlocked && writeBlocked, "Read and append must both reject " + Path.GetFileName(path));
+        Check(File.ReadAllText(path) == primary && !File.Exists(path + ".tmp"), "Rejected save leaves original intact");
+        Check(backup == null ? !File.Exists(path + ".backup") : File.ReadAllText(path + ".backup") == backup,
+            "Rejected save leaves backup intact");
+    }
+
     static int Main()
     {
         string directory = Path.Combine(Path.GetTempPath(), "ProjectZ_ArchiveValidation_" + Guid.NewGuid().ToString("N"));
@@ -41,16 +59,24 @@ static class HuntingArchiveStandaloneValidation
             Check(archive.Read().hunts.Count == 1, "Missing primary uses backup");
             Check(archive.Append("D", "HuntingGround", HuntingEndReason.Returned, records) && archive.Read().hunts.Count == 2, "Missing primary can be restored and appended");
             Check(!File.Exists(path + ".tmp"), "Successful save leaves no temporary artifact");
-            string corrupt = Path.Combine(directory, "no-backup.json");
-            File.WriteAllText(corrupt, "{broken");
-            rejected = false;
-            try { new HuntingCaptureArchive(corrupt).Append("E", "HuntingGround", HuntingEndReason.Returned, records); }
-            catch (InvalidDataException) { rejected = true; }
-            Check(rejected && File.ReadAllText(corrupt) == "{broken", "Unrecoverable archive stays intact instead of silently discarding previous catches");
-            File.WriteAllText(corrupt, "{\"version\":2,\"hunts\":[]}");
-            rejected = false;
-            try { new HuntingCaptureArchive(corrupt).Read(); } catch (InvalidDataException) { rejected = true; }
-            Check(rejected, "Unsupported archive version rejected");
+            const string older = "{\"version\":1,\"hunts\":[],\"totalGameMinutes\":100}";
+            const string newer = "{\"version\":2,\"hunts\":[{\"id\":\"new-format\",\"animals\":[]}],\"totalGameMinutes\":900}";
+            CheckBlocked<InvalidDataException>(Path.Combine(directory, "no-backup.json"), "{broken", null);
+            CheckBlocked<InvalidDataException>(Path.Combine(directory, "both-broken.json"), "{broken", "{also broken");
+            CheckBlocked<NotSupportedException>(Path.Combine(directory, "newer.json"), newer, null);
+            CheckBlocked<NotSupportedException>(Path.Combine(directory, "downgrade.json"), newer, older);
+            CheckBlocked<NotSupportedException>(Path.Combine(directory, "changed-schema.json"),
+                "{\"hunts\":{\"newShape\":true},\"version\":2}", older);
+            CheckBlocked<NotSupportedException>(Path.Combine(directory, "newer-backup.json"), "{broken", newer);
+            CheckBlocked<NotSupportedException>(Path.Combine(directory, "incompatible-rotation.json"), older, newer);
+            string healthyPath = Path.Combine(directory, "healthy.json");
+            File.WriteAllText(healthyPath, older);
+            File.WriteAllText(healthyPath + ".backup", "{broken");
+            var healthy = new HuntingCaptureArchive(healthyPath);
+            Check(healthy.Read().totalGameMinutes == 100 && healthy.Append("ok", "HuntingGround", HuntingEndReason.Returned, records, 200)
+                && File.ReadAllText(healthyPath + ".backup") == older, "Healthy primary can replace a damaged backup");
+            File.WriteAllText(healthyPath, "{\"version\":1,\"hunts\":{\"invalid\":true}}");
+            Check(healthy.Read().totalGameMinutes == 100, "Malformed data in a supported schema can still recover from backup");
             string calendarPath = Path.Combine(directory, "calendar.json");
             var calendarArchive = new HuntingCaptureArchive(calendarPath);
             var empty = new HuntingRopeCapture.CaptureRecord[0];
@@ -83,6 +109,12 @@ static class HuntingArchiveStandaloneValidation
             string legacyPath = Path.Combine(directory, "legacy-calendar.json");
             File.WriteAllText(legacyPath, "{\"version\":1,\"hunts\":[]}");
             Check(!new HuntingCaptureArchive(legacyPath).Read().totalGameMinutes.HasValue, "Existing version-1 save remains readable");
+            var legacy = new HuntingCaptureArchive(legacyPath);
+            Check(legacy.Append("noon", "HuntingGround", HuntingEndReason.Returned, records, 721), "Add calendar to legacy save");
+            var restored = new HuntingCalendar(legacy.Read().totalGameMinutes.Value);
+            var timeline = new HuntingSessionTimeline();
+            Check(restored.StartHunt(timeline, (float)restored.Hour, 22) && restored.TotalMinutes == 721
+                && Math.Abs(timeline.DeadlineHour * 60 - 1201) < 1e-7, "12:01 reload preserves date and 20:01 deadline");
             Console.WriteLine("PASS: " + checks + " production archive assertions with real temporary files.");
             Console.WriteLine("Scope: persistence service only, not Unity session integration or NDS save-file format.");
             return 0;

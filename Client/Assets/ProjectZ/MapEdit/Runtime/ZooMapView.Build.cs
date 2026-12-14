@@ -1,0 +1,285 @@
+using System.Linq;
+using ProjectZ.MapAuthoring;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using Cell = UnityEngine.Vector2Int;
+using Problem = ProjectZ.MapEdit.ZooPlacement.Problem;
+
+namespace ProjectZ.MapEdit
+{
+    public sealed partial class ZooMapView
+    {
+        enum BuildTool { Move, AddRoad, Erase }
+        static readonly Color Mint = new Color32(144, 239, 192, 255);
+        static readonly Color Wheat = new Color32(255, 211, 115, 255);
+        static readonly Color Warning = new Color32(255, 183, 157, 255);
+        static readonly Color Ink = new Color32(13, 51, 46, 250);
+        ZooLayout layout;
+        ZooPlacement placement;
+        ZooPlacementOverlay overlay;
+        ZooPlacement.Item selected;
+        ZooPlacement.Plan proposal;
+        BuildTool tool;
+        bool editing;
+        Cell target;
+        int turns;
+        Cell? roadHover;
+        Text editButton, instruction, move, addRoad, erase, back, accept, rotate, cancel;
+
+        void CreateEditControls()
+        {
+            layout = map.GetComponent<ZooLayout>();
+            editButton = Label(Word("배치 편집", "Edit park"), 158, 54, Wheat, Ink, ToggleEditing);
+            Anchor(editButton, new Vector2(1, 0), new Vector2(-103, 51));
+            Text Control(string caption, int width, int x, UnityEngine.Events.UnityAction action)
+            {
+                var text = Label(caption, width, 56, Ink, Paper, action);
+                Anchor(text, new Vector2(.5f, 0), new Vector2(x, 52));
+                Show(text, false);
+                return text;
+            }
+            move = Control(Word("시설 이동", "Move"), 148, -237, () => SetTool(BuildTool.Move));
+            addRoad = Control(Word("길 놓기", "Lay path"), 148, -79, () => SetTool(BuildTool.AddRoad));
+            erase = Control(Word("길 지우기", "Erase path"), 148, 79, () => SetTool(BuildTool.Erase));
+            back = Control(Word("되돌리기", "Undo"), 148, 237, UndoMove);
+            cancel = Control(Word("선택 취소", "Cancel"), 160, -170, () => SetTool(BuildTool.Move));
+            rotate = Control(Word("회전 60°", "Turn 60°"), 160, 0, RotateMove);
+            accept = Control(Word("적용", "Apply"), 160, 170, ApplyMove);
+            instruction = Label("", 622, 45, Ink, Paper, null);
+            var box = instruction.transform.parent;
+            box.GetComponent<Button>().enabled = false;
+            box.GetComponent<Image>().raycastTarget = false;
+            instruction.resizeTextMaxSize = 21;
+            Anchor(instruction, new Vector2(.5f, 0), new Vector2(0, 112));
+            Show(instruction, false);
+        }
+
+        static void Show(Text text, bool on) => text.transform.parent.gameObject.SetActive(on);
+
+        static void Style(Text text, Color background, Color foreground, bool enabled = true)
+        {
+            var parent = text.transform.parent;
+            var button = parent.GetComponent<Button>();
+            button.interactable = enabled;
+            parent.GetComponent<Image>().color = background;
+            text.color = foreground;
+        }
+
+        void ToggleEditing()
+        {
+            if (placement == null)
+            {
+                placement = new ZooPlacement(map);
+                overlay = new ZooPlacementOverlay(map, placement);
+            }
+            Close();
+            editing = !editing;
+            tracking = false;
+            Show(toggle, !editing);
+            Show(overview, !editing);
+            Show(harborButton, !editing);
+            Show(instruction, editing);
+            foreach (var pin in pins)
+            {
+                pin.label.sizeDelta = editing ? new Vector2(pin.facility ? 123 : 90, 36) :
+                    new Vector2(pin.facility ? 150 : 102, pin.facility ? 42 : 44);
+            }
+            editButton.text = editing ? Word("편집 완료", "Done") : Word("배치 편집", "Edit park");
+            Anchor(editButton, new Vector2(1, editing ? 1 : 0), new Vector2(-103, editing ? -47 : 51));
+            SetTool(BuildTool.Move);
+            if (editing && (viewingHarbor || viewingIsland)) ShowHome();
+        }
+
+        void SetTool(BuildTool mode)
+        {
+            tool = mode;
+            selected = null;
+            roadHover = null;
+            proposal = null;
+            overlay.Clear();
+            Toolbar();
+            if (!editing) return;
+            Say(mode switch
+            {
+                BuildTool.AddRoad => Word("이어진 길 옆의 평지 한 칸을 누르세요", "Tap flat ground beside a path"),
+                BuildTool.Erase => Word("직접 놓은 길을 누르세요. 연결된 길은 유지됩니다", "Tap a new path. Keep every entrance connected"),
+                _ => Word("옮길 건물이나 개방된 사육장을 선택하세요", "Select a building or an open habitat")
+            });
+        }
+
+        void Toolbar()
+        {
+            bool choosing = editing && selected == null;
+            Show(move, choosing); Show(addRoad, choosing); Show(erase, choosing); Show(back, choosing);
+            Show(accept, editing && selected != null);
+            Show(cancel, editing && selected != null);
+            Show(rotate, editing && selected != null && selected.CanRotate);
+            if (choosing)
+            {
+                void Mark(Text label, bool active) => Style(label, active ? Mint : Ink, active ? Ink : Paper);
+                Mark(move, tool == BuildTool.Move);
+                Mark(addRoad, tool == BuildTool.AddRoad);
+                Mark(erase, tool == BuildTool.Erase);
+                Style(back, Ink, Paper, placement.CanUndo);
+            }
+            if (selected != null)
+            {
+                Style(accept, Mint, Ink, proposal != null && proposal.valid);
+                int shift = selected.CanRotate ? 170 : 85;
+                Anchor(cancel, new Vector2(.5f, 0), new Vector2(-shift, 52));
+                Anchor(accept, new Vector2(.5f, 0), new Vector2(shift, 52));
+            }
+        }
+
+        void Say(string message, bool warning = false)
+        {
+            instruction.color = warning ? Warning : Paper;
+            instruction.text = message;
+        }
+
+        string Explain(Problem issue) => issue switch
+        {
+            Problem.Outside => Word("바다와 높은 지형에는 놓을 수 없습니다", "Choose flat land away from the water"),
+            Problem.Fixed => Word("항구·부두·정문과 기존 도로는 고정입니다", "The harbor, entrance and original paths are fixed"),
+            Problem.Locked => Word("아직 개간하지 않은 땅입니다", "This land is still locked"),
+            Problem.Occupied => Word("시설 또는 출입구가 겹칩니다. 다른 칸을 선택하세요", "A facility or its door would overlap"),
+            Problem.Road => Word("기존 길과 겹칩니다. 빈 땅을 선택하세요", "Choose a spot off the existing path"),
+            Problem.Disconnected => Word("입구에서 이어지는 길이 필요합니다", "Keep a connected route to the entrance"),
+            _ => ""
+        };
+
+        void SelectObject(Transform root)
+        {
+            var item = placement.Items.FirstOrDefault(i => i.root == root);
+            if (item == null) { Say(Explain(Problem.Fixed), true); return; }
+            selected = item;
+            target = placement.CellAt(item.Position);
+            turns = item.Turns;
+            PreviewMove();
+        }
+
+        void PreviewMove()
+        {
+            proposal = placement.Preview(selected, target, turns);
+            overlay.Show(proposal);
+            Toolbar();
+            string title = selected.facility ? FacilityName(selected.facility) : RegionName(selected.habitat);
+            if (proposal.problem == Problem.NoChange)
+                Say(title + Word("  ·  새 위치를 누르세요", "  ·  Tap a new location"));
+            else if (!proposal.valid) Say(Explain(proposal.problem), true);
+            else if (proposal.connection.Count > 0)
+                Say(title + Word($"  ·  노란 길 {proposal.connection.Count}칸을 함께 연결합니다", $"  ·  Connect {proposal.connection.Count} yellow path tiles"));
+            else Say(title + Word("  ·  출입구가 길에 연결됩니다", "  ·  Door connected to path"));
+        }
+
+        void RotateMove()
+        {
+            if (selected == null || !selected.CanRotate) return;
+            turns = (turns + 1) % 6;
+            PreviewMove();
+        }
+
+        void ApplyMove()
+        {
+            if (selected == null || proposal == null || !proposal.valid) return;
+            var issue = placement.Move(selected, target, turns);
+            if (issue != Problem.None) { Say(Explain(issue), true); return; }
+            overlay.Rebuild();
+            SetTool(BuildTool.Move);
+            Say(Word("이동했습니다. 다른 시설을 선택할 수 있습니다", "Moved. Select another facility"));
+        }
+
+        void UndoMove()
+        {
+            if (!placement.CanUndo) return;
+            placement.Undo();
+            overlay.Rebuild();
+            SetTool(tool);
+            Say(Word("마지막 변경을 되돌렸습니다", "Last change undone"));
+        }
+
+        bool GroundCell(Vector2 screen, out Cell cell)
+        {
+            cell = default;
+            var ray = view.ScreenPointToRay(screen);
+            if (!new Plane(map.transform.up, map.transform.position).Raycast(ray, out float t)) return false;
+            cell = placement.CellAt(ray.GetPoint(t));
+            return true;
+        }
+
+        void EditTap(Vector2 point)
+        {
+            if (!GroundCell(point, out var cell)) return;
+            if (tool != BuildTool.Move)
+            {
+                var issue = placement.Road(cell, tool == BuildTool.Erase);
+                if (issue == Problem.None)
+                {
+                    overlay.Rebuild();
+                    overlay.Clear();
+                    Toolbar();
+                    Say(tool == BuildTool.Erase ? Word("길을 지웠습니다", "Path removed") :
+                        Word("길을 놓았습니다. 다음 칸을 선택하세요", "Path laid. Tap the next tile"));
+                }
+                else
+                {
+                    overlay.ShowRoad(cell, false, tool == BuildTool.Erase);
+                    Say(Explain(issue), true);
+                }
+                roadHover = cell;
+                return;
+            }
+            if (selected != null)
+            {
+                target = cell;
+                PreviewMove();
+                return;
+            }
+            if (Physics.Raycast(view.ScreenPointToRay(point), out var hit, view.farClipPlane))
+            {
+                var f = hit.collider.GetComponentInParent<MapFacility>();
+                if (f) { SelectObject(f.transform); return; }
+                if (hit.collider.GetComponentInParent<ZooHarbor>()) { Say(Explain(Problem.Fixed), true); return; }
+                var h = hit.collider.GetComponentInParent<HabitatRegion>() ?? map.ResolveHabitat(hit.collider);
+                if (h && h.initiallyUnlocked) { SelectObject(h.transform); return; }
+            }
+            var item = placement.ItemAt(cell);
+            if (item != null) SelectObject(item.root);
+            else if (placement.CheckGround(cell) == Problem.Locked) Say(Explain(Problem.Locked), true);
+            else Say(Word("건물이나 사육장의 이름을 눌러 선택하세요", "Tap the name of a building or habitat"));
+        }
+
+        void ReadBuildKeys()
+        {
+            var kb = Keyboard.current;
+            if (kb != null)
+            {
+                if (kb.escapeKey.wasPressedThisFrame)
+                {
+                    if (selected != null) SetTool(BuildTool.Move);
+                    else ToggleEditing();
+                    return;
+                }
+                if (kb.rKey.wasPressedThisFrame) RotateMove();
+                if (kb.enterKey.wasPressedThisFrame) ApplyMove();
+                if (kb.ctrlKey.isPressed && kb.zKey.wasPressedThisFrame) UndoMove();
+            }
+            var mouse = Mouse.current;
+            if (tool == BuildTool.Move || mouse == null || mouse.leftButton.isPressed ||
+                (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)) return;
+            var p = mouse.position.ReadValue();
+            if (EventSystem.current && EventSystem.current.IsPointerOverGameObject() ||
+                !view.pixelRect.Contains(p) || !GroundCell(p, out var cell))
+            {
+                if (roadHover.HasValue) { roadHover = null; overlay.Clear(); }
+                return;
+            }
+            if (roadHover == cell) return;
+            roadHover = cell;
+            bool removing = tool == BuildTool.Erase;
+            overlay.ShowRoad(cell, placement.CheckRoad(cell, removing) == Problem.None, removing);
+        }
+    }
+}

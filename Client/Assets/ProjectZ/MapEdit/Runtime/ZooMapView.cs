@@ -1,0 +1,368 @@
+using System.Collections.Generic;
+using ProjectZ.MapAuthoring;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace ProjectZ.MapEdit
+{
+    /// <summary>Map navigation, facility inspection and the temporary player layout editor.</summary>
+    [DisallowMultipleComponent, RequireComponent(typeof(Camera), typeof(HuntingCameraController))]
+    [DefaultExecutionOrder(110)]
+    public sealed partial class ZooMapView : MonoBehaviour
+    {
+        public ZooMap map;
+        public Sprite panelSprite;
+        [Min(1)] public float openingHalfWidth = 38.5f;
+        [Min(1)] public float islandHalfWidth = 66f;
+        [Min(1)] public float islandHalfHeight = 66f;
+        Camera view;
+        HuntingCameraController navigation;
+        Vector3 home, homeFocus;
+        float homeSize, framedAspect;
+        float HomeZoom => Mathf.Min(navigation.maxZoom, Mathf.Max(homeSize, openingHalfWidth / framedAspect));
+        Vector3 overviewFocus;
+        float overviewSize;
+        bool viewingIsland, viewingHarbor;
+        Canvas canvas;
+        RectTransform safe;
+        Rect lastSafeArea;
+        Vector2 lastScreenSize;
+        Font font;
+        bool ko;
+        Text details, toggle, overview, harborButton;
+        Vector2 down;
+        bool tracking, showFacilities;
+        int finger;
+        readonly List<Pin> pins = new List<Pin>();
+        readonly Dictionary<HabitatRegion, Vector3> centres = new Dictionary<HabitatRegion, Vector3>();
+        static readonly Color Pine = new Color32(19, 59, 53, 235);
+        static readonly Color Paper = new Color32(255, 250, 223, 255);
+
+        struct Pin
+        {
+            public RectTransform label;
+            public Transform owner;
+            public Vector3 offset;
+            public bool facility;
+        }
+
+        string Word(string korean, string english) => ko ? korean : english;
+
+        void Start()
+        {
+            if (!map) { enabled = false; return; }
+            view = GetComponent<Camera>();
+            navigation = GetComponent<HuntingCameraController>();
+            home = navigation.focus;
+            homeSize = view.orthographicSize;
+            font = HuntingCaptureHUD.CreateKoreanFont();
+            ko = font != null;
+            if (!ko) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var root = new GameObject("Zoo Map HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, gameObject.scene);
+            canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1440, 810);
+            scaler.matchWidthOrHeight = .5f;
+            safe = new GameObject("Safe Area", typeof(RectTransform)).GetComponent<RectTransform>();
+            safe.SetParent(root.transform, false);
+            foreach (var region in map.GetHabitats())
+            {
+                if (!region.initiallyUnlocked) continue;
+                var tiles = region.GetTiles();
+                if (tiles.Count == 0) continue;
+                var centre = Vector3.zero;
+                foreach (var tile in tiles) centre += tile.transform.position;
+                centre /= tiles.Count;
+                centres.Add(region, centre - region.transform.position);
+                var text = Label(RegionName(region), 102, 44, Pine, Paper, () => Inspect(region));
+                pins.Add(new Pin { label = text.rectTransform.parent as RectTransform, owner = region.transform, offset = centre - region.transform.position + Vector3.up * 1.2f });
+            }
+            foreach (var facility in map.GetFacilities())
+            {
+                if (facility.kind == MapFacilityKind.Decoration) continue;
+                var text = Label(FacilityName(facility), 150, 42, Pine, Paper, () => Inspect(facility));
+                pins.Add(new Pin { label = text.rectTransform.parent as RectTransform, owner = facility.transform, offset = Vector3.up * 1.4f, facility = true });
+            }
+            toggle = Label(Word("시설 이름", "Facilities"), 152, 51, Pine, Paper, () => {
+                showFacilities = !showFacilities;
+                toggle.text = showFacilities ? Word("이름 숨기기", "Hide names") : Word("시설 이름", "Facilities");
+            });
+            Anchor(toggle, Vector2.one, new Vector2(-100, -47));
+            overview = Label(Word("전체 보기", "Overview"), 152, 51, Pine, Paper, () => {
+                if (viewingIsland) ShowHome();
+                else Overview();
+            });
+            Anchor(overview, Vector2.one, new Vector2(-263, -47));
+            harborButton = Label(Word("항구 보기", "Harbor"), 152, 51, Pine, Paper, () => {
+                if (viewingHarbor) ShowHome();
+                else ShowHarbor();
+            });
+            Anchor(harborButton, new Vector2(0, 1), new Vector2(100, -47));
+            details = Label("", 620, 62, Pine, Paper, Close);
+            Anchor(details, new Vector2(.5f, 0), new Vector2(0, 58));
+            if (map.TryGetComponent<ZooLayout>(out _)) CreateEditControls();
+            ShowHome();
+        }
+
+        static void Anchor(Text text, Vector2 pivot, Vector2 pos)
+        {
+            var rect = (RectTransform)text.transform.parent;
+            rect.anchorMin = rect.anchorMax = pivot;
+            rect.anchoredPosition = pos;
+        }
+
+        Text Label(string caption, int width, int height, Color background, Color foreground, UnityEngine.Events.UnityAction action)
+        {
+            var box = new GameObject("Map " + caption, typeof(RectTransform), typeof(Image), typeof(Button));
+            var rect = (RectTransform)box.transform;
+            rect.SetParent(safe, false);
+            rect.sizeDelta = new Vector2(width, height);
+            var image = box.GetComponent<Image>();
+            image.color = background;
+            if (panelSprite) { image.sprite = panelSprite; image.type = Image.Type.Sliced; image.pixelsPerUnitMultiplier = .46f; }
+            var button = box.GetComponent<Button>();
+            button.targetGraphic = image;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            if (action != null) button.onClick.AddListener(action);
+            var text = new GameObject("Caption", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            text.rectTransform.SetParent(rect, false);
+            text.rectTransform.anchorMin = Vector2.zero; text.rectTransform.anchorMax = Vector2.one;
+            text.rectTransform.sizeDelta = new Vector2(-20, -6);
+            text.alignment = TextAnchor.MiddleCenter;
+            text.raycastTarget = false;
+            text.font = font; text.color = foreground; text.fontStyle = FontStyle.Bold;
+            text.fontSize = 23; text.resizeTextForBestFit = true; text.resizeTextMinSize = 14; text.resizeTextMaxSize = 23;
+            text.text = caption;
+            return text;
+        }
+
+        void Close()
+        {
+            details.transform.parent.gameObject.SetActive(false);
+            if (editButton) Show(editButton, true);
+        }
+
+        void FitScreen()
+        {
+            framedAspect = view.aspect;
+            // Leave enough ocean around the island for both portrait and landscape displays.
+            navigation.maxZoom = Mathf.Min(155f, Mathf.Max(islandHalfHeight, islandHalfWidth / framedAspect));
+        }
+
+        public void ShowHome()
+        {
+            Close();
+            FitScreen();
+            navigation.focus = home;
+            view.orthographicSize = HomeZoom;
+            navigation.ApplyView();
+            homeFocus = navigation.focus;
+            UpdateButtons(false, false);
+        }
+
+        public void Overview()
+        {
+            Close();
+            FitScreen();
+            var centre = (navigation.mapMin + navigation.mapMax) * .5f;
+            navigation.focus = new Vector3(centre.x, 0, centre.y);
+            view.orthographicSize = navigation.maxZoom;
+            navigation.ApplyView();
+            overviewFocus = navigation.focus;
+            overviewSize = view.orthographicSize;
+            UpdateButtons(true, false);
+        }
+
+        public void ShowHarbor()
+        {
+            Close();
+            FitScreen();
+            navigation.focus = new Vector3(0, 0, -55.5f);
+            view.orthographicSize = Mathf.Clamp(34f / framedAspect, 19.6f, 22f);
+            navigation.ApplyView();
+            overviewFocus = navigation.focus;
+            overviewSize = view.orthographicSize;
+            UpdateButtons(false, true);
+        }
+
+        void UpdateButtons(bool island, bool harbor)
+        {
+            viewingIsland = island;
+            viewingHarbor = harbor;
+            harborButton.text = harbor ? Word("기본 보기", "Home") : Word("항구 보기", "Harbor");
+            overview.text = island ? Word("기본 보기", "Home") : Word("전체 보기", "Overview");
+        }
+
+        string RegionName(HabitatRegion r) => ko ? r.displayName : r.environment.ToString();
+        string FacilityName(MapFacility f) => f.kind switch
+        {
+            MapFacilityKind.Entrance => Word("정문", "Entrance"),
+            MapFacilityKind.StaffOffice => Word("직원 사무소", "Staff office"),
+            MapFacilityKind.RestRoom => Word("휴게실", "Break room"),
+            MapFacilityKind.Shelter => Word("보호소", "Shelter"),
+            MapFacilityKind.Transport => Word("수송소", "Transport"),
+            _ => f.name
+        };
+
+        void Inspect(HabitatRegion region)
+        {
+            if (editing) { SelectObject(region.transform); return; }
+            if (!centres.TryGetValue(region, out var centre)) return;
+            Focus(region.transform.position + centre, RegionName(region) + "   ·   " + Word($"정원 {region.capacity}마리", $"Capacity {region.capacity}"));
+        }
+
+        void Inspect(MapFacility f)
+        {
+            if (editing) { SelectObject(f.transform); return; }
+            var description = f.kind switch
+            {
+                MapFacilityKind.Entrance => Word("중앙 광장과 관람로 입구", "Central plaza and visitor path"),
+                MapFacilityKind.StaffOffice => Word($"고용 한도 {f.capacity}명", $"Staff limit {f.capacity}"),
+                MapFacilityKind.RestRoom => Word($"휴식용 침대 {f.capacity}개", $"{f.capacity} beds"),
+                MapFacilityKind.Shelter => Word($"임시 보호 정원 {f.capacity}마리", $"Temporary capacity {f.capacity}"),
+                MapFacilityKind.Transport => Word("사냥터 출발과 귀환 지점", "Departure and return point"),
+                _ => ""
+            };
+            Focus(f.transform.position, FacilityName(f) + "   ·   " + description);
+        }
+
+        void Focus(Vector3 position, string message)
+        {
+            navigation.focus = new Vector3(position.x, 0, position.z);
+            view.orthographicSize = Mathf.Min(view.orthographicSize, 7.2f);
+            navigation.ApplyView();
+            details.text = message + "      ×";
+            details.transform.parent.gameObject.SetActive(true);
+            if (editButton) Show(editButton, false);
+        }
+
+        public void SelectAt(Vector2 point)
+        {
+            if (editing) { EditTap(point); return; }
+            if (Physics.Raycast(view.ScreenPointToRay(point), out var hit, view.farClipPlane))
+            {
+                if (hit.collider.GetComponentInParent<ZooHarbor>())
+                {
+                    ShowHarbor();
+                    return;
+                }
+                var facility = hit.collider.GetComponentInParent<MapFacility>();
+                if (facility && facility.transform.IsChildOf(map.transform)) { Inspect(facility); return; }
+                var region = hit.collider.GetComponentInParent<HabitatRegion>();
+                if (!region) region = map.ResolveHabitat(hit.collider);
+                if (region && centres.ContainsKey(region)) { Inspect(region); return; }
+                // An uncleared grove should not reveal the underlying habitat.
+                var tile = hit.collider.GetComponentInParent<MapTile>();
+                if (tile && tile.Map == map && (tile.kind == MapTileKind.Reserved || region && !region.initiallyUnlocked))
+                {
+                    navigation.focus = tile.transform.position;
+                    view.orthographicSize = Mathf.Min(view.orthographicSize, 8.5f);
+                    navigation.ApplyView();
+                }
+            }
+            Close();
+        }
+
+        void OnDestroy() { overlay?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
+        void OnDisable() { tracking = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
+        void OnEnable() { if (canvas) canvas.enabled = true; }
+        void OnApplicationFocus(bool focus) { if (!focus) tracking = false; }
+
+        void LateUpdate()
+        {
+            if (!Mathf.Approximately(view.aspect, framedAspect))
+            {
+                if (viewingIsland) Overview();
+                else if (viewingHarbor) ShowHarbor();
+                else if ((navigation.focus - homeFocus).sqrMagnitude < .001f && Mathf.Abs(view.orthographicSize - HomeZoom) < .01f)
+                    ShowHome();
+                else
+                {
+                    FitScreen();
+                    view.orthographicSize = Mathf.Min(view.orthographicSize, navigation.maxZoom);
+                    navigation.ApplyView();
+                }
+            }
+            if ((viewingIsland || viewingHarbor) && ((navigation.focus - overviewFocus).sqrMagnitude > .001f ||
+                Mathf.Abs(view.orthographicSize - overviewSize) > .01f))
+                UpdateButtons(false, false);
+            PlacePins();
+            ReadTap();
+            if (editing) ReadBuildKeys();
+        }
+
+        void PlacePins()
+        {
+            Vector2 size = new Vector2(Screen.width, Screen.height);
+            if (size.x < 1 || size.y < 1) return;
+            var area = Screen.safeArea;
+            if (area.width <= 0 || area.height <= 0) area = new Rect(Vector2.zero, size);
+            if (area != lastSafeArea || size != lastScreenSize)
+            {
+                safe.anchorMin = area.min / size;
+                safe.anchorMax = area.max / size;
+                safe.offsetMin = safe.offsetMax = Vector2.zero;
+                lastSafeArea = area;
+                lastScreenSize = size;
+            }
+            var scale = canvas.scaleFactor;
+            foreach (var pin in pins)
+            {
+                var screen = (Vector2)view.WorldToScreenPoint(pin.owner.position + pin.offset);
+                if (editing) screen.y += (pin.facility ? 50f : 42f) * scale;
+                var margin = pin.label.sizeDelta * scale * .5f;
+                bool visible = (editing ? tool == BuildTool.Move && selected == null &&
+                    pin.owner != layout.entrance : (!pin.facility || showFacilities)) && area.Contains(screen);
+                if (editing && screen.y - margin.y <= area.yMin + 138 * scale) visible = false;
+                screen.x = Mathf.Clamp(screen.x, area.xMin + margin.x, area.xMax - margin.x);
+                screen.y = Mathf.Clamp(screen.y, area.yMin + margin.y, area.yMax - margin.y);
+                if (screen.y + margin.y > area.yMax - 80 * scale &&
+                    (screen.x + margin.x > area.xMax - 350 * scale || screen.x - margin.x < area.xMin + 184 * scale))
+                    visible = false;
+                if (!editing && editButton && screen.y - margin.y < area.yMin + 85 * scale &&
+                    screen.x + margin.x > area.xMax - 184 * scale) visible = false;
+                if (details.transform.parent.gameObject.activeSelf && screen.y - margin.y < area.yMin + 96 * scale &&
+                    Mathf.Abs(screen.x - area.center.x) < 310 * scale + margin.x) visible = false;
+                if (pin.label.gameObject.activeSelf != visible) pin.label.gameObject.SetActive(visible);
+                if (visible) pin.label.position = screen;
+            }
+        }
+
+        void ReadTap()
+        {
+            var touch = Touchscreen.current;
+            if (touch != null && (touch.primaryTouch.press.isPressed || touch.primaryTouch.press.wasReleasedThisFrame))
+            {
+                int count = 0;
+                foreach (var t in touch.touches) if (t.press.isPressed) count++;
+                var t0 = touch.primaryTouch;
+                if (count > 1 || t0.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled) { tracking = false; return; }
+                Track(t0.position.ReadValue(), t0.press.wasPressedThisFrame, t0.press.wasReleasedThisFrame, t0.touchId.ReadValue());
+            }
+            else if (Mouse.current != null)
+            {
+                var mouse = Mouse.current;
+                Track(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.wasReleasedThisFrame, -1);
+            }
+        }
+
+        void Track(Vector2 point, bool pressed, bool released, int id)
+        {
+            if (pressed)
+            {
+                tracking = !EventSystem.current || !EventSystem.current.IsPointerOverGameObject(id);
+                finger = id; down = point;
+            }
+            float threshold = 12f * canvas.scaleFactor;
+            if (tracking && (finger != id || (down - point).sqrMagnitude > threshold * threshold)) tracking = false;
+            if (!tracking || !released) return;
+            tracking = false;
+            SelectAt(point);
+        }
+    }
+}

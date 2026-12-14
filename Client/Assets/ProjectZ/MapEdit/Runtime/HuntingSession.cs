@@ -52,6 +52,10 @@ namespace ProjectZ.MapEdit
         }
         public event Action<HuntingSessionPhase> PhaseChanged;
 
+        static bool IsArchiveError(Exception error) =>
+            error is InvalidDataException || error is IOException || error is UnauthorizedAccessException
+            || error is ArgumentException || error is NotSupportedException;
+
         void Awake()
         {
             clock = GetComponent<HuntingDayNightCycle>();
@@ -64,8 +68,7 @@ namespace ProjectZ.MapEdit
                     var saved = new HuntingCaptureArchive(ArchivePath).Read();
                     if (saved.totalGameMinutes.HasValue) clock.RestoreCalendar(saved.totalGameMinutes.Value);
                 }
-                catch (Exception error) when (error is IOException || error is UnauthorizedAccessException
-                    || error is ArgumentException || error is NotSupportedException)
+                catch (Exception error) when (IsArchiveError(error))
                 {
                     calendarLoadFailed = true;
                     SaveError = error.Message;
@@ -164,8 +167,7 @@ namespace ProjectZ.MapEdit
                 catchSaved = true; SaveError = null;
                 return true;
             }
-            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException
-                || error is ArgumentException || error is NotSupportedException)
+            catch (Exception error) when (IsArchiveError(error))
             {
                 SaveError = error.Message;
                 Debug.LogError("[Hunting][Save] Catch retained in the results screen: " + SaveError, this);
@@ -209,6 +211,8 @@ namespace ProjectZ.MapEdit
     // ProjectZ persistence, not a replica of the NDS save-file format.
     public sealed class HuntingCaptureArchive
     {
+        const int CurrentVersion = 1;
+
         [Serializable] public sealed class Animal
         {
             public string animalId, name;
@@ -240,31 +244,69 @@ namespace ProjectZ.MapEdit
         Document Read(out bool recoveredFromBackup)
         {
             recoveredFromBackup = false;
+            string backup = path + ".backup";
             if (!File.Exists(path))
             {
-                if (!File.Exists(path + ".backup")) return new Document { version = 1, hunts = new List<Hunt>() };
+                if (!File.Exists(backup)) return new Document { version = CurrentVersion, hunts = new List<Hunt>() };
                 recoveredFromBackup = true;
-                return ReadFile(path + ".backup");
+                return ReadFile(backup);
             }
-            try { return ReadFile(path); }
-            catch (Exception error) when (error is ArgumentException || error is InvalidDataException)
+            Document primary;
+            try { primary = ReadFile(path); }
+            catch (InvalidDataException error)
             {
-                if (File.Exists(path + ".backup"))
-                {
-                    recoveredFromBackup = true;
-                    return ReadFile(path + ".backup");
-                }
-                throw new InvalidDataException("Capture archive is invalid; the existing file was left intact.", error);
+                if (!File.Exists(backup))
+                    throw new InvalidDataException("Capture archive is invalid; the existing file was left intact.", error);
+                recoveredFromBackup = true;
+                return ReadFile(backup);
             }
+            // A successful save rotates this file. Reject an incompatible backup
+            // before departure, while allowing a healthy primary to replace a broken one.
+            if (File.Exists(backup))
+            {
+                using var reader = File.OpenText(backup);
+                try { CheckVersion(reader); }
+                catch (JsonException) { /* Damaged backup, primary is valid. */ }
+            }
+            return primary;
+        }
+
+        // Check the top-level version before binding any v1 fields, even if a
+        // newer schema changed their types. Normally version is the first field.
+        static void CheckVersion(TextReader source)
+        {
+            using var reader = new JsonTextReader(source);
+            while (reader.Read())
+            {
+                if (reader.Depth != 1 || reader.TokenType != JsonToken.PropertyName) continue;
+                if (!string.Equals((string)reader.Value, nameof(Document.version), StringComparison.OrdinalIgnoreCase))
+                {
+                    reader.Skip();
+                    continue;
+                }
+                if (!reader.Read() || reader.TokenType == JsonToken.Null) break;
+                if (!(reader.Value is long version) || version != CurrentVersion)
+                    throw new NotSupportedException("Unsupported capture archive version. The file was left intact.");
+                return;
+            }
+            throw new JsonSerializationException("Missing capture archive version.");
         }
 
         static Document ReadFile(string filename)
         {
             Document data;
-            try { data = JsonConvert.DeserializeObject<Document>(File.ReadAllText(filename)); }
-            catch (JsonException error) { throw new InvalidDataException("Invalid capture archive JSON.", error); }
-            if (data == null || data.version != 1 || data.hunts == null)
-                throw new InvalidDataException("Unsupported capture archive.");
+            try
+            {
+                string json = File.ReadAllText(filename);
+                using var source = new StringReader(json);
+                CheckVersion(source);
+                data = JsonConvert.DeserializeObject<Document>(json);
+            }
+            catch (JsonException error) { throw new InvalidDataException("Invalid capture archive data.", error); }
+            if (data == null || data.hunts == null)
+                throw new InvalidDataException("Missing capture archive hunts.");
+            if (data.version != CurrentVersion)
+                throw new NotSupportedException("Conflicting capture archive versions.");
             if (data.totalGameMinutes.HasValue)
             {
                 try { HuntingCalendar.Validate(data.totalGameMinutes.Value); }

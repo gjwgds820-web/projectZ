@@ -32,16 +32,26 @@ namespace ProjectZ.MapEdit
         public static bool CanDepart(double hour, double closingHour)
             => Finite(hour) && Finite(closingHour) && hour >= 0 && hour < closingHour && closingHour <= 24;
 
+        // The slider and serialized scene clock store hours as floats. Recover an
+        // exact minute step without rounding genuine fractional save times.
+        internal static double MinutesFromHour(double hour)
+        {
+            double minutes = hour * 60d;
+            double nearest = Math.Round(minutes);
+            double step = nearest / 60d;
+            return hour == step || hour == (float)step ? nearest : minutes;
+        }
+
         public static double DeadlineFor(double departureHour, double closingHour = ClosingHour)
-            => Math.Min(Math.Floor(departureHour * 60d + 1e-7) / 60d + MaximumHuntHours, closingHour);
+            => Math.Min(Math.Floor(MinutesFromHour(departureHour) + 1e-7) / 60d + MaximumHuntHours, closingHour);
 
         public bool Start(double departureHour, double closingHour)
         {
             if (Phase != HuntingSessionPhase.Preparing || !CanDepart(departureHour, closingHour)) return false;
-            DepartureHour = departureHour;
-            departureMinutes = departureHour * 60d;
-            DeadlineHour = DeadlineFor(departureHour, closingHour);
-            PlannedMinutes = (DeadlineHour - departureHour) * 60d;
+            departureMinutes = MinutesFromHour(departureHour);
+            DepartureHour = departureMinutes / 60d;
+            DeadlineHour = DeadlineFor(DepartureHour, closingHour);
+            PlannedMinutes = (DeadlineHour - DepartureHour) * 60d;
             ElapsedMinutes = 0;
             uint wholeMinutes = (uint)Math.Floor(departureMinutes + 1e-7);
             // Preserve legacy saved fractions; initialize native carry without rewinding the calendar.
