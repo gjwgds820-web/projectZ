@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace ProjectZ.MapEdit
 {
-    /// <summary>Map navigation, facility inspection and the temporary player layout editor.</summary>
+    /// <summary>Map navigation, facility inspection and the player layout editor.</summary>
     [DisallowMultipleComponent, RequireComponent(typeof(Camera), typeof(HuntingCameraController))]
     [DefaultExecutionOrder(110)]
     public sealed partial class ZooMapView : MonoBehaviour
@@ -45,7 +45,7 @@ namespace ProjectZ.MapEdit
             public RectTransform label;
             public Transform owner;
             public Vector3 offset;
-            public bool facility;
+            public bool facility, fixedPen;
         }
 
         string Word(string korean, string english) => ko ? korean : english;
@@ -105,8 +105,10 @@ namespace ProjectZ.MapEdit
             Anchor(harborButton, new Vector2(0, 1), new Vector2(100, -47));
             details = Label("", 620, 62, Pine, Paper, Close);
             Anchor(details, new Vector2(.5f, 0), new Vector2(0, 58));
-            if (map.TryGetComponent<ZooLayout>(out _)) CreateEditControls();
+            if (map.TryGetComponent<ZooLayout>(out _)) { CreateEditControls(); StartLife(); }
             ShowHome();
+            ImportReturns();
+            if (savingEnabled && herd.Store.ExpiredOnLoad.Length > 0) EscapeNotice(herd.Store.ExpiredOnLoad);
         }
 
         static void Anchor(Text text, Vector2 pivot, Vector2 pos)
@@ -118,13 +120,12 @@ namespace ProjectZ.MapEdit
 
         Text Label(string caption, int width, int height, Color background, Color foreground, UnityEngine.Events.UnityAction action)
         {
-            var box = new GameObject("Map " + caption, typeof(RectTransform), typeof(Image), typeof(Button));
+            var box = new GameObject("Map " + caption, typeof(RectTransform), typeof(ZooPlate), typeof(Button));
             var rect = (RectTransform)box.transform;
             rect.SetParent(safe, false);
             rect.sizeDelta = new Vector2(width, height);
             var image = box.GetComponent<Image>();
             image.color = background;
-            if (panelSprite) { image.sprite = panelSprite; image.type = Image.Type.Sliced; image.pixelsPerUnitMultiplier = .46f; }
             var button = box.GetComponent<Button>();
             button.targetGraphic = image;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
@@ -145,6 +146,7 @@ namespace ProjectZ.MapEdit
         {
             details.transform.parent.gameObject.SetActive(false);
             if (editButton) Show(editButton, true);
+            Dismiss();
         }
 
         void FitScreen()
@@ -194,6 +196,7 @@ namespace ProjectZ.MapEdit
         {
             viewingIsland = island;
             viewingHarbor = harbor;
+            if (savingEnabled) UpdateLifeUI();
             harborButton.text = harbor ? Word("기본 보기", "Home") : Word("항구 보기", "Harbor");
             overview.text = island ? Word("기본 보기", "Home") : Word("전체 보기", "Overview");
         }
@@ -212,6 +215,7 @@ namespace ProjectZ.MapEdit
         void Inspect(HabitatRegion region)
         {
             if (editing) { SelectObject(region.transform); return; }
+            if (savingEnabled && centres.ContainsKey(region)) { ShowPen(herd.Pen(region.habitatId)); return; }
             if (!centres.TryGetValue(region, out var centre)) return;
             Focus(region.transform.position + centre, RegionName(region) + "   ·   " + Word($"정원 {region.capacity}마리", $"Capacity {region.capacity}"));
         }
@@ -219,6 +223,9 @@ namespace ProjectZ.MapEdit
         void Inspect(MapFacility f)
         {
             if (editing) { SelectObject(f.transform); return; }
+            if (savingEnabled && f.kind == MapFacilityKind.StaffOffice) { Visit(Page.Staff); return; }
+            if (savingEnabled && f.kind == MapFacilityKind.Shelter) { OpenShelter(); return; }
+            if (savingEnabled && f.kind == MapFacilityKind.Transport) { Depart(); return; }
             var description = f.kind switch
             {
                 MapFacilityKind.Entrance => Word("중앙 광장과 관람로 입구", "Central plaza and visitor path"),
@@ -233,19 +240,26 @@ namespace ProjectZ.MapEdit
 
         void Focus(Vector3 position, string message)
         {
+            Dismiss();
             navigation.focus = new Vector3(position.x, 0, position.z);
             view.orthographicSize = Mathf.Min(view.orthographicSize, 7.2f);
             navigation.ApplyView();
             details.text = message + "      ×";
             details.transform.parent.gameObject.SetActive(true);
             if (editButton) Show(editButton, false);
+            if (savingEnabled) UpdateLifeUI();
         }
 
         public void SelectAt(Vector2 point)
         {
             if (editing) { EditTap(point); return; }
+            if (page == Page.Place) { PlacementTap(point); return; }
+            if (page == Page.Site) { ChooseShop(point); return; }
             if (Physics.Raycast(view.ScreenPointToRay(point), out var hit, view.farClipPlane))
             {
+                if (savingEnabled && InspectTrade(hit.collider.transform)) return;
+                var actor = hit.collider.GetComponentInParent<ZooResident>();
+                if (actor && actors.ContainsKey(actor.Animal)) { SelectAnimal(actor.Animal); return; }
                 if (hit.collider.GetComponentInParent<ZooHarbor>())
                 {
                     ShowHarbor();
@@ -268,13 +282,14 @@ namespace ProjectZ.MapEdit
             Close();
         }
 
-        void OnDestroy() { overlay?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
+        void OnDestroy() { SaveLife(); guests?.Dispose(); overlay?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
         void OnDisable() { tracking = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
         void OnEnable() { if (canvas) canvas.enabled = true; }
-        void OnApplicationFocus(bool focus) { if (!focus) tracking = false; }
+        void OnApplicationFocus(bool focus) { if (!focus) { tracking = false; SaveLife(); } }
 
         void LateUpdate()
         {
+            if (switchingScene) return;
             if (!Mathf.Approximately(view.aspect, framedAspect))
             {
                 if (viewingIsland) Overview();
@@ -292,7 +307,9 @@ namespace ProjectZ.MapEdit
                 Mathf.Abs(view.orthographicSize - overviewSize) > .01f))
                 UpdateButtons(false, false);
             PlacePins();
-            ReadTap();
+            TickLife();
+            if (savingEnabled) PositionTradeUI();
+            if (offer == null) ReadTap();
             if (editing) ReadBuildKeys();
         }
 
@@ -314,20 +331,25 @@ namespace ProjectZ.MapEdit
             foreach (var pin in pins)
             {
                 var screen = (Vector2)view.WorldToScreenPoint(pin.owner.position + pin.offset);
-                if (editing) screen.y += (pin.facility ? 50f : 42f) * scale;
+                screen.y += (pin.facility ? 50f : 43f) * scale;
                 var margin = pin.label.sizeDelta * scale * .5f;
                 bool visible = (editing ? tool == BuildTool.Move && selected == null &&
                     pin.owner != layout.entrance : (!pin.facility || showFacilities)) && area.Contains(screen);
+                if (editing && pin.fixedPen) visible = false;
+                if (!editing && savingEnabled && (page != Page.Home || screen.y + margin.y > area.yMax - 93 * scale ||
+                    screen.y - margin.y < area.yMin + (area.width / scale < 1160 ? 200 : 110) * scale)) visible = false;
                 if (editing && screen.y - margin.y <= area.yMin + 138 * scale) visible = false;
                 screen.x = Mathf.Clamp(screen.x, area.xMin + margin.x, area.xMax - margin.x);
                 screen.y = Mathf.Clamp(screen.y, area.yMin + margin.y, area.yMax - margin.y);
                 if (screen.y + margin.y > area.yMax - 80 * scale &&
                     (screen.x + margin.x > area.xMax - 350 * scale || screen.x - margin.x < area.xMin + 184 * scale))
                     visible = false;
-                if (!editing && editButton && screen.y - margin.y < area.yMin + 85 * scale &&
+                if (!editing && editButton && screen.y - margin.y < area.yMin + (savingEnabled ? (Sheltered > 0 ? 228 : 160) : 85) * scale &&
                     screen.x + margin.x > area.xMax - 184 * scale) visible = false;
                 if (details.transform.parent.gameObject.activeSelf && screen.y - margin.y < area.yMin + 96 * scale &&
                     Mathf.Abs(screen.x - area.center.x) < 310 * scale + margin.x) visible = false;
+                if (!editing && savingEnabled && page == Page.Home && screen.y + margin.y > area.yMax - 157 * scale &&
+                    screen.x - margin.x < area.xMin + 390 * scale) visible = false;
                 if (pin.label.gameObject.activeSelf != visible) pin.label.gameObject.SetActive(visible);
                 if (visible) pin.label.position = screen;
             }
@@ -359,7 +381,12 @@ namespace ProjectZ.MapEdit
                 finger = id; down = point;
             }
             float threshold = 12f * canvas.scaleFactor;
-            if (tracking && (finger != id || (down - point).sqrMagnitude > threshold * threshold)) tracking = false;
+            if (tracking && (finger != id || (down - point).sqrMagnitude > threshold * threshold))
+            {
+                tracking = false;
+                flying = false;
+                if (following) { following = false; UpdateLifeUI(); }
+            }
             if (!tracking || !released) return;
             tracking = false;
             SelectAt(point);

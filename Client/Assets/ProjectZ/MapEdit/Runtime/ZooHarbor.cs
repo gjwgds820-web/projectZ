@@ -50,24 +50,68 @@ namespace ProjectZ.MapEdit
         [Min(1)] public float offshoreDistance = 160f;
         public Ferry[] fleet = Array.Empty<Ferry>();
         public double VisitSeconds => dockSeconds + 2 * sailingSeconds + gapSeconds;
-        double startedAt;
+        public double Elapsed => Math.Max(0, Time.timeAsDouble - startedAt);
+        public long VisitIndex { get; private set; }
+        public int CurrentLevel { get; private set; } = 1;
+        public bool Docked { get; private set; }
+        double startedAt, lastSample;
+        int selectedLevel;
+        ZooLanding landing;
 
-        void OnEnable()
+        // Keep the gangway clear of the centre mooring post and the lifebuoy to its right.
+        Vector3 RampFoot => berth + new Vector3(-1f, .6f + .21f * (CurrentLevel - 1), -.54f);
+        public Vector3 Landing => transform.TransformPoint(RampFoot);
+        public Vector3 TicketPoint => transform.TransformPoint(ZooLanding.Counter);
+        public Vector3 BoothPosition => transform.TransformPoint(ZooLanding.Booth);
+        public Quaternion BoothRotation => transform.rotation * Quaternion.Euler(0, -90, 0);
+        public Vector3 ExitQueue => transform.TransformPoint(ZooLanding.Queue);
+        public Vector3[] ToGate => new[]
         {
-            startedAt = Time.timeAsDouble;
-            SampleTraffic(0);
+            Landing, transform.TransformPoint(ZooLanding.RampTop), transform.TransformPoint(ZooLanding.Approach),
+            TicketPoint, transform.TransformPoint(.38f, .205f, -42.45f),
+            transform.TransformPoint(.38f, .197f, -22.7f), transform.TransformPoint(.38f, .05f, -22f),
+            transform.TransformPoint(0, .05f, -15.54f)
+        };
+
+        // The first call restores the saved boat. Further purchases take effect only when
+        // the next ship enters the channel, never halfway through a landing or departure.
+        public void SetLevel(int level)
+        {
+            if (fleet == null || fleet.Length == 0) return;
+            bool first = selectedLevel == 0;
+            selectedLevel = Mathf.Clamp(level, 1, fleet.Length);
+            if (!first) return;
+            if (Application.isPlaying) landing = ZooLanding.Create(transform);
+            CurrentLevel = selectedLevel;
+            SampleTraffic(lastSample);
         }
 
-        void Update() => SampleTraffic(Time.timeAsDouble - startedAt);
+        public void ResumeVisit(double elapsed)
+        {
+            if (double.IsNaN(elapsed) || double.IsInfinity(elapsed) || elapsed < 0) elapsed = 0;
+            startedAt = Time.timeAsDouble - elapsed;
+            SampleTraffic(elapsed);
+        }
+
+        void OnEnable() => ResumeVisit(lastSample);
+        void Update() => SampleTraffic(Elapsed);
+        void OnDestroy() => landing?.Dispose();
 
         // Start with the rowboat already at the quay. A single clock prevents overlapping visits.
         public void SampleTraffic(double elapsedSeconds)
         {
             if (fleet == null || fleet.Length == 0 || VisitSeconds <= 0 || sailingSeconds <= 0) return;
-            double clock = Math.Max(0, elapsedSeconds) + sailingSeconds;
+            lastSample = Math.Max(0, elapsedSeconds);
+            double clock = lastSample + sailingSeconds;
             long visit = (long)(clock / VisitSeconds);
             double local = clock % VisitSeconds - sailingSeconds;
-            int index = local < dockSeconds + sailingSeconds ? (int)(visit % fleet.Length) : -1;
+            // The standalone scene preview still cycles through every model.
+            if (selectedLevel == 0) CurrentLevel = 1 + (int)(visit % fleet.Length);
+            else if (visit != VisitIndex) CurrentLevel = selectedLevel;
+            VisitIndex = visit;
+            Docked = local >= 0 && local < dockSeconds;
+            landing?.SetGangway(Docked, RampFoot);
+            int index = local < dockSeconds + sailingSeconds ? CurrentLevel - 1 : -1;
             for (int i = 0; i < fleet.Length; i++)
             {
                 var root = fleet[i].root;
@@ -79,7 +123,7 @@ namespace ProjectZ.MapEdit
 
             float direction = (visit & 1) == 0 ? 1 : -1;
             Vector3 stop = berth - Vector3.forward * (boat.halfWidth + .34f);
-            if (local >= 0 && local < dockSeconds)
+            if (Docked)
             {
                 boat.Pose(stop, direction > 0 ? 0 : 180, elapsedSeconds, 0);
                 return;

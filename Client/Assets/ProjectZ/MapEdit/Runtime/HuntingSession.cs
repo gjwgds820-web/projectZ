@@ -40,16 +40,7 @@ namespace ProjectZ.MapEdit
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetValidationArchive() => ArchivePathOverrideForValidation = null;
 #endif
-        public string ArchivePath
-        {
-            get
-            {
-#if UNITY_EDITOR
-                if (!string.IsNullOrEmpty(ArchivePathOverrideForValidation)) return ArchivePathOverrideForValidation;
-#endif
-                return Path.Combine(Application.persistentDataPath, "ProjectZ", "HuntingCaptures.json");
-            }
-        }
+        public string ArchivePath => ZooTravel.ArchivePath;
         public event Action<HuntingSessionPhase> PhaseChanged;
 
         static bool IsArchiveError(Exception error) =>
@@ -173,6 +164,15 @@ namespace ProjectZ.MapEdit
                 Debug.LogError("[Hunting][Save] Catch retained in the results screen: " + SaveError, this);
                 return false;
             }
+        }
+
+        public bool ReturnToZoo()
+        {
+            if (restarting || Phase == HuntingSessionPhase.Hunting) return false;
+            if (Phase == HuntingSessionPhase.Finished && (!TrySaveCatch() ||
+                (!saveReturnedAnimals && capture != null && capture.Collected.Count > 0))) return false;
+            restarting = ZooTravel.Load(ZooTravel.Zoo);
+            return restarting;
         }
 
         public bool Restart()
@@ -361,4 +361,3 @@ namespace ProjectZ.MapEdit
         }
     }
 }
-

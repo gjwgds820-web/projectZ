@@ -7,10 +7,10 @@ using Cell = UnityEngine.Vector2Int;
 
 namespace ProjectZ.MapEdit
 {
-    /// <summary>Play-session layout. The prefab and the authored path network stay intact.</summary>
+    /// <summary>Runtime layout. Replay confirmed moves in order to preserve the generated path connections.</summary>
     public sealed class ZooPlacement
     {
-        public enum Problem { None, Outside, Fixed, Locked, Occupied, Road, Disconnected, NoChange }
+        public enum Problem { None, Outside, Fixed, Locked, Occupied, Road, Disconnected, NoChange, Storage }
 
         public sealed class Item
         {
@@ -62,11 +62,12 @@ namespace ProjectZ.MapEdit
         readonly HashSet<Cell> originalRoads = new HashSet<Cell>();
         readonly HashSet<Cell> added = new HashSet<Cell>();
         readonly List<Item> items = new List<Item>();
-        readonly Stack<Action> history = new Stack<Action>();
+        readonly Stack<(Action revert, Cell[] paving)> history = new();
+        bool SupportsShop(Cell c) => store != null && store.Data.visits.kiosks.Any(k => k.cell == c);
         readonly List<(GameObject obj, Cell cell)> decorations = new List<(GameObject, Cell)>();
         public IReadOnlyList<Item> Items => items;
         public IReadOnlyCollection<Cell> Roads => added;
-        public bool CanUndo => history.Count > 0;
+        public bool CanUndo => history.Count > 0 && !history.Peek().paving.Any(SupportsShop);
         public Cell CellAt(Vector3 world) => HexGrid.Cell(map.transform.InverseTransformPoint(world), map.hexRadius, map.orientation);
         public Vector3 Centre(Cell cell) => map.transform.TransformPoint(map.CellPosition(cell));
         public bool IsRoad(Cell cell) => originalRoads.Contains(cell) || added.Contains(cell);
@@ -75,6 +76,37 @@ namespace ProjectZ.MapEdit
         public bool IsAdded(Cell cell) => added.Contains(cell);
         internal bool Changed(Item item) => item.turns != 0 || item.Position != item.home;
         internal Cell DoorCell(Item item) => Access(item, item.Position, item.root.rotation);
+
+        ZooStore store;
+        bool replaying;
+        static string Key(Item item) => item.facility ? item.facility.facilityId : item.habitat.habitatId;
+
+        public void Restore(ZooStore source)
+        {
+            if (store != null || CanUndo) throw new InvalidOperationException("Restore requires a fresh map.");
+            replaying = true;
+            try
+            {
+                foreach (var edit in source.Data.edits)
+                {
+                    var result = string.IsNullOrEmpty(edit.objectId)
+                        ? Road(edit.Cell, edit.erase)
+                        : Move(items.Find(i => Key(i) == edit.objectId), edit.Cell, edit.turns);
+                    if (result != Problem.None) throw new System.IO.InvalidDataException("Invalid layout edit " + result);
+                }
+                store = source;
+            }
+            catch
+            {
+                while (CanUndo) Undo();
+                throw;
+            }
+            finally
+            {
+                replaying = false;
+                Refresh();
+            }
+        }
 
         public ZooPlacement(ZooMap map)
         {
@@ -205,7 +237,7 @@ namespace ProjectZ.MapEdit
         {
             if (erase)
             {
-                if (!added.Contains(cell)) return Problem.Fixed;
+                if (!added.Contains(cell) || SupportsShop(cell)) return Problem.Fixed;
                 if (items.Any(i => Access(i, i.Position, i.root.rotation) == cell)) return Problem.Disconnected;
                 var remaining = new HashSet<Cell>(originalRoads);
                 remaining.UnionWith(added);
@@ -221,8 +253,10 @@ namespace ProjectZ.MapEdit
         {
             var result = CheckRoad(cell, erase);
             if (result != Problem.None) return result;
+            if (store != null && !store.SaveEdit(new ZooEdit { q = cell.x, r = cell.y, erase = erase }, false))
+                return Problem.Storage;
             SetRoad(cell, !erase);
-            history.Push(() => SetRoad(cell, erase));
+            history.Push((() => SetRoad(cell, erase), erase ? Array.Empty<Cell>() : new[] { cell }));
             Refresh();
             return Problem.None;
         }
@@ -330,15 +364,17 @@ namespace ProjectZ.MapEdit
         {
             var proposal = Preview(item, target, turns);
             if (!proposal.valid) return proposal.problem;
+            if (store != null && !store.SaveEdit(new ZooEdit { objectId = Key(item), q = target.x, r = target.y, turns = turns }, false))
+                return Problem.Storage;
             var oldPosition = item.Position;
             int previous = item.turns;
             ApplyPose(item, proposal.position, proposal.turns);
             foreach (var c in proposal.connection) SetRoad(c, true);
-            history.Push(() =>
+            history.Push((() =>
             {
                 foreach (var c in proposal.connection) SetRoad(c, false);
                 ApplyPose(item, oldPosition, previous);
-            });
+            }, proposal.connection.ToArray()));
             Refresh();
             return Problem.None;
         }
@@ -378,16 +414,19 @@ namespace ProjectZ.MapEdit
             if (item.facility) item.facility.accessPoint.position = position + rotation * DoorOffset(item, position, rotation);
         }
 
-        public void Undo()
+        public bool Undo()
         {
-            if (history.Count == 0) return;
-            history.Pop().Invoke();
+            if (!CanUndo) return false;
+            if (store != null && !store.SaveEdit(store.Data.edits.Last(), true)) return false;
+            history.Pop().revert();
             Refresh();
+            return true;
         }
 
         void Refresh()
         {
             IndexOccupants();
+            if (replaying) return;
             foreach (var (obj, cell) in decorations)
             {
                 bool busy = added.Contains(cell) ||

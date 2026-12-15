@@ -10,7 +10,9 @@ namespace ProjectZ.MapEdit
         HuntingSession session;
         RectTransform sessionBackdrop, sessionPanel, prepareContent, resultContent, returnContent, loadoutContent, sessionTimer;
         Text departureText, departureDateText, resultText, timerText, loadoutSummary, loadoutHint;
-        Button returnButton, sessionAction;
+        Text resultTitle, resultCount;
+        RectTransform catchStrip;
+        Button returnButton, sessionAction, backToZoo;
         readonly List<Button> capacityButtons = new List<Button>();
         readonly List<Button> loadoutTabs = new List<Button>();
         readonly List<Button> loadoutOptions = new List<Button>();
@@ -56,14 +58,32 @@ namespace ProjectZ.MapEdit
                     loadoutFull = false;
                 }).GetComponentInChildren<Text>();
             BuildLoadoutSetup(top);
+            backToZoo = SessionButton(prepareContent, "BackToZoo", Word("동물원", "ZOO"), new Vector2(0,1),
+                new Vector2(55, -32), new Vector2(84, 34), () =>
+                {
+                    if (session.ReturnToZoo()) { backToZoo.interactable = false; sessionAction.interactable = false; }
+                    else departureText.text = Word("동물원을 열 수 없습니다", "Cannot open zoo");
+                });
 
             resultContent = Rect("Results", sessionPanel);
             Stretch(resultContent);
-            SessionLabel(resultContent, "Title", Word("사냥 결과", "HUNT RESULTS"), 22, -32, 42);
-            resultText = SessionLabel(resultContent, "CatchSummary", "", 16, -141, 184);
+            var paper = resultContent.gameObject.AddComponent<ZooPlate>();
+            paper.color = new Color32(255,251,234,255);
+            paper.radius = 28;
+            resultTitle = SessionLabel(resultContent, "Title", "", 26, -36, 44);
+            resultTitle.color = new Color32(13,51,46,255);
+            resultTitle.fontStyle = FontStyle.Bold;
+            resultCount = SessionLabel(resultContent, "Totals", "", 16, -73, 29);
+            resultCount.color = new Color32(22,100,74,255);
+            catchStrip = Rect("Captured animals", resultContent);
+            catchStrip.anchorMin = catchStrip.anchorMax = top;
+            catchStrip.anchoredPosition = new Vector2(0,-148);
+            catchStrip.sizeDelta = new Vector2(400,112);
+            resultText = SessionLabel(resultContent, "CatchSummary", "", 15, -226, 43);
+            resultText.color = new Color32(65,92,78,255);
             resultText.resizeTextForBestFit = true;
             resultText.resizeTextMinSize = 11;
-            resultText.resizeTextMaxSize = 16;
+            resultText.resizeTextMaxSize = 15;
 
             returnContent = Rect("ReturnConfirmation", sessionPanel);
             Stretch(returnContent);
@@ -75,16 +95,16 @@ namespace ProjectZ.MapEdit
                 new Vector2(72, 41), new Vector2(132, 42), () => session.EndHunt());
 
             sessionAction = SessionButton(sessionPanel, "Continue", "", new Vector2(.5f, 0), new Vector2(0, 37),
-                new Vector2(156, 42), () =>
+                new Vector2(204, 44), () =>
                 {
                     if (editingLoadout) editingLoadout = false;
                     else if (session.Phase == HuntingSessionPhase.Preparing) session.StartHunt();
-                    else if (session.Restart()) sessionAction.interactable = false;
+                    else if (session.ReturnToZoo()) sessionAction.interactable = false;
                     else
                     {
                         ShowResult();
                         if (string.IsNullOrEmpty(session.SaveError))
-                            resultText.text += "\n" + Word("사냥터를 다시 열 수 없습니다.", "The hunt could not be reopened.");
+                            resultText.text += "\n" + Word("동물원을 열 수 없습니다. 다시 시도해 주세요.", "Cannot open zoo. Please retry.");
                     }
                 });
         }
@@ -120,8 +140,19 @@ namespace ProjectZ.MapEdit
                 returnContent.gameObject.SetActive(confirmReturn);
                 sessionAction.gameObject.SetActive(!hunting);
                 sessionAction.GetComponentInChildren<Text>().text = editingLoadout ? Word("설정 완료", "DONE") : preparing
-                    ? Word("사냥 시작", "START HUNT") : Word("다시 준비", "PREPARE AGAIN");
-                if (phase == HuntingSessionPhase.Finished) ShowResult();
+                    ? Word("사냥 시작", "START HUNT") : Word("동물원 복귀", "BACK TO ZOO");
+                if (phase == HuntingSessionPhase.Finished)
+                {
+                    sessionPanel.GetComponent<Image>().enabled = false;
+                    sessionAction.image.color = new Color32(16,135,96,255);
+                    var label = sessionAction.GetComponentInChildren<Text>();
+                    label.fontSize = 19;
+                    label.fontStyle = FontStyle.Bold;
+                    ((RectTransform)sessionAction.transform).sizeDelta = new Vector2(278, 48);
+                    ((RectTransform)sessionAction.transform).anchoredPosition = new Vector2(0, 43);
+                    DrawCatches();
+                    ShowResult();
+                }
             }
             if (hunting)
             {
@@ -131,10 +162,10 @@ namespace ProjectZ.MapEdit
             }
             sessionPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(436, usableWidth));
             sessionPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
-                editingLoadout ? 370 : preparing ? 300 : confirmReturn ? 158 : 316);
+                editingLoadout ? 370 : preparing ? 300 : confirmReturn ? 158 : 334);
             if (preparing)
             {
-                sessionAction.interactable = editingLoadout || session.CanStart;
+                sessionAction.interactable = backToZoo.interactable && (editingLoadout || session.CanStart);
                 if (editingLoadout)
                 {
                     UpdateLoadoutSetup();
@@ -293,17 +324,71 @@ namespace ProjectZ.MapEdit
 
         void ShowResult()
         {
-            var detail = capture.Collected.GroupBy(record => string.IsNullOrEmpty(record.animalId) ? record.name : record.animalId)
-                .Select(species => (korean ? species.First().name : species.Key.Replace("animal_", "").Replace('_', ' '))
-                    + " × " + species.Count());
-            string reason = session.EndReason == HuntingEndReason.Deadline
-                ? Word("사냥 시간 종료", "TIME LIMIT REACHED") : Word("사냥터에서 귀환", "RETURNED FROM HUNT");
-            resultText.text = reason + "\n"
-                + Word("포획 ", "CAUGHT ") + capture.Collected.Count + $"  ·  {capture.UsedCaptureCapacity}/{capture.CaptureCapacity}G"
-                + (capture.Collected.Count > 0 ? "\n" + string.Join("\n", detail) : "");
-            if (!string.IsNullOrEmpty(session.SaveError))
-                resultText.text += "\n" + Word("저장에 실패했습니다. '다시 준비'를 눌러 저장을 재시도하세요.",
-                    "Save failed. Select PREPARE AGAIN to retry saving.");
+            bool failed = !string.IsNullOrEmpty(session.SaveError);
+            sessionAction.GetComponentInChildren<Text>().text = failed ? Word("저장 재시도", "RETRY SAVE")
+                : capture.Collected.Count > 0 ? Word("동물원에서 배치", "PLACE IN ZOO") : Word("동물원 복귀", "BACK TO ZOO");
+            int count = capture.Collected.Count;
+            resultTitle.text = session.EndReason == HuntingEndReason.Deadline
+                ? Word("사냥 시간 종료", "Time is up") : Word("사냥 완료", "Hunt complete");
+            resultCount.text = Word($"포획 {count}마리    ·    수송 용량  ", $"Caught {count}    ·    Cargo  ") +
+                $"{capture.UsedCaptureCapacity} / {capture.CaptureCapacity} G";
+            resultText.text = failed ? Word("저장하지 못했어요. 다시 시도해 주세요.", "Save failed. Please retry.") :
+                count > 0 ? Word("동물원에서 자리를 고르거나 보호소에 맡길 수 있어요", "Place your animals or leave them in the shelter.") :
+                Word("동물원으로 돌아가서 다음 사냥을 준비하세요", "Return to your zoo to plan the next trip.");
+        }
+
+        void DrawCatches()
+        {
+            if (capture.Collected.Count == 0)
+            {
+                var text = Label(catchStrip, "Empty", 20);
+                text.color = new Color32(30,83,64,255);
+                text.text = Word("이번에 데려온 동물이 없어요", "No animals collected");
+                return;
+            }
+            var spawner = FindFirstObjectByType<HuntingWildlifeSpawner>();
+            ZooSpecies species = null;
+            if (spawner && spawner.catalog && spawner.tableJson)
+            {
+                try { species = new ZooSpecies(spawner.catalog, spawner.tableJson); }
+                catch (System.Exception error) { Debug.LogWarning("No result portraits: " + error.Message, this); }
+            }
+            var groups = capture.Collected.GroupBy(r => r.animalId).ToArray();
+            int cards = Mathf.Min(4, groups.Length);
+            for (int i = 0; i < cards; ++i)
+            {
+                var box = Rect("Catch " + i, catchStrip);
+                box.sizeDelta = new Vector2(92, 110);
+                box.anchoredPosition = new Vector2((i - (cards-1)*.5f) * 100, 0);
+                var plate = box.gameObject.AddComponent<ZooPlate>();
+                plate.color = new Color32(222,242,216,255);
+                plate.flat = true;
+                var caption = Label(box,"Name",15);
+                caption.color = new Color32(13,75,54,255);
+                caption.fontStyle = FontStyle.Bold;
+                caption.resizeTextForBestFit = true;
+                caption.resizeTextMinSize = 11;
+                caption.resizeTextMaxSize = 15;
+                if (i == 3 && groups.Length > 4)
+                {
+                    int more = groups.Skip(3).Sum(g => g.Count());
+                    caption.text = Word($"외 {more}마리", $"+ {more} more");
+                    continue;
+                }
+                var entry = groups[i];
+                var model = species?.CaptureVisual(entry.Key, out _);
+                string name = model == null ? entry.First().name : Word(model.Name,model.PrefabKey);
+                caption.text = name + " ×" + entry.Count();
+                if (model == null) continue;
+                caption.rectTransform.offsetMin = new Vector2(2, 2);
+                caption.rectTransform.offsetMax = new Vector2(-2, -76);
+                var art = Rect("Portrait", box);
+                art.sizeDelta = new Vector2(72,72);
+                art.anchoredPosition = new Vector2(0,13);
+                var image = art.gameObject.AddComponent<RawImage>();
+                image.raycastTarget = false;
+                ZooPortraits.Set(image, model.PrefabKey);
+            }
         }
 
         Text SessionLabel(RectTransform parent, string name, string value, int size, float y, float height)
@@ -325,7 +410,8 @@ namespace ProjectZ.MapEdit
             rect.anchorMin = rect.anchorMax = anchor;
             rect.sizeDelta = size;
             rect.anchoredPosition = position;
-            var image = rect.gameObject.AddComponent<Image>();
+            Image image = name == "Continue" || name == "BackToZoo" ? rect.gameObject.AddComponent<ZooPlate>() :
+                rect.gameObject.AddComponent<Image>();
             image.color = Color.Lerp(panelColor, accent, .2f);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;

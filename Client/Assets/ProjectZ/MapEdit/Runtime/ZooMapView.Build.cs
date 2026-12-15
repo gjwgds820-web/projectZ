@@ -26,7 +26,7 @@ namespace ProjectZ.MapEdit
         Cell target;
         int turns;
         Cell? roadHover;
-        Text editButton, instruction, move, addRoad, erase, back, accept, rotate, cancel;
+        Text editButton, instruction, move, addRoad, erase, back, accept, rotate, cancel, buildShop;
 
         void CreateEditControls()
         {
@@ -44,6 +44,8 @@ namespace ProjectZ.MapEdit
             addRoad = Control(Word("길 놓기", "Lay path"), 148, -79, () => SetTool(BuildTool.AddRoad));
             erase = Control(Word("길 지우기", "Erase path"), 148, 79, () => SetTool(BuildTool.Erase));
             back = Control(Word("되돌리기", "Undo"), 148, 237, UndoMove);
+            buildShop = Control(Word("매점 설치", "Kiosk"), 148, 0, () => { ToggleEditing(); StartShop(); });
+            Anchor(buildShop, TR, new Vector2(-268, -47));
             cancel = Control(Word("선택 취소", "Cancel"), 160, -170, () => SetTool(BuildTool.Move));
             rotate = Control(Word("회전 60°", "Turn 60°"), 160, 0, RotateMove);
             accept = Control(Word("적용", "Apply"), 160, 170, ApplyMove);
@@ -76,6 +78,12 @@ namespace ProjectZ.MapEdit
             }
             Close();
             editing = !editing;
+            if (savingEnabled)
+            {
+                lifeUI.gameObject.SetActive(!editing);
+                guests.Harbor.enabled = !editing;
+                if (!editing) guests.Rebuild();
+            }
             tracking = false;
             Show(toggle, !editing);
             Show(overview, !editing);
@@ -113,6 +121,7 @@ namespace ProjectZ.MapEdit
         {
             bool choosing = editing && selected == null;
             Show(move, choosing); Show(addRoad, choosing); Show(erase, choosing); Show(back, choosing);
+            Show(buildShop, choosing && savingEnabled);
             Show(accept, editing && selected != null);
             Show(cancel, editing && selected != null);
             Show(rotate, editing && selected != null && selected.CanRotate);
@@ -141,6 +150,7 @@ namespace ProjectZ.MapEdit
 
         string Explain(Problem issue) => issue switch
         {
+            Problem.Storage => SaveError,
             Problem.Outside => Word("바다와 높은 지형에는 놓을 수 없습니다", "Choose flat land away from the water"),
             Problem.Fixed => Word("항구·부두·정문과 기존 도로는 고정입니다", "The harbor, entrance and original paths are fixed"),
             Problem.Locked => Word("아직 개간하지 않은 땅입니다", "This land is still locked"),
@@ -194,7 +204,7 @@ namespace ProjectZ.MapEdit
         void UndoMove()
         {
             if (!placement.CanUndo) return;
-            placement.Undo();
+            if (!placement.Undo()) { Say(SaveError, true); return; }
             overlay.Rebuild();
             SetTool(tool);
             Say(Word("마지막 변경을 되돌렸습니다", "Last change undone"));
@@ -214,6 +224,11 @@ namespace ProjectZ.MapEdit
             if (!GroundCell(point, out var cell)) return;
             if (tool != BuildTool.Move)
             {
+                if (tool == BuildTool.Erase && savingEnabled && herd.Data.visits.kiosks.Any(k => k.cell == cell))
+                {
+                    Say(Word("매점이 있는 길은 지울 수 없어요", "A kiosk uses this path"), true);
+                    return;
+                }
                 var issue = placement.Road(cell, tool == BuildTool.Erase);
                 if (issue == Problem.None)
                 {
