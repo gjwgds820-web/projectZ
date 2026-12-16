@@ -27,30 +27,22 @@ namespace ProjectZ.MapEdit
         ZooResident.Activity lastActivity;
         string SaveError => Word("저장하지 못했습니다. 저장 공간을 확인해 주세요", "Save failed. Check free storage.");
 
-        static string LifePath()
-        {
-#if UNITY_EDITOR
-            if (Application.isBatchMode)
-                return Path.Combine(Application.temporaryCachePath, "ZooCheck-" +
-                    System.Diagnostics.Process.GetCurrentProcess().Id, "ZooMain.json");
-#endif
-            return ZooStore.SavePath;
-        }
-
         void StartLife()
         {
             if (!zooCatalog || !zooTable) return;
             try
             {
                 var species = new ZooSpecies(zooCatalog, zooTable);
-                var store = new ZooStore(LifePath(), species, map.GetHabitats());
+                var store = new ZooStore(ZooTravel.ParkPath, species, map.GetHabitats());
                 store.Load();
                 var data = store.Data;
                 placement = new ZooPlacement(map);
                 placement.Restore(store);
+                paving = new ZooParkPaving(map);
                 overlay = new ZooPlacementOverlay(map, placement);
                 overlay.Rebuild();
                 herd = new ZooHerd(store, species, map);
+                exhibits = new ZooExhibits(herd, map);
                 grass = herd.Pens.First(p => p.Region.environment == HabitatEnvironment.Grassland && p.Region.initiallyUnlocked);
                 activePen = Destination(Current);
                 foreach (var pen in herd.Pens)
@@ -58,18 +50,20 @@ namespace ProjectZ.MapEdit
                     if (herd.Count(pen) > pen.Region.capacity) throw new InvalidDataException("Too many residents");
                     Reveal(pen);
                 }
+                placement.SetExhibits(herd);
                 foreach (var animal in data.animals.Where(a => a.Exhibited))
                     if (herd.Check(animal, Destination(animal), animal.Offset) != ZooHerd.Reject.None)
                         throw new InvalidDataException("Saved animal is outside its habitat");
                 foreach (var animal in data.animals.Where(a => a.Exhibited))
                     actors.Add(animal, ZooResident.Spawn(herd, animal, Destination(animal), rabbitEat, rabbitGreet));
                 if (Current != null) actors.TryGetValue(Current, out resident);
-                guests = new ZooVisitors(view, map, herd, placement, Receipt, () => Notify(SaveError));
+                guests = new ZooVisitors(view, map, herd, placement, actors, Receipt, () => Notify(SaveError));
                 data.Settle(herd.Store.Now);
                 CreateLifeUI();
                 savingEnabled = true;
                 checkpoint = Time.unscaledTime + 20;
                 if (store.Recovered) Notify(Word("백업에서 동물원을 복구했어요", "Zoo restored from backup"));
+                completedExhibit = store.RenovatedOnLoad;
             }
             catch (Exception ex)
             {
@@ -124,8 +118,11 @@ namespace ProjectZ.MapEdit
         float PenZoom(bool picking)
         {
             float freeWidth = narrow ? 1 : 1 - Mathf.Min(.37f, 412f / Mathf.Max(lastWidth, 1));
-            float fit = (activePen == grass ? 6.25f : 8.8f) / (view.aspect * freeWidth);
-            return Mathf.Max(activePen == grass ? picking ? 5.9f : 6.7f : 8.2f, fit);
+            bool tour = page == Page.Pen || page == Page.Renovate;
+            float width = activePen == grass ? 6.25f : 8.8f;
+            float fit = (width + (tour ? 2.9f : 0)) / (view.aspect * freeWidth);
+            float zoom = activePen == grass ? picking ? 5.9f : 6.7f : 8.2f;
+            return Mathf.Max(zoom + (tour ? 1.35f : 0), fit);
         }
 
         Vector3 FrameOffset(float zoom)
@@ -141,8 +138,14 @@ namespace ProjectZ.MapEdit
 
         void Visit(Page next)
         {
-            if (!savingEnabled || editing || offer != null) return;
+            if (!savingEnabled || editing || offer != null || Shopping) return;
+            if ((next == Page.Staff || next == Page.Hire) && !herd.Data.IsInstalled(MapFacilityKind.StaffOffice))
+            {
+                OpenProduct(MapFacilityKind.StaffOffice);
+                return;
+            }
             if (next == Page.Animal && Current == null) next = Page.Records;
+            if (next != Page.Renovate) EndRenovation();
             if (next != Page.Place) CancelPreview();
             if (next != Page.Site) ClearShopPreview();
             if (next == Page.Animal) activePen = Destination(Current);
@@ -152,7 +155,7 @@ namespace ProjectZ.MapEdit
             Show(details, false);
             Show(editButton, false);
             note.gameObject.SetActive(false);
-            if (page == Page.Pen || page == Page.Place || page == Page.Arrivals || page == Page.Animal && !resident)
+            if (page == Page.Pen || page == Page.Renovate || page == Page.Place || page == Page.Arrivals || page == Page.Animal && !resident)
                 Fly(activePen.Region.transform.TransformPoint(activePen.Centre), PenZoom(page == Page.Place));
             if (page == Page.Expand) Fly(purchase.Region.transform.TransformPoint(purchase.Centre), 8.4f);
             if (page == Page.Animal && resident)
@@ -175,6 +178,7 @@ namespace ProjectZ.MapEdit
         void Dismiss()
         {
             if (!savingEnabled) return;
+            EndRenovation();
             ClearShopPreview();
             CancelOffer();
             CancelPreview();
@@ -254,6 +258,7 @@ namespace ProjectZ.MapEdit
                 return;
             }
             CancelPreview();
+            exhibits.Refresh(activePen);
             if (resident) resident.SyncPose();
             else
             {
@@ -280,7 +285,11 @@ namespace ProjectZ.MapEdit
             if (!editing) guests.Tick(Time.deltaTime);
             float now = Time.unscaledTime;
             long second = herd.Store.Now;
-            if (second != lastSecond) ProcessExpirations();
+            if (second != lastSecond)
+            {
+                ProcessExpirations();
+                TickRenovation(second);
+            }
             foreach (var actor in actors.Values) actor.Advance(Time.deltaTime);
             if (page == Page.Place && actors.Count > 0 && preview)
             {
@@ -296,6 +305,11 @@ namespace ProjectZ.MapEdit
             }
             if (now > checkpoint) SaveLife();
             if (editing) return;
+            if (Shopping)
+            {
+                market?.Tick();
+                return;
+            }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (offer != null) CancelOffer();
@@ -303,6 +317,11 @@ namespace ProjectZ.MapEdit
                 else Close();
             }
             if (note.gameObject.activeSelf && now >= noteUntil) note.gameObject.SetActive(false);
+            if (completedExhibit != null && !note.gameObject.activeSelf && offer == null && !switchingScene)
+            {
+                AnnounceRenovation(completedExhibit);
+                completedExhibit = null;
+            }
             if (card.gameObject.activeSelf)
             {
                 float t = Mathf.Clamp01((now - cardStart) / .21f);

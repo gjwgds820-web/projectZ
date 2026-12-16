@@ -23,6 +23,8 @@ namespace ProjectZ.MapEdit.Editor
         static readonly FieldInfo GunIntentField = typeof(HuntingRopeCapture).GetField("nativeGunIntent", BindingFlags.Instance | BindingFlags.NonPublic);
         bool disposed;
         static readonly PropertyInfo LockProperty = typeof(HuntingRopeCapture).GetProperty(nameof(HuntingRopeCapture.IsLoadoutLocked));
+        static readonly PropertyInfo InventoryProperty = typeof(HuntingRopeCapture).GetProperty("Inventory", BindingFlags.Instance | BindingFlags.NonPublic);
+        readonly object previousInventory;
 
         public HuntingLoadoutValidationScope(HuntingRopeCapture capture, bool clear = false)
         {
@@ -46,6 +48,9 @@ namespace ProjectZ.MapEdit.Editor
             originalGear = capture.FieldGear;
             wasWireLocked = originalGear != null && originalGear.NativeWireKindLocked;
             originalWireKind = originalGear != null ? originalGear.NativeWireKind : null;
+            // Exercise all equipment families without buying them in the live park.
+            previousInventory = InventoryProperty.GetValue(capture);
+            InventoryProperty.SetValue(capture, null);
             Unlock();
             if (clear) items.Clear();
         }
@@ -64,6 +69,7 @@ namespace ProjectZ.MapEdit.Editor
             GunIntentField.SetValue(capture, originalGunIntent);
             if (handPresses != null) { handPresses.Clear(); foreach (var point in originalHandPresses) handPresses.Enqueue(point); }
             items.Clear(); items.AddRange(previous);
+            InventoryProperty.SetValue(capture, previousInventory);
             LockProperty.SetValue(capture, wasLocked);
             if (originalGear != null)
             {

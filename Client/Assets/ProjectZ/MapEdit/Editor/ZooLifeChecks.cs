@@ -1,13 +1,18 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using Newtonsoft.Json.Linq;
 using ProjectZ.MapAuthoring;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Kind = ProjectZ.MapAuthoring.MapFacilityKind;
 using Reject = ProjectZ.MapEdit.ZooHerd.Reject;
 using Problem = ProjectZ.MapEdit.ZooPlacement.Problem;
+using Tool = ProjectZ.MapEdit.HuntingCaptureTool;
 
 namespace ProjectZ.MapEdit.Editor
 {
@@ -43,15 +48,28 @@ namespace ProjectZ.MapEdit.Editor
                 Require(Get<Texture2D>("rabbitPicture").width >= 256, "portrait");
                 Require(species.SpeciesCount == 142 && species.ModelCount == 15, "species and models");
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ProjectZ/MapEdit/Maps/ZooMap_Main.prefab");
-                var map = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, sandbox)).GetComponent<ZooMap>();
+                ZooMap FreshMap() => ((GameObject)PrefabUtility.InstantiatePrefab(prefab, sandbox)).GetComponent<ZooMap>();
+                var map = FreshMap();
                 ZooWalkwayChecks.Run(map);
+                TestShop(FreshMap, species, path + ".shop");
+                TestHuntingShop(map, species, path + ".hunting");
+                TestDecorations(FreshMap, species, path + ".decor");
                 TestTickets(map, species, path + ".tickets");
+                TestManagement(map, species, path + ".management");
+                TestKeepers(map, species, path + ".keepers");
+                TestFeed(map, species, path + ".feed");
+                TestRenovations(map, species, path + ".exhibits");
                 TestPark(map, species, path);
                 TestClock(species);
                 TestShelter(map, species, path + ".shelter");
                 TestReturns(map, species, path + ".returns");
                 Require(Resources.Load<Texture2D>("ZooPortraits"), "animal portraits");
                 Require(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == "Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity"), "hunting scene");
+                Require(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == ZooShopScene.Path), "shop scene");
+                foreach (string sku in new[] { "Kiosk", "StaffOffice", "RestRoom", "Transport", "Shelter", "Bench",
+                    "StreetLight", "FlowerBed_01", "FlowerBed_02", "FlowerBed_03", "FlowerBed_09", "FlowerBed_12" })
+                    Require(Resources.Load<Texture2D>("ZooShop/"+sku), "shop art " + sku);
+                ProjectZAccountReset.Check();
                 Debug.Log("Zoo life PASS | 142 species, 15 models, starter, placement, obstacles, save recovery, edits, income, shifts & hunt transfer");
             }
             finally
@@ -64,8 +82,519 @@ namespace ProjectZ.MapEdit.Editor
                     File.Delete(path + ".returns" + suffix);
                     File.Delete(path + ".shelter" + suffix);
                     File.Delete(path + ".tickets" + suffix);
+                    File.Delete(path + ".management" + suffix);
+                    File.Delete(path + ".keepers" + suffix);
+                    File.Delete(path + ".feed" + suffix);
+                    File.Delete(path + ".exhibits" + suffix);
+                    File.Delete(path + ".shop" + suffix);
+                    File.Delete(path + ".hunting" + suffix);
+                    File.Delete(path + ".decor" + suffix);
                 }
             }
+        }
+
+        // Existing gameplay fixtures rely on the four buildings that shipped with every v5 park.
+        static void MigrateBuiltPark(ZooStore store)
+        {
+            store.Data.version = 5;
+            Require(store.Save(), "write v5 park fixture");
+            store.Load();
+            Require(!store.Recovered && store.Data.version == ZooState.CurrentVersion &&
+                store.Data.goldUnits == 0 && store.Data.edits.Count == 0, "migrate existing park without charging");
+            foreach (var kind in new[] { Kind.StaffOffice, Kind.Shelter, Kind.RestRoom, Kind.Transport })
+                Require(store.Data.IsInstalled(kind) && store.Data.IsPurchased(kind) &&
+                    !store.PurchaseBuilding(kind), "keep v5 facility " + kind);
+        }
+
+        static void TestShop(Func<ZooMap> freshMap, ZooSpecies species, string path)
+        {
+            const long unit = 36000;
+            var kinds = new[] { Kind.Transport, Kind.StaffOffice, Kind.Shelter, Kind.RestRoom };
+            var map = freshMap();
+            var store = new ZooStore(path, species, map.GetHabitats());
+            store.Load();
+            var layout = new ZooPlacement(map);
+            layout.Restore(store);
+            ZooPlacement.Item Building(Kind kind) => layout.Items.Single(i => i.facility && i.facility.kind == kind);
+            string grass = map.GetHabitats().Single(h => h.initiallyUnlocked).habitatId;
+            var outside = new Vector2Int(800, 800);
+            foreach (var kind in kinds)
+            {
+                var item = Building(kind);
+                var home = layout.CellAt(item.Position);
+                Require(!store.Data.IsPurchased(kind) && !store.Data.IsInstalled(kind) &&
+                    !item.Installed && !item.root.gameObject.activeSelf && layout.ItemAt(home) == null,
+                    "unbuilt facilities leave the ground free " + kind);
+                Require(layout.Install(item, home, 0) != Problem.None && layout.Move(item, home, 1) != Problem.None,
+                    "cannot bypass checkout with a map edit " + kind);
+            }
+            Require(store.Data.edits.Count == 0 && !store.PurchaseBuilding(Kind.Entrance) &&
+                !store.PurchaseBuilding(Kind.Decoration) && !store.PurchaseBuilding(Kind.StaffOffice) &&
+                !store.PurchaseKiosk() && !store.Data.kioskPending && store.Data.goldUnits == 0,
+                "invalid merchandise and insufficient funds");
+            Require(store.PurchaseBuilding(Kind.Transport) && store.Data.goldUnits == 0 &&
+                !store.PurchaseBuilding(Kind.Transport), "zero-cost transport still needs confirmation");
+            long balance = 1000 * unit + 123;
+            store.Data.goldUnits = balance;
+            Require(store.Save(), "shop fixture balance");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(!store.PurchaseBuilding(Kind.StaffOffice) && !store.Data.IsPurchased(Kind.StaffOffice) &&
+                    store.Data.goldUnits == balance, "failed payment rolls back ownership and gold");
+            foreach (var kind in kinds.Skip(1))
+            {
+                balance -= ZooStore.BuildingPrice(kind) * unit;
+                Require(store.PurchaseBuilding(kind) && !store.PurchaseBuilding(kind) && store.Data.goldUnits == balance,
+                    "single charge " + kind);
+            }
+            store.Load();
+            Require(!store.Recovered && store.Data.goldUnits == balance && store.Data.edits.Count == 0 &&
+                !store.HireKeeper(grass, 0) && !store.Admit(store.Data.animals.Single(), 5),
+                "paid buildings cannot be used before placement");
+            foreach (var kind in kinds)
+            {
+                var item = Building(kind);
+                var cell = layout.CellAt(item.Position);
+                int turns = 0;
+                Require(store.Data.IsPurchased(kind) && !store.Data.IsInstalled(kind) &&
+                    !store.PurchaseBuilding(kind) && layout.Preview(item, cell, 0).valid,
+                    "resume placement at authored site " + kind);
+                if (kind == Kind.RestRoom)
+                {
+                    // The last building uses a new entrance and an automatically paved approach.
+                    turns = 1;
+                    cell = map.GetSurfaceTiles().Where(t => t.level == 0 && t.kind == MapTileKind.Decoration)
+                        .OrderBy(t => t.transform.position.sqrMagnitude).Select(t => t.coordinate)
+                        .First(c => c != layout.CellAt(item.Position) &&
+                            layout.Preview(item, c, turns) is { valid: true } plan && plan.connection.Count > 0);
+                }
+                int edits = store.Data.edits.Count;
+                Require(layout.Install(item, outside, turns) != Problem.None, "reject invalid site " + kind);
+                using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                    Require(layout.Install(item, cell, turns) == Problem.Storage, "blocked installation save " + kind);
+                Require(!item.Installed && !item.root.gameObject.activeSelf && !store.Data.IsInstalled(kind) &&
+                    store.Data.IsPurchased(kind) && store.Data.edits.Count == edits && store.Data.goldUnits == balance,
+                    "failed placement stays paid but inactive " + kind);
+                Require(layout.Install(item, cell, turns) == Problem.None && item.Installed && item.root.gameObject.activeSelf &&
+                    store.Data.IsInstalled(kind) && layout.ItemAt(cell) == item && store.Data.edits.Last().install &&
+                    layout.IsRoad(layout.CellAt(item.facility.accessPoint.position)), "activate on placement " + kind);
+                Require(!layout.Undo() && layout.Install(item, cell, turns) != Problem.None &&
+                    !store.PurchaseBuilding(kind) && store.Data.edits.Count == edits + 1 && store.Data.goldUnits == balance,
+                    "no duplicate placement or refund by undo " + kind);
+            }
+            var room = Building(Kind.RestRoom);
+            var at = room.Position;
+            var roads = layout.Roads.ToHashSet();
+            var road = map.GetSurfaceTiles().First(t => t.kind == MapTileKind.Decoration &&
+                layout.CheckRoad(t.coordinate, false) == Problem.None).coordinate;
+            Require(layout.Road(road, false) == Problem.None && layout.Undo() && !layout.CanUndo &&
+                layout.Roads.ToHashSet().SetEquals(roads), "undo edits up to the last installation");
+            Require(store.HireKeeper(grass, 0) && store.Admit(store.Data.animals.Single(), 5),
+                "office and shelter work immediately");
+            var restored = new ZooPlacement(freshMap());
+            store.Load();
+            restored.Restore(store);
+            Require(!store.Recovered && store.Data.goldUnits == balance && store.Data.edits.Count == kinds.Length &&
+                !restored.CanUndo && restored.Items.Where(i => i.facility).All(i => i.Installed && i.root.gameObject.activeSelf) &&
+                restored.Roads.ToHashSet().SetEquals(roads) && restored.ItemAt(restored.CellAt(at)) is { Turns: 1 } saved &&
+                saved.Position == at && saved.facility.kind == Kind.RestRoom, "restore installations, rotation and paths");
+            Debug.Log("ZL_SHOP PASS | payment, deferred placement, rollback, activation, save replay and undo");
+        }
+
+        static void TestHuntingCatalog(UnityEngine.UI.RawImage art)
+        {
+            var keys = new HashSet<string>();
+            var korean = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var english = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            void CheckLabel(HuntingOffer offer, bool ko, HashSet<string> names)
+            {
+                string name = offer.Name(ko);
+                string effect = offer.Effect(ko);
+                string locale = ko ? "ko" : "en";
+                Require(!string.IsNullOrWhiteSpace(name) && name == name.Trim() && names.Add(name) &&
+                    !name.Any(c => c >= '\u0370' && c <= '\u03ff') &&
+                    (offer.Shelf != HuntingShelf.Rope || !name.Any(char.IsDigit)),
+                    $"unique hunting name without grade codes {locale} / {offer.Key} ({name})");
+                Require(!string.IsNullOrWhiteSpace(effect) && effect.Trim() != name,
+                    $"hunting effect {locale} / {offer.Key}");
+            }
+            void Shelf<T>(HuntingShelf shelf, Tool tool, IReadOnlyList<T> variants, string sheet, int columns)
+            {
+                var texture = Resources.Load<Texture2D>("ZooShop/" + sheet);
+                int rows = variants.Count / columns;
+                Require(texture && rows * columns == variants.Count && texture.width >= 128 * columns &&
+                    texture.height >= 128 * rows, "hunting sheet " + sheet);
+                for (int i = 0; i < variants.Count; i++)
+                {
+                    int id = Convert.ToInt32(variants[i]);
+                    bool ground = shelf == HuntingShelf.Grounds;
+                    var offer = ground ? HuntingShop.Ground(id) : HuntingShop.Item(tool, id);
+                    Require(offer != null && offer.Shelf == shelf && offer.Tile == i && keys.Add(offer.Key) &&
+                        HuntingShop.Find(offer.Key) == offer &&
+                        offer.Consumable == (!ground && shelf != HuntingShelf.Rope), $"hunting catalog {shelf} / {id}");
+                    CheckLabel(offer, true, korean);
+                    CheckLabel(offer, false, english);
+                    art.texture = null;
+                    art.uvRect = Rect.zero;
+                    if (ground) HuntingShop.GroundArt(art, id);
+                    else HuntingShop.Art(art, tool, id);
+                    var uv = art.uvRect;
+                    Require(art.texture == texture && !art.raycastTarget &&
+                        Mathf.Approximately(uv.xMin * columns, i % columns) &&
+                        Mathf.Approximately((1f - uv.yMax) * rows, i / columns) &&
+                        Mathf.Approximately(uv.width * columns, 1) && Mathf.Approximately(uv.height * rows, 1),
+                        "hunting illustration " + offer.Key);
+                }
+            }
+            Shelf(HuntingShelf.Grounds, Tool.Move, new[] { 0, 2, 4 }, "Grounds", 3);
+            Shelf(HuntingShelf.Rope, Tool.Rope, NdsRopeRules.Grades, "Cord", 3);
+            Shelf(HuntingShelf.Ammo, Tool.Gun, HuntingGunKit.All, "Charges", 4);
+            Shelf(HuntingShelf.Lures, Tool.Bait, HuntingFieldGear.BaitKinds, "Lure", 4);
+            Shelf(HuntingShelf.Traps, Tool.Bait, HuntingFieldGear.TrapKinds, "Pods", 4);
+            Shelf(HuntingShelf.Wire, Tool.Wire, HuntingFieldGear.WireKinds, "Reels", 3);
+            Require(keys.Count == HuntingShop.Offers.Count, "all hunting products have gameplay IDs and artwork");
+        }
+
+        static void TestHuntingShop(ZooMap map, ZooSpecies species, string path)
+        {
+            const long unit = 36000;
+            var store = new ZooStore(path, species, map.GetHabitats(), () => 1800000000L);
+            store.Load();
+            var second = HuntingShop.Ground(2);
+            var third = HuntingShop.Ground(4);
+            var rope = HuntingShop.Item(Tool.Rope, (int)NdsRopeGrade.DigiBeta);
+            var ammo = HuntingShop.Item(Tool.Gun, (int)HuntingGunId.HandBeta);
+            var lure = HuntingShop.Item(Tool.Bait, (int)HuntingFieldGear.BaitKinds[1]);
+            var trap = HuntingShop.Item(Tool.Bait, (int)HuntingFieldGear.TrapKinds[0]);
+            var wire = HuntingShop.Item(Tool.Wire, (int)HuntingFieldGear.WireKinds[1]);
+            bool Starter(HuntingInventory initial) => initial.LatestGround == 0 && initial.HasGround(0) && !initial.HasGround(2) &&
+                initial.HasItem(Tool.Rope, (int)NdsRopeGrade.DigiAlpha) && initial.Count(Tool.Gun, (int)HuntingGunId.HandAlpha) == 10 &&
+                initial.Count(Tool.Bait, (int)HuntingFieldItemKind.Meat) == 5 && initial.Count(Tool.Wire, (int)HuntingFieldItemKind.NormalAlpha) == 5;
+            Require(Starter(store.Data.hunting) && !store.PurchaseHunting(second.Key) && !store.PurchaseHunting(ammo.Key) &&
+                store.Data.goldUnits == 0 && store.Data.hunting.Count(ammo) == 0, "starter supplies and insufficient funds");
+
+            var herd = new ZooHerd(store, species, map);
+            var grass = herd.Pens.Single(p => p.Region.initiallyUnlocked);
+            var animal = store.Data.animals.Single();
+            store.Data.goldUnits = 1000 * unit + 123;
+            Require(herd.Place(animal, grass, herd.Suggest(animal, grass)) == Reject.None &&
+                store.PurchaseDecoration("Bench"), "v7 park with an occupied exhibit and a stored bench");
+            string bench = store.Data.decorations.Single().id;
+            long balance = store.Data.goldUnits;
+            var legacy = JObject.Parse(File.ReadAllText(path));
+            legacy["version"] = 7;
+            legacy.Remove("hunting");
+            File.WriteAllText(path, legacy.ToString());
+            store.Load();
+            var bag = store.Data.hunting;
+            Require(!store.Recovered && store.Data.version == ZooState.CurrentVersion && Starter(bag) &&
+                store.Data.goldUnits == balance && Starter(HuntingShop.ReadOwned(path)), "migrate v7 and publish starter inventory");
+            Require(!store.PurchaseHunting(null) && !store.PurchaseHunting("missing") && !store.PurchaseHunting(third.Key) &&
+                !store.PurchaseHunting(HuntingShop.Ground(0).Key) && !store.PurchaseHunting(second.Key, 2) &&
+                !store.PurchaseHunting(rope.Key, 2) && !store.PurchaseHunting(ammo.Key, 0) && !store.PurchaseHunting(ammo.Key, 100) &&
+                !store.PurchaseHunting(lure.Key, 100) && bag.Count(ammo) == 0 &&
+                bag.LatestGround == 0 && store.Data.goldUnits == balance, "reject skipped islands, duplicate licenses and invalid quantities");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(!store.PurchaseHunting(second.Key) && !store.PurchaseHunting(ammo.Key, 3) &&
+                    bag.LatestGround == 0 && bag.Count(ammo) == 0 && store.Data.goldUnits == balance, "failed hunting purchases roll back");
+
+            void Buy(HuntingOffer item, int quantity = 1)
+            {
+                int before = bag.Count(item);
+                balance -= item.Price * quantity * unit;
+                Require(store.PurchaseHunting(item.Key, quantity) && bag.Count(item) == before + quantity &&
+                    store.Data.goldUnits == balance, "hunting purchase " + item.Key);
+            }
+            Buy(second);
+            Require(bag.HasGround(0) && bag.HasGround(2) && !bag.HasGround(4) && !store.PurchaseHunting(second.Key),
+                "second island unlocks once");
+            Buy(third);
+            Buy(rope);
+            Buy(ammo);
+            Require(HuntingShop.ReadOwned(path).Count(ammo) == 1, "first ammo purchase persists exactly one unit");
+            Buy(ammo);
+            Buy(lure, 2);
+            Buy(trap);
+            Buy(wire);
+            Require(!store.PurchaseHunting(rope.Key) && !store.PurchaseHunting(third.Key) &&
+                store.Data.goldUnits == balance, "permanent products never charge twice");
+
+            var field = HuntingShop.ReadOwned(path);
+            var stale = HuntingShop.ReadOwned(path);
+            Require(field.HasGround(4) && !field.HasGround(3) && !field.TrySpend(rope.Tool, rope.Variant) &&
+                field.Count(rope) == 1 && field.Count(ammo) == 2, "permanent rope and two individual ammo purchases");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(!field.TrySpend(trap.Tool, trap.Variant) && field.Count(trap) == 1 &&
+                    HuntingShop.ReadOwned(path).Count(trap) == 1, "failed field save restores last unit");
+
+            var fixture = new GameObject("HuntingShopChecks", typeof(RectTransform)) { hideFlags = HideFlags.HideAndDontSave };
+            try
+            {
+                TestHuntingCatalog(fixture.AddComponent<UnityEngine.UI.RawImage>());
+                const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+                var kit = new HuntingGunKit(99);
+                var gear = fixture.AddComponent<HuntingFieldGear>();
+                foreach (var target in new object[] { kit, gear })
+                    target.GetType().GetMethod("BindInventory", flags).Invoke(target, new object[] { field });
+                Require(kit.Select((HuntingGunId)ammo.Variant) && kit.Ammo == 2 && kit.AmmoFor(HuntingGunId.HandAlpha) == 10 &&
+                    gear.Remaining((HuntingFieldItemKind)lure.Variant) == 2 && gear.Remaining((HuntingFieldItemKind)wire.Variant) == 1,
+                    "field adapters use purchased stock, not fixture defaults");
+                var debit = typeof(HuntingGunKit).GetMethod("TrySpendCartridge", flags);
+                var time = new object[] { 1d };
+                Require((HuntingGunFireState)debit.Invoke(kit, time) == HuntingGunFireState.Fired &&
+                    (HuntingGunFireState)debit.Invoke(kit, time) != HuntingGunFireState.Fired && kit.Ammo == 1 &&
+                    kit.AmmoFor(HuntingGunId.HandAlpha) == 10, "one debit per accepted use, isolated by variant");
+                var spend = typeof(HuntingFieldGear).GetMethod("TrySpend", flags);
+                bool Use(HuntingOffer item) => (bool)spend.Invoke(gear, new object[] { (HuntingFieldItemKind)item.Variant });
+                Require(Use(lure) && Use(trap) && !Use(trap) && Use(wire) && !Use(wire) &&
+                    gear.Remaining((HuntingFieldItemKind)lure.Variant) == 1, "single-use gear cannot overspend");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(fixture); }
+            Require(!stale.TrySpend(lure.Tool, lure.Variant) && stale.Count(lure) == 2, "old session cannot overwrite newer inventory");
+            store.Load();
+            bag = store.Data.hunting;
+            Require(!store.Recovered && bag.Count(ammo) == 1 && bag.Count(lure) == 1 && bag.Count(wire) == 0 &&
+                bag.Count(trap) == 0 && bag.Count(rope) == 1 && bag.HasGround(2) && bag.HasGround(4) &&
+                store.Data.goldUnits == balance && store.Data.decorations.Single().id == bench &&
+                store.Data.animals.Single().id == animal.id && store.Data.animals.Single().habitatId == grass.Region.habitatId,
+                "reloading preserves depleted supplies, balance, exhibit and decoration");
+            Buy(trap);
+            Require(HuntingShop.ReadOwned(path).Count(trap) == 1, "restock a depleted consumable");
+            field = HuntingShop.ReadOwned(path);
+            Require(field.TrySpend(ammo.Tool, ammo.Variant) && !field.TrySpend(ammo.Tool, ammo.Variant),
+                "last ammo unit can only be spent once");
+            store.Load();
+            bag = store.Data.hunting;
+            var starterAmmo = HuntingShop.Item(Tool.Gun, (int)HuntingGunId.HandAlpha);
+            Require(bag.Count(ammo) == 0 && bag.Count(starterAmmo) == 10, "reloading retains empty and existing ammo stocks");
+            var ammoOffers = HuntingShop.Offers.Where(o => o.Shelf == HuntingShelf.Ammo).ToArray();
+            Require(ammoOffers.Length == 12, "all twelve ammo variants are for sale");
+            foreach (var offer in ammoOffers)
+            {
+                Buy(offer);
+                Buy(offer, offer == starterAmmo ? 99 : 2);
+            }
+            store.Load();
+            bag = store.Data.hunting;
+            Require(!store.Recovered && store.Data.goldUnits == balance && ammoOffers.All(o => bag.Count(o) == (o == starterAmmo ? 110 : 3)),
+                "single and bulk ammo purchases add exactly the requested units to existing stocks");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(!store.PurchaseHunting(starterAmmo.Key, 2) && bag.Count(starterAmmo) == 110 &&
+                    store.Data.goldUnits == balance && HuntingShop.ReadOwned(path).Count(starterAmmo) == 110,
+                    "failed bulk purchase preserves existing ammo and balance");
+            balance = store.Data.goldUnits = 2 * ammo.Price * unit - 1;
+            Require(!store.PurchaseHunting(ammo.Key, 2) && bag.Count(ammo) == 3 && store.Data.goldUnits == balance,
+                "insufficient balance rejects the entire quantity without a partial purchase");
+            Buy(ammo);
+            Require(HuntingShop.ReadOwned(path).Count(ammo) == 4, "a smaller affordable order persists after rejection");
+            Debug.Log("ZL_HUNTING_SHOP PASS | names, effects, artwork, v7 migration, island order, ammo quantities 1–99, consumption and rollback");
+        }
+
+        static void TestDecorations(Func<ZooMap> freshMap, ZooSpecies species, string path)
+        {
+            const long unit = 36000;
+            var map = freshMap();
+            var store = new ZooStore(path, species, map.GetHabitats());
+            store.Load();
+            var layout = new ZooPlacement(map);
+            layout.Restore(store);
+            Require(!store.PurchaseDecoration("Bench"), "insufficient decoration funds");
+            store.Data.goldUnits = 100 * unit + 123;
+            var depot = layout.Items.Single(i => i.facility && i.facility.kind == Kind.Transport);
+            Require(store.PurchaseBuilding(Kind.Transport) &&
+                layout.Install(depot, layout.CellAt(depot.Position), 0) == Problem.None &&
+                store.PurchaseBuilding(Kind.StaffOffice) && store.PurchaseKiosk(), "set up v6 orders");
+            store.Data.version = 6;
+            Require(store.Save(), "write v6 fixture");
+            store.Load();
+            long balance = 68 * unit + 123;
+            Require(!store.Recovered && store.Data.version == ZooState.CurrentVersion &&
+                store.Data.installed.SequenceEqual(new[] { Kind.Transport }) &&
+                store.Data.orders.SequenceEqual(new[] { Kind.StaffOffice }) &&
+                store.Data.edits.Single().install && store.Data.kioskPending &&
+                store.Data.decorations.Count == 0 && store.Data.goldUnits == balance,
+                "v6 migration preserves exact inventory and installations");
+
+            int score = store.Data.Management(store.Now).Score;
+            Require(ZooStore.DecorationPrice(null) == -1 && !store.PurchaseDecoration("FlowerBed_07") &&
+                !store.PurchaseDecoration("bench"), "reject unknown decoration");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(!store.PurchaseDecoration("Bench") && store.Data.decorations.Count == 0 &&
+                    store.Data.goldUnits == balance, "failed decoration purchase rolls back");
+            var skus = new[] { "Bench", "StreetLight", "FlowerBed_01", "FlowerBed_02", "FlowerBed_03",
+                "FlowerBed_09", "FlowerBed_12" };
+            foreach (string sku in skus)
+            {
+                int price = sku == "Bench" ? 5 : sku == "StreetLight" ? 6 : 4;
+                balance -= price * unit;
+                Require(Resources.Load<GameObject>("ZooDecor/" + sku) && ZooStore.DecorationPrice(sku) == price &&
+                    store.PurchaseDecoration(sku) && !store.PurchaseDecoration(sku) &&
+                    store.Data.goldUnits == balance, "one paid pending copy of " + sku);
+            }
+            string id = store.Data.decorations.Single(d => d.sku == "Bench").id;
+            store.Load();
+            Require(!store.Recovered && store.Data.decorations.Count == skus.Length &&
+                store.Data.decorations.All(d => !d.installed) && store.Data.edits.Count == 1 &&
+                store.Data.goldUnits == balance && store.Data.Management(store.Now).Score == score,
+                "stored decorations have no map or management effects");
+            var bench = layout.Decoration(id);
+            Require(bench != null && !bench.Installed && !bench.root.gameObject.activeSelf, "held bench is hidden");
+            var cells = map.GetSurfaceTiles().Where(t => t.level == 0 && t.kind == MapTileKind.Decoration)
+                .OrderBy(t => t.transform.position.sqrMagnitude).Select(t => t.coordinate).ToArray();
+            var first = cells.First(c => layout.Preview(bench, c, 0).valid);
+            Require(layout.Move(bench, first, 0) != Problem.None &&
+                layout.Install(bench, new Vector2Int(800, 800), 0) != Problem.None, "invalid decoration site");
+            int roads = layout.Roads.Count;
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(layout.Install(bench, first, 0) == Problem.Storage, "blocked decoration placement save");
+            Require(!bench.Installed && !store.Data.decorations.Any(d => d.installed) &&
+                store.Data.edits.Count == 1 && store.Data.goldUnits == balance &&
+                layout.Install(bench, first, 0) == Problem.None && bench.Installed && bench.root.gameObject.activeSelf &&
+                layout.ItemAt(first) == bench && !layout.CanUndo && store.Data.edits.Last().objectId == id &&
+                store.Data.decorations.Single(d => d.installed).id == id, "activate decoration exactly once");
+            Require(store.PurchaseDecoration("Bench") && !store.PurchaseDecoration("Bench"), "repeat after placement");
+            balance -= 5 * unit;
+            string held = store.Data.decorations.Single(d => d.sku == "Bench" && !d.installed).id;
+            Require(held != id && layout.Install(layout.Decoration(held), first, 0) != Problem.None,
+                "distinct decoration instances cannot overlap");
+            var second = cells.First(c => c != first && layout.Preview(bench, c, 1).valid);
+            Require(layout.Move(bench, second, 1) == Problem.None && layout.Undo() && layout.ItemAt(first) == bench &&
+                layout.Move(bench, second, 1) == Problem.None && layout.Roads.Count == roads,
+                "relocate and undo a decoration without adding paths");
+            store.Load();
+            var restored = new ZooPlacement(freshMap());
+            restored.Restore(store);
+            var placed = restored.Decoration(id);
+            Require(!store.Recovered && placed.Installed && placed.root.gameObject.activeSelf &&
+                restored.ItemAt(second) == placed && placed.Turns == 1 && !restored.Decoration(held).Installed &&
+                store.Data.goldUnits == balance && store.Data.Management(store.Now).Score == score,
+                "restore the correct bench and retain the unplaced copy");
+            store.Data.decorations.Single(d => d.id == held).installed = true;
+            Require(store.Save(), "write invalid decoration ownership fixture");
+            store.Load();
+            Require(store.Recovered && !store.Data.decorations.Single(d => d.id == held).installed &&
+                store.Data.goldUnits == balance, "reject missing installation and recover valid inventory");
+            Debug.Log("ZL_DECOR PASS | v6 migration, purchase, storage, rollback, installation, copies and replay");
+        }
+
+        static void TestRenovations(ZooMap map, ZooSpecies species, string path)
+        {
+            const long unit = 36000;
+            long clock = 1800000000;
+            var store = new ZooStore(path, species, map.GetHabitats(), () => clock);
+            store.Load();
+            var herd = new ZooHerd(store, species, map);
+            var grass = herd.Pens.Single(p => p.Region.initiallyUnlocked);
+            var forest = herd.Pens.Single(p => p.Region.environment == HabitatEnvironment.Forest);
+            ZooCare Care(ZooPen pen) => store.Data.Care(pen.Region.habitatId);
+            long Remaining() => store.Data.RenovationRemaining(store.Now);
+            bool Idle() => !store.Data.HasRenovation && store.Data.renovationStarted == 0 &&
+                store.Data.renovationUntil == 0 && Remaining() == 0;
+
+            Require(Idle() && Care(grass).ExhibitLevel == 1 && Care(grass).RenovationCost == 25 &&
+                Care(grass).RenovationSeconds == 60, "starter exhibit and quote");
+            store.Data.goldUnits = 25 * unit - 1;
+            Require(!herd.Renovate(grass, 1) && Idle() &&
+                store.Data.goldUnits == 25 * unit - 1 && Care(grass).ExhibitLevel == 1, "insufficient renovation funds");
+
+            // Preserve the fractional wallet of a legacy save through every transaction.
+            long balance = 600 * unit + 123;
+            store.Data.goldUnits = balance;
+            Care(grass).fed = true;
+            Require(!herd.Renovate(forest, 1) && !herd.IsOpen(forest) && Idle() &&
+                store.Data.goldUnits == balance, "locked habitat cannot be renovated");
+            balance -= herd.Cost(forest) * unit;
+            Require(herd.Open(forest) && store.Data.goldUnits == balance, "open a second exhibit");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(!herd.Renovate(grass, 1) && Idle() && Care(grass).ExhibitLevel == 1 &&
+                    store.Data.goldUnits == balance, "failed start releases slot and refunds payment");
+            store.Load();
+            Require(!store.Recovered && Idle() && Care(grass).ExhibitLevel == 1 && store.Data.goldUnits == balance,
+                "failed renovation preserves previous snapshot");
+
+            long start = clock;
+            balance -= 25 * unit;
+            Require(herd.Renovate(grass, 1) && store.Data.HasRenovation &&
+                store.Data.renovationHabitat == grass.Region.habitatId && store.Data.renovationStarted == start &&
+                store.Data.renovationUntil == start + 60 && Remaining() == 60 && Care(grass).ExhibitLevel == 1 &&
+                store.Data.goldUnits == balance, "pay at start and keep the basic exhibit");
+            Require(store.Data.Management(clock).Facilities == 0, "no score for unfinished construction");
+            Require(!herd.Renovate(grass, 1) && !herd.Renovate(forest, 1) && store.Data.goldUnits == balance,
+                "duplicate and competing confirmations share one slot");
+            clock += 27;
+            store.Load();
+            Require(!store.Recovered && Remaining() == 33 && Care(grass).ExhibitLevel == 1 &&
+                !herd.Renovate(forest, 1) && store.Data.goldUnits == balance, "resume the occupied slot");
+            store.Data.Settle(clock);
+            Require(store.Save(), "save elapsed construction time");
+            clock = start - 60;
+            store.Load();
+            Require(Remaining() == 33, "clock regression cannot extend construction");
+            clock = start + 59;
+            Require(Remaining() == 1 && store.CompleteRenovation(out var id) && id == null &&
+                Care(grass).ExhibitLevel == 1 && !herd.Renovate(forest, 1), "slot held through the final second");
+            clock++;
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(!store.CompleteRenovation(out _) && store.Data.HasRenovation &&
+                    Care(grass).ExhibitLevel == 1 && store.Data.goldUnits == balance, "failed completion keeps paid job");
+            Require(store.CompleteRenovation(out id) && id == grass.Region.habitatId &&
+                Care(grass).ExhibitLevel == 2 && Idle() && store.Data.goldUnits == balance, "retry completion at deadline");
+            Require(store.Data.Management(clock).Facilities == 10, "score once on construction completion");
+            Require(store.CompleteRenovation(out id) && id == null && !herd.Renovate(grass, 1) &&
+                Care(grass).ExhibitLevel == 2 && Idle() && store.Data.goldUnits == balance, "stale confirmation after completion");
+            store.Load();
+            Require(!store.Recovered && Care(grass).ExhibitLevel == 2 && Care(grass).fed &&
+                Care(grass).RenovationCost == 75 && Care(grass).RenovationSeconds == 300, "second quote and care state");
+
+            balance -= 75 * unit;
+            Require(herd.Renovate(grass, 2) && Remaining() == 300 && store.Data.goldUnits == balance,
+                "second upgrade reserves the released slot");
+            clock += 299;
+            store.Load();
+            Require(Remaining() == 1 && Care(grass).ExhibitLevel == 2 && !herd.Renovate(forest, 1),
+                "offline construction does not finish early");
+            clock += 86400;
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                store.Load();
+                Require(!store.Recovered && store.Data.HasRenovation && Remaining() == 0 &&
+                    Care(grass).ExhibitLevel == 2 && store.Data.goldUnits == balance, "retry a blocked offline completion");
+            }
+            store.Load();
+            Require(!store.Recovered && Idle() && store.RenovatedOnLoad == grass.Region.habitatId &&
+                Care(grass).ExhibitLevel == 3 && Care(forest).ExhibitLevel == 1 &&
+                store.Data.goldUnits == balance, "offline completion");
+            store.Load();
+            Require(Care(grass).RenovationCost == 0 && Care(grass).RenovationSeconds == 0 &&
+                !herd.Renovate(grass, 3) && Idle() && Care(grass).ExhibitLevel == 3 && store.Data.goldUnits == balance,
+                "maximum exhibit level persists without another charge");
+
+            balance -= 25 * unit;
+            Require(herd.Renovate(forest, 1) && store.Save(), "use slot at another habitat and back up");
+            store.Data.renovationUntil = store.Data.renovationStarted - 1;
+            store.Data.goldUnits = 0;
+            File.WriteAllText(path, JsonUtility.ToJson(store.Data));
+            store.Load();
+            Require(store.Recovered && store.Data.renovationHabitat == forest.Region.habitatId &&
+                Remaining() == 60 && store.Data.goldUnits == balance, "corrupt timer restores paid job and wallet together");
+            clock += 60;
+            Require(store.CompleteRenovation(out id) && id == forest.Region.habitatId && store.Save(),
+                "finish the restored job");
+
+            // The old fourth tier is legal only in legacy snapshots.
+            Care(grass).exhibitUpgrades = 3;
+            store.Data.goldUnits = 0;
+            File.WriteAllText(path, JsonUtility.ToJson(store.Data));
+            store.Load();
+            Require(store.Recovered && Care(grass).ExhibitLevel == 3 && Care(forest).ExhibitLevel == 2 &&
+                store.Data.goldUnits == balance, "recover independent exhibit levels and wallet together");
+            store.Data.version = 3;
+            Care(grass).exhibitUpgrades = 3;
+            File.WriteAllText(path, JsonUtility.ToJson(store.Data));
+            store.Load();
+            Require(!store.Recovered && store.Data.version == ZooState.CurrentVersion && Idle() && Care(grass).exhibitUpgrades == 2 &&
+                Care(forest).ExhibitLevel == 2 && Care(grass).fed && store.Data.goldUnits == balance,
+                "migrate previous top tier without changing wallet or care");
+            Debug.Log("ZL_EXHIBITS PASS | three stages, single slot, timed and offline upgrades, rollback, migration and recovery");
         }
 
         static void TestPark(ZooMap map, ZooSpecies species, string path)
@@ -146,6 +675,7 @@ namespace ProjectZ.MapEdit.Editor
             foreach (var id in new[] { "nds_013", "nds_013", "nds_009", "nds_020", "animal_rabbit", "unknown" })
                 hunt.animals.Add(new HuntingCaptureArchive.Animal { animalId = id, capacityCost = 8 });
             var store = Read();
+            MigrateBuiltPark(store);
             using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
                 Require(!store.Import(doc, out _) && store.Data.animals.Count == 1, "rollback failed import");
             Require(store.Import(doc, out int skipped) && skipped == 1, "read current and earlier animal IDs");
@@ -202,7 +732,7 @@ namespace ProjectZ.MapEdit.Editor
             Check(store.Save(), "save legacy fixture");
             clock += 86400;
             store.Load();
-            Check(store.Data.version == 3 && Catch(0).Sheltered && Catch(0).Remaining(clock) == 43200, "legacy grace period");
+            Check(store.Data.version == ZooState.CurrentVersion && Catch(0).Sheltered && Catch(0).Remaining(clock) == 43200, "legacy grace period");
             Check(Catch(1).pending && Catch(1).Remaining(clock) == 43200, "pending is untimed");
             clock += 3600;
             var first = Catch(0);
@@ -273,7 +803,7 @@ namespace ProjectZ.MapEdit.Editor
             clock += 3600;
             var quote = store.Offer(zebra);
             Check(store.Adopt(quote) == ZooAdoptionResult.NeedsConfirmation && store.Adopt(quote, true) == ZooAdoptionResult.Completed, "first catch extra confirmation");
-            Check(store.Data.Gold == previous + quote.Rule.Gold && store.Data.Ticket == 0, "ticket bonus stops at handoff");
+            Check(store.Data.Gold == previous + quote.Rule.Gold && store.Data.Ticket == 0, "last exhibit leaves at handoff");
             var special = store.Offer(store.Data.animals.Last());
             Check(!special.Animal.firstCatch && store.Adopt(special) == ZooAdoptionResult.NeedsConfirmation &&
                 store.Adopt(special, true) == ZooAdoptionResult.Completed, "epic confirmation for repeat catch");
@@ -283,6 +813,214 @@ namespace ProjectZ.MapEdit.Editor
             Debug.Log("ZL_SHELTER PASS " + checks + " lifecycle checks");
         }
 
+        static void TestKeepers(ZooMap map, ZooSpecies species, string path)
+        {
+            const long shift = 12 * 3600, unit = 36000;
+            long now = 1800000000;
+            var store = new ZooStore(path, species, map.GetHabitats(), () => now);
+            store.Load();
+            MigrateBuiltPark(store);
+            var s = store.Data;
+            var herd = new ZooHerd(store, species, map);
+            var grass = herd.Pens.Single(p => p.Region.initiallyUnlocked).Region.habitatId;
+            var woods = herd.Pens.Single(p => p.Region.environment == HabitatEnvironment.Forest);
+            var forest = woods.Region.habitatId;
+            var shore = herd.Pens.Single(p => p.Region.environment == HabitatEnvironment.Waterside).Region.habitatId;
+            foreach (int level in new[] { 1, 2, 8, 9, 10, 50 })
+            {
+                int extra = Math.Min(8, level - 1) * 3;
+                var grades = Enumerable.Range(0, 100).Select(roll => ZooKeeper.GradeFor(level, roll)).ToArray();
+                Require(grades.Take(2 + extra).All(g => g == 3) &&
+                    grades.Skip(2 + extra).Take(18 + extra).All(g => g == 2) &&
+                    grades.Skip(20 + 2 * extra).All(g => g == 1), $"keeper probabilities at level {level}");
+            }
+            Require(store.KeeperSlots == 1 && s.HireCost == 0 && !store.HireKeeper(forest, 0) &&
+                !store.HireKeeper(grass, -1) && !store.HireKeeper(grass, 100), "locked habitat and invalid hire rolls");
+            s.animals.Single().habitatId = grass;
+            Require(store.HireKeeper(grass, 99) && s.goldUnits == 0 && s.HireCost == 60, "first keeper free");
+            var first = s.keepers.Single();
+            long origin = first.shiftOrigin;
+            Require(s.KeeperFor(grass) == first && first.grade == 1 && first.Points == 5 &&
+                s.Management(now).Staff == 5 && s.Management(now).Score == 15 && s.OnDuty(grass, now),
+                "hire assigns the keeper and contributes grade points");
+            s.goldUnits = 120 * unit - 1;
+            Require(herd.Open(woods) && store.KeeperSlots == 2 && !store.HireKeeper(forest, 0) &&
+                s.goldUnits == 60 * unit - 1 && s.keepers.Count == 1, "insufficient hire funds");
+            s.goldUnits = 120 * unit + 123;
+            s.animals.Single().affection = 5;
+            Require(store.Save() && s.zooLevel == 2 && !store.HireKeeper(grass, 0), "one assignment per exhibit");
+            now += 60;
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(!store.HireKeeper(forest, 4) && s.keepers.Count == 1 && s.goldUnits == 120 * unit + 123 &&
+                    !store.AssignKeeper(first, forest) && s.KeeperFor(grass) == first, "hire and move rollback");
+            Require(store.HireKeeper(forest, 4) && s.goldUnits == 60 * unit + 123, "one paid hire");
+            var chief = s.KeeperFor(forest);
+            Require(chief != null && chief.grade == 3 && chief.Points == 15 && s.Management(now).Staff == 20 &&
+                !store.AssignKeeper(first, forest) && !store.AssignKeeper(first, shore), "level-based hire and occupied destinations");
+            now = origin + shift;
+            Require(!first.OnDuty(now) && first.ShiftLeft(now) == shift && chief.OnDuty(now) && chief.ShiftLeft(now) == 60,
+                "independent keeper shifts");
+            Require(store.AssignKeeper(first, "") && !store.HireKeeper(grass, 0) &&
+                s.Management(now).Staff == 20 && s.KeeperFor(grass) == null, "off-duty and unassigned staff keep points and slots");
+            Require(store.AssignKeeper(chief, grass) && store.AssignKeeper(first, forest) &&
+                first.shiftOrigin == origin && chief.shiftOrigin == origin + 60 && !s.OnDuty(forest, now) &&
+                s.OnDuty(grass, now), "moving staff does not reset shifts");
+            store.Load();
+            s = store.Data;
+            Require(!store.Recovered && s.keepers.Count == 2 && s.KeeperFor(grass).grade == 3 &&
+                s.KeeperFor(forest).shiftOrigin == origin && s.goldUnits == 60 * unit + 123 &&
+                !store.AssignKeeper(first, ""), "staff, assignments and wallet survive reload");
+            s.version = 4;
+            s.keepers.Clear();
+            s.keeperHabitat = grass;
+            s.shiftOrigin = origin;
+            File.WriteAllText(path, JsonUtility.ToJson(s));
+            store.Load();
+            s = store.Data;
+            Require(!store.Recovered && s.version == ZooState.CurrentVersion && s.keepers.Single().grade == 1 &&
+                s.KeeperFor(grass).shiftOrigin == origin && !s.OnDuty(grass, now) &&
+                s.goldUnits == 60 * unit + 123, "legacy keeper preserves assignment and rest period");
+            store.Load();
+            Require(store.Data.keepers.Count == 1 && store.Data.Management(now).Staff == 5,
+                "keeper migration is idempotent");
+            Debug.Log("ZL_KEEPERS PASS | grade odds, hiring, slots, shifts, rollback, reassignment and migration");
+        }
+
+        static void TestManagement(ZooMap map, ZooSpecies species, string path)
+        {
+            long now = 1800000000;
+            var store = new ZooStore(path, species, map.GetHabitats(), () => now);
+            store.Load();
+            MigrateBuiltPark(store);
+            var s = store.Data;
+            var grass = map.GetHabitats().Single(h => h.initiallyUnlocked).habitatId;
+            var rabbit = s.animals.Single();
+            var empty = s.Management(now);
+            Require(empty.Score == 0 && empty.Level == 1 && s.zooLevel == 1 && empty.Ticket == 0 && empty.FeedLimit == 0,
+                "empty park starts at level one with no fee");
+            rabbit.habitatId = grass;
+            rabbit.affection = 9;
+            var first = s.Management(now);
+            Require(first.Animals == 10 && first.Bond == 9 && first.Score == 19 && first.Level == 1 &&
+                first.Ticket == 1 && first.FeedLimit == 0, "common resident at first level boundary");
+            Require(s.Tend(grass, true, now) && s.Management(now).Score == 19 && s.Tend(grass, false, now) &&
+                s.Management(now).Score == 20 && s.Ticket == 2 && s.Management(now).FeedLimit == 1,
+                "one point of affection from completing care crosses the level boundary");
+            Require(store.Save() && s.zooLevel == 2, "save the first earned level");
+            int rareId = HuntingSpeciesTable.Load().Profiles.Keys.First(i => species.Rule(i).Rarity == ZooRarity.Rare);
+            var rare = species.Create(rareId, "rare", HabitatEnvironment.Grassland);
+            rare.affection = 40;
+            s.animals.Add(rare);
+            Require(s.Management(now).Score == 20, "unplaced affection is excluded");
+            rare.habitatId = grass;
+            var pair = s.Management(now);
+            Require(pair.Animals == 30 && pair.Bond == 50 && pair.Score == 80 && pair.Level == 5 &&
+                pair.Ticket == 5 && pair.FeedLimit == 4 && s.TicketAt(now, rare) == 2,
+                "rarity and affection include only displayed residents");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(!store.Save() && s.zooLevel == 2, "failed save does not lock in a temporary level");
+            Require(store.Save() && s.zooLevel == 5 && s.TicketAt(now, rare) == 5,
+                "earned level also applies to the departure preview");
+            Require(store.Adopt(store.Offer(rare), true) == ZooAdoptionResult.Completed &&
+                s.Management(now).Score == 20 && s.Ticket == 5 && s.Management(now).FeedLimit == 4,
+                "adoption lowers current score without taking away earned benefits");
+            Require(store.Admit(rabbit, 5) && s.Management(now).Score == 0 &&
+                s.Ticket == 0 && s.zooLevel == 5, "empty park is free and retains its level");
+            long cash = s.goldUnits;
+            now += 3600;
+            store.Load();
+            s = store.Data;
+            Require(!store.Recovered && s.zooLevel == 5 && s.Management(now).Level == 5 && s.Ticket == 0 &&
+                s.goldUnits == cash && s.FeedRevenue == 0, "reload earned level without passive sales");
+            rabbit = s.animals.Single();
+            var herd = new ZooHerd(store, species, map);
+            var pen = herd.Pen(grass);
+            Require(herd.Place(rabbit, pen, herd.Suggest(rabbit, pen)) == Reject.None &&
+                s.Management(now).Score == 20 && s.Ticket == 5, "returning resident restores admission at the earned level");
+            s.visits.Arrive(0, 1);
+            Require(store.Issue(0, 0, 2, out int paid) && paid == 10 && s.visits.ticketRevenue == 10 &&
+                s.goldUnits == cash + 10 * 36000L, "counter charges the retained level");
+            Debug.Log("ZL_MANAGEMENT PASS | score thresholds, peak level, adoption, empty park, recovery and admission");
+        }
+
+        static void TestFeed(ZooMap map, ZooSpecies species, string path)
+        {
+            const long unit = 36000;
+            long clock = 1800000000;
+            var store = new ZooStore(path, species, map.GetHabitats(), () => clock);
+            store.Load();
+            MigrateBuiltPark(store);
+            var data = store.Data;
+            string grass = map.GetHabitats().Single(h => h.initiallyUnlocked).habitatId;
+            string forest = map.GetHabitats().Single(h => h.environment == HabitatEnvironment.Forest).habitatId;
+            var starter = data.animals.Single();
+            starter.habitatId = grass;
+            var keys = HuntingSpeciesTable.Load().Profiles.Keys.ToArray();
+            Require(keys.Length == 142 && keys.All(i => species.Rule(i).FeedPrice > 0), "all species carry a feed price");
+            var epic = species.Create(keys.First(i => species.Rule(i).Rarity == ZooRarity.Epic), "special", HabitatEnvironment.Forest);
+            data.animals.Add(epic);
+            Require(starter.feedPrice == species.Rule(starter.speciesId).FeedPrice &&
+                epic.feedPrice == species.Rule(epic.speciesId).FeedPrice && epic.feedPrice == 7, "feed prices follow species");
+            data.goldUnits = 123;
+            bool Rejected(string pen, ZooAnimal target) =>
+                !store.SellFeed(pen, target, out var amount) && amount == 0;
+            Require(data.Management(clock).Level == 1 && Rejected(grass, starter), "no feed sales at park level one");
+            starter.affection = 10;
+            Require(data.Management(clock).Level == 2, "feed counter unlocked");
+            var foreign = species.Starter();
+            foreign.habitatId = grass;
+            Require(Rejected(grass, null) && Rejected(grass, foreign) && Rejected(forest, starter) &&
+                Rejected(grass, epic), "feed requires the actual resident in the selected habitat");
+            epic.habitatId = forest;
+            Require(Rejected(forest, epic) && data.FeedRevenue == 0 && data.goldUnits == 123, "no feed sales at locked habitat");
+            data.forestOpen = true;
+            var pass = new ZooFeedPass();
+            Require(!pass.TryBuy(grass, 1, 0) && pass.Purchases == 0, "no feed at level one");
+            var firstVisitor = new ZooFeedPass();
+            Require(!firstVisitor.TryBuy(grass, 2, 40) && !firstVisitor.TryBuy(grass, 2, 0) &&
+                firstVisitor.TryBuy(forest, 2, 39) && firstVisitor.Purchases == 1, "one 40% roll per exhibit");
+            string shore = map.GetHabitats().Single(h => h.environment == HabitatEnvironment.Waterside).habitatId;
+            Require(!firstVisitor.TryBuy(shore, 2, 0) && firstVisitor.Purchases == 1, "level two limit");
+            var secondVisitor = new ZooFeedPass();
+            Require(secondVisitor.TryBuy(forest, 3, 0) && !secondVisitor.TryBuy(forest, 3, 0) &&
+                secondVisitor.TryBuy(grass, 3, 39) && !secondVisitor.TryBuy(shore, 3, 0) &&
+                secondVisitor.Purchases == 2 && data.FeedRevenue == 0, "level three personal limit, rolls do not credit gold");
+            var meadow = data.Care(grass);
+            var woods = data.Care(forest);
+            data.goldUnits = long.MaxValue;
+            Require(Rejected(grass, starter) && data.goldUnits == long.MaxValue && meadow.feedOrders == 0 &&
+                data.FeedRevenue == 0, "no feed sale on wallet overflow");
+            data.goldUnits = 123;
+            woods.feedOrders = woods.feedRevenue = long.MaxValue;
+            Require(Rejected(grass, starter) && meadow.feedOrders == 0 && data.goldUnits == 123,
+                "cross-habitat feed revenue cannot overflow");
+            woods.feedOrders = woods.feedRevenue = 0;
+            Require(store.Save(), "feed fixture");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(Rejected(grass, starter) && meadow.feedOrders == 0 && data.FeedRevenue == 0 &&
+                    data.goldUnits == 123, "feed rollback");
+            Require(store.SellFeed(grass, starter, out var first) && first == starter.feedPrice &&
+                meadow.feedOrders == 1 && meadow.feedRevenue == first && woods.feedOrders == 0,
+                "single feed price and correct habitat ledger");
+            Require(store.SellFeed(forest, epic, out var second) && second == epic.feedPrice &&
+                woods.feedOrders == 1 && woods.feedRevenue == second, "epic feed receipt");
+            long total = first + second;
+            Require(data.FeedRevenue == total && data.goldUnits == total * unit + 123 &&
+                data.visits.ticketRevenue == 0 && data.visits.ShopRevenue == 0 &&
+                !meadow.fed && !woods.fed && starter.affection == 10 && epic.affection == 0,
+                "feed sales do not modify affection, care, admission or kiosks");
+            clock += 86400;
+            store.Load();
+            data = store.Data;
+            var actual = data.animals.Single(a => a.id == starter.id);
+            Require(!store.Recovered && actual.feedPrice == first && data.Care(grass).feedOrders == 1 &&
+                data.Care(forest).feedOrders == 1 && data.FeedRevenue == total &&
+                data.goldUnits == total * unit + 123, "reload feed ledgers with no offline sales");
+            Require(Rejected(grass, starter) && store.Admit(actual, 5) && Rejected(grass, actual) &&
+                data.FeedRevenue == total && data.goldUnits == total * unit + 123, "stale and sheltered feed targets");
+            Debug.Log("ZL_FEED PASS | species prices, settlement, rollback, stale targets and persistence");
+        }
+
         static void TestTickets(ZooMap map, ZooSpecies species, string path)
         {
             int checks = 0;
@@ -290,6 +1028,7 @@ namespace ProjectZ.MapEdit.Editor
             long now = 1800000000;
             var store = new ZooStore(path, species, map.GetHabitats(), () => now);
             store.Load();
+            MigrateBuiltPark(store);
             var s = store.Data;
             var v = s.visits;
             var a = s.animals.Single();
@@ -298,28 +1037,29 @@ namespace ProjectZ.MapEdit.Editor
             Check(store.Issue(0, 0, 2, out int free) && free == 0 && v.admissions == 2, "free family");
             string grass = map.GetHabitats().First(h => h.initiallyUnlocked).habitatId;
             a.habitatId = grass;
-            Check(s.Ticket == 1 && s.TicketFor(grass) == 1, "first animal");
+            Check(s.Ticket == 1 && s.TicketAt(now, a) == 0, "first animal and removal preview");
             var second = species.Starter();
             second.habitatId = grass;
             s.animals.Add(second);
             var keys = HuntingSpeciesTable.Load().Profiles.Keys.ToList();
-            Check(keys.Count == 142 && keys.All(i => species.Rule(i).Ticket > 0), "species ticket values");
             var epic = species.Create(keys.First(id => species.Rule(id).Rarity == ZooRarity.Epic), "special");
             s.animals.Add(epic);
-            Check(s.Ticket == 2, "duplicates and unplaced");
+            Check(s.Ticket == 2, "two common residents reach level two, unplaced animals excluded");
             epic.habitatId = grass;
-            Check(s.Ticket == 2 + species.Rule(epic.speciesId).BaseTicket + 2, "epic additive");
+            Check(s.Management(now).Animals == 50 && s.Ticket == 3 && s.TicketAt(now, epic) == 2,
+                "epic rarity adds thirty points before the level is saved");
             int fare = s.Ticket;
             using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
                 Check(!store.Issue(0, 2, 1, out _) && v.issued == 2 && s.Gold == 0, "ticket rollback");
             Check(store.Issue(0, 2, 1, out int paid) && paid == fare && s.Gold == fare, "counter payment");
             Check(!store.Issue(0, 2, 1, out _) && !store.Issue(0, 3, 2, out _), "double and overbook");
-            Check(store.Admit(epic,5) && s.Ticket == 2, "no shelter contribution");
-            Check(store.Adopt(store.Offer(second), true) == ZooAdoptionResult.Completed && s.Ticket == 1, "adoption");
+            Check(store.Admit(epic,5) && s.Management(now).Animals == 20 && s.Ticket == 3, "sheltered animal no longer scores");
+            Check(store.Adopt(store.Offer(second), true) == ZooAdoptionResult.Completed &&
+                s.Management(now).Animals == 10 && s.Ticket == 3, "adopted animal no longer scores");
             long cash = s.Gold;
             now += 86400;
             s.Settle(now);
-            Check(s.Gold == cash && s.Ticket == 1, "no idle income");
+            Check(s.Gold == cash && s.Ticket == 3, "no idle income");
             store.Load();
             s = store.Data; v = s.visits;
             Check(s.Gold == cash && v.issued == 3 && v.ticketRevenue == fare && !store.Issue(0,2,1,out _), "reload idempotency");
@@ -327,26 +1067,44 @@ namespace ProjectZ.MapEdit.Editor
             s.goldUnits = 500L * 36000;
             Check(store.UpgradePort() && v.port == 2 && v.ship == 1 && s.Gold == 460, "port next voyage");
             v.Arrive(1, 2);
-            Check(!store.Issue(0,3,1,out _) && store.Issue(1,0,8,out _) && s.Gold == 468, "second ship");
-            Check(store.UpgradePort() && !store.UpgradePort() && v.port == 3 && s.Gold == 308, "maximum port");
-            var paths = new ZooWalkways(map, new ZooPlacement(map));
-            var cell = paths.Sites.First();
-            Check(!store.BuildKiosk(paths, new Vector2Int(800,800)), "off road kiosk");
-            Check(store.BuildKiosk(paths, cell) && !store.BuildKiosk(paths, cell) && s.Gold == 296, "one shop per cell");
+            Check(s.Management(now).Facilities == 10 && s.Ticket == 3, "one completed port upgrade");
+            Check(!store.Issue(0,3,1,out _) && store.Issue(1,0,8,out _) && s.Gold == 484, "second ship");
+            Check(store.UpgradePort() && !store.UpgradePort() && v.port == 3 && s.Gold == 324, "maximum port");
+            var layout = new ZooPlacement(map);
+            layout.Restore(store);
+            Check(layout.Items.Where(i => i.facility).All(i => i.Installed && i.root.gameObject.activeSelf),
+                "existing v5 facilities are active");
+            var paths = new ZooWalkways(map, layout);
+            var cell = paths.Sites.First(c => layout.CanHostKiosk(c, paths));
+            Check(!store.InstallKiosk(layout, paths, cell), "no unpaid kiosk");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Check(!store.PurchaseKiosk() && !s.kioskPending && s.Gold == 324, "refund failed kiosk purchase");
+            Check(store.PurchaseKiosk() && s.kioskPending && !store.PurchaseKiosk() && s.Gold == 312 &&
+                !store.InstallKiosk(layout, paths, new Vector2Int(800,800)), "buy once and reject off-road placement");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Check(!store.InstallKiosk(layout, paths, cell) && s.kioskPending && v.kiosks.Count == 0,
+                    "blocked kiosk placement stays paid");
+            store.Load();
+            s = store.Data; v = s.visits;
+            Check(!store.Recovered && s.kioskPending && v.kiosks.Count == 0 && s.Gold == 312, "resume paid kiosk");
+            Check(store.InstallKiosk(layout, paths, cell) && !s.kioskPending && !layout.CanHostKiosk(cell, paths) &&
+                !store.InstallKiosk(layout, paths, cell) && s.Gold == 312 &&
+                s.Management(now).Facilities == 20, "one shop per cell, no score for baseline kiosk");
             var k = v.kiosks.Single();
             Check(k.WillBuy(24) && !k.WillBuy(25) && store.Sell(k) && k.revenue == 1, "level 1");
             using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
-                Check(!store.UpgradeKiosk(k) && !store.Sell(k) && k.revenue == 1 && s.Gold == 297 && k.level == 1, "retail rollback");
-            Check(store.UpgradeKiosk(k) && k.WillBuy(44) && !k.WillBuy(45) && store.Sell(k,2) && s.Gold == 266, "level 2");
+                Check(!store.UpgradeKiosk(k) && !store.Sell(k) && k.revenue == 1 && s.Gold == 313 && k.level == 1, "retail rollback");
+            Check(store.UpgradeKiosk(k) && k.WillBuy(44) && !k.WillBuy(45) && store.Sell(k,2) && s.Gold == 282, "level 2");
             Check(store.UpgradeKiosk(k) && !store.UpgradeKiosk(k) && k.WillBuy(64) && !k.WillBuy(65) && store.Sell(k), "level 3");
             store.Load();
-            Check(store.Data.Gold == 179 && store.Data.visits.port == 3 && store.Data.visits.ShopRevenue == 8 &&
+            Check(store.Data.Gold == 195 && store.Data.Management(now).Facilities == 40 &&
+                store.Data.visits.port == 3 && store.Data.visits.ShopRevenue == 8 &&
                 store.Data.visits.kiosks.Single().cell == cell && store.Data.visits.kiosks.Single().orders == 4, "shop persistence");
             store.Data.version = 2;
             Check(store.Save(), "v2 fixture");
             now += 86400;
             store.Load();
-            Check(store.Data.version == 3 && store.Data.Gold == 179 && store.Data.Ticket == 1 && store.Data.visits.port == 1, "v2 preserves wallet, no passive income");
+            Check(store.Data.version == ZooState.CurrentVersion && store.Data.Gold == 195 && store.Data.Ticket == 1 && store.Data.visits.port == 1, "v2 preserves wallet, no passive income");
             Debug.Log("ZL_TICKETS PASS " + checks);
         }
 
@@ -363,11 +1121,11 @@ namespace ProjectZ.MapEdit.Editor
             Require(s.Gold == 0, "care does not issue tickets");
             s.Settle(now);
             Require(s.Gold == 0 && s.settledAt == now + 3600, "clock regression");
-            s.keeperHabitat = id;
-            s.shiftOrigin = s.settledAt;
-            s.Care(id).until = s.shiftOrigin + 600;
-            Require(!s.OnDuty(id, s.shiftOrigin + 43200) && s.OnDuty(id, s.shiftOrigin + 86400), "shift boundaries");
-            s.Settle(s.shiftOrigin + 2*86400);
+            long origin = s.settledAt;
+            s.keepers.Add(new ZooKeeper { grade = 1, habitatId = id, shiftOrigin = origin });
+            s.Care(id).until = origin + 600;
+            Require(!s.OnDuty(id, origin + 43200) && s.OnDuty(id, origin + 86400), "shift boundaries");
+            s.Settle(origin + 2*86400);
             Require(s.Gold == 0, "no income during offline duty");
         }
     }

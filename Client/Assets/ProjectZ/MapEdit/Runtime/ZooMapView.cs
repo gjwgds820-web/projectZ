@@ -209,6 +209,7 @@ namespace ProjectZ.MapEdit
             MapFacilityKind.RestRoom => Word("휴게실", "Break room"),
             MapFacilityKind.Shelter => Word("보호소", "Shelter"),
             MapFacilityKind.Transport => Word("수송소", "Transport"),
+            MapFacilityKind.Decoration => DecorName(f.name),
             _ => f.name
         };
 
@@ -222,10 +223,12 @@ namespace ProjectZ.MapEdit
 
         void Inspect(MapFacility f)
         {
+            if (!f.gameObject.activeInHierarchy) return;
             if (editing) { SelectObject(f.transform); return; }
             if (savingEnabled && f.kind == MapFacilityKind.StaffOffice) { Visit(Page.Staff); return; }
             if (savingEnabled && f.kind == MapFacilityKind.Shelter) { OpenShelter(); return; }
             if (savingEnabled && f.kind == MapFacilityKind.Transport) { Depart(); return; }
+            if (savingEnabled && f.kind == MapFacilityKind.RestRoom) { Visit(Page.Rest); return; }
             var description = f.kind switch
             {
                 MapFacilityKind.Entrance => Word("중앙 광장과 관람로 입구", "Central plaza and visitor path"),
@@ -233,6 +236,7 @@ namespace ProjectZ.MapEdit
                 MapFacilityKind.RestRoom => Word($"휴식용 침대 {f.capacity}개", $"{f.capacity} beds"),
                 MapFacilityKind.Shelter => Word($"임시 보호 정원 {f.capacity}마리", $"Temporary capacity {f.capacity}"),
                 MapFacilityKind.Transport => Word("사냥터 출발과 귀환 지점", "Departure and return point"),
+                MapFacilityKind.Decoration => Word("배치 편집에서 위치와 방향을 바꿀 수 있어요","Move or rotate in Edit park"),
                 _ => ""
             };
             Focus(f.transform.position, FacilityName(f) + "   ·   " + description);
@@ -252,6 +256,7 @@ namespace ProjectZ.MapEdit
 
         public void SelectAt(Vector2 point)
         {
+            if (Shopping) return;
             if (editing) { EditTap(point); return; }
             if (page == Page.Place) { PlacementTap(point); return; }
             if (page == Page.Site) { ChooseShop(point); return; }
@@ -282,14 +287,16 @@ namespace ProjectZ.MapEdit
             Close();
         }
 
-        void OnDestroy() { SaveLife(); guests?.Dispose(); overlay?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
+        ZooParkPaving paving;
+        void OnDestroy() { SaveLife(); guests?.Dispose(); overlay?.Dispose(); exhibits?.Dispose(); paving?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
         void OnDisable() { tracking = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
-        void OnEnable() { if (canvas) canvas.enabled = true; }
+        void OnEnable() { if (canvas && !Shopping) canvas.enabled = true; }
         void OnApplicationFocus(bool focus) { if (!focus) { tracking = false; SaveLife(); } }
 
         void LateUpdate()
         {
             if (switchingScene) return;
+            if (Shopping) { TickLife(); return; }
             if (!Mathf.Approximately(view.aspect, framedAspect))
             {
                 if (viewingIsland) Overview();
@@ -330,6 +337,11 @@ namespace ProjectZ.MapEdit
             var scale = canvas.scaleFactor;
             foreach (var pin in pins)
             {
+                if (!pin.owner.gameObject.activeInHierarchy)
+                {
+                    pin.label.gameObject.SetActive(false);
+                    continue;
+                }
                 var screen = (Vector2)view.WorldToScreenPoint(pin.owner.position + pin.offset);
                 screen.y += (pin.facility ? 50f : 43f) * scale;
                 var margin = pin.label.sizeDelta * scale * .5f;

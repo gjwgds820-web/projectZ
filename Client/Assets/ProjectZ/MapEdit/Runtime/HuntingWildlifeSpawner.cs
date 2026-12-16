@@ -100,13 +100,16 @@ namespace ProjectZ.MapEdit
 
         // Explicit calendar input supports repeatable plan verification without changing live time.
         public List<SpawnChoice> BuildPlan(WildlifeTable table, System.Random random, long totalGameMinutes)
+            => BuildPlan(table, random, totalGameMinutes, nativeMapVariant);
+
+        List<SpawnChoice> BuildPlan(WildlifeTable table, System.Random random, long totalGameMinutes, int variant)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
             if (area == null) area = GetComponent<HuntingWildlifeArea>();
             if (area == null || catalog == null) throw new InvalidOperationException("Missing wildlife area/catalog.");
             catalog.Validate(table);
-            if (useNativeSpecies) return BuildNativePlan(table, random, totalGameMinutes);
-            var row = HuntingEncounterTable.Load().GetRow(nativeMapVariant, totalGameMinutes);
+            if (useNativeSpecies) return BuildNativePlan(table, random, totalGameMinutes, variant);
+            var row = HuntingEncounterTable.Load().GetRow(variant, totalGameMinutes);
             int basePopulation = row.BasePopulation;
             var groups = table.Groups.Values.Where(g => g.Enabled && g.Scene == gameObject.scene.name).OrderBy(g => g.Id, StringComparer.Ordinal).ToArray();
             if (groups.Length == 0) throw new InvalidOperationException("No enabled spawn groups for " + gameObject.scene.name);
@@ -174,9 +177,9 @@ namespace ProjectZ.MapEdit
             return plan;
         }
 
-        List<SpawnChoice> BuildNativePlan(WildlifeTable table, System.Random positions, long totalMinutes)
+        List<SpawnChoice> BuildNativePlan(WildlifeTable table, System.Random positions, long totalMinutes, int variant)
         {
-            var row = HuntingEncounterTable.Load().GetRow(nativeMapVariant, totalMinutes);
+            var row = HuntingEncounterTable.Load().GetRow(variant, totalMinutes);
             var species = HuntingSpeciesTable.Load();
             var groups = table.Groups.Values.Where(g => g.Enabled && g.Scene == gameObject.scene.name).OrderBy(g => g.Id, StringComparer.Ordinal).ToArray();
             if (groups.Length == 0) throw new InvalidOperationException("No enabled native presentation spawn groups.");
@@ -278,8 +281,11 @@ namespace ProjectZ.MapEdit
                 if (area == null) area = GetComponent<HuntingWildlifeArea>();
                 area.Rebuild();
                 SessionSeed = fixedSeed != 0 ? fixedSeed : Guid.NewGuid().GetHashCode();
-                int planMapVariant = nativeMapVariant;
-                var plan = BuildPlan(table, new System.Random(SessionSeed), totalMinutes);
+                // Keep the authored field for free play and isolated simulations. A failed
+                // departure must not change the committed area or its day/night flag.
+                var owner = ResolveSession();
+                int planMapVariant = owner != null && owner.Inventory != null ? owner.DepartureVariant : nativeMapVariant;
+                var plan = BuildPlan(table, new System.Random(SessionSeed), totalMinutes, planMapVariant);
                 if (plan.Count == 0) throw new InvalidOperationException("The population plan is empty.");
                 candidateRoot = new GameObject("Spawned_Wildlife").transform;
                 candidateRoot.gameObject.SetActive(false);
@@ -358,6 +364,7 @@ namespace ProjectZ.MapEdit
             prepared = false;
             var plan = preparedPlan;
             preparedPlan = null;
+            nativeMapVariant = preparedMapVariant;
             SpawnSeasonIndex = NdsEncounterRules.SeasonIndex(preparedMinutes);
             BasePopulation = plan.Count(choice => !choice.isAdditional);
             AdditionalPopulation = plan.Count - BasePopulation;

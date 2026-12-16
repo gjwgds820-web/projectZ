@@ -10,6 +10,7 @@ namespace ProjectZ.MapEdit
     public sealed class ZooWalkways
     {
         const float PlazaRadius = 3.25f;
+        internal const float KioskClearance = .84f;
         const int RingSteps = 40;
         readonly Vector3 plaza;
         readonly ZooPlacement placement;
@@ -24,6 +25,7 @@ namespace ProjectZ.MapEdit
 
         public Vector3 Gate { get; }
         public IEnumerable<Cell> Sites => sites.Keys;
+        internal bool Uses(ZooPlacement model) => placement == model;
         public bool CanBuild(Cell cell) => sites.ContainsKey(cell);
         public Vector3 Spot(Cell cell) => sites.TryGetValue(cell, out var site)
             ? points[site.stop] : points[Nearest(placement.Centre(cell))];
@@ -50,6 +52,7 @@ namespace ProjectZ.MapEdit
             IndexSites(layout);
             distance = new float[points.Count];
             previous = new int[points.Count];
+            placement.RegisterWalkways(this);
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
@@ -116,22 +119,13 @@ namespace ProjectZ.MapEdit
             {
                 var start = Raise(placement.Centre(cell), .085f);
                 int source = Node(start);
-                Vector3 anchor = default;
-                float best = float.PositiveInfinity;
                 foreach (var direction in HexGrid.Directions)
                 {
                     var next = cell + direction;
-                    if (!placement.IsRoad(next)) continue;
-                    Vector3 target = placement.RoadPoint(next);
                     if (placement.IsAdded(next))
-                    {
-                        Link(source, Node(Raise(target, .085f)));
-                        continue;
-                    }
-                    float d = Flat(start - target).sqrMagnitude;
-                    if (d < best) { best = d; anchor = target; }
+                        Link(source, Node(Raise(placement.RoadPoint(next), .085f)));
                 }
-                if (float.IsPositiveInfinity(best)) continue;
+                if (!placement.TryTrailAnchor(cell, out var anchor)) continue;
                 int join = Nearest(anchor, authored);
                 int edge = Node(Raise(anchor, .085f));
                 Link(source, edge);
@@ -139,7 +133,7 @@ namespace ProjectZ.MapEdit
             }
             foreach (var item in placement.Items)
             {
-                if (!placement.Changed(item)) continue;
+                if (item.IsDecoration || !placement.Changed(item)) continue;
                 var door = item.facility ? item.facility.accessPoint : item.root.Find("Gate");
                 if (!door) continue;
                 var point = placement.RoadPoint(placement.DoorCell(item));
@@ -174,7 +168,7 @@ namespace ProjectZ.MapEdit
                 if (box.size.y > .35f && box.size.x < 10 && box.size.z < 10) props.Add(box);
             }
             foreach (var item in placement.Items)
-                if (item.facility)
+                if (item.Installed && item.facility)
                     foreach (var renderer in item.root.GetComponentsInChildren<MeshRenderer>())
                         props.Add(renderer.bounds);
 
@@ -208,11 +202,17 @@ namespace ProjectZ.MapEdit
         bool Free(Vector3 site, List<Bounds> props)
         {
             foreach (var box in props)
-                if (box.SqrDistance(new Vector3(site.x, box.center.y, site.z)) < .84f * .84f) return false;
+                if (box.SqrDistance(new Vector3(site.x, box.center.y, site.z)) < KioskClearance * KioskClearance) return false;
+            return !NearTrail(site, 1.27f);
+        }
+
+        internal bool NearTrail(Vector3 site, float clearance)
+        {
+            float limit = clearance * clearance;
             for (int i = 0; i < points.Count; ++i)
             {
                 var delta = Flat(site - points[i]);
-                if (delta.sqrMagnitude < 1.27f * 1.27f) return false;
+                if (delta.sqrMagnitude < limit) return true;
                 // Short spline chords cannot intersect a nearby stand without a
                 // nearby endpoint. Extensions can span a whole tile, so check those too.
                 if (delta.sqrMagnitude > 9f * 9f) continue;
@@ -221,10 +221,10 @@ namespace ProjectZ.MapEdit
                     if (other < i) continue;
                     var span = Flat(points[other] - points[i]);
                     float t = Mathf.Clamp01(Vector3.Dot(delta, span) / Mathf.Max(.0001f, span.sqrMagnitude));
-                    if ((delta - span * t).sqrMagnitude < 1.27f * 1.27f) return false;
+                    if ((delta - span * t).sqrMagnitude < limit) return true;
                 }
             }
-            return true;
+            return false;
         }
 
         // A* on the paving. Both endpoints snap onto the network, so an exhibit's

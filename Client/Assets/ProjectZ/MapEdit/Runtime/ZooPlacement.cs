@@ -21,6 +21,7 @@ namespace ProjectZ.MapEdit
             internal readonly List<Cell> footprint = new List<Cell>();
             internal readonly HashSet<Cell> initialCells = new HashSet<Cell>();
             internal readonly List<Vector3> offsets = new List<Vector3>();
+            internal readonly List<Bounds> boxes = new();
             internal readonly Vector3 home;
             internal readonly Quaternion rotation;
             internal readonly Vector3 door;
@@ -28,7 +29,15 @@ namespace ProjectZ.MapEdit
             internal int turns;
             public int Turns => turns;
             public bool CanRotate => facility != null;
+            public bool IsDecoration => facility && facility.kind == MapFacilityKind.Decoration;
+            public bool Installed { get; private set; } = true;
             public Vector3 Position => root.position;
+
+            internal void SetInstalled(bool installed)
+            {
+                Installed = installed;
+                root.gameObject.SetActive(installed);
+            }
 
             internal Item(Component source)
             {
@@ -37,7 +46,7 @@ namespace ProjectZ.MapEdit
                 habitat = source as HabitatRegion;
                 home = root.position;
                 rotation = root.rotation;
-                if (facility) door = root.InverseTransformPoint(facility.accessPoint.position);
+                if (facility && !IsDecoration) door = root.InverseTransformPoint(facility.accessPoint.position);
             }
         }
 
@@ -62,24 +71,98 @@ namespace ProjectZ.MapEdit
         readonly HashSet<Cell> originalRoads = new HashSet<Cell>();
         readonly HashSet<Cell> added = new HashSet<Cell>();
         readonly List<Item> items = new List<Item>();
-        readonly Stack<(Action revert, Cell[] paving)> history = new();
+        readonly Stack<(Action revert, Cell[] paving, Func<bool> blocked)> history = new();
+        int undoFloor;
         bool SupportsShop(Cell c) => store != null && store.Data.visits.kiosks.Any(k => k.cell == c);
-        readonly List<(GameObject obj, Cell cell)> decorations = new List<(GameObject, Cell)>();
+        readonly List<(MeshRenderer renderer, Cell cell, Vector3 centre, float radius)> decorations = new();
+        readonly List<MeshRenderer> masked = new();
+        readonly List<ZooPen> circuits = new();
         public IReadOnlyList<Item> Items => items;
         public IReadOnlyCollection<Cell> Roads => added;
-        public bool CanUndo => history.Count > 0 && !history.Peek().paving.Any(SupportsShop);
+        public bool CanUndo => history.Count > undoFloor && !history.Peek().paving.Any(SupportsShop)
+            && history.Peek().blocked?.Invoke() != true;
         public Cell CellAt(Vector3 world) => HexGrid.Cell(map.transform.InverseTransformPoint(world), map.hexRadius, map.orientation);
         public Vector3 Centre(Cell cell) => map.transform.TransformPoint(map.CellPosition(cell));
         public bool IsRoad(Cell cell) => originalRoads.Contains(cell) || added.Contains(cell);
         public Vector3 RoadPoint(Cell cell) => roadAnchors.TryGetValue(cell, out var p) ? p : Centre(cell);
         public Item ItemAt(Cell cell) => occupants.TryGetValue(cell, out var item) ? item : null;
         public bool IsAdded(Cell cell) => added.Contains(cell);
-        internal bool Changed(Item item) => item.turns != 0 || item.Position != item.home;
+        // Share one tie-break between routing, the placement guide and final paving.
+        internal bool TryTrailAnchor(Cell cell, out Vector3 anchor)
+        {
+            var origin = Centre(cell);
+            float best = float.PositiveInfinity;
+            anchor = default;
+            foreach (var direction in HexGrid.Directions)
+            {
+                var next = cell + direction;
+                if (!originalRoads.Contains(next)) continue;
+                var point = RoadPoint(next);
+                var delta = point - origin;
+                delta.y = 0;
+                float distance = delta.sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                anchor = point;
+            }
+            return !float.IsPositiveInfinity(best);
+        }
+
+        internal bool Changed(Item item) => item.Installed && (item.turns != 0 || item.Position != item.home);
         internal Cell DoorCell(Item item) => Access(item, item.Position, item.root.rotation);
 
         ZooStore store;
         bool replaying;
+        internal bool Uses(ZooStore source) => store == source;
         static string Key(Item item) => item.facility ? item.facility.facilityId : item.habitat.habitatId;
+        static bool ShopBuilding(Item item) => item.facility && ZooStore.BuildingPrice(item.facility.kind) >= 0;
+
+        // Each copy has its own order ID. A paid, unplaced copy stays out of the
+        // scene until selected, and its collider only becomes active on commit.
+        public Item Decoration(string id)
+        {
+            if (store == null || string.IsNullOrEmpty(id)) return null;
+            var order = store.Data.decorations.Find(d => d.id == id);
+            if (order == null) return null;
+            var existing = items.Find(i => i.IsDecoration && Key(i) == id);
+            return existing ?? (order.installed ? null : CreateDecoration(order));
+        }
+
+        Item CreateDecoration(ZooDecoration order)
+        {
+            var prefab = Resources.Load<GameObject>("ZooDecor/" + order.sku);
+            if (!prefab || !prefab.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh) return null;
+            var root = new GameObject(order.sku, typeof(MapFacility), typeof(BoxCollider));
+            root.SetActive(false);
+            root.transform.SetParent(layout.buildings, false);
+            root.transform.SetPositionAndRotation(Centre(Cell.zero), Quaternion.identity);
+            var facility = root.GetComponent<MapFacility>();
+            facility.kind = MapFacilityKind.Decoration;
+            facility.facilityId = order.id;
+
+            // Several authored prefabs carry offsets from their original plaza.
+            // Centre the visible mesh on the hex, leaving buried planters buried.
+            var model = UnityEngine.Object.Instantiate(prefab, root.transform, false).transform;
+            var box = filter.sharedMesh.bounds;
+            box.center = Vector3.Scale(box.center, model.localScale);
+            box.size = Vector3.Scale(box.size, model.localScale);
+            var offset = new Vector3(-box.center.x, -Mathf.Max(0, box.min.y), -box.center.z);
+            model.SetLocalPositionAndRotation(offset, Quaternion.identity);
+            box.center += offset;
+            var collider = root.GetComponent<BoxCollider>();
+            collider.center = box.center;
+            collider.size = box.size;
+            var item = new Item(facility);
+            item.SetInstalled(false);
+            box.center += item.home;
+            item.boxes.Add(box);
+            // Sample corners and edge midpoints as well as the pivot for wide beds.
+            for (int x = -1; x <= 1; x++)
+                for (int z = -1; z <= 1; z++)
+                    item.offsets.Add(new Vector3(box.extents.x * x, 0, box.extents.z * z));
+            items.Add(item);
+            return item;
+        }
 
         public void Restore(ZooStore source)
         {
@@ -87,18 +170,50 @@ namespace ProjectZ.MapEdit
             replaying = true;
             try
             {
+                // Old parks started with buildings on site. A purchased building only begins
+                // occupying land at its installation step, even when restoring a completed park.
+                var installs = source.Data.edits.Where(e => e.install).Select(e => e.objectId).ToHashSet();
+                foreach (var item in items)
+                    if (ShopBuilding(item))
+                        item.SetInstalled(source.Data.IsInstalled(item.facility.kind) && !installs.Contains(Key(item)));
+                IndexOccupants();
                 foreach (var edit in source.Data.edits)
                 {
-                    var result = string.IsNullOrEmpty(edit.objectId)
+                    var item = items.Find(i => Key(i) == edit.objectId);
+                    Problem result;
+                    if (edit.install)
+                    {
+                        if (item == null)
+                        {
+                            var order = source.Data.decorations.Find(d => d.id == edit.objectId && d.installed);
+                            if (order != null) item = CreateDecoration(order);
+                        }
+                        if (item == null || edit.erase || !item.IsDecoration &&
+                            (!ShopBuilding(item) || !source.Data.IsInstalled(item.facility.kind)))
+                            throw new System.IO.InvalidDataException("Invalid building installation");
+                        result = Install(item, edit.Cell, edit.turns);
+                    }
+                    else result = string.IsNullOrEmpty(edit.objectId)
                         ? Road(edit.Cell, edit.erase)
-                        : Move(items.Find(i => Key(i) == edit.objectId), edit.Cell, edit.turns);
+                        : Move(item, edit.Cell, edit.turns);
                     if (result != Problem.None) throw new System.IO.InvalidDataException("Invalid layout edit " + result);
                 }
                 store = source;
             }
             catch
             {
-                while (CanUndo) Undo();
+                // A malformed replay must also roll back paid placements in this scene.
+                while (history.Count > 0) history.Pop().revert();
+                undoFloor = 0;
+                foreach (var item in items)
+                {
+                    if (ShopBuilding(item)) item.SetInstalled(true);
+                    if (!item.IsDecoration) continue;
+                    item.SetInstalled(false);
+                    if (Application.isPlaying) UnityEngine.Object.Destroy(item.root.gameObject);
+                    else UnityEngine.Object.DestroyImmediate(item.root.gameObject);
+                }
+                items.RemoveAll(i => !i.root || i.IsDecoration);
                 throw;
             }
             finally
@@ -144,6 +259,7 @@ namespace ProjectZ.MapEdit
                 {
                     var b = renderer.bounds;
                     item.offsets.Add(item.root.InverseTransformPoint(b.center));
+                    item.boxes.Add(b);
                     if (b.size.x < 2 && b.size.z < 2) continue;
                     for (int x = -1; x <= 1; x += 2)
                         for (int z = -1; z <= 1; z += 2)
@@ -187,9 +303,20 @@ namespace ProjectZ.MapEdit
                     if (b.size.x > 10 || b.size.z > 10) continue;
                     var anchor = renderer.name.StartsWith("Plant_", StringComparison.Ordinal)
                         ? renderer.transform.position : b.center;
-                    decorations.Add((renderer.gameObject, CellAt(anchor)));
+                    decorations.Add((renderer, CellAt(anchor), anchor,
+                        Mathf.Max(b.extents.x,b.extents.z) + .13f));
                 }
             }
+            // The far bank and the north forest touch groves in the reserved
+            // expansion. Only prune individual crowns at the edge of the walk.
+            if (layout.expansion)
+                foreach (var r in layout.expansion.GetComponentsInChildren<MeshRenderer>())
+                {
+                    if (!r.name.StartsWith("tree_", StringComparison.Ordinal)) continue;
+                    var box = r.bounds;
+                    decorations.Add((r, CellAt(box.center), box.center,
+                        Mathf.Max(box.extents.x, box.extents.z)*.86f));
+                }
             IndexOccupants();
         }
 
@@ -217,6 +344,7 @@ namespace ProjectZ.MapEdit
             occupants.Clear();
             foreach (var item in items)
             {
+                if (!item.Installed) continue;
                 foreach (var cell in Footprint(item, item.Position, item.root.rotation))
                     occupants[cell] = item;
             }
@@ -238,7 +366,7 @@ namespace ProjectZ.MapEdit
             if (erase)
             {
                 if (!added.Contains(cell) || SupportsShop(cell)) return Problem.Fixed;
-                if (items.Any(i => Access(i, i.Position, i.root.rotation) == cell)) return Problem.Disconnected;
+                if (items.Any(i => i.Installed && !i.IsDecoration && Access(i, i.Position, i.root.rotation) == cell)) return Problem.Disconnected;
                 var remaining = new HashSet<Cell>(originalRoads);
                 remaining.UnionWith(added);
                 remaining.Remove(cell);
@@ -256,7 +384,7 @@ namespace ProjectZ.MapEdit
             if (store != null && !store.SaveEdit(new ZooEdit { q = cell.x, r = cell.y, erase = erase }, false))
                 return Problem.Storage;
             SetRoad(cell, !erase);
-            history.Push((() => SetRoad(cell, erase), erase ? Array.Empty<Cell>() : new[] { cell }));
+            history.Push((() => SetRoad(cell, erase), erase ? Array.Empty<Cell>() : new[] { cell }, null));
             Refresh();
             return Problem.None;
         }
@@ -270,6 +398,7 @@ namespace ProjectZ.MapEdit
 
         Cell Access(Item item, Vector3 position, Quaternion rotation)
         {
+            if (item.IsDecoration) return CellAt(position);
             if (item.habitat)
             {
                 var gate = item.habitat.gates[0];
@@ -301,7 +430,7 @@ namespace ProjectZ.MapEdit
             };
             plan.cells.UnionWith(Footprint(item, plan.position, plan.rotation));
             plan.access = Access(item, plan.position, plan.rotation);
-            if (plan.position == item.Position && count == item.turns)
+            if (item.Installed && plan.position == item.Position && count == item.turns)
             {
                 plan.problem = Problem.NoChange;
                 return plan;
@@ -319,6 +448,12 @@ namespace ProjectZ.MapEdit
                     return plan;
                 }
             }
+            if (BlocksTour(plan) || BlocksKiosk(item, plan.position, plan.rotation, plan.cells) || BlocksDecoration(plan))
+            {
+                plan.problem = Problem.Occupied;
+                return plan;
+            }
+            if (item.IsDecoration) return plan;
             if (plan.cells.Contains(plan.access) && !IsRoad(plan.access))
             {
                 plan.problem = Problem.Occupied;
@@ -326,6 +461,134 @@ namespace ProjectZ.MapEdit
             }
             if (!Connect(plan)) plan.problem = Problem.Disconnected;
             return plan;
+        }
+
+        // A roof, cart, long flower bed or curve in the paving can reach
+        // across a hex edge. Check their horizontal projection as well.
+        static Bounds Projected(Bounds bounds, Item item, Vector3 position, Quaternion rotation)
+        {
+            var turn = rotation * Quaternion.Inverse(item.rotation);
+            var centre = position + turn * (bounds.center - item.home);
+            var right = turn * Vector3.right * bounds.size.x;
+            var forward = turn * Vector3.forward * bounds.size.z;
+            centre.y = 0;
+            return new Bounds(centre, new Vector3(Mathf.Abs(right.x) + Mathf.Abs(forward.x) + .1f, 1,
+                Mathf.Abs(right.z) + Mathf.Abs(forward.z) + .1f));
+        }
+
+        bool BlocksDecoration(Plan plan)
+        {
+            var item = plan.item;
+            if (!item.facility) return false;
+            foreach (var other in items)
+            {
+                if (other == item || !other.Installed || !other.facility || !item.IsDecoration && !other.IsDecoration)
+                    continue;
+                foreach (var box in item.boxes)
+                {
+                    var proposal = Projected(box, item, plan.position, plan.rotation);
+                    foreach (var obstacle in other.boxes)
+                        if (proposal.Intersects(Projected(obstacle, other, other.Position, other.root.rotation))) return true;
+                }
+            }
+            if (!item.IsDecoration) return false;
+            var footprint = Projected(item.boxes[0], item, plan.position, plan.rotation);
+            foreach (var entry in decorations)
+            {
+                var point = entry.centre;
+                point.y = 0;
+                if (plan.cells.Contains(entry.cell) || footprint.SqrDistance(point) < entry.radius * entry.radius)
+                    return true;
+            }
+            // Replay already checks occupied path hexes. The rendered graph is
+            // created after replay, once the full set of extensions is known.
+            if (replaying) return false;
+            kioskRoads ??= new ZooWalkways(map, this);
+            foreach (var offset in item.offsets)
+                if (kioskRoads.NearTrail(plan.position + plan.rotation * offset, 1.55f)) return true;
+            return false;
+        }
+
+        public bool CanHostKiosk(Cell cell, ZooWalkways roads)
+        {
+            if (roads == null || !roads.Uses(this) || !roads.CanBuild(cell) || !IsRoad(cell) || occupants.ContainsKey(cell)) return false;
+            var site = roads.KioskPosition(cell);
+            if (OnCircuit(site, .85f)) return false;
+            foreach (var item in items)
+                if (item.Installed && item.facility &&
+                    (DoorCell(item) == cell || NearBuilding(site, item, item.Position, item.root.rotation))) return false;
+            if (store != null)
+                foreach (var kiosk in store.Data.visits.kiosks)
+                    if (kiosk.cell == cell || (roads.KioskPosition(kiosk.cell) - site).sqrMagnitude < 5) return false;
+            return true;
+        }
+
+        // The counter sits off centre within its path hex. Test world-space roof and
+        // cart clearance as well as tile ownership, including a move back via Undo.
+        static bool NearBuilding(Vector3 site, Item item, Vector3 position, Quaternion rotation)
+        {
+            var point = item.home + item.rotation * (Quaternion.Inverse(rotation) * (site - position));
+            foreach (var box in item.boxes)
+            {
+                point.y = box.center.y;
+                if (box.SqrDistance(point) < ZooWalkways.KioskClearance * ZooWalkways.KioskClearance) return true;
+            }
+            return false;
+        }
+
+        ZooWalkways kioskRoads;
+        internal void RegisterWalkways(ZooWalkways roads) => kioskRoads = roads;
+
+        bool BlocksKiosk(Item item, Vector3 position, Quaternion rotation, HashSet<Cell> cells = null)
+        {
+            if (store == null || store.Data.visits.kiosks.Count == 0) return false;
+            cells ??= Footprint(item, position, rotation);
+            var access = Access(item, position, rotation);
+            foreach (var kiosk in store.Data.visits.kiosks)
+            {
+                if (cells.Contains(kiosk.cell) || item.facility && access == kiosk.cell) return true;
+                if (!item.facility) continue;
+                // During a batch of edits the guest graph is only rebuilt on exit.
+                kioskRoads ??= new ZooWalkways(map, this);
+                if (NearBuilding(kioskRoads.KioskPosition(kiosk.cell), item, position, rotation)) return true;
+            }
+            return false;
+        }
+
+        // The loop belongs to the habitat. It can cross a connecting spur but
+        // buildings and adjacent exhibits must leave its through lane clear.
+        bool BlocksTour(Plan plan)
+        {
+            if (plan.item.facility)
+                return plan.item.offsets.Any(d => OnCircuit(plan.position + plan.rotation*d, .65f));
+            var moving = circuits.Find(pen => pen.Region == plan.item.habitat);
+            if (moving == null) return false;
+            var delta = plan.position - plan.item.Position;
+            foreach (var point in moving.Circuit.Points)
+            {
+                var world = plan.position + plan.rotation*point;
+                if (!tiles.TryGetValue(CellAt(world), out var tile) || tile.level != 0) return true;
+                var local = map.transform.InverseTransformPoint(world);
+                if (local.z < -21 && Mathf.Abs(local.x) < 7) return true;
+                if (tile.kind == MapTileKind.Reserved && plan.position != plan.item.home) return true;
+                foreach (var other in circuits)
+                    if (moving != other && other.Circuit.Overlaps(other.Region.transform.InverseTransformPoint(world), ZooCircuit.HalfWidth))
+                        return true;
+            }
+            if (store != null)
+                foreach (var shop in store.Data.visits.kiosks)
+                    if (moving.Circuit.Overlaps(moving.Region.transform.InverseTransformPoint(Centre(shop.cell)-delta),2f))
+                        return true;
+            foreach (var other in items)
+            {
+                if (!other.Installed || !other.facility) continue;
+                foreach (var offset in other.offsets)
+                {
+                    var p = other.root.TransformPoint(offset) - plan.position;
+                    if (moving.Circuit.Overlaps(Quaternion.Inverse(plan.rotation)*p,.65f)) return true;
+                }
+            }
+            return false;
         }
 
         // Find a shortest walkable spur. The proposed paving is shown before the move is committed.
@@ -360,21 +623,50 @@ namespace ProjectZ.MapEdit
             return false;
         }
 
+        public Problem Install(Item item, Cell target, int turns)
+        {
+            if (item == null || !items.Contains(item) || item.Installed || !item.IsDecoration && !ShopBuilding(item))
+                return Problem.Fixed;
+            if (!replaying)
+            {
+                if (store == null) return Problem.Locked;
+                bool purchased = item.IsDecoration ? store.Data.decorations.Exists(d => d.id == Key(item) && !d.installed)
+                    : store.Data.IsPurchased(item.facility.kind);
+                if (!purchased) return Problem.Locked;
+            }
+            return Commit(item, target, turns, true);
+        }
+
         public Problem Move(Item item, Cell target, int turns)
+        {
+            if (item == null || !item.Installed) return Problem.Fixed;
+            return Commit(item, target, turns, false);
+        }
+
+        Problem Commit(Item item, Cell target, int turns, bool install)
         {
             var proposal = Preview(item, target, turns);
             if (!proposal.valid) return proposal.problem;
-            if (store != null && !store.SaveEdit(new ZooEdit { objectId = Key(item), q = target.x, r = target.y, turns = turns }, false))
-                return Problem.Storage;
+            if (store != null)
+            {
+                var edit = new ZooEdit { objectId = Key(item), q = target.x, r = target.y, turns = proposal.turns, install = install };
+                bool saved = !install ? store.SaveEdit(edit, false) : item.IsDecoration ?
+                    store.InstallDecoration(edit.objectId, edit) : store.InstallBuilding(item.facility.kind, edit);
+                if (!saved) return Problem.Storage;
+            }
             var oldPosition = item.Position;
+            var oldRotation = item.root.rotation;
             int previous = item.turns;
             ApplyPose(item, proposal.position, proposal.turns);
             foreach (var c in proposal.connection) SetRoad(c, true);
+            if (install) item.SetInstalled(true);
             history.Push((() =>
             {
                 foreach (var c in proposal.connection) SetRoad(c, false);
                 ApplyPose(item, oldPosition, previous);
-            }, proposal.connection.ToArray()));
+            }, proposal.connection.ToArray(), () => BlocksKiosk(item, oldPosition, oldRotation)));
+            // Later moves can be undone, but never revoke a paid installation or its access.
+            if (install) undoFloor = history.Count;
             Refresh();
             return Problem.None;
         }
@@ -411,7 +703,8 @@ namespace ProjectZ.MapEdit
                 foreach (var rail in item.rails) rail.position += delta;
             }
             item.root.SetPositionAndRotation(position, rotation);
-            if (item.facility) item.facility.accessPoint.position = position + rotation * DoorOffset(item, position, rotation);
+            if (item.facility && !item.IsDecoration)
+                item.facility.accessPoint.position = position + rotation * DoorOffset(item, position, rotation);
         }
 
         public bool Undo()
@@ -423,13 +716,49 @@ namespace ProjectZ.MapEdit
             return true;
         }
 
+        internal void SetExhibits(ZooHerd herd)
+        {
+            circuits.Clear();
+            circuits.AddRange(herd.Pens.Where(herd.IsOpen));
+            Refresh();
+        }
+
+        internal bool OnCircuit(Vector3 world, float radius)
+        {
+            foreach (var pen in circuits)
+                if (pen.Circuit.Overlaps(pen.Region.transform.InverseTransformPoint(world), radius)) return true;
+            return false;
+        }
+
+        // A hover may pass through a tree or lamp that is hidden on commit.
+        // Suppress only its drawing, preserving selection, colliders and undo.
+        internal void ClearMask()
+        {
+            foreach (var renderer in masked)
+                if (renderer) renderer.forceRenderingOff = false;
+            masked.Clear();
+        }
+
+        internal void MaskPaving(Cell cell)
+        {
+            foreach (var entry in decorations)
+            {
+                if (cell != entry.cell || !entry.renderer.gameObject.activeInHierarchy || entry.renderer.forceRenderingOff) continue;
+                entry.renderer.forceRenderingOff = true;
+                masked.Add(entry.renderer);
+            }
+        }
+
         void Refresh()
         {
+            ClearMask();
             IndexOccupants();
+            kioskRoads = null;
             if (replaying) return;
-            foreach (var (obj, cell) in decorations)
+            foreach (var (renderer, cell, centre, radius) in decorations)
             {
-                bool busy = added.Contains(cell) ||
+                var obj = renderer.gameObject;
+                bool busy = added.Contains(cell) || OnCircuit(centre, radius) ||
                     (occupants.TryGetValue(cell, out var owner) && !owner.initialCells.Contains(cell));
                 if (obj.activeSelf == busy) obj.SetActive(!busy);
             }

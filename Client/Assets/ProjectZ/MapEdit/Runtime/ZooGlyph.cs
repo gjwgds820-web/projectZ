@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace ProjectZ.MapEdit
 {
-    public enum ZooIcon { Paw, Leaf, Coin, Keeper, Carrot, Broom, Lock, Open, Focus, Arrow, Check, Heart, Cross, Move, Sun, Home, Chart, Anchor, Map, Tag, Edit, Info, Star }
+    public enum ZooIcon { Paw, Leaf, Coin, Keeper, Carrot, Broom, Lock, Open, Focus, Arrow, Check, Heart, Cross, Move, Sun, Home, Chart, Anchor, Map, Tag, Edit, Info, Star, Clock, Upgrade, Shop, Grid, Storage }
 
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ZooGlyph : Image
@@ -47,6 +47,36 @@ namespace ProjectZ.MapEdit
             var c = color;
             switch (icon)
             {
+                case ZooIcon.Storage:
+                    Shape(c,4,19,28,19,28,5,4,5);
+                    Shape(c,2,27,30,27,30,21,2,21);
+                    Line(13,15,19,15,3,Gold);
+                    break;
+                case ZooIcon.Grid:
+                    for (int j=0;j<4;j++)
+                    {
+                        int x=4+j%2*14, y=4+j/2*14;
+                        Shape(c,x,y,x,y+10,x+10,y+10,x+10,y);
+                    }
+                    break;
+                case ZooIcon.Shop:
+                    Shape(c, 4,3,4,19,28,19,28,3);
+                    Shape(new Color32(255,242,190,255), 7,8,7,16,15,16,15,8);
+                    Shape(Gold,18,3,18,16,25,16,25,3);
+                    for (int i=0; i<5; ++i)
+                    {
+                        var stripe = i%2==0 ? Coral : new Color32(255,252,224,255);
+                        float x=1+6*i, u=5+i*4.4f;
+                        Shape(stripe,x,21,u,28,u+4.4f,28,x+6,21);
+                        Dot(x+3,21,3,3,stripe);
+                    }
+                    Line(6,28,26,28,2,c); break;
+                case ZooIcon.Clock:
+                    Dot(16,16,14,14,c); Dot(16,16,10.5f,10.5f,new Color32(255,248,218,255));
+                    Line(16,16,16,23,3,Green); Line(16,16,21,13,3,Green); Dot(16,16,2,2,Gold);break;
+                case ZooIcon.Upgrade:
+                    Line(6,16,16,26,5,c); Line(16,26,26,16,5,c); Line(16,25,16,11,5,c);
+                    Line(7,5,25,5,4,c);break;
                 case ZooIcon.Paw:
                     Dot(16,11,8,6.5f,c);Dot(11,8,5,4,c);Dot(21,8,5,4,c);
                     Dot(5,18,3.1f,4.2f,c);Dot(12,24,3.3f,4.7f,c);Dot(20,24,3.3f,4.7f,c);Dot(27,18,3.1f,4.2f,c);break;

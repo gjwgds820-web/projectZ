@@ -339,12 +339,8 @@ namespace ProjectZ.MapEdit
             _ => (int)HuntingFieldGear.WireKinds[index]
         };
 
-        string EquipmentName(HuntingCaptureTool tool, int variant) => tool switch
-        {
-            HuntingCaptureTool.Rope => NdsRopeRules.DisplayName((NdsRopeGrade)variant, korean),
-            HuntingCaptureTool.Gun => HuntingGunKit.DisplayName((HuntingGunId)variant, korean),
-            _ => HuntingFieldGear.DisplayName((HuntingFieldItemKind)variant, korean)
-        };
+        string EquipmentName(HuntingCaptureTool tool, int variant)
+            => HuntingShop.Item(tool,variant)?.Name(korean) ?? string.Empty;
 
         void ShowEquipmentPicker(bool available)
         {
@@ -374,7 +370,7 @@ namespace ProjectZ.MapEdit
             for (int i = 0; i < EquipmentCount(tool); i++)
             {
                 int variant = EquipmentId(tool, i);
-                if (!capture.IsLoadoutLocked || capture.IsEquipped(tool, variant)) fieldOptions.Add(variant);
+                if (capture.CanUseVariant(tool, variant)) fieldOptions.Add(variant);
             }
             int count = fieldOptions.Count;
             const int columns = 3;

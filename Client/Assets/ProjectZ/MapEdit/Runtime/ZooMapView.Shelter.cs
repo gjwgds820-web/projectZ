@@ -38,7 +38,7 @@ namespace ProjectZ.MapEdit
 
         void CreateShelterUI()
         {
-            // Keep the original journal's layout and add a footer only on animal screens.
+            // The journal body can slide up to make room for a contextual action row.
             journalBody = At(card, "Journal body", Mid, 0, 0, 374, 436);
             for (int i = card.childCount - 2; i >= 0; i--)
             {
@@ -81,7 +81,7 @@ namespace ProjectZ.MapEdit
         {
             if (!roster) return;
             bool extended = page == Page.Animal || page == Page.Arrivals;
-            int h = extended ? 502 : 436;
+            int h = extended || page == Page.Pen || page == Page.Renovate ? 502 : 436;
             card.sizeDelta = new Vector2(374, h);
             journalBody.anchoredPosition = new Vector2(0, (h - 436) / 2);
             card.localScale = Vector3.one * Mathf.Clamp((lastHeight - 200) / h, .6f, 1f);
@@ -97,12 +97,13 @@ namespace ProjectZ.MapEdit
             bool extended = page == Page.Animal || page == Page.Arrivals;
             Show(adoptAction, extended);
             Show(transferAction, extended);
+            Show(renovateAction, page == Page.Pen);
             if (!extended) return;
             bool admit = page == Page.Animal && !Current.Sheltered;
             if (page == Page.Arrivals && !storedList)
                 Change(transferAction, Word("상세 보기","Details"), ZooIcon.Info, Mist, Forest);
             else if (admit)
-                Change(transferAction, Sheltered < shelterLimit ? Word("보호소 입소","Shelter") : Word("보호소 만원","Full"),
+                Change(transferAction, Sheltered < shelterLimit ? ShelterAction : Word("보호소 만원","Full"),
                     ZooIcon.Home, Mist, Forest, Sheltered < shelterLimit);
             else if (page == Page.Animal)
                 Change(transferAction, Word("보호 목록","Shelter"), ZooIcon.Home, Mist, Forest);
@@ -167,7 +168,7 @@ namespace ProjectZ.MapEdit
             string first = DateTimeOffset.TryParse(info.firstDate, out var date) ? date.ToLocalTime().ToString("yyyy.MM.dd") : "—";
             Summary(Word($"동물 도감   {recordIndex + 1} / {ids.Length}", $"COLLECTION   {recordIndex + 1} / {ids.Length}"),
                 Word("포획 기록","History"), Word(herd.Catalog.Visual(key).Name, key),
-                $"No. {id:D3}  ·  " + Grade(herd.Catalog.Rule(id).Rarity) + $"  +{herd.Catalog.Rule(id).Ticket} G",
+                $"No. {id:D3}  ·  " + Grade(herd.Catalog.Rule(id).Rarity) + Word($"  배치 +{herd.Catalog.Rule(id).Appeal}점", $"  +{herd.Catalog.Rule(id).Appeal} pts"),
                 Word($"누적 포획  {info.caught}   ·   현재 보유  {info.owned}", $"Caught  {info.caught}   ·   Owned  {info.owned}"),
                 Word($"첫 포획 {first}    분양 {info.adopted}   탈출 {info.escaped}", $"First {first}    Adopted {info.adopted}   Escaped {info.escaped}"), ZooIcon.Tag);
             portraitIcon.gameObject.SetActive(false);
@@ -242,9 +243,9 @@ namespace ProjectZ.MapEdit
             bool extra = offer.ExtraCheck && !reviewed;
             offerTitle.text = reviewed ? Word("마지막으로 확인해 주세요", "Final confirmation") : Word("분양할까요?", "Confirm adoption");
             balanceAfter.text = Word("보유 골드    ","Balance    ") + $"{data.Gold:N0} G   →   {data.Gold + offer.Rule.Gold:N0} G";
-            impact.text = a.Exhibited ? Word($"분양 후 입장료   {data.Ticket} → {data.Ticket - a.ticketGold} G", $"Ticket   {data.Ticket} → {data.Ticket - a.ticketGold} G") :
-                a.Sheltered ? Word("보호소  ·  ","Shelter  ·  ") + RemainingLabel(a) : Word("입장료 변동 없음","No ticket change");
-            if (epic && a.Exhibited) impact.text += Word("   ·   에픽 보너스 소멸", "   ·   Epic bonus ends");
+            impact.text = a.Exhibited ? Word($"관리 점수 −{a.appeal+a.affection}점   ·   동물원 레벨 유지",
+                $"−{a.appeal+a.affection} pts   ·   Zoo level kept") :
+                a.Sheltered ? Word("보호소  ·  ","Shelter  ·  ") + RemainingLabel(a) : Word("관리 점수 변동 없음","No score change");
             string special = epic ? Word("에픽 동물", "Epic animal") :
                 offer.Rule.Rarity == ZooRarity.Rare ? Word("희귀 동물", "Rare animal") : "";
             string origin = a.firstCatch ? Word("이 종의 첫 포획 개체", "First catch of this species") :
@@ -302,6 +303,7 @@ namespace ProjectZ.MapEdit
         {
             if (!actors.TryGetValue(a, out var actor)) return;
             actors.Remove(a);
+            exhibits.Refresh(actor.Pen);
             if (actor == resident) resident = null;
             actor.gameObject.SetActive(false);
             Destroy(actor.gameObject);

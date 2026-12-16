@@ -75,16 +75,23 @@ namespace ProjectZ.MapEdit
     {
         public static IReadOnlyList<NdsRopeGrade> Grades { get; } =
             Array.AsReadOnly((NdsRopeGrade[])Enum.GetValues(typeof(NdsRopeGrade)));
-        static readonly string[] koreanFamilies = { "기본 로프", "중급 로프", "상급 로프", "최상급 로프" };
-        static readonly string[] englishFamilies = { "STANDARD ROPE", "ADVANCED ROPE", "EXPERT ROPE", "MASTER ROPE" };
-        const string GradeSuffixes = "αβγ";
-
-        public static string DisplayName(NdsRopeGrade grade, bool korean)
+        // Match the bands, clasps and gemstones on the shop and loadout icons.
+        public static string DisplayName(NdsRopeGrade grade, bool korean) => grade switch
         {
-            int index = (int)grade;
-            var families = korean ? koreanFamilies : englishFamilies;
-            return (uint)index < (uint)Grades.Count ? families[index / 3] + " " + GradeSuffixes[index % 3] : "";
-        }
+            NdsRopeGrade.DigiAlpha => korean ? "삼베 로프" : "Hemp Rope",
+            NdsRopeGrade.DigiBeta => korean ? "은장 삼베 로프" : "Silver Trim Hemp Rope",
+            NdsRopeGrade.DigiGamma => korean ? "금별 삼베 로프" : "Gold Star Hemp Rope",
+            NdsRopeGrade.HardAlpha => korean ? "청록 로프" : "Teal Rope",
+            NdsRopeGrade.HardBeta => korean ? "은장 청록 로프" : "Silver Trim Teal Rope",
+            NdsRopeGrade.HardGamma => korean ? "금장 청록 로프" : "Gold Trim Teal Rope",
+            NdsRopeGrade.CloneAlpha => korean ? "보라 로프" : "Violet Rope",
+            NdsRopeGrade.CloneBeta => korean ? "자수정 로프" : "Amethyst Rope",
+            NdsRopeGrade.CloneGamma => korean ? "석류석 로프" : "Garnet Rope",
+            NdsRopeGrade.UltimaAlpha => korean ? "에메랄드 로프" : "Emerald Rope",
+            NdsRopeGrade.UltimaBeta => korean ? "사파이어 로프" : "Sapphire Rope",
+            NdsRopeGrade.UltimaGamma => korean ? "루비 로프" : "Ruby Rope",
+            _ => string.Empty
+        };
 
         public const int TicksPerSecond = 60, TautDistance = 40, StrongDistance = 80, BreakDistance = 160;
         internal const double CaptureRecoveryInterval = 361d / TicksPerSecond;

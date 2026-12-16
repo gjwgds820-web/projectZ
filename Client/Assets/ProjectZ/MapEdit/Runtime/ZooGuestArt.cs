@@ -26,7 +26,7 @@ namespace ProjectZ.MapEdit
         readonly Dictionary<int, Mesh[]> guests = new();
         readonly Dictionary<int, Mesh> booths = new();
         readonly Material paint, shadow;
-        readonly Mesh footprint;
+        readonly Mesh footprint, portion;
         readonly Builder builder = new();
 
         public ZooGuestArt()
@@ -50,6 +50,12 @@ namespace ProjectZ.MapEdit
             shadow.SetInt("_ZWrite", 0);
             builder.Disc(new V(0, .014f, 0), .19f, .145f, 0, Snow, 10);
             footprint = builder.Bake("Footprint");
+
+            // A single shared handful, in the same colours as the pellets on the tray.
+            builder.Orb(new V(-.047f, -.014f, 0), .064f, .062f, .057f, Honey);
+            builder.Orb(new V(.045f, -.014f, .026f), .061f, .056f, .058f, 0xEE6737);
+            builder.Orb(new V(.012f, .048f, -.026f), .056f, .053f, .059f, 0xA3CC38);
+            portion = builder.Bake("Feed pellets");
         }
 
         public void Dispose()
@@ -58,6 +64,7 @@ namespace ProjectZ.MapEdit
                 foreach (var mesh in rig) UnityEngine.Object.Destroy(mesh);
             foreach (var mesh in booths.Values) UnityEngine.Object.Destroy(mesh);
             UnityEngine.Object.Destroy(footprint);
+            UnityEngine.Object.Destroy(portion);
             UnityEngine.Object.Destroy(paint);
             UnityEngine.Object.Destroy(shadow);
             UnityEngine.Object.Destroy(builder.Palette);
@@ -102,12 +109,75 @@ namespace ProjectZ.MapEdit
         public void Pose(Transform guest, float stride, bool walking)
         {
             var body = guest.GetChild(0);
+            if (guest.childCount > 2)
+            {
+                body.localRotation = Quaternion.identity;
+                if (walking && guest.GetChild(2).gameObject.activeSelf) guest.GetChild(2).gameObject.SetActive(false);
+            }
             float swing = walking ? Mathf.Sin(stride) : 0;
             body.localPosition = V.up * (.025f * swing * swing);
             body.GetChild(0).localRotation = Quaternion.Euler(swing * 27, 0, 0);
             body.GetChild(1).localRotation = Quaternion.Euler(-swing * 27, 0, 0);
             body.GetChild(2).localRotation = Quaternion.Euler(-swing * 23 - 5, 0, -7);
             body.GetChild(3).localRotation = Quaternion.Euler(swing * 23 - 5, 0, 7);
+        }
+
+        // Layer over the standing pose, facing the viewing window. The visitor owns
+        // its pellet mesh instance, including when a group is removed mid-throw.
+        public void FeedPose(Transform guest, V dispenser, V target, float phase)
+        {
+            var body = guest.GetChild(0);
+            var food = guest.childCount > 2 ? guest.GetChild(2) : Part(guest, portion, V.zero);
+            bool visible = phase > .16f && phase < .93f;
+            if (food.gameObject.activeSelf != visible) food.gameObject.SetActive(visible);
+            if (phase <= 0 || phase >= 1)
+            {
+                Pose(guest, 0, false);
+                return;
+            }
+
+            float Blend(float from, float to) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(from, to, phase));
+            float reach = Blend(0, .17f) * (1 - Blend(.23f, .35f));
+            float wind = Blend(.23f, .35f) * (1 - Blend(.35f, .45f));
+            float follow = Blend(.45f, .51f) * (1 - Blend(.51f, .73f));
+            int side = V.Dot(dispenser - guest.position, guest.right) < 0 ? -1 : 1;
+            var arm = body.GetChild(side < 0 ? 2 : 3);
+            var free = body.GetChild(side < 0 ? 3 : 2);
+            body.localRotation = Quaternion.Euler(7 * reach - 6 * wind + 9 * follow,
+                side * (12 * reach + 16 * wind - 12 * follow), -side * 9 * reach);
+            free.localRotation = Quaternion.Euler(-5 - 22 * wind + 13 * follow, 0, -side * (7 + 14 * reach));
+            var rest = Quaternion.Euler(-5, 0, side * 7) * V.down;
+            var grip = dispenser + V.up * .06f;
+            var pickup = body.InverseTransformDirection(grip - arm.position).normalized;
+            var backswing = new V(side * .78f, .08f, -.62f).normalized;
+            var release = new V(side * .77f, .64f, .02f).normalized;
+            var extend = new V(side * .29f, .26f, .92f).normalized;
+            V direction = phase < .23f ? V.Slerp(rest, pickup, reach) :
+                phase < .35f ? V.Slerp(pickup, backswing, wind) :
+                phase < .45f ? V.Slerp(backswing, release, Blend(.35f, .45f)) :
+                phase < .51f ? V.Slerp(release, extend, follow) : V.Slerp(extend, rest, 1 - follow);
+            arm.localRotation = Quaternion.FromToRotation(V.down, direction);
+            if (!visible) return;
+
+            const float palm = .272f;
+            if (phase < .45f)
+            {
+                var hand = arm.TransformPoint(V.down * palm);
+                food.position = V.Lerp(grip, hand, Blend(.18f, .26f));
+                food.localRotation = Quaternion.identity;
+                food.localScale = V.one * Blend(.16f, .21f);
+                return;
+            }
+            // Reconstruct the exact release pose every frame, independent of frame
+            // rate. A steep initial tangent clears the reinforced glass even for a
+            // child. The parabola ends at the resident's current feeding point.
+            var launch = guest.TransformPoint(arm.localPosition + release * palm);
+            float span = V.ProjectOnPlane(target - launch, V.up).magnitude;
+            float height = 1.55f + .36f * span;
+            float t = (phase - .45f) / (.93f - .45f);
+            var point = V.Lerp(launch, target, t) + V.up * (4 * height * t * (1 - t));
+            food.SetPositionAndRotation(point, guest.rotation * Quaternion.Euler(540 * t, 180 * t, 0));
+            food.localScale = V.one * (1 - Blend(.89f, .93f));
         }
 
         Mesh[] BuildOutfit(ZooAge age, int index)

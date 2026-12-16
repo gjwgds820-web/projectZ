@@ -9,6 +9,8 @@ namespace ProjectZ.MapEdit
     public sealed class ZooPen
     {
         public readonly HabitatRegion Region;
+        public readonly Transform Gate;
+        public readonly ZooCircuit Circuit;
         public readonly Vector3 Centre;
         public readonly List<Vector3> Cells = new List<Vector3>();
         readonly List<(Vector3 a, Vector3 b)> edges = new List<(Vector3, Vector3)>();
@@ -22,6 +24,7 @@ namespace ProjectZ.MapEdit
             var map = region.Map;
             var cells = region.GetTiles().Select(t => t.coordinate).ToHashSet();
             var root = region.transform;
+            Gate = root.Find("Gate");
             normals = HexGrid.Directions.Select(d => map.CellPosition(d).normalized).ToArray();
             apothem = map.hexRadius * Mathf.Sqrt(3) * .5f;
             foreach (var cell in cells.OrderBy(c => c.y).ThenBy(c => c.x))
@@ -38,6 +41,7 @@ namespace ProjectZ.MapEdit
                 }
             }
             if (Cells.Count > 0) Centre /= Cells.Count;
+            Circuit = new ZooCircuit(this);
             var decor = root.Find("Decorations");
             if (decor)
                 foreach (var r in decor.GetComponentsInChildren<MeshRenderer>())
@@ -128,9 +132,7 @@ namespace ProjectZ.MapEdit
         }
 
         public ZooPen Pen(string id) => Pens.Find(p => p.Region.habitatId == id);
-        public bool IsOpen(ZooPen pen) => pen != null && (pen.Region.initiallyUnlocked ||
-            pen.Region.environment == HabitatEnvironment.Forest && Data.forestOpen ||
-            pen.Region.environment == HabitatEnvironment.Waterside && Data.shoreOpen);
+        public bool IsOpen(ZooPen pen) => pen != null && Data.IsOpen(pen.Region);
 
         public int Cost(ZooPen pen) => pen.Region.environment switch
         {
@@ -152,6 +154,13 @@ namespace ProjectZ.MapEdit
             if (Store.Save()) return true;
             (Data.goldUnits, Data.forestOpen, Data.shoreOpen) = before;
             return false;
+        }
+
+        public bool Renovate(ZooPen pen, int expectedLevel)
+        {
+            if (Data.HasRenovation || !Pens.Contains(pen) || !IsOpen(pen)) return false;
+            var care = Data.Care(pen.Region.habitatId);
+            return care.ExhibitLevel == expectedLevel && Store.Renovate(care);
         }
 
         public int Count(ZooPen p) => Data.animals.Count(a => a.habitatId == p.Region.habitatId);

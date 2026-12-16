@@ -44,9 +44,9 @@ namespace ProjectZ.MapEdit
             addRoad = Control(Word("길 놓기", "Lay path"), 148, -79, () => SetTool(BuildTool.AddRoad));
             erase = Control(Word("길 지우기", "Erase path"), 148, 79, () => SetTool(BuildTool.Erase));
             back = Control(Word("되돌리기", "Undo"), 148, 237, UndoMove);
-            buildShop = Control(Word("매점 설치", "Kiosk"), 148, 0, () => { ToggleEditing(); StartShop(); });
+            buildShop = Control(Word("상점", "Shop"), 148, 0, () => { ToggleEditing(); OpenMarket(); });
             Anchor(buildShop, TR, new Vector2(-268, -47));
-            cancel = Control(Word("선택 취소", "Cancel"), 160, -170, () => SetTool(BuildTool.Move));
+            cancel = Control(Word("선택 취소", "Cancel"), 160, -170, CancelMove);
             rotate = Control(Word("회전 60°", "Turn 60°"), 160, 0, RotateMove);
             accept = Control(Word("적용", "Apply"), 160, 170, ApplyMove);
             instruction = Label("", 622, 45, Ink, Paper, null);
@@ -120,6 +120,7 @@ namespace ProjectZ.MapEdit
         void Toolbar()
         {
             bool choosing = editing && selected == null;
+            if (editing) Show(editButton, !Installing);
             Show(move, choosing); Show(addRoad, choosing); Show(erase, choosing); Show(back, choosing);
             Show(buildShop, choosing && savingEnabled);
             Show(accept, editing && selected != null);
@@ -135,6 +136,8 @@ namespace ProjectZ.MapEdit
             }
             if (selected != null)
             {
+                cancel.text = Installing ? Word("나중에 배치", "Place later") : Word("선택 취소", "Cancel");
+                accept.text = Installing ? Word("배치 완료", "Place") : Word("적용", "Apply");
                 Style(accept, Mint, Ink, proposal != null && proposal.valid);
                 int shift = selected.CanRotate ? 170 : 85;
                 Anchor(cancel, new Vector2(.5f, 0), new Vector2(-shift, 52));
@@ -163,11 +166,45 @@ namespace ProjectZ.MapEdit
         void SelectObject(Transform root)
         {
             var item = placement.Items.FirstOrDefault(i => i.root == root);
-            if (item == null) { Say(Explain(Problem.Fixed), true); return; }
+            if (item == null || item.facility && !item.Installed) { Say(Explain(Problem.Fixed), true); return; }
             selected = item;
             target = placement.CellAt(item.Position);
             turns = item.Turns;
             PreviewMove();
+        }
+
+        bool Installing => selected != null && selected.facility && !selected.Installed;
+
+        void BeginInstall(ZooPlacement.Item item)
+        {
+            if (item == null || item.Installed || !item.IsDecoration && !herd.Data.IsPurchased(item.facility.kind)) return;
+            ToggleEditing();
+            selected = item;
+            target = placement.CellAt(item.Position);
+            turns = 0;
+            // Prefer the authored site, then the nearest buildable hex if the layout has changed.
+            if (!placement.Preview(item, target, 0).valid)
+            {
+                foreach (var cell in map.GetSurfaceTiles().Where(t => t.level == 0)
+                    .OrderBy(t => (t.transform.position - item.Position).sqrMagnitude))
+                {
+                    if (!placement.Preview(item, cell.coordinate, 0).valid) continue;
+                    target = cell.coordinate;
+                    break;
+                }
+            }
+            PreviewMove();
+            navigation.focus = proposal.position;
+            view.orthographicSize = Mathf.Max(9.5f, 8f / view.aspect);
+            navigation.ApplyView();
+        }
+
+        void CancelMove()
+        {
+            if (!Installing) { SetTool(BuildTool.Move); return; }
+            var sku = selected.IsDecoration ? selected.facility.name : selected.facility.kind.ToString();
+            ToggleEditing();
+            BrowseMarket(sku);
         }
 
         void PreviewMove()
@@ -175,10 +212,15 @@ namespace ProjectZ.MapEdit
             proposal = placement.Preview(selected, target, turns);
             overlay.Show(proposal);
             Toolbar();
-            string title = selected.facility ? FacilityName(selected.facility) : RegionName(selected.habitat);
+            string title = selected.IsDecoration ? DecorName(selected.facility.name) :
+                selected.facility ? FacilityName(selected.facility) : RegionName(selected.habitat);
             if (proposal.problem == Problem.NoChange)
                 Say(title + Word("  ·  새 위치를 누르세요", "  ·  Tap a new location"));
             else if (!proposal.valid) Say(Explain(proposal.problem), true);
+            else if (selected.IsDecoration) Say(title + Word("  ·  빈 땅을 골라 배치하세요", "  ·  Select an empty tile"));
+            else if (Installing) Say(title + (proposal.connection.Count > 0
+                ? Word($"  ·  길 {proposal.connection.Count}칸 연결 후 바로 운영", $"  ·  Opens with {proposal.connection.Count} new path tiles")
+                : Word("  ·  위치를 고르고 배치를 완료하세요", "  ·  Choose a spot, then place to open")));
             else if (proposal.connection.Count > 0)
                 Say(title + Word($"  ·  노란 길 {proposal.connection.Count}칸을 함께 연결합니다", $"  ·  Connect {proposal.connection.Count} yellow path tiles"));
             else Say(title + Word("  ·  출입구가 길에 연결됩니다", "  ·  Door connected to path"));
@@ -194,9 +236,20 @@ namespace ProjectZ.MapEdit
         void ApplyMove()
         {
             if (selected == null || proposal == null || !proposal.valid) return;
-            var issue = placement.Move(selected, target, turns);
+            bool opening = Installing;
+            var issue = opening ? placement.Install(selected, target, turns) : placement.Move(selected, target, turns);
             if (issue != Problem.None) { Say(Explain(issue), true); return; }
             overlay.Rebuild();
+            if (opening)
+            {
+                var facility = selected.facility;
+                ToggleEditing();
+                Fly(facility.transform.position, 7.5f, false);
+                Notify(facility.kind == MapFacilityKind.Decoration
+                    ? DecorName(facility.name) + Word(" 배치 완료", " placed")
+                    : FacilityName(facility) + Word(" 배치 완료  ·  운영을 시작했어요", " placed and open"));
+                return;
+            }
             SetTool(BuildTool.Move);
             Say(Word("이동했습니다. 다른 시설을 선택할 수 있습니다", "Moved. Select another facility"));
         }
@@ -226,6 +279,8 @@ namespace ProjectZ.MapEdit
             {
                 if (tool == BuildTool.Erase && savingEnabled && herd.Data.visits.kiosks.Any(k => k.cell == cell))
                 {
+                    roadHover = cell;
+                    overlay.ShowRoad(cell, false, true);
                     Say(Word("매점이 있는 길은 지울 수 없어요", "A kiosk uses this path"), true);
                     return;
                 }
@@ -273,19 +328,25 @@ namespace ProjectZ.MapEdit
             {
                 if (kb.escapeKey.wasPressedThisFrame)
                 {
-                    if (selected != null) SetTool(BuildTool.Move);
+                    if (selected != null) CancelMove();
                     else ToggleEditing();
                     return;
                 }
                 if (kb.rKey.wasPressedThisFrame) RotateMove();
                 if (kb.enterKey.wasPressedThisFrame) ApplyMove();
-                if (kb.ctrlKey.isPressed && kb.zKey.wasPressedThisFrame) UndoMove();
+                if (kb.ctrlKey.isPressed && kb.zKey.wasPressedThisFrame && !Installing) UndoMove();
             }
+            if (tool == BuildTool.Move) return;
+            // ReadTap owns confirmation. A touch can see the same guide as a mouse
+            // while held, but the moment a pan or pinch takes over the guide goes away.
+            var touch = Touchscreen.current?.primaryTouch;
             var mouse = Mouse.current;
-            if (tool == BuildTool.Move || mouse == null || mouse.leftButton.isPressed ||
-                (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)) return;
-            var p = mouse.position.ReadValue();
-            if (EventSystem.current && EventSystem.current.IsPointerOverGameObject() ||
+            bool pressed = touch != null && touch.press.isPressed;
+            if (!pressed && (mouse == null || touch != null && touch.press.wasReleasedThisFrame)) return;
+            var p = pressed ? touch.position.ReadValue() : mouse.position.ReadValue();
+            bool panning = pressed ? !tracking : mouse.middleButton.isPressed || mouse.rightButton.isPressed ||
+                mouse.leftButton.isPressed && !tracking;
+            if (panning || EventSystem.current && EventSystem.current.IsPointerOverGameObject(pressed ? finger : -1) ||
                 !view.pixelRect.Contains(p) || !GroundCell(p, out var cell))
             {
                 if (roadHover.HasValue) { roadHover = null; overlay.Clear(); }

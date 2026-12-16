@@ -16,13 +16,18 @@ namespace ProjectZ.MapEdit
         readonly HuntingSessionTimeline timeline = new HuntingSessionTimeline();
         HuntingDayNightCycle clock;
         HuntingCaptureInput input;
+        HuntingDestinationView destination;
         string sessionId;
         bool catchSaved, restarting, pausedAtResults, calendarLoadFailed, starting;
         float previousTimeScale;
 
         public HuntingSessionPhase Phase => timeline.Phase;
+        internal HuntingInventory Inventory { get; private set; }
+        public int SelectedGround { get; private set; }
         public HuntingEndReason EndReason => timeline.EndReason;
         public float DepartureHour => Phase == HuntingSessionPhase.Preparing ? clock != null ? clock.hour : 0 : (float)timeline.DepartureHour;
+        // The day/night table and light-lure flag stay tied to the departure time all trip.
+        internal int DepartureVariant => SelectedGround + (HuntingDayNightCycle.IsWildlifeSleepHour(DepartureHour) ? 1 : 0);
         public float ClosingHour => (float)HuntingSessionTimeline.ClosingHour;
         public float DeadlineHour => Phase == HuntingSessionPhase.Preparing
             ? (float)HuntingSessionTimeline.DeadlineFor(DepartureHour) : (float)timeline.DeadlineHour;
@@ -56,6 +61,10 @@ namespace ProjectZ.MapEdit
             {
                 try
                 {
+                    Inventory = HuntingShop.ReadOwned();
+                    if (capture != null) capture.Inventory = Inventory;
+                    int preferred = ZooTravel.TakeDestination(Inventory.LatestGround);
+                    SelectedGround = Inventory.HasGround(preferred) ? preferred : Inventory.LatestGround;
                     var saved = new HuntingCaptureArchive(ArchivePath).Read();
                     if (saved.totalGameMinutes.HasValue) clock.RestoreCalendar(saved.totalGameMinutes.Value);
                 }
@@ -66,6 +75,26 @@ namespace ProjectZ.MapEdit
                     Debug.LogError("[Hunting][Calendar] Existing save could not be read; departure blocked to preserve it: " + SaveError, this);
                 }
             }
+        }
+
+        void Start()
+        {
+            if (Inventory == null || Inventory.LatestGround == 0) return;
+            destination = new HuntingDestinationView(clock, input);
+            destination.Apply(SelectedGround);
+        }
+
+        void OnDestroy() => destination?.Dispose();
+
+        public bool TrySelectGround(int mapVariantId)
+        {
+            if (!isActiveAndEnabled || starting || restarting || Phase != HuntingSessionPhase.Preparing ||
+                Inventory == null || !Inventory.HasGround(mapVariantId)) return false;
+            if (SelectedGround == mapVariantId) return true;
+            SelectedGround = mapVariantId;
+            StartError = null;
+            destination?.Apply(SelectedGround);
+            return true;
         }
 
         public bool StartHunt()
@@ -197,6 +226,7 @@ namespace ProjectZ.MapEdit
                 return false;
             }
             restarting = operation != null;
+            if (restarting && Inventory != null) ZooTravel.RequestDestination(SelectedGround);
             return restarting;
         }
 

@@ -13,6 +13,8 @@ namespace ProjectZ.MapEdit
         Text transport, shelter;
         bool switchingScene, importFailed, storedList;
         int shelterLimit;
+        bool ShelterOpen => herd.Data.IsInstalled(MapFacilityKind.Shelter);
+        string ShelterAction => ShelterOpen ? Word("보호소 입소","Shelter") : Word("보호소 보기","Get shelter");
         ZooPen activePen, purchase;
         string PenId => activePen.Region.habitatId;
         string PenName => RegionName(activePen.Region);
@@ -45,7 +47,8 @@ namespace ProjectZ.MapEdit
             bool urgent = herd.Data.animals.Any(a => a.Sheltered && a.Remaining(herd.Store.Now) <= 3600);
             Change(shelter, Word($"보호소  {Sheltered}/{shelterLimit}", $"Shelter  {Sheltered}/{shelterLimit}"),
                 ZooIcon.Home, urgent ? Honey : Cream, urgent ? Ink : Forest);
-            string label = importFailed ? Word("인계 재시도", "Retry") : count > 0 ? Word($"귀환  {count}마리", $"Arrivals  {count}") : Word("사냥 가기", "Hunt");
+            string label = importFailed ? Word("인계 재시도", "Retry") : count > 0 ? Word($"귀환  {count}마리", $"Arrivals  {count}") :
+                herd.Data.IsInstalled(MapFacilityKind.Transport) ? Word("사냥 가기", "Hunt") : Word("사냥 준비", "Hunt prep");
             Change(transport, label, count > 0 ? ZooIcon.Paw : ZooIcon.Map, count > 0 ? Honey : Emerald, count > 0 ? Ink : Color.white, !switchingScene);
             if (tip.gameObject.activeSelf && Current != null)
             {
@@ -90,6 +93,7 @@ namespace ProjectZ.MapEdit
             if (!savingEnabled || editing || switchingScene) return;
             if (importFailed) { ImportReturns(); return; }
             if (Pending > 0) { BrowseArrivals(false); return; }
+            if (!herd.Data.IsInstalled(MapFacilityKind.Transport)) { OpenProduct(MapFacilityKind.Transport); return; }
             herd.Data.Settle(herd.Store.Now);
             if (!herd.Store.Save()) { Notify(SaveError); return; }
             switchingScene = ZooTravel.Load(ZooTravel.Field);
@@ -135,6 +139,7 @@ namespace ProjectZ.MapEdit
 
         void OpenShelter()
         {
+            if (!ShelterOpen) { OpenProduct(MapFacilityKind.Shelter); return; }
             if (Sheltered > 0)
             {
                 SetCurrent(herd.Data.ShelterQueue.First());
@@ -148,6 +153,7 @@ namespace ProjectZ.MapEdit
         {
             var a = Current;
             if (a == null || a.Sheltered) return;
+            if (!ShelterOpen) { OpenProduct(MapFacilityKind.Shelter); return; }
             if (Sheltered >= shelterLimit) { Notify(Word("보호소가 가득 찼어요", "Shelter is full")); return; }
             bool fromQueue = a.pending;
             if (!herd.Store.Admit(a, shelterLimit)) { Notify(SaveError); return; }
@@ -184,16 +190,17 @@ namespace ProjectZ.MapEdit
                 _ => Word("안전한 자리가 부족해요", "No safe spot available")
             };
             string help = storedList ? Word("배치하면 남은 보호 시간이 멈춰요", "Place to pause the timer") :
+                !ShelterOpen ? Word("보호소를 배치하면 임시 보호가 가능해요", "Place a shelter for temporary care") :
                 Sheltered >= shelterLimit ? Word("보호소 만원  ·  배치하거나 분양해 주세요", "Shelter full  ·  Place or adopt") :
                 Word($"보호소  {Sheltered} / {shelterLimit}   ·   입소 후 누적 12시간", $"Shelter  {Sheltered} / {shelterLimit}   ·   12 h total");
             if (locked && herd.Data.Gold < price) help = Word($"개방까지 {price-herd.Data.Gold} G 부족해요", $"Need {price-herd.Data.Gold} G more");
             Summary((storedList ? Word("보호소","SHELTER") : Word("사냥에서 돌아왔어요","ARRIVALS")) + pageNo,
-                storedList ? Word("보호 중","Sheltered") : Word("귀환 동물","Arrivals"), AnimalName + $"   +{Current.ticketGold} G",
+                storedList ? Word("보호 중","Sheltered") : Word("귀환 동물","Arrivals"), AnimalName + AppealText(Current),
                 storedList ? RemainingLabel(Current) : PenName + "   ·   " + AnimalRef, reason, help, ZooIcon.Paw);
             if (storedList && Current.Remaining(herd.Store.Now) <= 3600) subtitle.color = Danger;
             if (!available) prompt.color = Danger;
             Change(firstAction, Word("다음 동물","Next"), ZooIcon.Arrow, Mist, Forest, group.Length > 1);
-            Change(secondAction, storedList ? Word("상세 보기","Details") : Word("보호소 입소","Shelter"),
+            Change(secondAction, storedList ? Word("상세 보기","Details") : ShelterAction,
                 storedList ? ZooIcon.Info : ZooIcon.Home, Mist, Forest, storedList || Sheltered < shelterLimit);
             Change(primary, locked ? Word($"{PenName} 개방  ·  {price} G", $"Open  ·  {price} G") :
                 available ? Word("자리 고르기", "Choose a spot") : Word("자리 다시 찾기","Check again"),
@@ -218,6 +225,7 @@ namespace ProjectZ.MapEdit
                 return;
             }
             Reveal(pen);
+            placement.SetExhibits(herd);
             if (placeNext) StartPlacement(); else ShowPen(pen);
             Notify(Word(RegionName(pen.Region) + " 사육장을 열었어요", "Habitat opened"));
         }
@@ -225,15 +233,14 @@ namespace ProjectZ.MapEdit
         void Reveal(ZooPen pen)
         {
             var region = pen.Region;
-            if (region.initiallyUnlocked || !herd.IsOpen(pen)) return;
+            if (!herd.IsOpen(pen)) return;
+            exhibits.Refresh(pen);
+            if (region.initiallyUnlocked) return;
             var root = region.transform;
             foreach (Transform t in root)
                 if (t.name == "Trees") t.gameObject.SetActive(false);
                 else if (t.name == "Gate" || t.name == region.habitatId + "_Gate" || t.name == "AfterClearing")
                     t.gameObject.SetActive(true);
-            var cells = region.GetTiles().Select(t => $"Fence_{t.coordinate.x}_{t.coordinate.y}_E").ToArray();
-            foreach (Transform fence in map.GetComponentInChildren<GeneratedMapFences>().transform)
-                if (cells.Any(prefix => fence.name.StartsWith(prefix, StringComparison.Ordinal))) fence.gameObject.SetActive(true);
             if (centres.ContainsKey(region)) return;
             centres.Add(region, pen.Centre);
             var label = Label(RegionName(region), 102, 44, Pine, Paper, () => Inspect(region));

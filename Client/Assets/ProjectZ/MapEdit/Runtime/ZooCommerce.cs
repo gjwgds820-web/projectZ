@@ -68,7 +68,8 @@ namespace ProjectZ.MapEdit
             var v = Data.visits;
             if (trip < 0 || trip != v.voyage || start != v.issued || count < 1 ||
                 count > ZooVisits.Capacity(v.ship) - start) return false;
-            int total = checked(Data.Ticket * count);
+            int total = checked(Data.TicketAt(Now) * count);
+            if (v.ticketRevenue > long.MaxValue - total || v.admissions > long.MaxValue - count) return false;
             if (!Trade(total,
                 () => { v.issued += count; v.admissions += count; v.ticketRevenue += total; },
                 () => { v.issued -= count; v.admissions -= count; v.ticketRevenue -= total; })) return false;
@@ -76,20 +77,75 @@ namespace ProjectZ.MapEdit
             return true;
         }
 
+        public string RenovatedOnLoad { get; private set; }
+
+        public bool SellFeed(string habitatId, ZooAnimal target, out int paid)
+        {
+            paid = 0;
+            if (target == null || !target.Exhibited || target.habitatId != habitatId ||
+                !Data.animals.Contains(target) || !habitats.TryGetValue(habitatId, out var region) ||
+                !Data.IsOpen(region) || Data.Management(Now).FeedLimit == 0) return false;
+            int price = species.Rule(target.speciesId).FeedPrice;
+            if (Data.FeedRevenue > long.MaxValue - price) return false;
+            var c = Data.Care(habitatId);
+            if (!Trade(price, () => { c.feedOrders++; c.feedRevenue += price; },
+                () => { c.feedOrders--; c.feedRevenue -= price; })) return false;
+            paid = price;
+            return true;
+        }
+
+        internal bool Renovate(ZooCare care)
+        {
+            int cost = care.RenovationCost;
+            if (cost <= 0 || Data.HasRenovation || !Data.care.Contains(care) || Data.Gold < cost) return false;
+            long started = Now;
+            if (started > long.MaxValue - care.RenovationSeconds) return false;
+            long previous = Data.settledAt;
+            // Charge on booking. The existing design stays live until completion.
+            return Trade(-cost, () =>
+            {
+                Data.Settle(started);
+                Data.renovationHabitat = care.habitatId;
+                Data.renovationStarted = started;
+                Data.renovationUntil = started + care.RenovationSeconds;
+            }, () =>
+            {
+                Data.settledAt = previous;
+                Data.renovationHabitat = "";
+                Data.renovationStarted = Data.renovationUntil = 0;
+            });
+        }
+
+        public bool CompleteRenovation(out string habitatId)
+        {
+            habitatId = null;
+            if (!Data.HasRenovation) return true;
+            long now = Now;
+            if (Data.RenovationRemaining(now) > 0) return true;
+            var care = Data.Care(Data.renovationHabitat);
+            long start = Data.renovationStarted, finish = Data.renovationUntil;
+            Data.Settle(now);
+            care.exhibitUpgrades++;
+            Data.renovationHabitat = "";
+            Data.renovationStarted = Data.renovationUntil = 0;
+            if (Save())
+            {
+                habitatId = care.habitatId;
+                return true;
+            }
+            // Keep the paid job due for a retry, without releasing the crew.
+            care.exhibitUpgrades--;
+            Data.renovationHabitat = care.habitatId;
+            Data.renovationStarted = start;
+            Data.renovationUntil = finish;
+            return false;
+        }
+
         public bool UpgradePort()
         {
             var v = Data.visits;
             int cost = ZooVisits.UpgradeCost(v.port);
             return cost > 0 && Trade(-cost, () => v.port++, () => v.port--);
-        }
-
-        public bool BuildKiosk(ZooWalkways roads, Vector2Int cell)
-        {
-            var all = Data.visits.kiosks;
-            if (!roads.CanBuild(cell) || all.Any(k => k.cell == cell ||
-                (roads.KioskPosition(k.cell) - roads.KioskPosition(cell)).sqrMagnitude < 5)) return false;
-            var kiosk = new ZooKiosk { cell = cell };
-            return Trade(-ZooKiosk.BuildCost, () => all.Add(kiosk), () => all.Remove(kiosk));
         }
 
         public bool UpgradeKiosk(ZooKiosk kiosk)

@@ -13,9 +13,19 @@ namespace ProjectZ.MapEdit
         Text resultTitle, resultCount;
         RectTransform catchStrip;
         Button returnButton, sessionAction, backToZoo;
+        readonly List<(int id, Button button, ZooGlyph badge)> groundCards = new List<(int, Button, ZooGlyph)>();
+        int shownGround = -1;
         readonly List<Button> capacityButtons = new List<Button>();
         readonly List<Button> loadoutTabs = new List<Button>();
-        readonly List<Button> loadoutOptions = new List<Button>();
+        sealed class LoadoutSlot
+        {
+            public Button button;
+            public Text name, stock;
+            public ZooGlyph status;
+            public RawImage art;
+            public readonly Dictionary<LoadoutCategory, RawImage> pictures = new Dictionary<LoadoutCategory, RawImage>();
+        }
+        readonly List<LoadoutSlot> loadoutOptions = new List<LoadoutSlot>();
         HuntingSessionPhase? shownPhase;
         bool confirmReturn, shownReturn, editingLoadout, shownLoadout, loadoutFull;
         enum LoadoutCategory { Rope, Gun, Lures, Traps, Wire }
@@ -25,8 +35,11 @@ namespace ProjectZ.MapEdit
         void BuildSessionControls()
         {
             var top = new Vector2(.5f, 1);
-            sessionTimer = Panel("HuntTimer", safe, top, new Vector2(0, -28), new Vector2(128, 34));
+            sessionTimer = Panel("HuntTimer", safe, top, new Vector2(0, -38), new Vector2(142, 54));
             timerText = Label(sessionTimer, "Remaining", 16);
+            timerText.resizeTextForBestFit = true;
+            timerText.resizeTextMinSize = 12;
+            timerText.resizeTextMaxSize = 16;
             returnButton = SessionButton(safe, "Return", Word("귀환", "RETURN"),
                 new Vector2(0, 1), new Vector2(208, -37), new Vector2(76, 36), () => SetReturnConfirmation(true));
 
@@ -37,22 +50,27 @@ namespace ProjectZ.MapEdit
             sessionPanel = Panel("SessionPanel", sessionBackdrop, new Vector2(.5f, .5f), Vector2.zero, new Vector2(436, 278));
             prepareContent = Rect("Departure", sessionPanel);
             Stretch(prepareContent);
-            SessionLabel(prepareContent, "Title", Word("사냥 준비", "PREPARE HUNT"), 22, -32, 42);
-            departureText = SessionLabel(prepareContent, "DepartureTime", "", 17, -79, 30);
-            SessionButton(prepareContent, "Earlier", "−", top, new Vector2(-99, -79), new Vector2(32, 30),
+            var preparation = prepareContent.gameObject.AddComponent<ZooPlate>();
+            preparation.radius = 26;
+            preparation.color = new Color32(20, 57, 49, 255);
+            SessionLabel(prepareContent, "Title", Word("사냥 준비", "PREPARE HUNT"), 21, -32, 42).fontStyle = FontStyle.Bold;
+            BuildDestinations();
+            departureText = SessionLabel(prepareContent, "DepartureTime", "", 17, -183, 30);
+            SessionButton(prepareContent, "Earlier", "−", top, new Vector2(-130, -183), new Vector2(44, 35),
                 () => ChangeDepartureHour(-1));
-            SessionButton(prepareContent, "Later", "+", top, new Vector2(99, -79), new Vector2(32, 30),
+            SessionButton(prepareContent, "Later", "+", top, new Vector2(130, -183), new Vector2(44, 35),
                 () => ChangeDepartureHour(1));
-            departureDateText = SessionLabel(prepareContent, "DepartureDate", "", 12, -105, 20);
-            SessionLabel(prepareContent, "CapacityLabel", Word("포획 용량", "CAPTURE CAPACITY"), 15, -126, 26);
+            departureDateText = SessionLabel(prepareContent, "DepartureDate", "", 13, -205, 20);
+            departureDateText.color = new Color32(204, 233, 206, 255);
+            SessionLabel(prepareContent, "CapacityLabel", Word("포획 용량", "CAPTURE CAPACITY"), 15, -230, 26);
             for (int i = 0; i < HuntingRopeCapture.CaptureCapacities.Count; i++)
             {
                 int capacity = HuntingRopeCapture.CaptureCapacities[i];
                 capacityButtons.Add(SessionButton(prepareContent, "Capacity" + capacity, capacity + "G", top,
-                    new Vector2((i - 1) * 74, -163), new Vector2(66, 40), () => capture.TrySelectCaptureCapacity(capacity)));
+                    new Vector2((i - 1) * 88, -266), new Vector2(80, 38), () => capture.TrySelectCaptureCapacity(capacity)));
             }
             loadoutSummary = SessionButton(prepareContent, "Loadout", "", top,
-                new Vector2(0, -214), new Vector2(190, 38), () =>
+                new Vector2(0, -316), new Vector2(256, 38), () =>
                 {
                     editingLoadout = true;
                     loadoutFull = false;
@@ -109,6 +127,74 @@ namespace ProjectZ.MapEdit
                 });
         }
 
+        void BuildDestinations()
+        {
+            var islands = HuntingShop.Offers.Where(offer => offer.Ground).ToArray();
+            for (int i = 0; i < islands.Length; ++i)
+            {
+                int variant = islands[i].Variant;
+                bool open = session.Inventory?.HasGround(variant) ?? variant == 0;
+                var card = Rect("Ground" + variant, prepareContent);
+                card.anchorMin = new Vector2(.024f + i * .952f / islands.Length, 1);
+                card.anchorMax = new Vector2(.024f + (i + 1) * .952f / islands.Length, 1);
+                card.sizeDelta = new Vector2(-10, 94);
+                card.anchoredPosition = new Vector2(0, -106);
+                var surface = card.gameObject.AddComponent<ZooPlate>();
+                surface.radius = 15;
+                var button = card.gameObject.AddComponent<Button>();
+                button.targetGraphic = surface;
+                button.interactable = open;
+                button.onClick.AddListener(() => session.TrySelectGround(variant));
+                var art = Rect("Island", card);
+                art.anchoredPosition = new Vector2(0, 11);
+                art.sizeDelta = new Vector2(101, 65);
+                var image = art.gameObject.AddComponent<RawImage>();
+                image.raycastTarget = false;
+                HuntingShop.GroundArt(image, variant);
+                if (!open) image.color = new Color(1, 1, 1, .45f);
+
+                var name = SessionLabel(card, "Name", HuntingShop.GroundName(variant, korean), 16, -77, 24);
+                name.color = new Color32(18, 58, 45, 255);
+                name.fontStyle = FontStyle.Bold;
+                name.resizeTextForBestFit = true;
+                name.resizeTextMinSize = 11;
+                name.resizeTextMaxSize = 16;
+                var corner = Rect("Status", card);
+                corner.anchorMin = corner.anchorMax = Vector2.one;
+                corner.sizeDelta = new Vector2(22, 22);
+                corner.anchoredPosition = new Vector2(-15, -15);
+                var badge = corner.gameObject.AddComponent<ZooGlyph>();
+                badge.raycastTarget = false;
+                badge.icon = open ? ZooIcon.Check : ZooIcon.Lock;
+                badge.color = new Color32(16, 66, 51, 255);
+                groundCards.Add((variant, button, badge));
+            }
+            if (groundCards.Any(card => !card.button.interactable))
+            {
+                var hint = Rect("UnlockHint", prepareContent);
+                hint.anchorMin = hint.anchorMax = Vector2.one;
+                hint.anchoredPosition = new Vector2(-61,-32);
+                hint.sizeDelta = new Vector2(99, 28);
+                var text = Label(hint, "Hint", 13);
+                text.text = Word("상점에서 개방", "Unlock in shop");
+                text.color = new Color32(255, 211, 130, 255);
+            }
+        }
+
+        void UpdateDestinations()
+        {
+            if (shownGround == session.SelectedGround) return;
+            shownGround = session.SelectedGround;
+            foreach (var card in groundCards)
+            {
+                bool selected = card.id == shownGround;
+                var color = card.id == 0 ? new Color32(168, 240, 160, 255)
+                    : card.id == 2 ? new Color32(255, 193, 112, 255) : new Color32(255, 167, 153, 255);
+                card.button.image.color = selected ? color : new Color32(234, 240, 223, 255);
+                card.badge.enabled = selected || !card.button.interactable;
+            }
+        }
+
         bool UpdateSessionControls(float usableWidth)
         {
             if (session == null) return false;
@@ -135,15 +221,21 @@ namespace ProjectZ.MapEdit
                     ClearTargetDisplay();
                 }
                 prepareContent.gameObject.SetActive(preparing && !editingLoadout);
+                sessionPanel.GetComponent<Image>().enabled = confirmReturn;
                 loadoutContent.gameObject.SetActive(editingLoadout);
+                if (editingLoadout) UpdateLoadoutSetup();
                 resultContent.gameObject.SetActive(phase == HuntingSessionPhase.Finished);
                 returnContent.gameObject.SetActive(confirmReturn);
                 sessionAction.gameObject.SetActive(!hunting);
                 sessionAction.GetComponentInChildren<Text>().text = editingLoadout ? Word("설정 완료", "DONE") : preparing
                     ? Word("사냥 시작", "START HUNT") : Word("동물원 복귀", "BACK TO ZOO");
+                if (preparing)
+                {
+                    sessionAction.image.color = new Color32(16, 135, 96, 255);
+                    sessionAction.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
+                }
                 if (phase == HuntingSessionPhase.Finished)
                 {
-                    sessionPanel.GetComponent<Image>().enabled = false;
                     sessionAction.image.color = new Color32(16,135,96,255);
                     var label = sessionAction.GetComponentInChildren<Text>();
                     label.fontSize = 19;
@@ -157,20 +249,21 @@ namespace ProjectZ.MapEdit
             if (hunting)
             {
                 int minutes = Mathf.Max(0, Mathf.CeilToInt((float)session.RemainingMinutes));
-                timerText.text = Word("남은 시간 ", "LEFT ") + $"{minutes / 60:00}:{minutes % 60:00}";
+                timerText.text = HuntingShop.GroundName(session.SelectedGround, korean) + "\n" +
+                    Word("남은 시간 ", "LEFT ") + $"{minutes / 60:00}:{minutes % 60:00}";
                 if (fieldVisible) return false;
             }
-            sessionPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(436, usableWidth));
-            sessionPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
-                editingLoadout ? 370 : preparing ? 300 : confirmReturn ? 158 : 334);
+            const float equipmentWidth = 600, equipmentHeight = 468;
+            float width = editingLoadout ? equipmentWidth : 436;
+            float height = editingLoadout ? equipmentHeight : preparing ? 404 : confirmReturn ? 158 : 334;
+            sessionPanel.localScale = Vector3.one * Mathf.Min(1, Mathf.Min(usableWidth / width, Mathf.Max(1, safe.rect.height - 16) / height));
+            sessionPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            sessionPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             if (preparing)
             {
                 sessionAction.interactable = backToZoo.interactable && (editingLoadout || session.CanStart);
-                if (editingLoadout)
-                {
-                    UpdateLoadoutSetup();
-                    return true;
-                }
+                if (editingLoadout) return true;
+                UpdateDestinations();
                 string window = session.CanStart ? FormatHour(session.DepartureHour) + " – " + FormatHour(session.DeadlineHour)
                     : Word(FormatHour(session.ClosingHour) + "부터 출발 불가", "CLOSED AT " + FormatHour(session.ClosingHour));
                 bool saveFailed = !string.IsNullOrEmpty(session.SaveError);
@@ -187,12 +280,16 @@ namespace ProjectZ.MapEdit
                     departureDateText.text = saveFailed ? Word("저장 파일을 읽지 못해 출발을 중지했습니다.", "Departure blocked: save could not be read.")
                         : startFailed ? Word("사냥터를 준비하지 못했습니다. 다시 시도해 주세요.", "Please retry preparing the hunting ground.")
                         : seasonName + " " + day + Word("일", " DAY")
+                        + (clock.IsWildlifeSleepTime ? Word(" · 야간", " · NIGHT") : Word(" · 주간", " · DAYTIME"))
                         + (minutes / 1440 > (long)clock.TotalMinutes / 1440 ? Word(" · 다음 날 출발", " · NEXT DAY") : "");
                 }
                 loadoutSummary.text = Word("장비 선택 ", "EQUIPMENT ") + capture.EquippedItemCount + "/" + HuntingRopeCapture.MaxEquippedItems;
                 for (int i = 0; i < capacityButtons.Count; i++)
-                    capacityButtons[i].image.color = capture.CaptureCapacity == HuntingRopeCapture.CaptureCapacities[i]
-                        ? Color.Lerp(panelColor, accent, .55f) : Color.Lerp(panelColor, accent, .18f);
+                {
+                    bool selected = capture.CaptureCapacity == HuntingRopeCapture.CaptureCapacities[i];
+                    capacityButtons[i].image.color = selected ? accent : Color.Lerp(panelColor, accent, .18f);
+                    capacityButtons[i].GetComponentInChildren<Text>().color = selected ? panelColor : Color.white;
+                }
             }
             return true;
         }
@@ -213,7 +310,10 @@ namespace ProjectZ.MapEdit
         {
             loadoutContent = Rect("LoadoutSetup", sessionPanel);
             Stretch(loadoutContent);
-            SessionLabel(loadoutContent, "Title", Word("사냥 장비", "HUNT EQUIPMENT"), 22, -31, 38);
+            var background = loadoutContent.gameObject.AddComponent<ZooPlate>();
+            background.radius = 26;
+            background.color = new Color32(20, 57, 49, 255);
+            SessionLabel(loadoutContent, "Title", Word("사냥 장비", "HUNT EQUIPMENT"), 22, -27, 38).fontStyle = FontStyle.Bold;
             foreach (LoadoutCategory category in System.Enum.GetValues(typeof(LoadoutCategory)))
                 if (SetupOptionCount(category) > 0) loadoutCategories.Add(category);
             for (int i = 0; i < loadoutCategories.Count; i++)
@@ -224,25 +324,46 @@ namespace ProjectZ.MapEdit
                     {
                         loadoutCategory = category;
                         loadoutFull = false;
+                        UpdateLoadoutSetup();
                     });
-                PlaceSetupOption((RectTransform)tab.transform, i, loadoutCategories.Count, -77, 34);
+                PlaceSetupOption((RectTransform)tab.transform, i, loadoutCategories.Count, -72, 38);
                 loadoutTabs.Add(tab);
             }
-            for (int i = 0; i < Mathf.Max(HuntingGunKit.All.Count, NdsRopeRules.Grades.Count); i++)
+            int maxOptions = loadoutCategories.Max(SetupOptionCount);
+            for (int i = 0; i < maxOptions; i++)
             {
                 int index = i;
                 var option = SessionButton(loadoutContent, "Item" + index, "", top, Vector2.zero,
                     new Vector2(0, 34), () =>
                     {
+                        if (index >= SetupOptionCount(loadoutCategory)) return;
                         int variant = SetupOptionId(loadoutCategory, index);
+                        if (!capture.OwnsEquipment(ToolFor(loadoutCategory), variant)) return;
                         loadoutFull = !capture.TryToggleEquipment(ToolFor(loadoutCategory), variant);
+                        UpdateLoadoutSetup();
                     });
-                PlaceSetupOption((RectTransform)option.transform, i, 3, -123 - i / 3 * 39, 34);
+                PlaceSetupOption((RectTransform)option.transform, i, 3, -132 - i / 3 * 64, 56);
+                var colors = option.colors;
+                colors.disabledColor = Color.white;
+                option.colors = colors;
                 var label = option.GetComponentInChildren<Text>();
-                label.resizeTextForBestFit = true; label.resizeTextMinSize = 10; label.resizeTextMaxSize = 15;
-                loadoutOptions.Add(option);
+                label.alignment = TextAnchor.MiddleLeft;
+                label.rectTransform.offsetMin = new Vector2(58, 23);
+                label.rectTransform.offsetMax = new Vector2(-5, -3);
+                label.resizeTextForBestFit = true; label.resizeTextMinSize = 10; label.resizeTextMaxSize = 16;
+                var stock = Label((RectTransform)option.transform, "Stock", 13);
+                stock.alignment = TextAnchor.MiddleLeft;
+                stock.resizeTextForBestFit = true; stock.resizeTextMinSize = 10; stock.resizeTextMaxSize = 13;
+                stock.rectTransform.offsetMin = new Vector2(78, 3);
+                stock.rectTransform.offsetMax = new Vector2(-3, -30);
+                var status = Rect("State", option.transform).gameObject.AddComponent<ZooGlyph>();
+                status.raycastTarget = false;
+                status.rectTransform.anchorMin = status.rectTransform.anchorMax = Vector2.zero;
+                status.rectTransform.anchoredPosition = new Vector2(66, 15);
+                status.rectTransform.sizeDelta = new Vector2(17, 17);
+                loadoutOptions.Add(new LoadoutSlot { button = option, name = label, stock = stock, status = status });
             }
-            loadoutHint = SessionLabel(loadoutContent, "Slots", "", 15, -278, 29);
+            loadoutHint = SessionLabel(loadoutContent, "Slots", "", 15, -381, 47);
         }
 
         static void PlaceSetupOption(RectTransform rect, int index, int columns, float y, float height)
@@ -261,35 +382,83 @@ namespace ProjectZ.MapEdit
                 var category = loadoutCategories[i];
                 var tool = ToolFor(category);
                 var tab = loadoutTabs[i];
-                tab.image.color = Color.Lerp(panelColor, accent, category == loadoutCategory ? .55f : .18f);
+                bool active = category == loadoutCategory;
+                tab.image.color = active ? new Color32(255, 196, 78, 255) : Color.Lerp(panelColor, accent, .18f);
                 int count = 0;
                 for (int j = 0; j < SetupOptionCount(category); j++)
                     if (capture.IsEquipped(tool, SetupOptionId(category, j))) count++;
                 string name = category switch
                 {
                     LoadoutCategory.Rope => Word("로프", "ROPE"),
-                    LoadoutCategory.Gun => Word("총", "GUN"),
+                    LoadoutCategory.Gun => Word("총 · 탄약", "AMMO"),
                     LoadoutCategory.Lures => Word("유인", "LURES"),
                     LoadoutCategory.Traps => Word("함정", "TRAPS"),
                     _ => Word("와이어", "WIRE")
                 };
-                tab.GetComponentInChildren<Text>().text = name + " " + count;
+                var tabLabel = tab.GetComponentInChildren<Text>();
+                tabLabel.color = active ? DayPanel : Color.white;
+                tabLabel.text = name + " " + count;
             }
             int options = SetupOptionCount(loadoutCategory);
             var toolForTab = ToolFor(loadoutCategory);
             for (int i = 0; i < loadoutOptions.Count; i++)
             {
-                var option = loadoutOptions[i];
-                option.gameObject.SetActive(i < options);
+                var slot = loadoutOptions[i];
+                slot.button.gameObject.SetActive(i < options);
                 if (i >= options) continue;
                 int variant = SetupOptionId(loadoutCategory, i);
-                bool carried = capture.IsEquipped(toolForTab, variant);
-                option.image.color = Color.Lerp(panelColor, accent, carried ? .66f : .18f);
-                option.GetComponentInChildren<Text>().text = EquipmentName(toolForTab, variant);
+                DisplayLoadoutSlot(slot, toolForTab, variant);
             }
-            loadoutHint.text = loadoutFull ? Word("장비를 빼면 새 장비를 넣을 수 있습니다.", "Remove an item to equip another.")
-                : Word("장착 ", "EQUIPPED ") + capture.EquippedItemCount + "/" + HuntingRopeCapture.MaxEquippedItems
-                    + Word(" · 같은 계열은 1종", " · One type per family");
+            string hint = loadoutCategory switch
+            {
+                LoadoutCategory.Rope => Word("상점에서 구매한 로프는 계속 사용할 수 있어요.", "Ropes from the shop are permanent."),
+                LoadoutCategory.Gun => Word("탄약이 없으면 상점에서 해당 탄약을 구매하세요.", "Restock each ammo type in the shop."),
+                _ => Word("사용할 때마다 1개씩 줄어요. 상점에서 다시 구매할 수 있어요.", "Items are single-use. Restock in the shop.")
+            };
+            loadoutHint.color = loadoutFull ? Warning : Color.white;
+            loadoutHint.text = Word("장착 ", "EQUIPPED ") + capture.EquippedItemCount + "/" + HuntingRopeCapture.MaxEquippedItems
+                + Word(" · 같은 계열은 1종", " · One type per family") + "\n"
+                + (loadoutFull ? Word("장비를 하나 빼면 새 장비를 넣을 수 있어요.", "Remove an item to equip another.") : hint);
+        }
+
+        void DisplayLoadoutSlot(LoadoutSlot slot, HuntingCaptureTool tool, int variant)
+        {
+            bool available = capture.OwnsEquipment(tool, variant);
+            bool carried = capture.IsEquipped(tool, variant);
+            slot.button.interactable = available;
+            slot.button.image.color = !available ? new Color32(51, 73, 71, 255) :
+                carried ? new Color32(14, 126, 88, 255) : new Color32(255, 244, 215, 255);
+            slot.name.text = EquipmentName(tool, variant);
+            slot.name.color = !available ? new Color32(212, 224, 220, 255) : carried ? Color.white : DayPanel;
+            string status = carried ? Word("장착", "Equipped") : available ? Word("보유", "Owned") : Word("미보유", "Locked");
+            if (tool != HuntingCaptureTool.Rope && capture.Inventory != null)
+            {
+                int count = capture.Inventory.Count(tool, variant);
+                status = (carried ? Word("장착 · ", "Equipped · ") : "") + count +
+                    (tool == HuntingCaptureTool.Gun ? Word("발", " ammo") : Word("개", " left"));
+            }
+            slot.stock.text = status;
+            slot.status.icon = !available ? ZooIcon.Lock : carried ? ZooIcon.Check : ZooIcon.Storage;
+            slot.stock.color = slot.status.color = !available ? new Color32(184, 206, 203, 255) :
+                carried ? new Color32(235, 255, 183, 255) : new Color32(27, 99, 74, 255);
+            slot.status.SetVerticesDirty();
+
+            // Each variant has a fixed slot in its category. Load art once on the first visit.
+            if (!slot.pictures.TryGetValue(loadoutCategory, out var picture))
+            {
+                var rect = Rect("Preview " + loadoutCategory, slot.button.transform);
+                rect.anchorMin = rect.anchorMax = new Vector2(0, .5f);
+                rect.anchoredPosition = new Vector2(29, 0);
+                rect.sizeDelta = new Vector2(48, 48);
+                picture = rect.gameObject.AddComponent<RawImage>();
+                picture.raycastTarget = false;
+                HuntingShop.Art(picture, tool, variant);
+                slot.pictures.Add(loadoutCategory, picture);
+            }
+            if (slot.art != null && slot.art != picture) slot.art.gameObject.SetActive(false);
+            slot.art = picture;
+            picture.gameObject.SetActive(picture.texture != null);
+            picture.color = available ? Color.white : new Color(1, 1, 1, .7f);
         }
 
         static HuntingCaptureTool ToolFor(LoadoutCategory category) => category switch
@@ -410,8 +579,9 @@ namespace ProjectZ.MapEdit
             rect.anchorMin = rect.anchorMax = anchor;
             rect.sizeDelta = size;
             rect.anchoredPosition = position;
-            Image image = name == "Continue" || name == "BackToZoo" ? rect.gameObject.AddComponent<ZooPlate>() :
+            Image image = name == "Continue" || parent == prepareContent || parent == loadoutContent ? rect.gameObject.AddComponent<ZooPlate>() :
                 rect.gameObject.AddComponent<Image>();
+            if (parent == loadoutContent && image is ZooPlate plate) { plate.radius = 11; plate.raised = false; }
             image.color = Color.Lerp(panelColor, accent, .2f);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;

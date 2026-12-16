@@ -39,6 +39,7 @@ namespace ProjectZ.MapEdit
         readonly List<Mesh> generatedMeshes = new List<Mesh>();
         GameObject generatedRoot;
         Material renderMaterial;
+        int destination;
         bool appearanceDirty;
         bool rebuildWhenLoaded;
         WaterPresentation appliedPresentation;
@@ -65,11 +66,21 @@ namespace ProjectZ.MapEdit
             RefreshAppearance();
         }
 
+        internal void SetDestination(int mapVariantId)
+        {
+            destination = mapVariantId;
+            RefreshAppearance();
+        }
+
         public void RefreshAppearance()
         {
             appearanceDirty = false;
             appliedPresentation = presentation;
-            if (renderMaterial == null || map == null) return;
+            if (renderMaterial == null || waterMaterial == null || map == null) return;
+            renderMaterial.SetColor("_WaterColor", destination == 2 ? new Color32(41, 135, 142, 255)
+                : destination == 4 ? new Color32(97, 113, 168, 255) : waterMaterial.GetColor("_WaterColor"));
+            renderMaterial.SetColor("_FoamColor", destination == 4 ? new Color32(255, 221, 186, 255)
+                : waterMaterial.GetColor("_FoamColor"));
             renderMaterial.SetFloat("_HexGridEnabled", presentation == WaterPresentation.Hexagonal ? 1 : 0);
             renderMaterial.SetFloat("_HexEdgeWidth", Mathf.Clamp(hexEdgeWidth, .005f, .08f));
             renderMaterial.SetFloat("_HexEdgeStrength", Mathf.Clamp01(hexEdgeStrength));

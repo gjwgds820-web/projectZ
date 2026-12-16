@@ -153,6 +153,23 @@ namespace ProjectZ.MapEdit.Editor
                         && fixture.capture.IsEquipped(Representative(4).Item1, Representative(4).Item2),
                         "Invalid saved variants are discarded without replacing the valid family during real departure.");
                 }
+                using (var fixture = new HuntingSeasonalSpawnValidation.DepartureFixture(source))
+                {
+                    var capture = fixture.capture;
+                    typeof(HuntingRopeCapture).GetProperty("Inventory", Private).SetValue(capture, new HuntingInventory());
+                    PrepareFixture(capture, Array.Empty<(HuntingCaptureTool, int)>());
+                    foreach (var product in HuntingShop.Offers.Where(p => !p.Ground && p.Price > 0))
+                        Check(!capture.TryToggleEquipment(product.Tool, product.Variant),
+                            "Empty inventory cannot equip " + product.Key);
+                    Check(capture.TryToggleEquipment(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha),
+                        "The starter rope remains available after supplies run out.");
+                    // Stale choices from previous trips must not displace a valid starter choice.
+                    PrepareFixture(capture, new[] { (HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiBeta),
+                        Representative(1), Representative(2), Representative(3), Representative(4) });
+                    capture.LockLoadout();
+                    Milestone(capture.EquippedItemCount == 1 && capture.IsEquipped(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha),
+                        "Departure removes unowned equipment and depleted supplies before locking the loadout.");
+                }
                 Check(source.area.Animals.Count == oldPopulation && source.Spawned.Count == oldSpawned,
                     "Independent departures leave the live hunt population unchanged.");
                 File.WriteAllText(report, Newtonsoft.Json.JsonConvert.SerializeObject(new { passed = true, checks, gateCases, selectionCases, milestones,

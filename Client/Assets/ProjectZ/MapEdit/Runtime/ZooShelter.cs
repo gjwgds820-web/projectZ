@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using ProjectZ.MapAuthoring;
 using UnityEngine;
 
 namespace ProjectZ.MapEdit
@@ -12,16 +13,21 @@ namespace ProjectZ.MapEdit
 
     public readonly struct ZooAdoptionRule
     {
-        public readonly int Gold, BaseTicket;
-        public int EpicBonus => Rarity == ZooRarity.Epic ? 2 : 0;
-        public int Ticket => BaseTicket + EpicBonus;
+        public readonly int Gold, FeedPrice;
+        public int Appeal => Rarity switch { ZooRarity.Epic => 30, ZooRarity.Rare => 20, _ => 10 };
         public readonly ZooRarity Rarity;
-        public ZooAdoptionRule(int gold, int ticket, ZooRarity rarity) { Gold = gold; BaseTicket = ticket; Rarity = rarity; }
+        public ZooAdoptionRule(int gold, int feed, ZooRarity rarity)
+        {
+            Gold = gold;
+            FeedPrice = feed + (rarity == ZooRarity.Epic ? 2 : 0);
+            Rarity = rarity;
+        }
     }
 
     // Fixed per species. Two species can use the same visual model and different rules.
     internal static class ZooAdoptionTable
     {
+        // The legacy table's ticket column is now the base price of a species' feed.
         [Serializable] sealed class Row { public int speciesId = 0, gold = 0, ticket = 0; public string rarity = ""; }
         [Serializable] sealed class Sheet { public Row[] entries = null; }
 
@@ -117,6 +123,39 @@ namespace ProjectZ.MapEdit
             {
                 Data.version = 3;
                 Data.visits = new ZooVisits();
+            }
+            if (Data.version == 3)
+            {
+                // The previous top two designs share the new highest tier.
+                foreach (var c in Data.care)
+                    c.exhibitUpgrades = Math.Min(c.exhibitUpgrades, ZooCare.MaxUpgrades);
+                Data.version = 4;
+            }
+            if (Data.version == 4)
+            {
+                Data.keepers = new List<ZooKeeper>();
+                if (Data.shiftOrigin > 0)
+                    Data.keepers.Add(new ZooKeeper { grade = 1, habitatId = Data.keeperHabitat ?? "", shiftOrigin = Data.shiftOrigin });
+                Data.shiftOrigin = 0;
+                Data.keeperHabitat = "";
+                Data.zooLevel = 1;
+                Data.version = 5;
+            }
+            if (Data.version == 5)
+            {
+                // Every previous map already had these facilities in service.
+                Data.GrantOriginalBuildings();
+                Data.version = 6;
+            }
+            if (Data.version == 6)
+            {
+                Data.decorations = new List<ZooDecoration>();
+                Data.version = 7;
+            }
+            if (Data.version == 7)
+            {
+                Data.hunting = HuntingInventory.Starter();
+                Data.version = 8;
                 Data.Settle(Now);
                 if (!Save()) throw new IOException(Error);
             }
@@ -126,7 +165,7 @@ namespace ProjectZ.MapEdit
 
         public bool Admit(ZooAnimal animal, int capacity)
         {
-            if (animal == null || !Data.animals.Contains(animal) || animal.Sheltered ||
+            if (!Data.IsInstalled(MapFacilityKind.Shelter) || animal == null || !Data.animals.Contains(animal) || animal.Sheltered ||
                 Data.animals.Count(a => a.Sheltered) >= capacity) return false;
             long now = Now;
             Data.Settle(now);

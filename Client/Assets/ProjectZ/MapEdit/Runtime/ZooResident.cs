@@ -12,6 +12,8 @@ namespace ProjectZ.MapEdit
         public ZooPen Pen { get; private set; }
         public Activity Current { get; private set; }
         public bool Paused { get; set; }
+        internal Vector3 FeedPoint => Animal.Offset + Vector3.up * Mathf.Clamp(herd.Radius(Animal) * .45f, .12f, .36f);
+        float? feedingYaw;
         ZooHerd herd;
         Animator animator;
         Transform model;
@@ -78,6 +80,7 @@ namespace ProjectZ.MapEdit
 
         void Play(Activity activity, float duration)
         {
+            feedingYaw = null;
             Current = activity;
             timer = duration;
             string state = activity == Activity.Walk ? "Move" : activity == Activity.Sleep ? "Sleep" : "Idle";
@@ -95,6 +98,13 @@ namespace ProjectZ.MapEdit
         public void React(bool food = false)
         {
             Play(food ? Activity.Eat : Activity.Greet, food ? 3.1f : 1.3f);
+        }
+
+        internal void AcceptFeed(Vector3 window)
+        {
+            var direction = Pen.Region.transform.InverseTransformPoint(window) - Animal.Offset;
+            React(true);
+            feedingYaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
         }
 
         public void Advance(float dt)
@@ -128,12 +138,20 @@ namespace ProjectZ.MapEdit
                     if ((target - next).sqrMagnitude < .0001f) timer = 0;
                 }
             }
+            else if (Current == Activity.Eat && feedingYaw.HasValue)
+            {
+                Animal.yaw = Mathf.MoveTowardsAngle(Animal.yaw, feedingYaw.Value, 240 * dt);
+            }
             else if (Current == Activity.Greet)
             {
                 Animal.yaw = Mathf.MoveTowardsAngle(Animal.yaw, 201, 290 * dt);
                 hop = .17f * Mathf.Sin(Mathf.Clamp01((1.1f - timer) * 2.6f) * Mathf.PI);
             }
             transform.SetLocalPositionAndRotation(Animal.Offset + Vector3.up * hop, Quaternion.Euler(0, Animal.yaw, 0));
+            // Models without a dedicated eating clip turn to the donor and dip
+            // their muzzle twice. Keep the navigation footprint on the ground.
+            float bite = !actions && feedingYaw.HasValue ? Mathf.Pow(Mathf.Sin(Mathf.Clamp01((2.45f - timer) / 2) * 2 * Mathf.PI), 2) : 0;
+            model.localRotation = Quaternion.Euler(9 * bite, 0, 0);
         }
 
         void ChooseWalk()

@@ -51,9 +51,26 @@ namespace ProjectZ.MapEdit.Editor
 
             foreach (var habitat in map.GetHabitats())
             {
-                var centre = habitat.transform.TransformPoint(new ZooPen(habitat).Centre);
-                RoundTrip(paths, centre, habitat.transform.Find("Gate").position);
+                var pen = new ZooPen(habitat);
+                RoundTrip(paths, habitat.transform.TransformPoint(pen.Centre), pen.Gate.position);
+                var loop = pen.Circuit;
+                Require(loop.Stops.Length == 4 && loop.Stops[0] == 0, "four viewing stops starting at the gate");
+                for (int i = 0; i < loop.Points.Length; i++)
+                {
+                    var a = loop.Points[i];
+                    var b = loop.Points[(i+1)%loop.Points.Length];
+                    Require((a-b).sqrMagnitude > .00001f && (a-b).sqrMagnitude < 1f, "continuous loop " + habitat.name);
+                    Require(pen.Cells.All(c => Flat(a-c).magnitude > map.hexRadius + .88f),
+                        "walk clear of the enclosure " + habitat.name);
+                }
+                for (int i = 0; i < loop.Stops.Length; i++)
+                {
+                    var a = loop.Points[loop.Stops[i]];
+                    for (int j = 0; j < i; j++)
+                        Require((a-loop.Points[loop.Stops[j]]).sqrMagnitude > 9, "separate viewing angles");
+                }
             }
+            Debug.Log("ZL_CIRCUITS PASS | closed paths, enclosure clearance and 12 viewing stations");
             foreach (var item in placement.Items.Where(i => i.facility))
                 RoundTrip(paths, item.facility.accessPoint.position, item.facility.accessPoint.position);
 

@@ -24,6 +24,37 @@ namespace ProjectZ.MapEdit
     {
         internal const string Zoo = "Assets/ProjectZ/MapEdit/Scene/ZooMain.unity";
         internal const string Field = "Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity";
+        static int? destination;
+        internal static void RequestDestination(int variant) => destination = variant;
+        internal static int TakeDestination(int fallback)
+        {
+            int value = destination ?? fallback;
+            destination = null;
+            return value;
+        }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetDestination() => destination = null;
+
+#if UNITY_EDITOR
+        // A reused process ID must not reopen a previous batch run's park or returns.
+        internal static string CheckFile(string name)
+        {
+            using var process = System.Diagnostics.Process.GetCurrentProcess();
+            return Path.Combine(Application.temporaryCachePath,
+                $"ZooCheck-{process.Id}-{process.StartTime.ToUniversalTime().Ticks}", name);
+        }
+#endif
+
+        internal static string ParkPath
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (Application.isBatchMode) return CheckFile("ZooMain.json");
+#endif
+                return ZooStore.SavePath;
+            }
+        }
 
         internal static string ArchivePath
         {
@@ -32,9 +63,7 @@ namespace ProjectZ.MapEdit
 #if UNITY_EDITOR
                 if (!string.IsNullOrEmpty(HuntingSession.ArchivePathOverrideForValidation))
                     return HuntingSession.ArchivePathOverrideForValidation;
-                if (Application.isBatchMode)
-                    return Path.Combine(Application.temporaryCachePath, "ZooCheck-" +
-                        System.Diagnostics.Process.GetCurrentProcess().Id, "HuntingCaptures.json");
+                if (Application.isBatchMode) return CheckFile("HuntingCaptures.json");
 #endif
                 return Path.Combine(Application.persistentDataPath, "ProjectZ", "HuntingCaptures.json");
             }

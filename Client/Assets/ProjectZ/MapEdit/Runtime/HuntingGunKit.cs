@@ -25,9 +25,13 @@ namespace ProjectZ.MapEdit
     {
         public static IReadOnlyList<HuntingGunId> All { get; } =
             Array.AsReadOnly((HuntingGunId[])Enum.GetValues(typeof(HuntingGunId)));
-        static readonly string[] EnglishFamilies = { "HAND GUN", "RAPID GUN", "SLEEP RIFLE", "STUN RIFLE", "SHOT GUN", "STUN SHOT" };
-        static readonly string[] KoreanFamilies = { "핸드 건", "래피드 건", "슬립 라이플", "스턴 라이플", "샷 건", "스턴 샷" };
+        static readonly string[] EnglishFamilies = { "Pause Shot", "Quick Shot", "Sleep Shot", "Stun Shot", "Spread Shot", "Stun Spread" };
+        static readonly string[] KoreanFamilies = { "정지탄", "속사탄", "수면탄", "마비탄", "확산탄", "마비 확산탄" };
+        // Standalone fixtures use local stock. In a park session the saved
+        // inventory is authoritative, even after the hunting scene reloads.
         readonly int[] ammunition = new int[12];
+        HuntingInventory inventory;
+        internal void BindInventory(HuntingInventory value) => inventory = value;
         // Native gun object +0x38 is shared by all twelve selections.
         double nextFire;
         NdsHuntingRandom nativeRandom;
@@ -52,7 +56,8 @@ namespace ProjectZ.MapEdit
             if (!Valid(id)) return false;
             Selected = id; return true;
         }
-        public int AmmoFor(HuntingGunId id) => Valid(id) ? ammunition[(int)id] : 0;
+        public int AmmoFor(HuntingGunId id) => Valid(id)
+            ? inventory?.Count(HuntingCaptureTool.Gun, (int)id) ?? ammunition[(int)id] : 0;
         public void SetAmmo(HuntingGunId id, int count)
         {
             if (!Valid(id)) throw new ArgumentOutOfRangeException(nameof(id));
@@ -94,8 +99,8 @@ namespace ProjectZ.MapEdit
         internal static bool NativeStatusApplies(HuntingWildlifeAgent animal, int nativeClass, int stream)
             => StatusApplies(nativeClass, nativeClass == 2 ? animal.RollNativeRaw(stream) : 0);
         public static string DisplayName(HuntingGunId id, bool korean)
-            => Valid(id) ? (korean ? KoreanFamilies : EnglishFamilies)[(int)id / 2]
-                + ((int)id % 2 == 0 ? " α" : " β") : string.Empty;
+            => Valid(id) ? ((int)id % 2 == 0 ? "" : korean ? "강화 " : "Super ")
+                + (korean ? KoreanFamilies : EnglishFamilies)[(int)id / 2] : string.Empty;
 
         public HuntingGunFireResult Fire(HuntingCaptureInput input, Vector2 screen, double now)
         {
@@ -105,6 +110,8 @@ namespace ProjectZ.MapEdit
             if (camera == null || !Finite(screen.x) || !Finite(screen.y) || !camera.pixelRect.Contains(screen) || input.IsOverUI(screen))
                 return new HuntingGunFireResult(HuntingGunFireState.InvalidAim, null, "Aim inside the hunting view.");
             var gate = TrySpendCartridge(now);
+            if (gate == HuntingGunFireState.Unavailable)
+                return new HuntingGunFireResult(gate, null, "Could not save inventory.");
             if (gate != HuntingGunFireState.Fired)
                 return new HuntingGunFireResult(gate, null, gate == HuntingGunFireState.Empty ? "No ammo left." : "Reloading.");
 
@@ -142,8 +149,9 @@ namespace ProjectZ.MapEdit
             // 0x02125D38..D68 sets the shared retry timer before the ammunition
             // check at D8C. Even an empty trigger starts the selected retry delay.
             nextFire = now + RetryIntervalTicks(Selected) / 60d;
-            if (ammunition[index] == 0) return HuntingGunFireState.Empty;
-            ammunition[index]--;
+            if (Ammo == 0) return HuntingGunFireState.Empty;
+            if (inventory == null) ammunition[index]--;
+            else if (!inventory.TrySpend(HuntingCaptureTool.Gun, index)) return HuntingGunFireState.Unavailable;
             return HuntingGunFireState.Fired;
         }
         internal bool ApplyHit(HuntingCaptureTarget target, HuntingGunId gun)

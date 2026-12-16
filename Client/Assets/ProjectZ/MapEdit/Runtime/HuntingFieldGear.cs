@@ -76,11 +76,15 @@ namespace ProjectZ.MapEdit
         internal int PendingNativePlacementCount => placementIntents.Count;
         bool pendingNativeWireAttempt;
         readonly Dictionary<HuntingFieldItemKind, int> stock = new Dictionary<HuntingFieldItemKind, int>();
+        HuntingInventory inventory;
+        internal void BindInventory(HuntingInventory value) => inventory = value;
         readonly Dictionary<HuntingFieldItemKind, Material> materials = new Dictionary<HuntingFieldItemKind, Material>();
         readonly List<PlacedItem> items = new List<PlacedItem>();
         readonly NdsBombController bombController = new NdsBombController();
         readonly NdsMineController mineController = new NdsMineController();
-        readonly NdsSupportLureController supportController = new NdsSupportLureController();
+        // Cancelling an unpaid decoy preview must leave a running light intact.
+        readonly NdsSupportLureController lightController = new NdsSupportLureController();
+        readonly NdsSupportLureController decoyController = new NdsSupportLureController();
         readonly HashSet<HuntingWildlifeAgent> lightFollowers = new HashSet<HuntingWildlifeAgent>();
         readonly HashSet<HuntingWildlifeAgent> decoyFollowers = new HashSet<HuntingWildlifeAgent>();
         bool nativeLightEnabled;
@@ -123,7 +127,7 @@ namespace ProjectZ.MapEdit
             }
         }
         public int BombBrightnessHundredths => bombController.BrightnessHundredths;
-        public bool HasDecoyPreview => supportController.DecoyState == 1;
+        public bool HasDecoyPreview => decoyController.DecoyState == 1;
         public Vector3 DecoyPreviewPosition => FindSupport(false)?.start ?? Vector3.zero;
         public int NativeMapVariant => nativeMapVariant;
         public bool NativeLightPulseEnabled => nativeLightEnabled;
@@ -135,7 +139,7 @@ namespace ProjectZ.MapEdit
         public bool TryCommitDecoyDirection(Vector3 aim)
         {
             if (!CanOperate || !isActiveAndEnabled || Time.timeScale <= 0 || !Finite(aim) || !HasDecoyPreview) return false;
-            return supportController.TryCommitDecoyDirection(ToNativeQ12(aim.x), ToNativeQ12(aim.z));
+            return decoyController.TryCommitDecoyDirection(ToNativeQ12(aim.x), ToNativeQ12(aim.z));
         }
         int ToNativeQ12(float value) => Mathf.RoundToInt(value / WorldDistance(1) * 4096);
         Vector3 FromNativeQ12(int x, int y, float height)
@@ -177,8 +181,21 @@ namespace ProjectZ.MapEdit
             inventoryInitialized = true;
             foreach (HuntingFieldItemKind kind in Enum.GetValues(typeof(HuntingFieldItemKind))) stock[kind] = Mathf.Max(0, initialStockPerItem);
         }
+        static HuntingCaptureTool StockTool(HuntingFieldItemKind kind)
+            => IsWire(kind) ? HuntingCaptureTool.Wire : HuntingCaptureTool.Bait;
         public int Remaining(HuntingFieldItemKind kind)
-        { EnsureInventory(); return stock.TryGetValue(kind, out int count) ? count : 0; }
+        {
+            if (inventory != null) return inventory.Count(StockTool(kind), (int)kind);
+            EnsureInventory();
+            return stock.TryGetValue(kind, out int count) ? count : 0;
+        }
+        bool TrySpend(HuntingFieldItemKind kind)
+        {
+            if (inventory != null) return inventory.TrySpend(StockTool(kind), (int)kind);
+            if (Remaining(kind) <= 0) return false;
+            stock[kind]--;
+            return true;
+        }
         public void SetStock(HuntingFieldItemKind kind, int count)
         {
             if (!Enum.IsDefined(typeof(HuntingFieldItemKind), kind)) throw new ArgumentOutOfRangeException(nameof(kind));
@@ -365,6 +382,14 @@ namespace ProjectZ.MapEdit
             else end = start;
             int replace = IsWire(kind) ? FindWireToReplace() : -1;
             if (Occupied(start, end, IsWire(kind), replace)) { result = HuntingFieldPlacementResult.Overlap; return false; }
+            // Check the controllers' own capacity before committing payment.
+            // The following synchronous placement owns these slots until it returns.
+            if ((IsMine(kind) && mineController.ActiveCount >= NdsMineController.Capacity)
+                || (IsBomb(kind) && bombController.ActiveCount >= NdsBombController.Capacity)
+                || (IsLight(kind) && lightController.LightState != 0))
+            { result = HuntingFieldPlacementResult.CapacityFull; return false; }
+            if (!IsDecoy(kind) && !TrySpend(kind))
+            { result = HuntingFieldPlacementResult.Unavailable; return false; }
             var item = new PlacedItem { kind = kind, start = start, end = end, origin = start,
                 remaining = IsWire(kind) ? NativeWireLifetimeSeconds : PersistsUntilConsumed(kind) || IsBomb(kind) || IsLight(kind) || IsDecoy(kind) ? float.PositiveInfinity : Mathf.Max(.25f, itemLifetimeSeconds),
                 foodPortions = FoodPortions(kind) };
@@ -379,19 +404,19 @@ namespace ProjectZ.MapEdit
                 item.bombSlot = bombController.TryPlace(BombSubtype(kind));
                 if (item.bombSlot < 0) { result = HuntingFieldPlacementResult.CapacityFull; return false; }
             }
-            if (IsLight(kind) && !supportController.TryPlaceLight(kind == HuntingFieldItemKind.LightBeta ? 1 : 0,
+            if (IsLight(kind) && !lightController.TryPlaceLight(kind == HuntingFieldItemKind.LightBeta ? 1 : 0,
                 ToNativeQ12(start.x), ToNativeQ12(start.z), () => nativeRandom.NextRaw(178)))
             { result = HuntingFieldPlacementResult.CapacityFull; return false; }
             if (IsLight(kind))
                 foreach (var animal in lightFollowers) if (animal != null) animal.SetNativeLightSourceActive(true);
-            if (IsDecoy(kind) && !supportController.TryPlaceDecoy(kind == HuntingFieldItemKind.DecoyEV ? 1 : 0,
+            if (IsDecoy(kind) && !decoyController.TryPlaceDecoy(kind == HuntingFieldItemKind.DecoyEV ? 1 : 0,
                 ToNativeQ12(start.x), ToNativeQ12(start.z)))
             { result = HuntingFieldPlacementResult.CapacityFull; return false; }
             CreateVisual(item);
             // Interactive placement removes the older wire in BeginWireAttempt.
             // Direct API placement also enforces the two-slot controller capacity.
             if (replace >= 0) RemoveAt(replace);
-            items.Add(item); if (!IsDecoy(kind)) stock[kind]--;
+            items.Add(item);
             result = HuntingFieldPlacementResult.Placed; return true;
         }
         bool TryLand(Vector3 point, out Vector3 surface)
@@ -567,8 +592,8 @@ namespace ProjectZ.MapEdit
             var light = lightFamily ? FindSupport(true) : null;
             if (light != null)
             {
-                supportController.TickLight(nativeLightEnabled, () => nativeRandom.NextRaw(178), eventId => QueueFieldEvent(light, eventId));
-                if (supportController.LightState == 0)
+                lightController.TickLight(nativeLightEnabled, () => nativeRandom.NextRaw(178), eventId => QueueFieldEvent(light, eventId));
+                if (lightController.LightState == 0)
                 {
                     foreach (var animal in lightFollowers) if (animal != null) animal.SetNativeLightSourceActive(false);
                     RemoveAt(items.IndexOf(light));
@@ -586,16 +611,25 @@ namespace ProjectZ.MapEdit
                 && input.TryRopeWorldPoint(input.targetCamera.pixelRect.center, center.y, out var viewCenter)) center = viewCenter;
             int viewportX = (ToNativeQ12(center.x) >> 12) - 128;
             int viewportY = (ToNativeQ12(center.z) >> 12) - 96;
-            supportController.TickDecoy(viewportX, viewportY, () => nativeRandom.NextRaw(178),
+            // A preview is free. Both manual and automatic confirmation invoke
+            // the same callback once, before any effects can be dispatched.
+            bool committed = true;
+            decoyController.TickDecoy(viewportX, viewportY, () => nativeRandom.NextRaw(178),
                 (x, y) => DecoyBlocked(decoy, x, y), eventId => QueueFieldEvent(decoy, eventId),
-                () => stock[decoy.kind] = Mathf.Max(0, Remaining(decoy.kind) - 1),
+                () => committed = TrySpend(decoy.kind),
                 () => { NotifyDecoySourceEnded(decoy.start); int index = items.IndexOf(decoy); if (index >= 0) RemoveAt(index); });
-            if (supportController.DecoyState == 0) return;
-            Vector3 next = FromNativeQ12(supportController.DecoyXQ12, supportController.DecoyYQ12, decoy.start.y);
+            if (!committed)
+            {
+                decoyController.Clear();
+                RemoveAt(items.IndexOf(decoy));
+                return;
+            }
+            if (decoyController.DecoyState == 0) return;
+            Vector3 next = FromNativeQ12(decoyController.DecoyXQ12, decoyController.DecoyYQ12, decoy.start.y);
             if (area.TrySampleSurface(next, out var surface, out _)) next.y = surface.y;
             decoy.start = decoy.end = next;
-            if (supportController.DecoyState == 2) RefreshSupport(decoy, false);
-            else if (supportController.DecoyState == 3) NotifyDecoySourceEnded(decoy.start);
+            if (decoyController.DecoyState == 2) RefreshSupport(decoy, false);
+            else if (decoyController.DecoyState == 3) NotifyDecoySourceEnded(decoy.start);
         }
         bool DecoyBlocked(PlacedItem decoy, int x, int y)
         {
@@ -644,8 +678,8 @@ namespace ProjectZ.MapEdit
                     if (animal.ApplySupportLure(position, 2f / 60, light))
                     {
                         followers.Add(animal);
-                        if (light) animal.SetNativeLightSourceActive(supportController.LightState != 0);
-                        else animal.SetNativeDecoySource(position, supportController.DecoyState == 2);
+                        if (light) animal.SetNativeLightSourceActive(lightController.LightState != 0);
+                        else animal.SetNativeDecoySource(position, decoyController.DecoyState == 2);
                     }
                 });
             }
@@ -667,8 +701,8 @@ namespace ProjectZ.MapEdit
                 { followers.Remove(animal); continue; }
                 // Native flags survive food, sleep, capture and other owners.
                 // Only the actor's movement/idle branch clears an ended source.
-                if (light) animal.SetNativeLightSourceActive(supportController.LightState != 0);
-                else animal.SetNativeDecoySource(item.start, supportController.DecoyState == 2);
+                if (light) animal.SetNativeLightSourceActive(lightController.LightState != 0);
+                else animal.SetNativeDecoySource(item.start, decoyController.DecoyState == 2);
             }
         }
         void QueueFieldEvent(PlacedItem item, int eventId)
@@ -680,7 +714,7 @@ namespace ProjectZ.MapEdit
             else if (IsLight(item.kind) || IsDecoy(item.kind))
             {
                 Vector3 source = IsDecoy(item.kind)
-                    ? FromNativeQ12(supportController.DecoyXQ12, supportController.DecoyYQ12, item.start.y) : item.start;
+                    ? FromNativeQ12(decoyController.DecoyXQ12, decoyController.DecoyYQ12, item.start.y) : item.start;
                 EmitSupport(item, IsLight(item.kind), source);
             }
             else ApplyBombEvent(item, eventId, item.start);
@@ -1028,7 +1062,8 @@ namespace ProjectZ.MapEdit
                 if (animal != null) animal.SetNativeEating(false);
             foodApproaches.Clear();
             for (int i = items.Count - 1; i >= 0; i--) RemoveAt(i);
-            pulseElapsed = 0; nativeTickCarry = 0; lastWirePlaced = 0; bombController.Clear(); mineController.Clear(); supportController.Clear();
+            pulseElapsed = 0; nativeTickCarry = 0; lastWirePlaced = 0; bombController.Clear(); mineController.Clear();
+            lightController.Clear(); decoyController.Clear();
             ClearSupportFollowers(true); ClearSupportFollowers(false); // No refund of consumed inventory.
         }
         void RemoveAt(int index)
@@ -1080,7 +1115,7 @@ namespace ProjectZ.MapEdit
         void UpdateVisual(PlacedItem item)
         {
             if (item.visual == null) return;
-            if (IsDecoy(item.kind)) item.visual.SetActive(supportController.DecoyVisible);
+            if (IsDecoy(item.kind)) item.visual.SetActive(decoyController.DecoyVisible);
             if (IsMine(item.kind) && item.mineSlot >= 0) item.visual.SetActive(mineController.GetState(item.mineSlot) < 6);
             if (item.line == null) item.visual.transform.position = VisiblePoint(item.start + Vector3.up * .15f);
             else
@@ -1116,10 +1151,6 @@ namespace ProjectZ.MapEdit
             => SegmentsCross(a, b, c, d) ? 0 : Mathf.Min(PointSegmentDistanceSquared(a, c, d), PointSegmentDistanceSquared(b, c, d),
                 PointSegmentDistanceSquared(c, a, b), PointSegmentDistanceSquared(d, a, b));
         public static string DisplayName(HuntingFieldItemKind kind, bool korean)
-        {
-            string[] en = { "Meat", "Poison meat", "Yellow light", "Blue light", "Digi catch", "Sleep bomb", "Stun bomb", "Normal bomb", "Normal wire A", "Normal wire B", "Magnet wire A", "Magnet wire B", "Spark wire A", "Spark wire B", "Large meat", "Paralysis meat", "Decoy", "Decoy EV", "Flash bomb", "Normal mine", "Huge mine", "Digi prison" };
-            string[] ko = { "일반 고기", "독 고기", "옐로우 라이트", "블루 라이트", "디지 캐치", "슬립 폭탄", "스턴 폭탄", "일반 폭탄", "노멀 와이어α", "노멀 와이어β", "마그넷 와이어α", "마그넷 와이어β", "스파크 와이어α", "스파크 와이어β", "큰 고기", "마비 고기", "미끼", "미끼EV", "플래시 폭탄", "일반 마인", "휴즈 마인", "디지 프리즌" };
-            int index = (int)kind; return index >= 0 && index < en.Length ? (korean ? ko[index] : en[index]) : kind.ToString();
-        }
+            => HuntingItemText.Field(kind, korean).name;
     }
 }

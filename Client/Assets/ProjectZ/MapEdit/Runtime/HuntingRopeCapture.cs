@@ -45,6 +45,19 @@ namespace ProjectZ.MapEdit
         public bool CaptureCapacityLocked { get; private set; }
         public bool IsLoadoutLocked { get; private set; }
         public int EquippedItemCount => equippedItems.Count;
+        // Persistent sessions supply one snapshot before Awake. Standalone fixtures
+        // have no player account and exercise the full equipment catalog.
+        HuntingInventory inventory;
+        internal HuntingInventory Inventory
+        {
+            get => inventory;
+            set
+            {
+                inventory = value;
+                Guns?.BindInventory(value);
+                FieldGear?.BindInventory(value);
+            }
+        }
         public int UsedCaptureCapacity
         {
             get
@@ -131,11 +144,13 @@ namespace ProjectZ.MapEdit
             FieldGear = GetComponent<HuntingFieldGear>();
             if (FieldGear == null) FieldGear = gameObject.AddComponent<HuntingFieldGear>();
             FieldGear.Initialize(input.area, input.curvedWorld);
-            if (!IsEquipmentVariant(HuntingCaptureTool.Rope, (int)ropeGrade)) ropeGrade = NdsRopeGrade.DigiAlpha;
-            equippedItems.Add((HuntingCaptureTool.Rope, (int)ropeGrade));
-            equippedItems.Add((HuntingCaptureTool.Gun, (int)Guns.Selected));
-            equippedItems.Add((HuntingCaptureTool.Bait, (int)BaitKind));
-            equippedItems.Add((HuntingCaptureTool.Wire, (int)WireKind));
+            Guns.BindInventory(Inventory);
+            FieldGear.BindInventory(Inventory);
+            if (!OwnsEquipment(HuntingCaptureTool.Rope, (int)ropeGrade)) ropeGrade = NdsRopeGrade.DigiAlpha;
+            TryToggleEquipment(HuntingCaptureTool.Rope, (int)ropeGrade);
+            TryToggleEquipment(HuntingCaptureTool.Gun, (int)Guns.Selected);
+            TryToggleEquipment(HuntingCaptureTool.Bait, (int)BaitKind);
+            TryToggleEquipment(HuntingCaptureTool.Wire, (int)WireKind);
             RegisterNativeController();
         }
         void OnEnable() => RegisterNativeController();
@@ -269,6 +284,9 @@ namespace ProjectZ.MapEdit
 
         public bool IsEquipped(HuntingCaptureTool itemTool, int variant) => equippedItems.Contains((itemTool, variant));
 
+        internal bool OwnsEquipment(HuntingCaptureTool itemTool, int variant)
+            => IsEquipmentVariant(itemTool, variant) && (Inventory == null || Inventory.HasItem(itemTool, variant));
+
         public bool IsToolAvailable(HuntingCaptureTool itemTool)
         {
             if (itemTool == HuntingCaptureTool.Hand || itemTool == HuntingCaptureTool.Move) return true;
@@ -279,7 +297,7 @@ namespace ProjectZ.MapEdit
 
         public bool TryToggleEquipment(HuntingCaptureTool itemTool, int variant)
         {
-            if (IsLoadoutLocked || !IsEquipmentVariant(itemTool, variant)) return false;
+            if (IsLoadoutLocked || !OwnsEquipment(itemTool, variant)) return false;
             if (equippedItems.Remove((itemTool, variant))) return true;
             int family = NativeEquipmentFamily(itemTool, variant);
             // Preparation UX: choosing another subtype replaces that family's slot.
@@ -304,7 +322,7 @@ namespace ProjectZ.MapEdit
             {
                 var item = equippedItems[i];
                 int family = NativeEquipmentFamily(item.tool, item.variant);
-                if (family == 0 || !families.Add(family)) equippedItems.RemoveAt(i);
+                if (family == 0 || !OwnsEquipment(item.tool, item.variant) || !families.Add(family)) equippedItems.RemoveAt(i);
                 else i++;
             }
             IsLoadoutLocked = true;
@@ -354,8 +372,8 @@ namespace ProjectZ.MapEdit
             }
         }
 
-        bool CanUseVariant(HuntingCaptureTool itemTool, int variant)
-            => IsEquipmentVariant(itemTool, variant) && (!IsLoadoutLocked || IsEquipped(itemTool, variant));
+        internal bool CanUseVariant(HuntingCaptureTool itemTool, int variant)
+            => IsLoadoutLocked ? IsEquipped(itemTool, variant) : OwnsEquipment(itemTool, variant);
 
         void NormalizeToolSelection(HuntingCaptureTool value)
         {

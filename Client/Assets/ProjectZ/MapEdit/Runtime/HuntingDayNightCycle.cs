@@ -75,18 +75,21 @@ namespace ProjectZ.MapEdit
             float elevation=Mathf.Sin((hour-6)/24*Mathf.PI*2);
             float daylight=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.12f,.35f,elevation));
             float sunset=1-Mathf.Clamp01(Mathf.Abs(elevation)/.35f);
+            int island = Session != null ? Session.SelectedGround : 0;
+            var noon = island == 2 ? new Color(1,.91f,.79f) : island == 4 ? new Color(1,.77f,.58f) : new Color(1,.96f,.86f);
+            var ambient = island == 2 ? new Color(.60f,.60f,.65f) : island == 4 ? new Color(.68f,.54f,.65f) : new Color(.55f,.60f,.65f);
             if(sun!=null)
             {
                 float angle=(hour-6)*15;
                 if(elevation<0) angle+=180;
                 sun.transform.rotation=Quaternion.Euler(angle,-35,0);
                 sun.intensity=Mathf.Lerp(.12f,1.1f,daylight);
-                var day=Color.Lerp(new Color(1,.96f,.86f),new Color(1,.52f,.28f),sunset*.8f);
+                var day=Color.Lerp(noon,new Color(1,.52f,.28f),sunset*.8f);
                 sun.color=Color.Lerp(new Color(.40f,.53f,.82f),day,daylight);
                 sun.shadowStrength=Mathf.Lerp(0,.65f,daylight);
             }
             RenderSettings.ambientMode=AmbientMode.Flat;
-            RenderSettings.ambientLight=Color.Lerp(new Color(.10f,.14f,.23f),new Color(.55f,.60f,.65f),daylight);
+            RenderSettings.ambientLight=Color.Lerp(new Color(.10f,.14f,.23f),ambient,daylight);
             if(worldCamera!=null) worldCamera.backgroundColor=Color.Lerp(new Color(.04f,.07f,.13f),new Color(.22f,.36f,.43f),daylight);
             LightingUpdates++;
         }

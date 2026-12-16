@@ -13,8 +13,8 @@ namespace ProjectZ.MapEdit
     {
         public string id, name, prefabKey, habitatId = "";
         public int speciesId, affection;
-        // Rehydrate from the species table, including in old saves with an hourlyGold field.
-        [NonSerialized] public int ticketGold;
+        // Rehydrate prices and management points from the catalog on every load.
+        [NonSerialized] public int feedPrice, appeal;
         public bool locked;
         // The hunt ID and zero-based capture index, never the species, identify a return.
         public string huntId, capturedUtc, captureName;
@@ -78,7 +78,7 @@ namespace ProjectZ.MapEdit
             return new ZooAnimal
             {
                 id = Guid.NewGuid().ToString("N"), speciesId = speciesId, name = name, prefabKey = key,
-                ticketGold = Rule(speciesId).Ticket,
+                feedPrice = Rule(speciesId).FeedPrice, appeal = Rule(speciesId).Appeal,
                 allowed = allowed.Length > 0 ? allowed.ToArray() : new[] { EnvironmentFor(key) }
             };
         }
@@ -133,6 +133,13 @@ namespace ProjectZ.MapEdit
     {
         public string habitatId;
         public bool fed, cleaned;
+        // Earlier saves have no renovations and therefore start at level one.
+        public int exhibitUpgrades;
+        public long feedOrders, feedRevenue;
+        public int ExhibitLevel => 1 + exhibitUpgrades;
+        public const int MaxUpgrades = 2;
+        public int RenovationCost => exhibitUpgrades switch { 0 => 25, 1 => 75, _ => 0 };
+        public int RenovationSeconds => exhibitUpgrades switch { 0 => 60, 1 => 300, _ => 0 };
         public long until;
         public const int Duration = 600;
     }
@@ -142,26 +149,39 @@ namespace ProjectZ.MapEdit
     {
         public string objectId;
         public int q, r, turns;
-        public bool erase;
+        public bool erase, install;
         public Vector2Int Cell => new Vector2Int(q, r);
     }
 
     [Serializable]
     public sealed partial class ZooState
     {
-        public int version = 3;
+        public const int CurrentVersion = 8;
+        public HuntingInventory hunting = HuntingInventory.Starter();
+        public int version = CurrentVersion;
         public ZooVisits visits = new ZooVisits();
         public bool starterGranted;
         public List<ZooAnimal> animals = new List<ZooAnimal>();
         public List<ZooCare> care = new List<ZooCare>();
         public List<ZooEdit> edits = new List<ZooEdit>();
         public bool forestOpen, shoreOpen;
+        // Pre-v5 saves used one keeper without a roster.
         public string keeperHabitat = "";
         public long shiftOrigin, settledAt;
+        // A single park-wide crew. Record both endpoints so an in-flight job
+        // keeps its original duration across restarts and balance changes.
+        public string renovationHabitat = "";
+        public long renovationStarted, renovationUntil;
+        public bool HasRenovation => !string.IsNullOrEmpty(renovationHabitat);
+        public long RenovationRemaining(long now) => !HasRenovation ? 0 :
+            Math.Max(0, renovationUntil - Math.Max(renovationStarted, Math.Max(now, settledAt)));
+
+        internal bool IsOpen(HabitatRegion region) => region.initiallyUnlocked ||
+            region.environment == HabitatEnvironment.Forest && forestOpen ||
+            region.environment == HabitatEnvironment.Waterside && shoreOpen;
         // Keep fractional balances earned in legacy saves. New revenue only comes from actual sales.
         public long goldUnits;
         public long Gold => goldUnits / 36000;
-        const long Shift = 12 * 3600;
         public static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         public static ZooState Start(ZooSpecies catalog, long now)
@@ -180,11 +200,6 @@ namespace ProjectZ.MapEdit
             return c;
         }
 
-        public bool OnDuty(string id, long now) => id == keeperHabitat && !string.IsNullOrEmpty(id) &&
-            now >= shiftOrigin && (now - shiftOrigin) % (2 * Shift) < Shift;
-        public long ShiftLeft(long now) => Shift - Math.Max(0, now - shiftOrigin) % Shift;
-        public int Ticket => animals.Where(a => a.Exhibited).Sum(a => a.ticketGold);
-        public int TicketFor(string id) => animals.Where(a => a.Exhibited && a.habitatId == id).Sum(a => a.ticketGold);
         public bool Managed(string id, long now) => OnDuty(id, now) || Care(id).until > now;
 
         // Time advances duty and shelter clocks, never admission revenue.
@@ -212,7 +227,7 @@ namespace ProjectZ.MapEdit
     {
         readonly string path;
         readonly ZooSpecies species;
-        readonly HashSet<string> habitats;
+        readonly Dictionary<string, HabitatRegion> habitats;
         public ZooState Data { get; private set; }
         public bool Recovered { get; private set; }
         public string Error { get; private set; }
@@ -222,24 +237,25 @@ namespace ProjectZ.MapEdit
             readTime = clock ?? (() => ZooState.Now);
             this.path = path;
             this.species = species;
-            habitats = new HashSet<string>(regions.Select(r => r.habitatId));
+            habitats = regions.ToDictionary(r => r.habitatId);
         }
 
         ZooState Read(string file)
         {
             var s = JsonUtility.FromJson<ZooState>(File.ReadAllText(file, Encoding.UTF8));
-            if (s != null && s.version > 3) throw new NotSupportedException("A newer version of the zoo save is present.");
+            if (s != null && s.version > ZooState.CurrentVersion) throw new NotSupportedException("A newer version of the zoo save is present.");
             if (s == null || s.version < 1 || !s.starterGranted || s.animals == null || s.care == null || s.edits == null ||
-                (s.version >= 2 && s.departures == null) || (s.version == 3 && (s.visits == null || !s.visits.Valid())) || (s.animals.Count == 0 && (s.version == 1 || s.departures.Count == 0)) ||
+                (s.version >= 2 && s.departures == null) || (s.version >= 3 && (s.visits == null || !s.visits.Valid())) || (s.animals.Count == 0 && (s.version == 1 || s.departures.Count == 0)) ||
                 s.goldUnits < 0 || s.settledAt <= 0 || s.shiftOrigin < 0 || s.shiftOrigin > s.settledAt ||
-                (!string.IsNullOrEmpty(s.keeperHabitat) && (!habitats.Contains(s.keeperHabitat) || s.shiftOrigin == 0)))
+                (!string.IsNullOrEmpty(s.keeperHabitat) && (!habitats.ContainsKey(s.keeperHabitat) || s.shiftOrigin == 0)))
                 throw new InvalidDataException("Invalid zoo save");
             var ids = new HashSet<string>();
             var sources = new HashSet<(string, int)>();
             foreach (var a in s.animals)
             {
                 species.Check(a);
-                a.ticketGold = species.Rule(a.speciesId).Ticket;
+                a.feedPrice = species.Rule(a.speciesId).FeedPrice;
+                a.appeal = species.Rule(a.speciesId).Appeal;
                 if (a.shelterSince < 0 || a.shelterUsed < 0 || a.shelterUsed >= ZooAnimal.StayLimit ||
                     a.Sheltered && (a.pending || a.Exhibited) ||
                     s.version >= 2 && !a.Sheltered && !a.pending && !a.Exhibited && !string.IsNullOrEmpty(a.huntId))
@@ -247,7 +263,7 @@ namespace ProjectZ.MapEdit
                 if (a.pending && (a.Exhibited || string.IsNullOrEmpty(a.huntId)) ||
                     !string.IsNullOrEmpty(a.huntId) && (a.captureIndex < 0 || !sources.Add((a.huntId, a.captureIndex))))
                     throw new InvalidDataException("Invalid zoo return record");
-                if (!ids.Add(a.id) || (a.Exhibited && !habitats.Contains(a.habitatId))) throw new InvalidDataException("Duplicate animal or unknown habitat");
+                if (!ids.Add(a.id) || (a.Exhibited && !habitats.ContainsKey(a.habitatId))) throw new InvalidDataException("Duplicate animal or unknown habitat");
             }
             if (s.version >= 2)
             {
@@ -259,9 +275,34 @@ namespace ProjectZ.MapEdit
                         throw new InvalidDataException("Invalid exit record");
             }
             ids.Clear();
+            long feedTotal = 0;
             foreach (var c in s.care)
-                if (c == null || !habitats.Contains(c.habitatId) || !ids.Add(c.habitatId) || c.until < 0 || c.until > s.settledAt + ZooCare.Duration)
+            {
+                if (c == null || !habitats.ContainsKey(c.habitatId) || !ids.Add(c.habitatId) || c.until < 0 || c.until > s.settledAt + ZooCare.Duration
+                    || c.feedOrders < 0 || c.feedRevenue < c.feedOrders || c.feedRevenue > long.MaxValue - feedTotal
+                    || (c.feedOrders == 0 && c.feedRevenue != 0)
+                    || c.exhibitUpgrades < 0 || c.exhibitUpgrades > (s.version < 4 ? 3 : ZooCare.MaxUpgrades))
                     throw new InvalidDataException("Invalid care data");
+                feedTotal += c.feedRevenue;
+            }
+            if (s.version >= 5 && (s.zooLevel < 1 || s.zooLevel >= int.MaxValue / ZooManagement.PerLevel || !ValidKeepers(s)))
+                throw new InvalidDataException("Invalid park management");
+            if (s.version >= 6 && !s.ValidBuildings())
+                throw new InvalidDataException("Invalid building ownership");
+            if (s.version >= 7 && !s.ValidDecorations())
+                throw new InvalidDataException("Invalid decoration ownership or placement history");
+            if (s.version >= 8 && (s.hunting == null || !s.hunting.Valid()))
+                throw new InvalidDataException("Invalid hunting inventory");
+            if (s.HasRenovation)
+            {
+                var target = s.care.Find(c => c.habitatId == s.renovationHabitat);
+                if (s.version < 4 || target == null || target.RenovationCost == 0 || !s.IsOpen(habitats[target.habitatId]) ||
+                    s.renovationStarted <= 0 || s.renovationStarted > s.settledAt || s.renovationUntil <= s.renovationStarted ||
+                    s.renovationUntil - s.renovationStarted > int.MaxValue)
+                    throw new InvalidDataException("Invalid exhibit renovation");
+            }
+            else if (s.renovationStarted != 0 || s.renovationUntil != 0)
+                throw new InvalidDataException("Missing renovation target");
             return s;
         }
 
@@ -270,6 +311,11 @@ namespace ProjectZ.MapEdit
             Recovered = false;
             LoadSnapshot();
             Resume();
+            Data.zooLevel = Data.Management(Now).Level;
+            // An unavailable writer does not invalidate a readable paid job.
+            // On failure leave it due so the live clock can retry the same save.
+            CompleteRenovation(out var finished);
+            RenovatedOnLoad = finished;
         }
 
         void LoadSnapshot()
@@ -292,26 +338,34 @@ namespace ProjectZ.MapEdit
             if (!Save()) throw new IOException(Error);
         }
 
+        internal static void Publish(string path, string json, bool recovered)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            var staging = path + ".tmp";
+            byte[] buffer = Encoding.UTF8.GetBytes(json);
+            using (var file = new FileStream(staging, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                file.Write(buffer, 0, buffer.Length);
+                file.Flush(true);
+            }
+            if (File.Exists(path)) File.Replace(staging, path, recovered ? path + ".damaged" : path + ".bak");
+            else File.Move(staging, path);
+        }
+
         public bool Save()
         {
+            int previousLevel = Data.zooLevel;
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                var staging = path + ".tmp";
-                byte[] buffer = Encoding.UTF8.GetBytes(JsonUtility.ToJson(Data));
-                using (var file = new FileStream(staging, FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    file.Write(buffer, 0, buffer.Length);
-                    file.Flush(true);
-                }
-                if (File.Exists(path)) File.Replace(staging, path, Recovered ? path + ".damaged" : path + ".bak");
-                else File.Move(staging, path);
+                if (Data.version >= 5) Data.zooLevel = Data.Management(Now).Level;
+                Publish(path, JsonUtility.ToJson(Data), Recovered);
                 Recovered = false;
                 Error = null;
                 return true;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is NotSupportedException)
             {
+                Data.zooLevel = previousLevel;
                 Error = e.Message;
                 return false;
             }
@@ -353,6 +407,7 @@ namespace ProjectZ.MapEdit
         public bool SaveEdit(ZooEdit step, bool undo)
         {
             var edits = Data.edits;
+            if (step.install || undo && (edits.Count == 0 || edits[edits.Count - 1].install)) return false;
             if (undo) edits.RemoveAt(edits.Count - 1); else edits.Add(step);
             if (Save()) return true;
             if (undo) edits.Add(step); else edits.RemoveAt(edits.Count - 1);
