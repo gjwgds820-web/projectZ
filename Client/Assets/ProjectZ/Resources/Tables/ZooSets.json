@@ -1,0 +1,6 @@
+{
+  "ticketThreshold": 3,
+  "ticketPercent": 5,
+  "feedThreshold": 5,
+  "feedChancePoints": 10
+}

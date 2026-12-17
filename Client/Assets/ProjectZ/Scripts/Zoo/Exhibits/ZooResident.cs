@@ -1,0 +1,192 @@
+using System;
+using System.Linq;
+using UnityEngine;
+
+namespace ProjectZ.MapEdit
+{
+    [DisallowMultipleComponent]
+    public sealed class ZooResident : MonoBehaviour
+    {
+        public enum Activity { Rest, Walk, Eat, Sleep, Greet }
+        public ZooAnimal Animal { get; private set; }
+        public ZooPen Pen { get; private set; }
+        public Activity Current { get; private set; }
+        public bool Paused { get; set; }
+        internal Vector3 FeedPoint => Animal.Offset + Vector3.up * Mathf.Clamp(herd.Radius(Animal) * .45f, .12f, .36f);
+        float? feedingYaw;
+        ZooHerd herd;
+        Animator animator;
+        Transform model;
+        AnimatorOverrideController actions;
+        AnimationClip actionSlot, eat, greet;
+        System.Random rng;
+        Vector3 target;
+        float timer, gait, speed;
+        int cycle;
+        static readonly int BodySpeed = Animator.StringToHash("BodySpeed");
+
+        public static ZooResident Spawn(ZooHerd herd, ZooAnimal animal, ZooPen pen, AnimationClip eating, AnimationClip greeting, bool preview = false)
+        {
+            var obj = new GameObject(preview ? "Animal preview" : animal.name);
+            obj.transform.SetParent(pen.Region.transform, false);
+            var actor = obj.AddComponent<ZooResident>();
+            actor.Animal = animal;
+            actor.Pen = pen;
+            actor.herd = herd;
+            actor.rng = new System.Random(animal.id.GetHashCode());
+            var data = herd.Catalog.Visual(animal.prefabKey);
+            var binding = herd.Catalog.Model(animal.prefabKey);
+            actor.speed = Mathf.Clamp(data.Speed, .75f, 2.3f);
+            actor.model = Instantiate(binding.prefab, obj.transform).transform;
+            actor.model.localPosition = Vector3.up * data.SurfaceOffset;
+            actor.model.localRotation = Quaternion.identity;
+            actor.model.localScale = Vector3.one * data.Scale * (animal.prefabKey == "Rabbit" ? .84f : 1);
+            foreach (var col in actor.model.GetComponentsInChildren<Collider>()) col.enabled = false;
+            if (!preview)
+            {
+                var hit = obj.AddComponent<SphereCollider>();
+                hit.radius = herd.Radius(animal);
+                hit.center = Vector3.up * hit.radius * .7f;
+            }
+            actor.animator = actor.model.GetComponentInChildren<Animator>();
+            var animator = actor.animator;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            animator.runtimeAnimatorController = binding.controller;
+            if (animal.prefabKey == "Rabbit")
+            {
+                actor.actionSlot = binding.controller.animationClips.FirstOrDefault(c => c.name == "Swim");
+                if (actor.actionSlot && eating && greeting)
+                {
+                    actor.actions = new AnimatorOverrideController(binding.controller);
+                    actor.eat = eating;
+                    actor.greet = greeting;
+                    animator.runtimeAnimatorController = actor.actions;
+                }
+            }
+            animator.Rebind();
+            actor.Paused = preview;
+            actor.SyncPose();
+            return actor;
+        }
+
+        public void Relocate(ZooPen pen)
+        {
+            Pen = pen;
+            transform.SetParent(pen.Region.transform, false);
+            SyncPose();
+        }
+
+        public void SyncPose()
+        {
+            transform.SetLocalPositionAndRotation(Animal.Offset, Quaternion.Euler(0, Animal.yaw, 0));
+            cycle = 0;
+            Play(Activity.Rest, 1.6f);
+            animator.Update(0);
+        }
+
+        void Play(Activity activity, float duration)
+        {
+            feedingYaw = null;
+            Current = activity;
+            timer = duration;
+            string state = activity == Activity.Walk ? "Move" : activity == Activity.Sleep ? "Sleep" : "Idle";
+            if (actions && (activity == Activity.Eat || activity == Activity.Greet))
+            {
+                actions[actionSlot] = activity == Activity.Eat ? eat : greet;
+                state = "Swim";
+            }
+            float playback = activity == Activity.Walk ? .93f : .72f;
+            // The goldfish's land clips put it on its side, even when idle.
+            if (Animal.prefabKey == "Goldfish")
+            {
+                state = "Swim";
+                playback = activity == Activity.Walk ? .8f : .4f;
+            }
+            animator.SetFloat(BodySpeed, playback);
+            animator.CrossFadeInFixedTime("Base Layer." + state, .12f, 0, 0);
+            if (animator.layerCount > 1)
+                animator.CrossFadeInFixedTime(activity == Activity.Sleep ? "Eyes.Sleep" : "Eyes.Blink", .12f, 1, 0);
+        }
+
+        public void React(bool food = false)
+        {
+            Play(food ? Activity.Eat : Activity.Greet, food ? 3.1f : 1.3f);
+        }
+
+        internal void AcceptFeed(Vector3 window)
+        {
+            var direction = Pen.Region.transform.InverseTransformPoint(window) - Animal.Offset;
+            React(true);
+            feedingYaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+        }
+
+        public void Advance(float dt)
+        {
+            if (Paused || dt <= 0) return;
+            timer -= dt;
+            if (timer <= 0)
+            {
+                int step = cycle++ % 6;
+                if (step == 1) Play(Activity.Eat, 2.4f);
+                else if (step == 3) Play(Activity.Rest, 2.2f);
+                else if (step == 5) Play(Activity.Sleep, 4);
+                else ChooseWalk();
+            }
+
+            float hop = 0;
+            if (Current == Activity.Walk)
+            {
+                var from = Animal.Offset;
+                var direction = target - from;
+                float desired = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+                Animal.yaw = Mathf.MoveTowardsAngle(Animal.yaw, desired, 285 * dt);
+                if (Mathf.Abs(Mathf.DeltaAngle(Animal.yaw, desired)) < 36)
+                {
+                    gait += dt * 2.1f;
+                    float phase = Mathf.Max(0, Mathf.Sin(gait * Mathf.PI * 2));
+                    if (Animal.prefabKey == "Rabbit") hop = .115f * phase;
+                    var next = Vector3.MoveTowards(from, target, Mathf.Min(.1f, dt * speed * (.75f + phase * .75f)));
+                    if (herd.Free(Animal, Pen, next)) { Animal.x = next.x; Animal.z = next.z; }
+                    else timer = 0;
+                    if ((target - next).sqrMagnitude < .0001f) timer = 0;
+                }
+            }
+            else if (Current == Activity.Eat && feedingYaw.HasValue)
+            {
+                Animal.yaw = Mathf.MoveTowardsAngle(Animal.yaw, feedingYaw.Value, 240 * dt);
+            }
+            else if (Current == Activity.Greet)
+            {
+                Animal.yaw = Mathf.MoveTowardsAngle(Animal.yaw, 201, 290 * dt);
+                hop = .17f * Mathf.Sin(Mathf.Clamp01((1.1f - timer) * 2.6f) * Mathf.PI);
+            }
+            transform.SetLocalPositionAndRotation(Animal.Offset + Vector3.up * hop, Quaternion.Euler(0, Animal.yaw, 0));
+            // Models without a dedicated eating clip turn to the donor and dip
+            // their muzzle twice. Keep the navigation footprint on the ground.
+            float bite = !actions && feedingYaw.HasValue ? Mathf.Pow(Mathf.Sin(Mathf.Clamp01((2.45f - timer) / 2) * 2 * Mathf.PI), 2) : 0;
+            model.localRotation = Quaternion.Euler(9 * bite, 0, 0);
+        }
+
+        void ChooseWalk()
+        {
+            var from = Animal.Offset;
+            for (int attempt = 0; attempt < 24; attempt++)
+            {
+                var angle = (float)rng.NextDouble() * 360;
+                var goal = from + Quaternion.Euler(0, angle, 0) * Vector3.forward * (1.2f + (float)rng.NextDouble() * 2.5f);
+                int samples = Mathf.CeilToInt(Vector3.Distance(from, goal) / .11f);
+                bool clear = true;
+                for (int i = 1; i <= samples; i++)
+                    if (!herd.Free(Animal, Pen, Vector3.Lerp(from, goal, (float)i / samples))) { clear = false; break; }
+                if (!clear) continue;
+                target = goal;
+                Play(Activity.Walk, 7);
+                return;
+            }
+            Play(Activity.Rest, 1.5f);
+        }
+
+        void OnDestroy() { if (actions) Destroy(actions); }
+    }
+}

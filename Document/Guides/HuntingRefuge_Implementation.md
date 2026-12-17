@@ -1,6 +1,6 @@
 # 몬스터 터치 포획 시도 · 도주 · 은신
 
-적용 씬: `Client/Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity`
+적용 씬: `Client/Assets/ProjectZ/Scenes/HuntingGround.unity`
 갱신: 2026-11-16
 
 ## 현재 동작
@@ -110,14 +110,14 @@ Play 중 몬스터의 `HuntingWildlifeAgent` Inspector에서도 상태와 남은
 
 ## 주요 코드
 
-- `Runtime/HuntingCaptureInput.cs`: 클릭·터치·드래그 구분, UI 제외, Curved World 화면 선택.
-- `Runtime/HuntingCaptureIndicator.cs`: 도주 중 머리 위 `!` 표시.
-- `Runtime/HuntingWildlifeAgent.cs`: 개별 포획 시도 상태, 1.5배 도주, 은신·재등장·수면.
-- `Runtime/HuntingWildlifeArea.cs`: 이동 가능 영역, 장애물 높이, 은신처 연결과 경로 선택.
-- `Runtime/WildlifeRefugeZone.cs`: 입구·내부·출구 편집 및 검증, Gizmos.
-- `Runtime/HuntingCameraController.cs`: 몬스터 탭과 카메라 드래그 간 입력 조정.
-- `Editor/WildlifeCaptureSetup.cs`: 씬용 은신처·입력·표시 컴포넌트 구성.
-- `Editor/WildlifeRefugeZoneEditor.cs`: 편집 버튼, 상태 표시, Scene 이동 핸들.
-- `Editor/WildlifeCaptureValidation.cs`, `Editor/WildlifeRefugeValidation.cs`: 동작 검증.
+- `Scripts/Hunting/Capture/HuntingCaptureInput.cs`: 클릭·터치·드래그 구분, UI 제외, Curved World 화면 선택.
+- `Scripts/Hunting/Capture/HuntingCaptureIndicator.cs`: 도주 중 머리 위 `!` 표시.
+- `Scripts/Wildlife/HuntingWildlifeAgent.cs`: 개별 포획 시도 상태, 1.5배 도주, 은신·재등장·수면.
+- `Scripts/Wildlife/HuntingWildlifeArea.cs`: 이동 가능 영역, 장애물 높이, 은신처 연결과 경로 선택.
+- `Scripts/Wildlife/WildlifeRefugeZone.cs`: 입구·내부·출구 편집 및 검증, Gizmos.
+- `Scripts/Hunting/HuntingCameraController.cs`: 몬스터 탭과 카메라 드래그 간 입력 조정.
+- `Editor/Wildlife/WildlifeCaptureSetup.cs`: 씬용 은신처·입력·표시 컴포넌트 구성.
+- `Editor/Wildlife/WildlifeRefugeZoneEditor.cs`: 편집 버튼, 상태 표시, Scene 이동 핸들.
+- `Editor/Validation/Wildlife/WildlifeCaptureValidation.cs`, `Editor/Validation/Wildlife/WildlifeRefugeValidation.cs`: 동작 검증.
 
-위 경로의 기준 디렉터리는 `Client/Assets/ProjectZ/MapEdit`입니다.
+위 경로의 기준 디렉터리는 `Client/Assets/ProjectZ`입니다.

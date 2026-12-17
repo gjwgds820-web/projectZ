@@ -9,7 +9,7 @@
 
 # HuntingGround 로프 포획 — NDS 판정 적용
 
-적용: 2026-11-17 / `Client/Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity`
+적용: 2026-11-17 / `Client/Assets/ProjectZ/Scenes/HuntingGround.unity`
 
 ## 조작
 

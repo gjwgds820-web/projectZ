@@ -14,6 +14,7 @@
 
 ## 자주 보는 문서
 
+- [Unity 폴더 구조와 주요 씬](Guides/UnityAssets.md)
 - [포획 구현](Guides/HuntingRope_Implementation.md)
 - [동물 스탯과 포획 밸런스](Guides/HuntingCapture_Balance.md)
 - [동물 끼임 수정](Guides/HuntingWildlife_Navigation_Fix.md)

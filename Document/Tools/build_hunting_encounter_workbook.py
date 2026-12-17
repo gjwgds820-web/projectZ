@@ -61,7 +61,7 @@ def run():
  for name,rows in sheets[1:]:
   if result.get(name)!=[dict(zip(rows[0],map(str,r))) for r in rows[1:]]: raise AssertionError('Converter mismatch: '+name)
  asset=ROOT/'Client/Assets/ProjectZ/Resources/Tables/NOAH_HuntingEncounter.json'; asset.parent.mkdir(parents=True,exist_ok=True); asset.write_bytes(output.read_bytes())
- meta(asset.parent.parent,True); meta(asset.parent,True); meta(asset); meta(ROOT/'Client/Assets/ProjectZ/MapEdit/Runtime/HuntingEncounterTable.cs')
+ meta(asset.parent.parent,True); meta(asset.parent,True); meta(asset); meta(ROOT/'Client/Assets/ProjectZ/Scripts/Hunting/HuntingEncounterTable.cs')
  report={'passed':True,'converter_executed':str(exe),'native_tables':len(tr),'native_entries':len(er),'excel_sha256':hashlib.sha256(excel.read_bytes()).hexdigest(),'json_sha256':hashlib.sha256(output.read_bytes()).hexdigest(),'runtime_bytes_equal':output.read_bytes()==asset.read_bytes(),'scope':'Exact source evidence through Excel and real converter. Native IDs do not map to ProjectZ prefabs. No Unity Play Mode assertion.'}
  (ROOT/'Document/Validation/HuntingEncounter_Table_Validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8'); print(json.dumps(report))
 if __name__=='__main__': run()

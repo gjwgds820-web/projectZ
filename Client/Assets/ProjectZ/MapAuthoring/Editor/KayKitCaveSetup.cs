@@ -74,7 +74,7 @@ namespace ProjectZ.MapAuthoring.Editor
         }
         static void Rock(Transform parent,string variant,Vector3 center,Vector3 size,float yaw)
         {
-            string path="Assets/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/decoration/nature/rock_single_"+variant+".prefab";
+            string path="Assets/ThirdParty/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/decoration/nature/rock_single_"+variant+".prefab";
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
             var bounds=KayKitHexSetup.LocalMeshBounds(prefab);
             var go=(GameObject)PrefabUtility.InstantiatePrefab(prefab,parent.gameObject.scene);

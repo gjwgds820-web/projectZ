@@ -4,7 +4,7 @@ ProjectZ · KayKit 육각 타일 팔레트 / 층 쌓기
 검증 환경: 실행 중인 Unity 6000.3.11f1
 
 바로 사용하기
-1. Project 창에서 Assets/ProjectZ/MapAuthoring/Samples/ZooMap_KayKit.prefab을 더블클릭합니다.
+1. Tools > Project Z > Map > Create KayKit Map Prefab을 선택하면 Assets/ProjectZ/Maps에 새 예제가 생성되고 열립니다.
 2. Hierarchy의 맵 루트 ZooMap_KayKit을 선택합니다.
 3. Inspector의 KayKit 육각 타일 목록에서 원하는 타일을 선택합니다.
 4. '씬 타일 브러시 켜기'를 누른 뒤 Scene 뷰를 클릭합니다.

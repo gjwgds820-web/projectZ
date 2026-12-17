@@ -107,14 +107,32 @@ static class HuntingArchiveStandaloneValidation
             Check(calendarArchive.Read().totalGameMinutes == 11519.5,
                 "Backup recovery restores the calendar associated with the recovered catch document");
             string legacyPath = Path.Combine(directory, "legacy-calendar.json");
-            File.WriteAllText(legacyPath, "{\"version\":1,\"hunts\":[]}");
+            File.WriteAllText(legacyPath, "{\"version\":1,\"hunts\":[]}", new System.Text.UTF8Encoding(true));
             Check(!new HuntingCaptureArchive(legacyPath).Read().totalGameMinutes.HasValue, "Existing version-1 save remains readable");
             var legacy = new HuntingCaptureArchive(legacyPath);
             Check(legacy.Append("noon", "HuntingGround", HuntingEndReason.Returned, records, 721), "Add calendar to legacy save");
             var restored = new HuntingCalendar(legacy.Read().totalGameMinutes.Value);
             var timeline = new HuntingSessionTimeline();
             Check(restored.StartHunt(timeline, (float)restored.Hour, 22) && restored.TotalMinutes == 721
-                && Math.Abs(timeline.DeadlineHour * 60 - 1201) < 1e-7, "12:01 reload preserves date and 20:01 deadline");
+                && Math.Abs(timeline.DeadlineHour * 60 - 901) < 1e-7, "12:01 reload preserves date and 15:01 deadline");
+            CheckBlocked<InvalidDataException>(Path.Combine(directory, "trailing.json"), older + "{}", null);
+            string largePath = Path.Combine(directory, "large.json");
+            var history = new HuntingCaptureArchive.Document { version = 1, hunts = new(), totalGameMinutes = 5000.5 };
+            for (int i = 0; i < 1000; i++)
+                history.hunts.Add(new HuntingCaptureArchive.Hunt { id = "trip-" + i, animals = new() {
+                    new HuntingCaptureArchive.Animal { animalId = "nds_013", name = "얼룩말 " + i, capacityCost = 1 }
+                } });
+            string previous = Newtonsoft.Json.JsonConvert.SerializeObject(history, Newtonsoft.Json.Formatting.Indented);
+            File.WriteAllText(largePath, previous);
+            var large = new HuntingCaptureArchive(largePath);
+            Check(large.Append("new", "HuntingGround", HuntingEndReason.Returned, records, 5001.75),
+                "Append to a legacy indented archive spanning multiple IO buffers");
+            var loaded = large.Read();
+            Check(loaded.hunts.Count == 1001 && loaded.hunts[0].animals[0].name == "얼룩말 0"
+                && loaded.hunts[999].animals[0].name == "얼룩말 999" && loaded.hunts[1000].id == "new"
+                && loaded.totalGameMinutes == 5001.75, "Streaming preserves Unicode, history, order and calendar");
+            Check(File.ReadAllText(largePath + ".backup") == previous && !File.Exists(largePath + ".tmp"),
+                "Streaming keeps the original backup intact");
             Console.WriteLine("PASS: " + checks + " production archive assertions with real temporary files.");
             Console.WriteLine("Scope: persistence service only, not Unity session integration or NDS save-file format.");
             return 0;

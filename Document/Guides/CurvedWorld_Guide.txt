@@ -1,7 +1,7 @@
 ProjectZ - Curved World 적용 안내
 
 적용 완료
-- 씬: Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity
+- 씬: Assets/ProjectZ/Scenes/HuntingGround.unity
 - 원본: https://github.com/anzy03/Curved-World-Shader---Unity
 - 고정한 원본 버전: 0204d3452220f929461032494976abd4bd3342c6
 - 원본 기반 곡률 계산을 Unity 6.3 / URP 17.3에 맞추고 화면 앞뒤 방향에만 적용했습니다.
@@ -56,19 +56,19 @@ ProjectZ - Curved World 적용 안내
 - 상세 결과: Document/Validation/CurvedWorld_Validation.json
 
 구현 파일
-- Runtime/CurvedWorldController.cs: 곡률, 카메라 추적, 재질 적용/복원, 컬링 Bounds, 바닥 역산.
-- CurvedWorld/Shaders/CurvedWorldLit.shader: URP Lit의 색상/조명/그림자/깊이 패스.
-- CurvedWorld/Shaders/CurvedWorldDeformation.hlsl: 원본 기반 곡률과 법선/접선 보정.
-- CurvedWorld/Shaders/CurvedWorldMotionVectors.hlsl: 현재/이전 프레임 곡률을 반영한 모션 패스.
+- Scripts/Shared/CurvedWorldController.cs: 곡률, 카메라 추적, 재질 적용/복원, 컬링 Bounds, 바닥 역산.
+- Art/CurvedWorld/Shaders/CurvedWorldLit.shader: URP Lit의 색상/조명/그림자/깊이 패스.
+- Art/CurvedWorld/Shaders/CurvedWorldDeformation.hlsl: 원본 기반 곡률과 법선/접선 보정.
+- Art/CurvedWorld/Shaders/CurvedWorldMotionVectors.hlsl: 현재/이전 프레임 곡률을 반영한 모션 패스.
 - Editor/CurvedWorldSetup.cs: 적용 메뉴와 재질 생성.
-- HuntingWildlifeSpawner.cs: 생성되는 동물에 곡률 재질 자동 적용.
-- HuntingCameraController.cs: 곡률을 반영한 드래그/줌 좌표 계산.
-위 상대 경로의 기준: Client/Assets/ProjectZ/MapEdit/
+- Scripts/Wildlife/HuntingWildlifeSpawner.cs: 생성되는 동물에 곡률 재질 자동 적용.
+- Scripts/Hunting/HuntingCameraController.cs: 곡률을 반영한 드래그/줌 좌표 계산.
+위 상대 경로의 기준: Client/Assets/ProjectZ/
 
 출처 및 백업
 - 원본 셰이더와 MIT 라이선스:
-  Client/Assets/ProjectZ/MapEdit/CurvedWorld/ThirdParty/CurvedWorld/
+  Client/Assets/ProjectZ/Art/CurvedWorld/ThirdParty/CurvedWorld/
 - URP 파생 셰이더의 Unity 라이선스 고지:
-  Client/Assets/ProjectZ/MapEdit/CurvedWorld/ThirdParty/Unity-URP-LICENSE.txt
+  Client/Assets/ProjectZ/Art/CurvedWorld/ThirdParty/Unity-URP-LICENSE.txt
 - 적용 전 씬 백업: Document/Archive/HuntingGround_BeforeCurvedWorld.unity.txt
 - 커밋하지 않았습니다.

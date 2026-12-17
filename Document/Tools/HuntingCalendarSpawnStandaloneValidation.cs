@@ -24,7 +24,7 @@ static class HuntingCalendarSpawnStandaloneValidation
         {
             var saved = new HuntingCalendar(day8 + minute);
             float displayed = (float)saved.Hour; // HuntingDayNightCycle.RestoreCalendar
-            double deadline = Math.Min(minute + 480, closing);
+            double deadline = Math.Min(minute + 180, closing);
             Check(saved.NextDepartureMinutes(displayed) == day8 + minute, "Restored preview changed date at " + minute);
             Check(Near(HuntingSessionTimeline.DeadlineFor(displayed) * 60, deadline), "Wrong HUD deadline at " + minute);
             var hunt = new HuntingSessionTimeline();
@@ -86,10 +86,10 @@ static class HuntingCalendarSpawnStandaloneValidation
                 while (hunt.Phase == HuntingSessionPhase.Hunting)
                 {
                     double before = hunt.ElapsedMinutes;
-                    hunt.Advance(1d / fps, 600);
+                    hunt.Advance(1d / fps);
                     absolute.Advance(hunt.ElapsedMinutes - before);
                 }
-                Check(Near(absolute.TotalMinutes, 7 * 1440 + 1080) && absolute.SeasonIndex == 0, "Frame rate preserves exact hunt date " + fps);
+                Check(Near(absolute.TotalMinutes, 7 * 1440 + 780) && absolute.SeasonIndex == 0, "Frame rate preserves exact hunt date " + fps);
                 absolute.SelectDepartureHour(10);
                 Check(absolute.SeasonIndex == 1 && absolute.DayWithinSeason == 0, "Reentry moves to next season only after midnight " + fps);
             }
@@ -106,12 +106,12 @@ static class HuntingCalendarSpawnStandaloneValidation
                     while (hunt.Phase == HuntingSessionPhase.Hunting)
                     {
                         double before = hunt.ElapsedMinutes;
-                        hunt.Advance(1d / fps, 600);
+                        hunt.Advance(1d / fps);
                         saved.Advance(hunt.ElapsedMinutes - before);
                     }
-                    double expectedMinute = Math.Min(Math.Floor(minute) + 480, 1320);
+                    double expectedMinute = Math.Min(Math.Floor(minute) + 180, 1320);
                     Check(Near(saved.TotalMinutes, 7 * 1440 + expectedMinute)
-                        && Near(saved.Hour, hunt.CurrentHour), "Saved calendar and timeline end on the same native whole-minute deadline");
+                        && Near(saved.Hour, hunt.CurrentHour), "Saved calendar and timeline end on the same whole-minute deadline");
                 }
             var refused = new HuntingCalendar(600.5);
             Check(!refused.StartHunt(new HuntingSessionTimeline(), 22, 22) && refused.TotalMinutes == 600.5,

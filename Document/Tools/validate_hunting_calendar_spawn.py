@@ -33,11 +33,11 @@ def managed(path):
 
 def main():
     root = Path(__file__).resolve().parents[2]
-    production = root / "Client/Assets/ProjectZ/MapEdit/Runtime/NdsEncounterRules.cs"
+    production = root / "Client/Assets/ProjectZ/Scripts/Hunting/Simulation/NdsEncounterRules.cs"
     runner = root / "Document/Tools/HuntingCalendarSpawnStandaloneValidation.cs"
-    calendar = root / "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingCalendar.cs"
-    timeline = root / "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingSessionTimeline.cs"
-    native_clock = root / "Client/Assets/ProjectZ/MapEdit/Runtime/NdsHuntingClock.cs"
+    calendar = root / "Client/Assets/ProjectZ/Scripts/Hunting/HuntingCalendar.cs"
+    timeline = root / "Client/Assets/ProjectZ/Scripts/Hunting/Simulation/HuntingSessionTimeline.cs"
+    native_clock = root / "Client/Assets/ProjectZ/Scripts/Hunting/Simulation/NdsHuntingClock.cs"
     evidence = root / "Document/Research/NdsHunting_EncounterTables.json"
     version = (root / "Client/ProjectSettings/ProjectVersion.txt").read_text().splitlines()[0].split(":", 1)[1].strip()
     unity = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Unity/Hub/Editor" / version / "Editor/Data"

@@ -12,10 +12,10 @@ namespace ProjectZ.MapAuthoring.Editor
     public static class HuntingSceneSetup
     {
         const string OldMap = "Assets/ProjectZ/MapAuthoring/Samples/ZooMap_KayKit.prefab";
-        const string ScenePath = "Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity";
+        const string ScenePath = "Assets/ProjectZ/Scenes/HuntingGround.unity";
         public static void Build()
         {
-            foreach(var directory in new[]{"Maps","Scene","Materials"}) Directory.CreateDirectory("Assets/ProjectZ/MapEdit/"+directory);
+            foreach(var directory in new[]{"Maps","Scenes","Art/Materials"}) Directory.CreateDirectory("Assets/ProjectZ/"+directory);
             AssetDatabase.Refresh();
             if(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath)!=null) throw new Exception("Hunting scene already exists");
             var stage=PrefabStageUtility.GetCurrentPrefabStage();
@@ -29,7 +29,7 @@ namespace ProjectZ.MapAuthoring.Editor
             if(!string.IsNullOrEmpty(error)) throw new Exception(error);
             foreach(var name in new[]{"Cave_Dark","Cave_Floor","Cave_Stone"})
             {
-                error=AssetDatabase.MoveAsset("Assets/ProjectZ/MapAuthoring/Samples/"+name+".mat","Assets/ProjectZ/MapEdit/Materials/"+name+".mat");
+                error=AssetDatabase.MoveAsset("Assets/ProjectZ/MapAuthoring/Samples/"+name+".mat","Assets/ProjectZ/Art/Materials/"+name+".mat");
                 if(!string.IsNullOrEmpty(error)) throw new Exception(error);
             }
             var contents=PrefabUtility.LoadPrefabContents(KayKitHexSetup.StarterPath);

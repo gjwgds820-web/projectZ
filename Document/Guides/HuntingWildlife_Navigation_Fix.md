@@ -28,6 +28,6 @@
 다시 실행하려면 HuntingGround에서 Play 후 `ProjectZ > Wildlife > Validate Animal Avoidance (Play Mode)`를 선택합니다. 검사는 임시 동물을 사용하고 끝나면 제거합니다.
 
 수정 파일:
-- `Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeAgent.cs`
-- `Client/Assets/ProjectZ/MapEdit/Runtime/HuntingWildlifeArea.cs`
-- `Client/Assets/ProjectZ/MapEdit/Editor/HuntingWildlifeNavigationValidation.cs`
+- `Client/Assets/ProjectZ/Scripts/Wildlife/HuntingWildlifeAgent.cs`
+- `Client/Assets/ProjectZ/Scripts/Wildlife/HuntingWildlifeArea.cs`
+- `Client/Assets/ProjectZ/Editor/Validation/Wildlife/HuntingWildlifeNavigationValidation.cs`

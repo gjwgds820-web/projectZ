@@ -33,7 +33,7 @@ def managed(path):
 
 def main():
     root = Path(__file__).resolve().parents[2]
-    production = root / "Client/Assets/ProjectZ/MapEdit/Runtime/NdsWildlifeFatigue.cs"
+    production = root / "Client/Assets/ProjectZ/Scripts/Hunting/Simulation/NdsWildlifeFatigue.cs"
     runner = root / "Document/Tools/NdsFatigueStandaloneValidation.cs"
     version = (root / "Client/ProjectSettings/ProjectVersion.txt").read_text().splitlines()[0].split(":", 1)[1].strip()
     unity = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Unity/Hub/Editor" / version / "Editor/Data"

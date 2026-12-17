@@ -1,6 +1,6 @@
 2026-11-12 업데이트: KayKit 육각 타일 61종 팔레트와 층 쌓기 기능 적용 완료.
 최신 조작법: Document/Guides/ProjectZ_KayKit_Setup_KO.txt
-새 예제: Assets/ProjectZ/MapAuthoring/Samples/ZooMap_KayKit.prefab
+새 예제 생성: Tools > Project Z > Map > Create KayKit Map Prefab (Assets/ProjectZ/Maps)
 반복 클릭은 한 층 추가, Shift+클릭은 맨 위 한 층 삭제입니다.
 아래 본문은 최초 맵 편집기 설명이며 새 조작은 위 최신 안내를 우선합니다.
 
@@ -124,7 +124,7 @@ Hex Radius/Orientation/Coordinate를 바꾼 후에는 반드시
 타일 부모의 회전·Scale은 그대로 두고 외형 크기는 Visual에서 조정하세요.
 
 보유 KayKit 에셋 사용 위치:
-Assets/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/tiles/base/hex_grass.prefab
+Assets/ThirdParty/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/tiles/base/hex_grass.prefab
 위 프리팹을 Tile Prefab에 지정한 후, 모델 방향과 실제 크기에 맞춰 설정하세요.
 KayKit 원본 프리팹은 복제본/Variant로 외형을 조정하는 편이 관리하기 편합니다.
 KayKit hex_grass 원본에는 Collider가 없어 클릭 판정이 필요하면

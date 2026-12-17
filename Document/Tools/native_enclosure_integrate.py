@@ -1,6 +1,6 @@
 from pathlib import Path
 root=Path(r'D:\project\projectZ')
-p=root/'Client/Assets/ProjectZ/MapEdit/Runtime/HuntingRopeCapture.cs'
+p=root/'Client/Assets/ProjectZ/Scripts/Hunting/Capture/HuntingRopeCapture.cs'
 s=p.read_text(encoding='utf-8-sig')
 def replace(old,new):
  global s

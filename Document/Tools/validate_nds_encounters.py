@@ -33,7 +33,7 @@ def managed(path):
 
 def main():
     root = Path(__file__).resolve().parents[2]
-    production = root / "Client/Assets/ProjectZ/MapEdit/Runtime/NdsEncounterRules.cs"
+    production = root / "Client/Assets/ProjectZ/Scripts/Hunting/Simulation/NdsEncounterRules.cs"
     runner = root / "Document/Tools/NdsEncounterStandaloneValidation.cs"
     evidence = root / "Document/Research/NdsHunting_EncounterTables.json"
     version = (root / "Client/ProjectSettings/ProjectVersion.txt").read_text().splitlines()[0].split(":", 1)[1].strip()

@@ -13,7 +13,7 @@ namespace ProjectZ.EditorTools
 {
     public static class AssetRenderingAudit
     {
-        public static readonly string[] Roots = { "Assets/KayKit", "Assets/Low-Poly_Mega_Pack", "Assets/Monsters Ultimate Pack 09 Cute Series", "Assets/Quirky Series", "Assets/Suriyun" };
+        public static readonly string[] Roots = { "Assets/ThirdParty/KayKit", "Assets/ThirdParty/Low-Poly_Mega_Pack", "Assets/ThirdParty/Monsters Ultimate Pack 09 Cute Series", "Assets/ThirdParty/Quirky Series", "Assets/ThirdParty/Suriyun" };
         [MenuItem("Tools/Project Z/Assets/Audit Rendering")]
         public static void Audit()
         {

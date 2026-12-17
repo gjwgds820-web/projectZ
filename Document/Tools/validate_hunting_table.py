@@ -25,8 +25,8 @@ def main():
     if not summary.get("passed"):
         raise RuntimeError("Compile current production source with compile_projectz.py first.")
     compiled = Path(summary["output"]) / "Assembly-CSharp.dll"
-    sources = [root / "Client/Assets/ProjectZ/MapEdit/Runtime/HuntingEncounterTable.cs",
-               root / "Client/Assets/ProjectZ/MapEdit/Runtime/NdsEncounterRules.cs"]
+    sources = [root / "Client/Assets/ProjectZ/Scripts/Hunting/HuntingEncounterTable.cs",
+               root / "Client/Assets/ProjectZ/Scripts/Hunting/Simulation/NdsEncounterRules.cs"]
     for source in sources:
         if source.stat().st_mtime_ns > compiled.stat().st_mtime_ns:
             raise RuntimeError("Production DLL predates " + source.name + "; recompile first.")

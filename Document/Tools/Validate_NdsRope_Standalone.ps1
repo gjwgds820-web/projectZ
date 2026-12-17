@@ -40,9 +40,9 @@ $runtimeRoot = Join-Path $UnityEditorData 'NetCoreRuntime\shared\Microsoft.NETCo
 $runtime = Get-ChildItem -LiteralPath $runtimeRoot -Directory |
     Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
 if ($null -eq $runtime) { throw 'Unity bundled .NET runtime not found.' }
-$source = Join-Path $repository 'Client\Assets\ProjectZ\MapEdit\Runtime\NdsRopeRules.cs'
-$timeline = Join-Path $repository 'Client\Assets\ProjectZ\MapEdit\Runtime\HuntingSessionTimeline.cs'
-$clock = Join-Path $repository 'Client\Assets\ProjectZ\MapEdit\Runtime\NdsHuntingClock.cs'
+$source = Join-Path $repository 'Client\Assets\ProjectZ\Scripts\Hunting\Simulation\NdsRopeRules.cs'
+$timeline = Join-Path $repository 'Client\Assets\ProjectZ\Scripts\Hunting\Simulation\HuntingSessionTimeline.cs'
+$clock = Join-Path $repository 'Client\Assets\ProjectZ\Scripts\Hunting\Simulation\NdsHuntingClock.cs'
 $runner = Join-Path $PSScriptRoot 'NdsRopeStandaloneValidation.cs'
 $oracle = Join-Path $repository 'Document\Research\HuntingRope_NdsOracle.json'
 $production = @($source, $timeline, $clock)

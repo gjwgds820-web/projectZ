@@ -1,0 +1,110 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ProjectZ.MapEdit
+{
+    public sealed partial class ZooMapView
+    {
+        RectTransform reaction, meter, fill;
+        ZooGlyph reactionIcon;
+        CanvasGroup reactionFade;
+        float reactionStart;
+        RectTransform[] glints;
+
+        long walletValue = -1, spend;
+        float spendStart;
+        Text spentText;
+
+        void RefreshGold(long current)
+        {
+            if (walletValue == current) return;
+            if (!Shopping && walletValue > current)
+            {
+                spendStart = Time.unscaledTime;
+                spend = walletValue - current;
+                if (!spentText)
+                    spentText = Copy(wallet, "", -102, 0, 138, 38, 21, Honey, TextAnchor.MiddleCenter);
+                spentText.text = $"-{spend:N0} G";
+                spentText.gameObject.SetActive(true);
+            }
+            walletValue = current;
+            goldText.text = $"{current:N0} G";
+            AnimateGold();
+        }
+
+        void AnimateGold()
+        {
+            if (spend <= 0) return;
+            float t = Mathf.Clamp01((Time.unscaledTime - spendStart) / .9f);
+            goldText.gameObject.SetActive(t >= .48f);
+            spentText.gameObject.SetActive(t < .48f);
+            spentText.rectTransform.localScale = Vector3.one * (1 + .13f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .48f)));
+            float left = Mathf.Pow(Mathf.Clamp01((1 - t) / .52f), 3);
+            goldText.color = Color.Lerp(Cream, Honey, left);
+            goldText.text = $"{walletValue + (long)System.Math.Round(spend * (double)left):N0} G";
+            if (t >= 1) spend = 0;
+        }
+
+        void CreateFeedback()
+        {
+            meter = Panel(card, "Progress", Mid, 94, -3, 115, 11, new Color32(211,227,197,255), 5, true);
+            fill = Panel(meter, "Fill", new Vector2(0,.5f), 0, 0, 0, 11, Emerald, 5, true);
+            fill.pivot = new Vector2(0,.5f);
+            reaction = At(lifeUI, "Reaction", Mid, 0, 0, 0, 0);
+            reactionFade = reaction.gameObject.AddComponent<CanvasGroup>();
+            reactionFade.blocksRaycasts = false;
+            var badge = Panel(reaction, "Bubble", Mid, 0, 0, 62, 62, Cream, 31);
+            badge.GetComponent<Image>().raycastTarget = false;
+            reactionIcon = Glyph(badge, ZooIcon.Heart, 0, 0, 40, Forest);
+            glints = new RectTransform[4];
+            for (int i = 0; i < glints.Length; i++)
+                glints[i] = Glyph(reaction, ZooIcon.Star, 0, 0, i%2==0 ? 16 : 24, i%2==0 ? Cream : Honey).rectTransform;
+            reaction.gameObject.SetActive(false);
+            reaction.SetAsFirstSibling();
+        }
+
+        void Progress(float ratio, Color color)
+        {
+            meter.gameObject.SetActive(ratio >= 0);
+            float width = Mathf.Clamp01(ratio) * meter.sizeDelta.x;
+            fill.sizeDelta = new Vector2(width == 0 ? 0 : Mathf.Max(width, 6), meter.sizeDelta.y);
+            fill.GetComponent<Image>().color = color;
+            prompt.rectTransform.anchoredPosition = new Vector2(ratio >= 0 ? -66 : 0, -3);
+            prompt.rectTransform.sizeDelta = new Vector2(ratio >= 0 ? 180 : 312, 38);
+        }
+
+        void Respond(ZooIcon symbol)
+        {
+            reactionStart = Time.unscaledTime;
+            reactionIcon.icon = symbol;
+            reactionIcon.SetVerticesDirty();
+            reaction.gameObject.SetActive(true);
+            PositionReaction();
+        }
+
+        void PositionReaction()
+        {
+            if (!reaction.gameObject.activeSelf) return;
+            float t = (Time.unscaledTime - reactionStart) / 1.75f;
+            if (t >= 1 || !resident || !resident.gameObject.activeSelf || page == Page.Home || page == Page.ChoosePen || editing)
+            {
+                reaction.gameObject.SetActive(false);
+                return;
+            }
+            Vector3 p = view.WorldToViewportPoint(resident.transform.position + Vector3.up * .72f);
+            var pin = new Vector2(p.x, p.y);
+            var rect = canvas.GetComponent<RectTransform>().rect;
+            reaction.anchoredPosition = Vector2.Scale(pin - (safe.anchorMin + safe.anchorMax) * .5f, rect.size) +
+                Vector2.up * (48 + 30 * t);
+            float pop = Mathf.Clamp01(t * 6);
+            reaction.localScale = Vector3.one * (.65f + .35f * pop + .25f * Mathf.Sin(pop * Mathf.PI));
+            reactionFade.alpha = Mathf.Clamp01((1 - t) * 4);
+            for (int i = 0; i < glints.Length; ++i)
+            {
+                float angle = .65f + i * Mathf.PI * .5f;
+                glints[i].anchoredPosition = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (28 + 29 * pop);
+                glints[i].localScale = Vector3.one * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.4f));
+            }
+        }
+    }
+}

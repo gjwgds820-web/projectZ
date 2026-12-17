@@ -10,9 +10,9 @@ namespace ProjectZ.MapAuthoring.Editor
 {
     public static class KayKitHexSetup
     {
-        public const string Source = "Assets/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/tiles";
+        public const string Source = "Assets/ThirdParty/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/tiles";
         public const string PalettePath = "Assets/ProjectZ/MapAuthoring/Samples/KayKit_HexPalette.asset";
-        public const string StarterPath = "Assets/ProjectZ/MapEdit/Maps/HuntingGround_Island.prefab";
+        public const string StarterPath = "Assets/ProjectZ/Maps/HuntingGround_Island.prefab";
 
         [MenuItem("Tools/Project Z/Map/Create or Refresh KayKit Hex Palette")]
         public static void RefreshPaletteMenu()

@@ -1,6 +1,6 @@
 # HuntingGround 물 버전 2종
 
-작업일: 2026-11-16. 적용 씬: Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity.
+작업일: 2026-11-16. 적용 씬: Assets/ProjectZ/Scenes/HuntingGround.unity.
 
 ## 버전 선택
 
@@ -27,7 +27,7 @@ Hex Edge Width는 경계 두께, Hex Edge Strength는 경계 진하기입니다.
 - Main Camera의 Depth Texture를 켜 해안 교차 깊이를 읽습니다. 별도 반사 카메라나 Opaque Texture 복사는 추가하지 않았습니다.
 - 씬 로딩이 끝난 뒤 수면/Curved World를 초기화하도록 보완해 플레이 종료 시 'The scene is not loaded' 오류를 해결했습니다.
 
-공통 색상과 물 표현: Assets/ProjectZ/MapEdit/Water/Materials/HuntingOcean.mat.
+공통 색상과 물 표현: Assets/ProjectZ/Art/Water/Materials/HuntingOcean.mat.
 생성된 수면 메시·런타임 재질·해안 시각 오브젝트는 씬에 저장되지 않고 컴포넌트가 해제되면 정리됩니다.
 
 ## Unity 검증 결과

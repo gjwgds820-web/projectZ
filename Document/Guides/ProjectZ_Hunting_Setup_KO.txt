@@ -1,5 +1,5 @@
 사냥터 카메라 및 시간 흐름 (2026-11-13)
-씬: Assets/ProjectZ/MapEdit/Scene/HuntingGround.unity
+씬: Assets/ProjectZ/Scenes/HuntingGround.unity
 
 시작 카메라: Inspector의 Transform/Camera Size에서 시작합니다.
 현재 Position (50,20,0), Rotation (50,-90,0), Size 9.5.

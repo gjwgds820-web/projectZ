@@ -9,7 +9,7 @@ runtime=max((unity/'NetCoreRuntime/shared/Microsoft.NETCore.App').iterdir(),key=
 with tempfile.TemporaryDirectory(prefix='ProjectZ_WireContact_') as scratch:
  folder=Path(scratch);assembly=folder/'WireContact.dll'
  (folder/'WireContact.runtimeconfig.json').write_text(json.dumps({'runtimeOptions':{'tfm':'net6.0','framework':{'name':'Microsoft.NETCore.App','version':runtime.name}}}))
- files=[root/'Client/Assets/ProjectZ/MapEdit/Runtime/NdsWireContact.cs',root/'Document/Tools/NdsWireContactStandaloneValidation.cs']
+ files=[root/'Client/Assets/ProjectZ/Scripts/Hunting/Simulation/NdsWireContact.cs',root/'Document/Tools/NdsWireContactStandaloneValidation.cs']
  args=['/nostdlib+','/target:exe','/langversion:latest','/nologo','/utf8output','/out:"'+str(assembly)+'"']+['/r:"'+str(p)+'"' for p in runtime.glob('*.dll') if managed(p)]+['"'+str(p)+'"' for p in files]
  rsp=folder/'compile.rsp';rsp.write_text('\n'.join(args));dotnet=unity/'NetCoreRuntime/dotnet.exe'
  run=subprocess.run([str(dotnet),str(unity/'DotNetSdkRoslyn/csc.dll'),'@'+str(rsp)],capture_output=True,text=True)

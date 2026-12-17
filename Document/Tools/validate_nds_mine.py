@@ -8,7 +8,7 @@ unity=Path(os.environ.get('ProgramFiles','C:/Program Files'))/'Unity/Hub/Editor/
 runtime=max((unity/'NetCoreRuntime/shared/Microsoft.NETCore.App').iterdir(),key=lambda p:tuple(map(int,p.name.split('.'))))
 folder=Path(tempfile.mkdtemp(prefix='ProjectZ_Mine_'));assembly=folder/'Mine.dll'
 (folder/'Mine.runtimeconfig.json').write_text(json.dumps({'runtimeOptions':{'tfm':'net6.0','framework':{'name':'Microsoft.NETCore.App','version':runtime.name}}}))
-files=[root/'Client/Assets/ProjectZ/MapEdit/Runtime/NdsMineController.cs',root/'Document/Tools/NdsMineStandaloneValidation.cs']
+files=[root/'Client/Assets/ProjectZ/Scripts/Hunting/Simulation/NdsMineController.cs',root/'Document/Tools/NdsMineStandaloneValidation.cs']
 args=['/nostdlib+','/target:exe','/langversion:latest','/nologo','/utf8output','/out:"'+str(assembly)+'"']+['/r:"'+str(p)+'"' for p in runtime.glob('*.dll') if managed(p)]+['"'+str(p)+'"' for p in files]
 rsp=folder/'compile.rsp';rsp.write_text('\n'.join(args))
 dotnet=unity/'NetCoreRuntime/dotnet.exe';r=subprocess.run([str(dotnet),str(unity/'DotNetSdkRoslyn/csc.dll'),'@'+str(rsp)],capture_output=True,text=True,encoding="utf-8",errors="replace")

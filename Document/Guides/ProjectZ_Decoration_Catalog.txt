@@ -4,7 +4,7 @@ ProjectZ 장식 프리팹 목록 및 배치 방법
 추가 구조물: neutral 폴더의 20종 (projectile_catapult 제외)
 
 1. 자연물 전체 목록
-Project 경로: Assets/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/decoration/nature
+Project 경로: Assets/ThirdParty/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/decoration/nature
   cloud_big
   cloud_small
   hill_single_A
@@ -49,7 +49,7 @@ Project 경로: Assets/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/P
   waterplant_C
 
 2. 소품 전체 목록
-Project 경로: Assets/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/decoration/props
+Project 경로: Assets/ThirdParty/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/decoration/props
   anchor
   barrel
   boat
@@ -87,7 +87,7 @@ Project 경로: Assets/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/P
   wheelbarrow
 
 3. 추가 구조물 전체 목록
-Project 경로: Assets/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/buildings/neutral
+Project 경로: Assets/ThirdParty/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/Prefabs/buildings/neutral
   building_bridge_A
   building_bridge_B
   building_destroyed
@@ -126,7 +126,7 @@ Project 경로: Assets/KayKit/Packs/KayKit - Medieval Hexagon Pack (for Unity)/P
 다리/건설 단계/폐허: 물길 연결이나 건설 현장 연출에 사용합니다.
 
 5. 실제 배치 순서
-1) Play 모드를 종료하고 Assets/ProjectZ/MapEdit/Maps/HuntingGround_Island.prefab을 더블클릭합니다.
+1) Play 모드를 종료하고 Assets/ProjectZ/Maps/HuntingGround_Island.prefab을 더블클릭합니다.
 2) 프리팹 루트 아래 Create Empty로 Decorations를 만들고 Transform을 Reset합니다. 필요하면 Nature, Props 하위 그룹을 둡니다.
 3) Project 검색창에 t:Prefab tree_single_A 같은 이름을 입력합니다. 프리팹을 Scene의 원하는 지형 위치에 드래그한 후 Decorations 아래에 정리합니다.
 4) W=이동, E=회전, R=크기입니다. Move 도구에서 Ctrl+Shift를 누른 채 이동 핸들을 드래그하면 Collider가 있는 지형 표면에 스냅할 수 있습니다.

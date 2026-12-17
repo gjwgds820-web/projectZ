@@ -30,42 +30,43 @@ static class Program
             double consumed=0;int frames=0;
             while(t.Phase==HuntingSessionPhase.Hunting&&frames<=fps*201)
             {
-                consumed+=t.Advance(1d/fps,600);frames++;
+                consumed+=t.Advance(1d/fps);frames++;
                 if(t.LogicalTickCount==0){Check(t.ElapsedMinutes==0,"Subtick no progress");continue;}
                 var r=trace[(int)t.LogicalTickCount-1];
                 Check(t.NativeClock.PreviousTicks==r[1].GetUInt64()&&t.NativeClock.Minutes==r[2].GetUInt32()
                     &&t.NativeClock.Carry==r[3].GetUInt32()&&t.NativeClock.AddedMinutes==r[4].GetUInt32()
                     &&t.ElapsedMinutes==r[2].GetUInt32()-720,"Production timeline/native frame; FPS="+fps+" frame="+frames);
             }
-            Check(t.Phase==HuntingSessionPhase.Finished&&Near(consumed,200)&&t.CurrentHour==20,"Nominal deadline/consumed time "+fps);
+            Check(t.Phase==HuntingSessionPhase.Finished&&Near(consumed,180)&&t.CurrentHour==15 && t.RemainingSeconds==0,"Nominal deadline/consumed time "+fps);
         }
         var hitch=new HuntingSessionTimeline();hitch.Start(12,22);double used=0;
         foreach(double dt in new[]{.001,.006,.01,.4,2.5,17.083,5d,1000d})
         {
-            used+=hitch.Advance(dt,600);
+            used+=hitch.Advance(dt);
             if(hitch.LogicalTickCount==0)continue;
             var r=trace[(int)hitch.LogicalTickCount-1];
             Check(hitch.NativeClock.Minutes==r[2].GetUInt32()&&hitch.NativeClock.Carry==r[3].GetUInt32()
                 &&hitch.ElapsedMinutes==r[2].GetUInt32()-720,"Hitch partition native frame parity");
         }
-        Check(hitch.Phase==HuntingSessionPhase.Finished&&Near(used,200),"Hitch excludes overshoot");
+        Check(hitch.Phase==HuntingSessionPhase.Finished&&Near(used,180),"Hitch excludes overshoot");
         var boundary=new HuntingSessionTimeline();boundary.Start(12,22);
-        boundary.Advance(24d/60,600);Check(boundary.ElapsedMinutes==0&&boundary.NativeClock.Carry==384,"24 ticks before minute");
-        boundary.Advance(1d/60,600);Check(boundary.ElapsedMinutes==1&&boundary.NativeClock.Carry==0,"25th tick advances native minute");
+        boundary.Advance(24d/25);Check(boundary.ElapsedMinutes==0&&boundary.NativeClock.Carry==384,"24 ticks before minute");
+        boundary.Advance(1d/25);Check(boundary.ElapsedMinutes==1&&boundary.NativeClock.Carry==0,"25th tick advances native minute");
         foreach(double invalid in new[]{0d,-1d,double.NaN,double.PositiveInfinity})
-            Check(boundary.Advance(invalid,600)==0&&boundary.ElapsedMinutes==1,"Invalid delta immutable");
-        Check(boundary.Advance(1,0)==0&&boundary.Advance(1,double.NaN)==0,"Invalid duration immutable");
+            Check(boundary.Advance(invalid)==0&&boundary.ElapsedMinutes==1,"Invalid delta immutable");
         foreach(double minute in new[]{600.5,839.75,840.5,1319.5})
         {
             var t=new HuntingSessionTimeline();t.Start(minute/60,22);
             Check(Near(t.CurrentHour*60,minute)&&t.ElapsedMinutes==0,"Fractional save preserved at departure");
-            t.Advance(1000,600);
-            Check(Near(t.CurrentHour*60,Math.Min(Math.Floor(minute)+480,1320))
+            t.Advance(179.99);
+            Check(t.Phase==HuntingSessionPhase.Hunting && Near(t.RemainingSeconds,.01),"Fractional or late save still has 180 seconds");
+            Check(Near(t.Advance(1000),.01),"Overshoot ignored");
+            Check(Near(t.CurrentHour*60,Math.Min(Math.Floor(minute)+180,1320))
                 &&t.Phase==HuntingSessionPhase.Finished,"Fractional save final integer native deadline");
         }
-        var manual=new HuntingSessionTimeline();manual.Start(8,22);manual.Advance(12.5,600);
+        var manual=new HuntingSessionTimeline();manual.Start(8,22);manual.Advance(30);
         Check(manual.End(HuntingEndReason.Returned)&&manual.CurrentHour==8.5,"Manual return retains elapsed minute");
-        var custom=new HuntingSessionTimeline();custom.Start(23.5,24);custom.Advance(100,600);
+        var custom=new HuntingSessionTimeline();custom.Start(23.5,24);custom.Advance(180);
         Check(custom.CurrentHour==24&&custom.Phase==HuntingSessionPhase.Finished,"Custom midnight boundary");
         Console.WriteLine("PASS: "+checks+" production clock/native ARM, scheduler, hitch, save boundary assertions.");
     }

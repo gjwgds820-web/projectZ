@@ -15,7 +15,7 @@ from validate_nds_encounters import managed
 
 def main():
     root = Path(__file__).resolve().parents[2]
-    production = root / "Client/Assets/ProjectZ/MapEdit/Runtime/NdsEnclosureRules.cs"
+    production = root / "Client/Assets/ProjectZ/Scripts/Hunting/Simulation/NdsEnclosureRules.cs"
     runner = root / "Document/Tools/NdsEnclosureStandaloneValidation.cs"
     evidence = root / "Document/Research/HuntingRope_EnclosureOracle.json"
     version = (root / "Client/ProjectSettings/ProjectVersion.txt").read_text().splitlines()[0].split(":", 1)[1].strip()

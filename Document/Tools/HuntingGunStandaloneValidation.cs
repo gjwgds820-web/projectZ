@@ -12,6 +12,22 @@ static class HuntingGunStandaloneValidation
     {
         try
         {
+            var privateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
+            var bag = (HuntingInventory)typeof(HuntingInventory).GetMethod("Starter", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+            bool writable = false;
+            int saves = 0;
+            typeof(HuntingInventory).GetField("persist", privateInstance).SetValue(bag, (Func<bool>)(() => { saves++; return writable; }));
+            var owned = new HuntingGunKit(0);
+            typeof(HuntingGunKit).GetMethod("BindInventory", privateInstance).Invoke(owned, new object[] { bag });
+            int before = owned.Ammo;
+            Check(before > 0 && Spend(owned, 1) == HuntingGunFireState.Unavailable && saves == 1 &&
+                owned.Ammo == before && owned.CooldownRemaining(1) == 0, "A failed save spends neither ammo nor cooldown");
+            writable = true;
+            Check(Spend(owned, 1.01) == HuntingGunFireState.Fired && saves == 2 && owned.Ammo == before - 1,
+                "Immediate retry after a failed save spends exactly one cartridge");
+            Check(Spend(owned, 1.02) == HuntingGunFireState.CoolingDown && saves == 2 && owned.Ammo == before - 1,
+                "Retry starts the usual shared cooldown only on success");
+
             foreach (var id in HuntingGunKit.All)
             {
                 var kit = new HuntingGunKit(2);
