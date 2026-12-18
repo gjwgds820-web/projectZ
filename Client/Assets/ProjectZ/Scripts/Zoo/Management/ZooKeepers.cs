@@ -13,7 +13,7 @@ namespace ProjectZ.MapEdit
         public int style, grade;
         public HabitatEnvironment specialty;
         public string habitatId = "";
-        public long shiftOrigin, careFrom;
+        public long shiftOrigin, careFrom, cycleStart;
         public int Points => grade * 5;
         internal const long Shift = 12 * 60 * 60;
         public static int CareMinutes(int grade) => grade switch
@@ -21,11 +21,21 @@ namespace ProjectZ.MapEdit
             1 => 20, 2 => 15, 3 => 10,
             _ => throw new ArgumentOutOfRangeException(nameof(grade))
         };
-        public int MinutesIn(HabitatEnvironment habitat) => CareMinutes(grade) * (specialty == habitat ? 4 : 5) / 5;
+        public int MinutesIn(HabitatEnvironment habitat, int reduction = 0) =>
+            Math.Max(1, CareMinutes(grade) * (specialty == habitat ? 4 : 5) / 5 - reduction);
         public bool CanPet => grade >= 2;
         public bool HasRelief => grade == 3;
-        public bool OnDuty(long now) => now >= shiftOrigin && (now - shiftOrigin) % (2 * Shift) < Shift;
-        public long ShiftLeft(long now) => Shift - (now > shiftOrigin ? now - shiftOrigin : 0) % Shift;
+        internal long CycleAt(long now, long rest)
+        {
+            long origin = Math.Max(shiftOrigin, cycleStart);
+            return origin + Math.Max(0, now - origin) / (Shift + rest) * (Shift + rest);
+        }
+        public bool OnDuty(long now, long rest = Shift) => now >= shiftOrigin && now - CycleAt(now, rest) < Shift;
+        public long ShiftLeft(long now, long rest = Shift)
+        {
+            long elapsed = Math.Max(0, now - CycleAt(now, rest));
+            return (elapsed < Shift ? Shift : Shift + rest) - elapsed;
+        }
 
         static int LevelBonus(int level) => Math.Min(9, Math.Max(1, level)) - 1;
         public static int SkilledChance(int level) => 18 + 3 * LevelBonus(level);
@@ -58,7 +68,7 @@ namespace ProjectZ.MapEdit
                     if (keeper.habitatId == id) return keeper;
             return null;
         }
-        public bool OnDuty(string id, long now) => KeeperFor(id)?.OnDuty(now) == true;
+        public bool OnDuty(string id, long now) => KeeperFor(id)?.OnDuty(now, RestSeconds) == true;
     }
 
     public sealed partial class ZooStore
@@ -85,6 +95,7 @@ namespace ProjectZ.MapEdit
             {
                 if (employee == null || employee.grade < 1 || employee.grade > 3 ||
                     employee.shiftOrigin <= 0 || employee.shiftOrigin > s.settledAt || employee.habitatId == null ||
+                    employee.cycleStart != 0 && (employee.cycleStart < employee.shiftOrigin || employee.cycleStart > s.settledAt) ||
                     employee.careFrom != 0 && (employee.careFrom < employee.shiftOrigin || employee.careFrom > s.settledAt))
                     return false;
                 if (s.version >= 10 && !UniquePerson(employee)) return false;
@@ -100,7 +111,7 @@ namespace ProjectZ.MapEdit
                 !string.IsNullOrEmpty(s.recruitmentPen) && habitats.TryGetValue(s.recruitmentPen, out var pen) &&
                 s.IsOpen(pen) && s.IsInstalled(MapFacilityKind.StaffOffice) &&
                 s.applicants.All(a => a != null && UniquePerson(a) && a.shiftOrigin == 0 &&
-                    a.careFrom == 0 && string.IsNullOrEmpty(a.habitatId));
+                    a.careFrom == 0 && a.cycleStart == 0 && string.IsNullOrEmpty(a.habitatId));
         }
 
         bool CanStaff(string id) => !string.IsNullOrEmpty(id) && habitats.TryGetValue(id, out var region)
@@ -200,6 +211,7 @@ namespace ProjectZ.MapEdit
                 if (candidate == null) return;
                 candidate.habitatId = id;
                 candidate.shiftOrigin = old?.shiftOrigin ?? now;
+                candidate.cycleStart = old?.cycleStart ?? 0;
                 candidate.careFrom = now;
                 if (old == null) Data.keepers.Add(candidate);
                 else Data.keepers[index] = candidate;
@@ -210,7 +222,7 @@ namespace ProjectZ.MapEdit
                 Data.recruitmentLevel = level;
                 if (candidate == null) return;
                 candidate.habitatId = "";
-                candidate.shiftOrigin = candidate.careFrom = 0;
+                candidate.shiftOrigin = candidate.careFrom = candidate.cycleStart = 0;
                 if (old == null) Data.keepers.Remove(candidate);
                 else Data.keepers[index] = old;
             });

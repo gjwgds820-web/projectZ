@@ -19,10 +19,10 @@ namespace ProjectZ.MapEdit
             readonly RectTransform root, top, sections, window, belt, previous, next, track, thumb, empty;
             readonly ZooShopRail rail;
             readonly Text zoo, field, premium, money, gems, emptyText;
-            static readonly Shelf[] zooShelves = { Shelf.All, Shelf.Land, Shelf.Buildings, Shelf.Decor, Shelf.Stored };
-            static readonly Shelf[] openingShelves = { Shelf.Land, Shelf.Stored };
+            static readonly Shelf[] zooShelves = { Shelf.All, Shelf.Land, Shelf.Buildings, Shelf.Decor, Shelf.Garden };
+            static readonly Shelf[] openingShelves = { Shelf.Land };
             static readonly Shelf[] huntShelves = { Shelf.All, Shelf.Grounds, Shelf.Rope, Shelf.Ammo, Shelf.Lures,
-                Shelf.Traps, Shelf.Wire, Shelf.Travel, Shelf.Shelter, Shelf.Upgrade, Shelf.Stored };
+                Shelf.Traps, Shelf.Wire, Shelf.Shelter, Shelf.Upgrade };
             static readonly Shelf[] paidShelves = { Shelf.Diamonds };
             Shelf[] Shelves => park.herd.Data.NeedsLand ? openingShelves : department == Department.Zoo ? zooShelves : department == Department.Premium ? paidShelves : huntShelves;
             readonly Text[] filters = new Text[huntShelves.Length];
@@ -49,6 +49,7 @@ namespace ProjectZ.MapEdit
                 public RectTransform Box, Art, Label;
                 public Text State, Badge;
                 public ZooGlyph Symbol;
+                public RawImage Preview;
             }
 
             public Storefront(ZooMapView owner, ZooShopScene host, Product focus)
@@ -59,6 +60,7 @@ namespace ProjectZ.MapEdit
                 surface.transform.SetParent(host.transform, false);
                 canvas = surface.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.pixelPerfect = true;
                 canvas.sortingOrder = 30;
                 var scaler = surface.GetComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -108,7 +110,9 @@ namespace ProjectZ.MapEdit
                 rail = window.gameObject.AddComponent<ZooShopRail>();
                 rail.viewport = window;
                 rail.content = belt;
-                rail.vertical = rail.inertia = false;
+                rail.vertical = false;
+                rail.inertia = true;
+                rail.decelerationRate = .075f;
                 rail.movementType = ScrollRect.MovementType.Clamped;
                 rail.onValueChanged.AddListener(_=>PositionIndicator());
                 previous = Arrow(-1);
@@ -128,7 +132,7 @@ namespace ProjectZ.MapEdit
                 field.transform.parent.GetComponent<Button>().interactable = !park.herd.Data.NeedsLand;
                 premium.transform.parent.GetComponent<Button>().interactable = !park.herd.Data.NeedsLand;
                 RefreshBalance();
-                Choose(focus == null ? park.landShelf ? Shelf.Land : Shelves[0] : park.Stored(focus) ? Shelf.Stored : focus.Section);
+                Choose(focus == null ? park.landShelf ? Shelf.Land : Shelves[0] : focus.Section);
                 if (focus != null) Detail(focus);
             }
 
@@ -154,9 +158,8 @@ namespace ProjectZ.MapEdit
                 Shelf.Land => T("사육장 땅","Habitats"),
                 Shelf.Buildings => T("건물","Buildings"),
                 Shelf.Decor => T("꾸미기","Decor"),
-                Shelf.Travel => T("수송소","Transit"),
+                Shelf.Garden => T("조경","Garden"),
                 Shelf.Shelter => T("보호소","Shelter"),
-                Shelf.Stored => T("보관함","Storage"),
                 _ => T("전체","All")
             };
 
@@ -166,10 +169,9 @@ namespace ProjectZ.MapEdit
                 Shelf.Diamonds => ZooIcon.Diamond,
                 Shelf.Land => ZooIcon.Map,
                 Shelf.Buildings => ZooIcon.Home,
-                Shelf.Decor => ZooIcon.Leaf,
-                Shelf.Travel => ZooIcon.Map,
+                Shelf.Decor => ZooIcon.Star,
+                Shelf.Garden => ZooIcon.Leaf,
                 Shelf.Shelter => ZooIcon.Heart,
-                Shelf.Stored => ZooIcon.Storage,
                 _ => ZooIcon.Grid
             };
 
@@ -187,11 +189,10 @@ namespace ProjectZ.MapEdit
                 Change(zoo,zoo.text,ZooIcon.Paw,department==Department.Zoo?Honey:Forest,department==Department.Zoo?Ink:Cream);
                 Change(field,field.text,ZooIcon.Map,department==Department.Hunting?Honey:Forest,department==Department.Hunting?Ink:Cream);
                 Change(premium,premium.text,ZooIcon.Diamond,department==Department.Premium?Honey:Forest,department==Department.Premium?Ink:Cream);
-                int count = Catalogue.Where(p=>p.Shop==department && park.Stored(p)).Sum(p=>p.Land ? park.PlotStock(p) : 1);
                 for (int i=0;i<Shelves.Length;i++)
                 {
                     var s = Shelves[i];
-                    Change(filters[i],Name(s)+(s==Shelf.Stored && count>0 ? " "+count : ""),Symbol(s),
+                    Change(filters[i],Name(s),Symbol(s),
                         s==section ? Emerald : Milk,s==section ? Color.white : Forest);
                 }
                 if (!cards.Any(c=>c.Item.Shop==department))
@@ -200,15 +201,16 @@ namespace ProjectZ.MapEdit
                 foreach (var tile in cards)
                 {
                     var item = tile.Item;
-                    bool show = (!item.Land || ZooStore.LandLimit(item.Environment.Value) > 0 || park.Stored(item)) && (!park.herd.Data.NeedsLand || item.Land) && item.Shop == department && (section == Shelf.All || section == item.Section ||
-                        section == Shelf.Stored && park.Stored(item));
+                    bool show = (!item.Land || ZooStore.LandLimit(item.Environment.Value) > 0 || park.Stored(item)) &&
+                        (!park.herd.Data.NeedsLand || item.Land) && item.Shop == department &&
+                        (section == Shelf.All || section == item.Section);
                     tile.Box.gameObject.SetActive(show);
                     if (!show) continue;
                     shown.Add(tile);
                     Paint(tile);
                 }
                 empty.gameObject.SetActive(shown.Count==0);
-                emptyText.text = T("보관 중인 상품이 없어요","Nothing in storage yet");
+                emptyText.text = T("판매 중인 상품이 없어요","No items for sale");
                 Arrange(0);
             }
 
@@ -229,12 +231,19 @@ namespace ProjectZ.MapEdit
                 "Diamonds100" => Lavender,
                 "Diamonds300" => Apricot,
                 "CaptureLimit" => Lime,
+                "JuiceBar" or "CranePair" or "CherryTree" or "TrailMap" => Apricot,
+                "ShadeRest" or "LilyPond" or "RoseArch" or "PawHedge" => Lavender,
+                "GiftShop" or "Gazebo" or "FlowerCart" or "Pennants" => Lime,
+                "PicnicTable" or "BirchGrove" or "BambooGrove" => Sea,
                 "Kiosk" or "FlowerBed_03" => Apricot,
                 "StaffOffice" or "StreetLight" or "FlowerBed_09" => Sea,
                 "RestRoom" or "FlowerBed_01" or "Shelter" => Lime,
                 "FlowerBed_02" or "Transport" => Lavender,
                 _ => Blush
             };
+
+            Texture2D ProductArt(Product item) => item.HasParkModel ?
+                ZooAmenityArt.On(park.map).Preview(item.Sku) : Resources.Load<Texture2D>("ZooShop/" + item.Sku);
 
             Tile CreateTile(Product item)
             {
@@ -258,13 +267,15 @@ namespace ProjectZ.MapEdit
                 }
                 else if (item.Land) PlotArt(picture, item, 155);
                 else if (item.Special) RewardArt(picture,ArtIndex(item),160);
-                else picture.texture = Resources.Load<Texture2D>("ZooShop/"+item.Sku);
+                else if (!item.HasParkModel) picture.texture = ProductArt(item);
                 picture.raycastTarget = false;
                 park.Copy(art,park.ProductName(item),0,-58,246,40,25,Ink,TextAnchor.MiddleCenter);
-                var label = Panel(art,"Price",Mid,0,-103,item.Special ? 179 : 153,41,Lime,20,true);
-                var icon = Glyph(label,ZooIcon.Coin,item.Special ? -63 : -51,0,29,Forest);
-                var state = park.Copy(label,"",15,1,112,34,21,Forest,TextAnchor.MiddleCenter);
-                return new Tile{Item=item,Box=box,Art=art,Label=label,Symbol=icon,State=state,Badge=badge};
+                bool wide=item.Special || item.Land || item.Prop;
+                var label = Panel(art,"Price",Mid,0,-103,wide ? 189 : 153,41,Lime,20,true);
+                var icon = Glyph(label,ZooIcon.Coin,wide ? -70 : -51,0,27,Forest);
+                var state = park.Copy(label,"",16,1,wide ? 137 : 103,34,21,Forest,TextAnchor.MiddleCenter);
+                return new Tile{Item=item,Box=box,Art=art,Label=label,Symbol=icon,State=state,Badge=badge,
+                    Preview=item.HasParkModel ? picture : null};
             }
 
             string Cost(Product item) => item.Price == 0 ? T("무료","Free") : $"{item.Price:N0} G";
@@ -274,6 +285,7 @@ namespace ProjectZ.MapEdit
                 if (tile.Item.Special) { PaintSpecial(tile); return; }
                 if (tile.Item.Hunt != null) { PaintHunt(tile); return; }
                 bool stored = FromStorage(tile.Item, false), live = park.Operating(tile.Item);
+                bool locked = park.PlotLocked(tile.Item) && !stored;
                 tile.State.text = stored ? T("보관 중","Stored") : live ? T("운영 중","Open") : Cost(tile.Item);
                 if (tile.Item.Land)
                 {
@@ -282,11 +294,17 @@ namespace ProjectZ.MapEdit
                     else if (live) tile.State.text = T("구매 한도", "Limit reached");
                     else tile.State.text += $"  ·  {park.herd.Store.LandOwned(type)}/{ZooStore.LandLimit(type)}";
                 }
-                tile.State.color = live ? Color.white : Ink;
-                tile.Symbol.icon = stored ? ZooIcon.Storage : live ? ZooIcon.Check : ZooIcon.Coin;
+                if (tile.Item.Prop && !stored)
+                {
+                    int count=park.herd.Data.DecorationCount(tile.Item.Sku);
+                    tile.State.text=count>=ZooDecoration.Limit ? T("구매 한도","Limit reached") : Cost(tile.Item)+$"  ·  {count}/{ZooDecoration.Limit}";
+                }
+                if (locked) tile.State.text=HuntingShop.GroundName(HuntingShop.GroundFor(tile.Item.Environment.Value),park.ko);
+                tile.State.color = locked ? Faded : live ? Color.white : Ink;
+                tile.Symbol.icon = locked ? ZooIcon.Lock : stored ? ZooIcon.Storage : live ? ZooIcon.Check : ZooIcon.Coin;
                 tile.Symbol.color = live ? Mint : Forest;
                 tile.Symbol.SetVerticesDirty();
-                tile.Label.GetComponent<ZooPlate>().color = stored ? Honey : live ? Emerald : new Color32(255,234,173,255);
+                tile.Label.GetComponent<ZooPlate>().color = locked ? Mist : stored ? Honey : live ? Emerald : new Color32(255,234,173,255);
             }
 
             void Resize()
@@ -378,6 +396,16 @@ namespace ProjectZ.MapEdit
             void PositionIndicator()
             {
                 if (!previous || !next) return;
+                // Render only the visible shelf and its incoming edge. Land-only
+                // opening visits don't need the garden meshes or their cutouts.
+                float edge = window.sizeDelta.x;
+                foreach (var tile in shown)
+                {
+                    if (!tile.Preview || tile.Preview.texture) continue;
+                    float x = tile.Box.anchoredPosition.x + belt.anchoredPosition.x;
+                    if (x >= -cardWidth*.72f && x <= edge+cardWidth*.72f)
+                        tile.Preview.texture = ProductArt(tile.Item);
+                }
                 float p = Mathf.Clamp01(rail.horizontalNormalizedPosition);
                 previous.gameObject.SetActive(steps>0 && p>.005f);
                 next.gameObject.SetActive(steps>0 && p<.995f);

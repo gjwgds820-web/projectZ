@@ -16,7 +16,7 @@ namespace ProjectZ.MapEdit
         [SerializeField] Texture2D rabbitPicture;
         [SerializeField] AnimationClip rabbitEat, rabbitGreet;
 
-        enum Page { Home, Animal, Place, Pen, Staff, Regions, Income, Management, FeedSales, Arrivals, Roster, ChoosePen, Records, Port, Shops, Site, Renovate, Rest, Sets }
+        enum Page { Home, Animal, Place, Pen, Staff, Regions, Income, Management, FeedSales, Arrivals, Roster, ChoosePen, Records, Port, Shops, Site, Renovate, Team, Sets, ExpansionMap, Expansion }
         static readonly Color Forest = new Color32(22, 79, 63, 255);
         static readonly Color Emerald = new Color32(16, 135, 96, 255);
         static readonly Color Cream = new Color32(255, 251, 234, 255);
@@ -155,7 +155,7 @@ namespace ProjectZ.MapEdit
             dock = At(lifeUI, "Zoo menu", BL, 247, 57, 454, 66);
             leftNav = ButtonAt(dock, "Animals", Word("동물", "Animals"), ZooIcon.Paw, -153, 0, 142, 62, Cream, Forest, () => { if (page == Page.Animal || Current == null) OpenRecords(); else Visit(Page.Animal); });
             centreNav = ButtonAt(dock, "Habitats", Word("사육장", "Habitats"), ZooIcon.Leaf, 0, 0, 142, 62, Cream, Forest, () => Visit(Page.Regions));
-            rightNav = ButtonAt(dock, "Staff", Word("사육사", "Keeper"), ZooIcon.Keeper, 153, 0, 142, 62, Cream, Forest, () => Visit(Page.Staff));
+            rightNav = ButtonAt(dock, "Staff", Word("직원", "Staff"), ZooIcon.Keeper, 153, 0, 142, 62, Cream, Forest, () => Visit(Page.Team));
             tip = Panel(lifeUI, "Today's task", Bottom, 92, 63, 444, 78, Forest, 30);
             var face = Panel(tip, "Portrait", Mid, -180, 0, 58, 58, new Color32(255,225,197,255), 29, true);
             tipAvatar = Picture(face, 0, 1, 52);
@@ -195,6 +195,8 @@ namespace ProjectZ.MapEdit
             CreateTradeUI();
             CreateShelterUI();
             CreateRenovationUI();
+            CreateParkHud();
+            CreateExpansionUI();
             card.gameObject.SetActive(false);
             note.gameObject.SetActive(false);
             UpdateLifeUI();
@@ -219,14 +221,6 @@ namespace ProjectZ.MapEdit
             wallet.anchoredPosition = new Vector2(20 + 205 * scale, -52);
             RefreshTradeUI(page == Page.Home && dock.gameObject.activeSelf);
             LayoutRenovation();
-            int i = 0;
-            foreach (var button in navigationButtons)
-            {
-                if (++i == 4) break;
-                button.localScale = Vector3.one * scale;
-                button.anchorMin = button.anchorMax = TR;
-                button.anchoredPosition = new Vector2(-21 - (76 + (3-i) * 162) * scale, -52);
-            }
             card.anchorMin = card.anchorMax = narrow ? Bottom : Right;
             card.anchoredPosition = narrow ? new Vector2(0, 327) : new Vector2(-210, 0);
             LayoutShelter();
@@ -236,6 +230,8 @@ namespace ProjectZ.MapEdit
                 new Vector2(Mathf.Min(272, w * .5f - 424), 63);
             dock.localScale = Vector3.one * Mathf.Clamp((w - 220) / 454, .74f, 1);
             dock.anchoredPosition = new Vector2(20 + 227 * dock.localScale.x, 57);
+            FitParkHud(w);
+            LayoutExpansion();
             if (page == Page.Place || page == Page.Pen || page == Page.Renovate)
                 Fly(activePen.Region.transform.TransformPoint(activePen.Centre), PenZoom(page == Page.Place));
         }
@@ -300,8 +296,8 @@ namespace ProjectZ.MapEdit
             RefreshOpening(homePage);
             dock.gameObject.SetActive(!data.NeedsLand && !details.transform.parent.gameObject.activeSelf);
             tip.gameObject.SetActive(homePage && Current != null && dock.gameObject.activeSelf && !viewingHarbor && !viewingIsland);
-            card.gameObject.SetActive(!homePage && page != Page.ChoosePen);
-            if (page == Page.ChoosePen) dock.gameObject.SetActive(false);
+            card.gameObject.SetActive(!homePage && page != Page.ChoosePen && page != Page.ExpansionMap && page != Page.Team);
+            if (page is Page.ChoosePen or Page.ExpansionMap or Page.Expansion or Page.Team) dock.gameObject.SetActive(false);
             if (tip.gameObject.activeSelf)
             {
                 if (placed)
@@ -332,6 +328,10 @@ namespace ProjectZ.MapEdit
                 page == Page.Animal || page == Page.Place || page == Page.Records ? Honey : Cream, Forest);
             Nav(centreNav, page == Page.Roster || page == Page.Pen || page == Page.Regions || page == Page.Renovate);
             Nav(rightNav, page == Page.Staff);
+            UpdateParkHud(homePage && dock.gameObject.activeSelf && !editing);
+            RefreshExpansionUI(homePage && dock.gameObject.activeSelf && !editing);
+            RefreshTeam();
+            if (page is Page.ExpansionMap or Page.Team) return;
             if (page == Page.Sets) { UpdateSetLedger(); return; }
             if (homePage || page == Page.Roster || page == Page.Regions || page == Page.ChoosePen) return;
             var care = page == Page.Pen || page == Page.Renovate ? data.Care(PenId) : null;
@@ -348,6 +348,7 @@ namespace ProjectZ.MapEdit
             switch (page)
             {
                 case Page.Records: RecordCard(); break;
+                case Page.Expansion: ExpansionCard(); break;
                 case Page.Arrivals: ArrivalCard(); break;
 
                 case Page.Place:
@@ -365,8 +366,11 @@ namespace ProjectZ.MapEdit
                 case Page.Animal:
                     Summary(Word("동물 수첩","ANIMALS") + (data.animals.Count > 1 ? $"  {selectedIndex+1}/{data.animals.Count}" : "") + "    " + Grade(herd.Catalog.Rule(Current.speciesId).Rarity) + AppealText(Current), name, name == species ? species + "  ·  " + AnimalRef : species,
                         placed ? PenName + "   ·   " + ActivityText() : Current.pending ? Word("귀환   ·   배치 대기","Awaiting placement") : Current.Sheltered ? RemainingLabel(Current) : Word("첫 친구   ·   배치 대기","First friend   ·   Waiting"),
-                        Word($"친밀도  {Current.affection} / 100", $"Bond  {Current.affection} / 100"),
-                        placed ? Word($"관람객용 먹이 한 컵  {Current.feedPrice} G", $"Visitor feed  {Current.feedPrice} G per cup") : ProfileHint(), ZooIcon.Paw);
+                        placed ? Word($"친밀도 {Current.affection}  ·  인기 {ZooPopularity.Score(Current)}",
+                            $"Bond {Current.affection}  ·  Appeal {ZooPopularity.Score(Current)}") :
+                            Word($"친밀도  {Current.affection} / 100", $"Bond  {Current.affection} / 100"),
+                        placed ? Word($"관람 {guests.Admirers(Current)}명 · 이번 방문 {guests.Photos(Current)}컷 · 먹이 {Current.feedPrice}G",
+                            $"Watching {guests.Admirers(Current)} · Photos {guests.Photos(Current)} · Feed {Current.feedPrice}G") : ProfileHint(), ZooIcon.Paw);
                     Progress(Current.affection * .01f, new Color32(244,111,92,255));
                     if (placed) FirstLabel(following ? Word("추적 끄기","Unfollow") : Word("따라가기","Follow"), ZooIcon.Focus);
                     else FirstLabel(Word("도감 기록","Records"), ZooIcon.Tag);
@@ -398,18 +402,6 @@ namespace ProjectZ.MapEdit
                     if (placed && NeedsPath(activePen)) PrimaryLabel(Word("정문과 길 연결하기", "Connect to entrance"), ZooIcon.Edit);
                     else PrimaryLabel(Word("배치 가능 동물 보기", "View compatible animals"), ZooIcon.Paw);
                     break;
-                case Page.Rest:
-                    int resting = data.keepers.Count(k => !k.OnDuty(now));
-                    int beds = Building(MapFacilityKind.RestRoom).facility.capacity;
-                    Summary(Word("직원 시설", "STAFF"), Word("휴게실", "Break room"),
-                        Word($"휴식 중  {resting}명", $"{resting} off duty"),
-                        Word($"침대  {Mathf.Min(resting,beds)} / {beds}개", $"Beds  {Mathf.Min(resting,beds)} / {beds}"),
-                        Word($"근무 중  {data.keepers.Count - resting}명", $"{data.keepers.Count - resting} on duty"),
-                        Word("사육사는 12시간 근무 후 12시간 쉬어요", "Keepers alternate 12 h of work and rest"), ZooIcon.Home);
-                    FirstLabel(Word("사육장", "Habitats"), ZooIcon.Leaf);
-                    SecondLabel(Word("돌아가기", "Back"), ZooIcon.Arrow);
-                    PrimaryLabel(Word("사육사 관리", "Manage keepers"), ZooIcon.Keeper);
-                    break;
                 case Page.Staff: KeeperCard(); break;
 
                 case Page.Port: case Page.Shops: case Page.Site: case Page.Income: case Page.Management: case Page.FeedSales:
@@ -422,6 +414,7 @@ namespace ProjectZ.MapEdit
         {
             switch (page)
             {
+                case Page.Expansion: OpenExpansionMap(); break;
                 case Page.Place:
                     PreviewAnimal(herd.Suggest(Current, activePen));
                     Fly(activePen.Region.transform.TransformPoint(activePen.Centre), PenZoom(true));
@@ -440,7 +433,6 @@ namespace ProjectZ.MapEdit
                 case Page.Income: OpenPort(); break;
                 case Page.Port: Visit(Page.Income); break;
                 case Page.Site: OpenProduct(null); break;
-                case Page.Rest: Visit(Page.Regions); break;
                 case Page.Shops: OpenKiosk(shopIndex + 1); break;
                 case Page.Management: OpenSets(); break;
                 case Page.FeedSales: Visit(Page.Management); break;
@@ -452,6 +444,7 @@ namespace ProjectZ.MapEdit
         {
             switch (page)
             {
+                case Page.Expansion: NextArea(); break;
                 case Page.Place: if (Current.pending || Current.Sheltered) BrowseArrivals(Current.Sheltered); else CloseJournal(); break;
                 case Page.Records: CycleRecord(1); break;
                 case Page.Arrivals: if (storedList) SelectAnimal(Current); else Admit(); break;
@@ -465,10 +458,9 @@ namespace ProjectZ.MapEdit
                 case Page.Renovate: Visit(Page.Pen); break;
                 case Page.Income: OpenKiosk(0); break;
                 case Page.Port: CloseJournal(); ShowHarbor(); break;
-                case Page.Rest: CloseJournal(); break;
                 case Page.Shops: OpenProduct(null); break;
                 case Page.Site: StartShop(); break;
-                case Page.Management: Visit(Page.Staff); break;
+                case Page.Management: Visit(Page.Team); break;
                 case Page.FeedSales: Visit(Page.Income); break;
                 case Page.Staff: KeeperSecond(); break;
             }
@@ -478,8 +470,8 @@ namespace ProjectZ.MapEdit
         {
             switch (page)
             {
+                case Page.Expansion: ConfirmExpansion(); break;
                 case Page.Records: if (Current == null) Depart(); else Visit(Page.Animal); break;
-                case Page.Rest: Visit(Page.Staff); break;
                 case Page.Place: ConfirmAnimal(); break;
                 case Page.Arrivals:
                     if (herd.IsOpen(activePen)) ChooseDestination();

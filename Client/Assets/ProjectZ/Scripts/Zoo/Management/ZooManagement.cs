@@ -8,8 +8,8 @@ namespace ProjectZ.MapEdit
         public const int PerLevel = 20;
         public const int PerUpgrade = 10;
         public const int BaseTicket = 100;
-        public readonly int Animals, Bond, Staff, Facilities, Level;
-        public int Score => Animals + Bond + Staff + Facilities;
+        public readonly int Animals, Bond, Staff, Facilities, Decorations, Level;
+        public int Score => Animals + Bond + Staff + Facilities + Decorations;
         public int Next => Level * PerLevel;
         // Earned levels add one gold each after the initial admission price.
         public int AdmissionPrice => BaseTicket + (Level - 1);
@@ -32,7 +32,8 @@ namespace ProjectZ.MapEdit
             Bond = bond;
             Staff = staff;
             Facilities = upgrades * PerUpgrade;
-            Level = Math.Max(park.zooLevel, 1 + (animals + bond + staff + Facilities) / PerLevel);
+            Decorations = park.DecorationXp;
+            Level = Math.Max(park.zooLevel, 1 + (animals + bond + staff + Facilities + Decorations) / PerLevel);
         }
     }
 

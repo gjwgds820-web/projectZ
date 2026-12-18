@@ -11,6 +11,24 @@ namespace ProjectZ.MapEdit
             public string key;
             public GameObject prefab;
             public RuntimeAnimatorController controller;
+
+            public GameObject CreateModel(Transform parent, Func<GameObject, Transform, GameObject> factory = null)
+            {
+                var model = factory == null ? UnityEngine.Object.Instantiate(prefab, parent) : factory(prefab, parent);
+                if (model == null) throw new InvalidOperationException("Animal instantiation returned null: " + key);
+
+                // Keep the lowest-detail mesh visible at map scale without changing
+                // the source prefab, near LODs, or the refuge's renderer overrides.
+                foreach (var group in model.GetComponentsInChildren<LODGroup>(true))
+                {
+                    var levels = group.GetLODs();
+                    int last = levels.Length - 1;
+                    if (last < 0 || levels[last].screenRelativeTransitionHeight <= 0f) continue;
+                    levels[last].screenRelativeTransitionHeight = 0f;
+                    group.SetLODs(levels);
+                }
+                return model;
+            }
         }
         public List<Binding> bindings = new List<Binding>();
         public Binding Find(string key)

@@ -18,6 +18,10 @@ namespace ProjectZ.MapEdit
         public AnimationCurve clearanceByZ;
         [Min(.0001f)] public float wheelSensitivity = .0015f;
         [HideInInspector] public Vector3 focus;
+        // The zoo may reserve a single-pointer drag that starts on a placement
+        // preview. A second finger always hands the gesture back to the camera.
+        internal System.Func<Vector2,bool> grabsPlacement;
+        bool placing;
         Camera view;
         HuntingCaptureInput captureInput;
         bool CaptureOwnsPointer => captureInput != null && captureInput.IsPointerCaptured;
@@ -43,7 +47,7 @@ namespace ProjectZ.MapEdit
             offset=transform.position-focus;
             ResetGesture();
         }
-        void ResetGesture() { gesture=0; fingerA=fingerB=-1; blocked=false; pinchDistance=0; }
+        void ResetGesture() { gesture=0; fingerA=fingerB=-1; blocked=placing=false; pinchDistance=0; }
         bool OverUI(int id=-1) => EventSystem.current!=null && EventSystem.current.IsPointerOverGameObject(id);
         bool GroundPoint(Vector2 screen,out Vector3 point)
         {
@@ -97,10 +101,11 @@ namespace ProjectZ.MapEdit
                 if(gesture!=mode || idA!=fingerA || idB!=fingerB)
                 {
                     bool previousBlock=gesture!=0 && blocked;
+                    placing=gesture==0 && mode==1 && grabsPlacement?.Invoke(p)==true;
                     gesture=mode; fingerA=idA; fingerB=idB;
                     blocked=previousBlock || OverUI(idA) || (b!=null && OverUI(idB));
                 }
-                else if(!blocked && !CaptureOwnsPointer)
+                else if(!blocked && !placing && !CaptureOwnsPointer)
                 {
                     Pan(previous,center);
                     if(mode==2 && distance>5 && pinchDistance>5) Zoom(pinchDistance/distance,center);
@@ -115,11 +120,11 @@ namespace ProjectZ.MapEdit
                 {
                     Vector2 p=mouse.position.ReadValue();
                     bool pressed=mouse.leftButton.isPressed||mouse.middleButton.isPressed||mouse.rightButton.isPressed;
-                    if(pressed && gesture==0) { gesture=1; blocked=OverUI(); previous=p; }
-                    else if(pressed) { if(!blocked && !CaptureOwnsPointer) Pan(previous,p); previous=p; }
+                    if(pressed && gesture==0) { gesture=1; blocked=OverUI(); previous=p; placing=mouse.leftButton.isPressed && grabsPlacement?.Invoke(p)==true; }
+                    else if(pressed) { if(!blocked && !placing && !CaptureOwnsPointer) Pan(previous,p); previous=p; }
                     else if(!pressed) ResetGesture();
                     float scroll=mouse.scroll.ReadValue().y;
-                    if(Mathf.Abs(scroll)>.01f && !OverUI() && !CaptureOwnsPointer) Zoom(Mathf.Exp(-scroll*wheelSensitivity),p);
+                    if(Mathf.Abs(scroll)>.01f && !placing && !OverUI() && !CaptureOwnsPointer) Zoom(Mathf.Exp(-scroll*wheelSensitivity),p);
                 }
             }
             ApplyView();

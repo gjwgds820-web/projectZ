@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using ProjectZ.MapAuthoring;
 using UnityEngine;
 using Tool = ProjectZ.MapEdit.HuntingCaptureTool;
 
@@ -21,27 +22,27 @@ namespace ProjectZ.MapEdit
         [SerializeField] internal int captureUpgrades;
         [SerializeField] List<Entry> stock = new();
         [NonSerialized] internal Func<bool> persist;
+        [NonSerialized] internal int departureLevel = 1;
 
         public int LatestGround => latestGround;
         public int CaptureLimit => ZooState.BaseCaptureLimit + captureUpgrades;
         public bool HasGround(int mapVariantId) => HuntingShop.Ground(mapVariantId) != null && mapVariantId <= latestGround;
+        public bool HasHabitat(HabitatEnvironment environment) => HasGround(HuntingShop.GroundFor(environment));
         public bool HasItem(Tool tool, int variant) => Count(tool,variant) > 0;
         public int Count(Tool tool, int variant) => Count(HuntingShop.Item(tool,variant));
 
-        internal static HuntingInventory Starter()
-        {
-            var bag = new HuntingInventory();
-            bag.Set(HuntingShop.Item(Tool.Gun,(int)HuntingGunId.HandAlpha),10);
-            bag.Set(HuntingShop.Item(Tool.Bait,(int)HuntingFieldItemKind.Meat),5);
-            bag.Set(HuntingShop.Item(Tool.Wire,(int)HuntingFieldItemKind.NormalAlpha),5);
-            return bag;
-        }
+        // Level unlocks a purchase only. Prior purchases remain usable after balance changes.
+        public bool Unlocked(HuntingOffer offer, int zooLevel) => offer != null &&
+            ((!offer.Consumable && Count(offer) > 0) ||
+             (zooLevel >= offer.RequiredLevel && (!offer.Ground || offer.Variant <= latestGround + 2)));
+
+        internal static HuntingInventory Starter() => new HuntingInventory();
 
         public int Count(HuntingOffer item)
         {
             if (item == null) return 0;
             if (item.Ground) return HasGround(item.Variant) ? 1 : 0;
-            if (item.Price == 0) return 1;
+            if (item.Tool == Tool.Rope && item.Variant == (int)NdsRopeGrade.DigiAlpha) return 1;
             foreach (var entry in stock)
                 if (entry.key == item.Key) return entry.count;
             return 0;
@@ -88,10 +89,9 @@ namespace ProjectZ.MapEdit
         {
             var item = HuntingShop.Find(key);
             var bag = Data.hunting;
-            if (item == null || item.Price <= 0 || quantity < 1 || quantity > item.MaxPurchase) return false;
+            if (!bag.Unlocked(item,Data.zooLevel) || item.Price <= 0 || quantity < 1 || quantity > item.MaxPurchase) return false;
             int before = item.Ground ? bag.LatestGround : bag.Count(item);
             if (!item.Consumable && bag.Count(item) > 0) return false;
-            if (item.Ground && before != item.Variant-2) return false;
             if (before > int.MaxValue - quantity) return false;
             int after = item.Ground ? item.Variant : before + quantity;
             return Trade(-quantity*item.Price, () => bag.Set(item,after), () => bag.Set(item,before));
@@ -118,6 +118,7 @@ namespace ProjectZ.MapEdit
                     park.hunting == null || !park.hunting.Valid()) return new HuntingInventory();
 
                 firstHunt = park.FirstHunt;
+                park.hunting.departureLevel = park.zooLevel;
                 park.hunting.persist = () =>
                 {
                     try

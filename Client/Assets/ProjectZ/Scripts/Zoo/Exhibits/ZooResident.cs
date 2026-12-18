@@ -37,7 +37,7 @@ namespace ProjectZ.MapEdit
             var data = herd.Catalog.Visual(animal.prefabKey);
             var binding = herd.Catalog.Model(animal.prefabKey);
             actor.speed = Mathf.Clamp(data.Speed, .75f, 2.3f);
-            actor.model = Instantiate(binding.prefab, obj.transform).transform;
+            actor.model = binding.CreateModel(obj.transform).transform;
             actor.model.localPosition = Vector3.up * data.SurfaceOffset;
             actor.model.localRotation = Quaternion.identity;
             actor.model.localScale = Vector3.one * data.Scale * (animal.prefabKey == "Rabbit" ? .84f : 1);

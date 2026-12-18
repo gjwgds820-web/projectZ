@@ -34,7 +34,35 @@ namespace ProjectZ.MapAuthoring
         public bool showBrushOutline = true;
         public bool showGateEdges;
 
-        public MapTile[] GetTiles() => GetComponentsInChildren<MapTile>(true);
+        // Runtime earthworks can lower a column that has several authored layers.
+        // Keep its top collider and identity. Hidden support layers must never
+        // become the new surface when GetTiles also includes inactive habitats.
+        HashSet<MapTile> removedLayers;
+        public void LowerToGround(IReadOnlyDictionary<Vector2Int,MapTile> columns)
+        {
+            if (columns.Count == 0) return;
+            removedLayers ??= new HashSet<MapTile>();
+            foreach (var tile in GetTiles())
+            {
+                if (!columns.TryGetValue(tile.coordinate, out var surface)) continue;
+                if (tile == surface)
+                {
+                    tile.level = 0;
+                    tile.transform.position = transform.TransformPoint(CellPosition(tile.coordinate));
+                }
+                else
+                {
+                    removedLayers.Add(tile);
+                    tile.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        public MapTile[] GetTiles()
+        {
+            var tiles = GetComponentsInChildren<MapTile>(true);
+            return removedLayers == null ? tiles : System.Array.FindAll(tiles,t => !removedLayers.Contains(t));
+        }
         public HabitatRegion[] GetHabitats() => GetComponentsInChildren<HabitatRegion>(true);
         public MapFacility[] GetFacilities() => GetComponentsInChildren<MapFacility>(true);
 

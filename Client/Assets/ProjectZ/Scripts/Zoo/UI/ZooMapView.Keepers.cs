@@ -70,7 +70,7 @@ namespace ProjectZ.MapEdit
             int count = data.keepers.Count, capacity = herd.Store.KeeperSlots;
             long now = herd.Store.Now;
             int level = data.Management(now).Level;
-            string office = Word($"직원 사무소   ·   사육사 {count} / {capacity}명", $"STAFF OFFICE   ·   {count} / {capacity} keepers");
+            string office = Word($"직원   ·   사육사 {count} / {capacity}명", $"STAFF   ·   {count} / {capacity} keepers");
             string visit = Word(pen + " 보기", "Visit " + pen);
             Change(firstAction, Word("사육장 목록", "Habitats"), ZooIcon.Map, Mist, Forest);
             var waiting = AvailableKeepers();
@@ -90,13 +90,13 @@ namespace ProjectZ.MapEdit
                 return;
             }
 
-            bool working = employee.OnDuty(now);
-            long remaining = employee.ShiftLeft(now);
+            bool working = employee.OnDuty(now, data.RestSeconds);
+            long remaining = employee.ShiftLeft(now, data.RestSeconds);
             string grade = KeeperGrade(employee.grade);
             string status = !working && assigned != null && employee.HasRelief ? Word("교대 돌봄 중", "Relief on duty") :
                 !working ? Word("휴식 중", "Resting") :
                 assigned == null ? Word("근무 가능", "Available") : Word("근무 중", "On duty");
-            int minutes = employee.MinutesIn(region.environment);
+            int minutes = employee.MinutesIn(region.environment, data.CareMinutesSaved);
             string match = employee.specialty == region.environment ? Word("  ·  특기 적용", "  ·  Match") : "";
             string field = KeeperField(employee.specialty);
             Summary(office, assigned != null ? Word(pen + " 담당", pen + " keeper") :
@@ -109,7 +109,7 @@ namespace ProjectZ.MapEdit
             if (!staffPortrait) staffPortrait = At(portraitBox,"Keeper face",Mid,0,0,90,90).gameObject.AddComponent<ZooKeeperPortrait>();
             staffPortrait.gameObject.SetActive(true);
             staffPortrait.Set(employee.female, employee.style, employee.grade);
-            Progress(remaining / (12f * 3600), working ? Emerald : Honey);
+            Progress(remaining / (float)(working ? ZooKeeper.Shift : data.RestSeconds), working ? Emerald : Honey);
             if (assigned != null)
             {
                 Change(secondAction, Word("배정 해제", "Unassign"), ZooIcon.Cross, Mist, Forest);

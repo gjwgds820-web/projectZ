@@ -8,7 +8,7 @@ namespace ProjectZ.MapEdit
         {
             get
             {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTZ_TEST_TOPUPS
                 return true;
 #else
                 return false;
@@ -18,7 +18,7 @@ namespace ProjectZ.MapEdit
 
         public bool TestDiamonds(int amount)
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTZ_TEST_TOPUPS
             if (amount is not (30 or 100 or 300) || Data.NeedsLand || Data.diamonds > long.MaxValue - amount) return false;
             return Trade(0, () => Data.diamonds += amount, () => Data.diamonds -= amount);
 #else

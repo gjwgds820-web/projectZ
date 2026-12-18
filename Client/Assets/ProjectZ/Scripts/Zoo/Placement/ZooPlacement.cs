@@ -8,7 +8,7 @@ using Cell = UnityEngine.Vector2Int;
 namespace ProjectZ.MapEdit
 {
     /// <summary>Runtime layout. Replay confirmed moves in order to preserve the generated path connections.</summary>
-    public sealed class ZooPlacement
+    public sealed partial class ZooPlacement
     {
         public enum Problem { None, Outside, Fixed, Locked, Occupied, Road, Disconnected, NoChange, Storage }
 
@@ -170,8 +170,9 @@ namespace ProjectZ.MapEdit
 
         Item CreateDecoration(ZooDecoration order)
         {
-            var prefab = Resources.Load<GameObject>("ZooDecor/" + order.sku);
-            if (!prefab || !prefab.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh) return null;
+            bool generated = ZooDecoration.DesignOf(order.sku).price > 0;
+            var prefab = generated ? null : Resources.Load<GameObject>("ZooDecor/" + order.sku);
+            if (!generated && (!prefab || !prefab.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh)) return null;
             var root = new GameObject(order.sku, typeof(MapFacility), typeof(BoxCollider));
             root.SetActive(false);
             root.transform.SetParent(layout.buildings, false);
@@ -182,8 +183,16 @@ namespace ProjectZ.MapEdit
 
             // Several authored prefabs carry offsets from their original plaza.
             // Centre the visible mesh on the hex, leaving buried planters buried.
-            var model = UnityEngine.Object.Instantiate(prefab, root.transform, false).transform;
-            var box = filter.sharedMesh.bounds;
+            var model = generated ? ZooAmenityArt.On(map).Model(order.sku, root.transform, 1) :
+                UnityEngine.Object.Instantiate(prefab, root.transform, false).transform;
+            var box = model.GetComponent<MeshFilter>().sharedMesh.bounds;
+            if (generated)
+            {
+                // Keep all four sampled corners inside the hex in any of the six rotations.
+                // The placement mask, collider and rendered mesh must use the same scale.
+                float reach = new Vector2(box.extents.x, box.extents.z).magnitude;
+                model.localScale = Vector3.one * Mathf.Min(1f, map.hexRadius * .85f / reach);
+            }
             box.center = Vector3.Scale(box.center, model.localScale);
             box.size = Vector3.Scale(box.size, model.localScale);
             var offset = new Vector3(-box.center.x, -Mathf.Max(0, box.min.y), -box.center.z);
@@ -204,6 +213,24 @@ namespace ProjectZ.MapEdit
             return item;
         }
 
+        static void MeasureBuilding(Item item)
+        {
+            item.offsets.Clear();
+            item.boxes.Clear();
+            // Include attached carts, wells and other accessories in the occupied footprint.
+            foreach (var renderer in item.root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var b = renderer.bounds;
+                item.offsets.Add(item.root.InverseTransformPoint(b.center));
+                item.boxes.Add(b);
+                if (b.size.x < 2 && b.size.z < 2) continue;
+                for (int x = -1; x <= 1; x += 2)
+                    for (int z = -1; z <= 1; z += 2)
+                        item.offsets.Add(item.root.InverseTransformPoint(b.center +
+                            Vector3.Scale(b.extents, new Vector3(x * .50f, 0, z * .50f))));
+            }
+        }
+
         public void Restore(ZooStore source)
         {
             if (store != null || CanUndo) throw new InvalidOperationException("Restore requires a fresh map.");
@@ -211,6 +238,20 @@ namespace ProjectZ.MapEdit
             try
             {
                 HasAuthoredRoads = !source.Data.customPark;
+                // Existing staff buildings must replay with their original clearance.
+                // New offices reserve the larger model's real bounds before placement.
+                if(source.Data.sharedOfficeLayout || !source.Data.IsInstalled(MapFacilityKind.StaffOffice))
+                {
+                    var office=items.Find(i=>i.facility && i.facility.kind==MapFacilityKind.StaffOffice);
+                    var block=office?.root.Find("Model");
+                    if(block)
+                    {
+                        block.localScale=Vector3.one*1.25f;
+                        MeasureBuilding(office);
+                        office.initialCells.Clear();
+                        office.initialCells.UnionWith(Footprint(office,office.home,office.rotation));
+                    }
+                }
                 if (!HasAuthoredRoads)
                 {
                     // Keep the paths transform active. It hosts player paving and previews too.
@@ -234,7 +275,7 @@ namespace ProjectZ.MapEdit
                 var installs = source.Data.edits.Where(e => e.install).Select(e => e.objectId).ToHashSet();
                 foreach (var item in items)
                     if (ShopBuilding(item))
-                        item.SetInstalled(source.Data.IsInstalled(item.facility.kind) && !installs.Contains(Key(item)));
+                        item.SetInstalled(source.Data.installed.Contains(item.facility.kind) && !installs.Contains(Key(item)));
 
                 // Legacy building edits recorded a pose, then reconstructed the
                 // path around the fixed forest and lagoon. Keep those footprints
@@ -251,8 +292,22 @@ namespace ProjectZ.MapEdit
                 int legacy = source.Data.legacyLayoutCount;
                 if (legacy == 0) ReleaseUnplaced();
                 IndexOccupants();
-                for (int i = 0; i < source.Data.edits.Count; ++i)
+                int expansionIndex = 0;
+                for (int i = 0; i <= source.Data.edits.Count; ++i)
                 {
+                    if (source.Data.retiredRoomBoundary == i + 1)
+                    {
+                        var room = items.Single(item => item.facility && item.facility.kind == MapFacilityKind.RestRoom);
+                        room.SetInstalled(false);
+                        undoFloor = history.Count;
+                        IndexOccupants();
+                    }
+                    // Replay the map as it was when each route was chosen.
+                    // Opening everything up front can change an old shortest path.
+                    while (expansionIndex < source.Data.expansions.Count &&
+                           source.Data.expansions[expansionIndex].editCount == i)
+                        OpenGround(source.Data.expansions[expansionIndex++].id);
+                    if (i == source.Data.edits.Count) break;
                     var edit = source.Data.edits[i];
                     if (edit.roadCount != 0)
                     {
@@ -282,7 +337,7 @@ namespace ProjectZ.MapEdit
                     {
                         if (item == null)
                         {
-                            var order = source.Data.decorations.Find(d => d.id == edit.objectId && d.installed);
+                            var order = source.Data.decorations.Find(d => d.id == edit.objectId);
                             if (order != null) item = CreateDecoration(order);
                         }
                         if (item == null || edit.erase || (item.habitat
@@ -291,6 +346,7 @@ namespace ProjectZ.MapEdit
                             throw new System.IO.InvalidDataException("Invalid installation");
                         result = Install(item, edit.Cell, edit.turns);
                     }
+                    else if(edit.erase && ZooDecoration.IsKey(edit.objectId)) result=StoreDecoration(item);
                     else result = string.IsNullOrEmpty(edit.objectId)
                         ? Road(edit.Cell, edit.erase)
                         : Move(item, edit.Cell, edit.turns);
@@ -336,6 +392,7 @@ namespace ProjectZ.MapEdit
             this.map = map;
             layout = map.GetComponent<ZooLayout>();
             tiles = map.GetSurfaceTiles().ToDictionary(t => t.coordinate);
+            IndexAreas();
             foreach (var tile in tiles.Values)
                 if (tile.kind == MapTileKind.Path) originalRoads.Add(tile.coordinate);
 
@@ -362,18 +419,7 @@ namespace ProjectZ.MapEdit
                 if (f.kind == MapFacilityKind.Entrance || f.kind == MapFacilityKind.Decoration ||
                     !f.transform.IsChildOf(layout.buildings) || !f.accessPoint) continue;
                 var item = new Item(f);
-                // Include attached carts, wells and other accessories in the occupied footprint.
-                foreach (var renderer in item.root.GetComponentsInChildren<MeshRenderer>())
-                {
-                    var b = renderer.bounds;
-                    item.offsets.Add(item.root.InverseTransformPoint(b.center));
-                    item.boxes.Add(b);
-                    if (b.size.x < 2 && b.size.z < 2) continue;
-                    for (int x = -1; x <= 1; x += 2)
-                        for (int z = -1; z <= 1; z += 2)
-                            item.offsets.Add(item.root.InverseTransformPoint(b.center +
-                                Vector3.Scale(b.extents, new Vector3(x * .50f, 0, z * .50f))));
-                }
+                MeasureBuilding(item);
                 items.Add(item);
             }
             foreach (var h in map.GetHabitats())
@@ -490,7 +536,7 @@ namespace ProjectZ.MapEdit
             if (!tiles.TryGetValue(cell, out var tile) || tile.level != 0) return Problem.Outside;
             Vector3 p = map.CellPosition(cell);
             if (store != null && store.Data.NeedsLand &&
-                (moving == null || !moving.habitat || !store.Data.IsLandPurchased(moving.habitat))) return Problem.Locked;
+                (store.Data.FirstHunt || moving == null || !moving.habitat || !store.Data.IsLandPurchased(moving.habitat))) return Problem.Locked;
             if (p.z <= -22 && Mathf.Abs(p.x) < 5.6f && (HasAuthoredRoads || cell != EntryCell)) return Problem.Fixed;
             if (!HasAuthoredRoads && moving != null && !approach && cell == EntryCell && !IsRoad(cell)) return Problem.Fixed;
             if (tile.habitat && store != null && !store.Data.IsOpen(tile.habitat)) return Problem.Locked;
@@ -913,6 +959,17 @@ namespace ProjectZ.MapEdit
                 if (!purchased) return Problem.Locked;
             }
             return Commit(item, target, turns, true);
+        }
+
+        public Problem StoreDecoration(Item item)
+        {
+            if(item==null || !item.IsDecoration || !item.Installed || !items.Contains(item)) return Problem.Fixed;
+            if(!replaying && (store==null || !store.StoreDecoration(Key(item)))) return Problem.Storage;
+            item.SetInstalled(false);
+            history.Push((()=>item.SetInstalled(true),Array.Empty<Cell>(),null));
+            undoFloor=history.Count;
+            Refresh();
+            return Problem.None;
         }
 
         public Problem Move(Item item, Cell target, int turns)

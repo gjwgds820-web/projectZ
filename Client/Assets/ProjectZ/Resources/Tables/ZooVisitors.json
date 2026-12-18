@@ -1,0 +1,7 @@
+{
+  "sailingSecondsByLevel": [45, 41, 38, 35, 32, 30, 28, 27, 26, 25, 24, 23, 22, 21, 20],
+  "firstPartyInterval": 2.8,
+  "lastPartyInterval": 1.8,
+  "vipShipChance": 25,
+  "vipMultiplier": 3
+}

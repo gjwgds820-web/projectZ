@@ -200,6 +200,11 @@ namespace ProjectZ.MapEdit.Editor
             Check(!store.Data.CaptureUpgradeUnlocked && store.Data.CaptureUpgradeLevel == 0 &&
                 store.Data.CaptureUpgradePrice == 0 && !store.UpgradeCaptureLimit() && store.Data.Gold == 1000,
                 "even a rich high-level park cannot buy a sixth slot");
+            var bait = HuntingShop.Item(HuntingCaptureTool.Bait, (int)HuntingFieldItemKind.Meat);
+            store.Data.goldUnits = balance;
+            Check(store.Data.hunting.Count(bait) == 0 && store.PurchaseHunting(bait.Key),
+                "no free bait after upgrading, buy one for the field save");
+            balance -= bait.Price * unit;
             var field = HuntingShop.ReadOwned(path);
             var fixture = new GameObject("CaptureLimitChecks") { hideFlags = HideFlags.HideAndDontSave };
             fixture.SetActive(false);
@@ -220,9 +225,10 @@ namespace ProjectZ.MapEdit.Editor
                 }
             }
             finally { UnityEngine.Object.DestroyImmediate(fixture); }
-            Check(field.TrySpend(HuntingCaptureTool.Bait, (int)HuntingFieldItemKind.Meat), "field inventory save");
+            Check(field.Count(bait) == 1 && field.TrySpend(bait.Tool, bait.Variant), "field inventory save");
             store.Load();
-            Check(!store.Recovered && store.Data.CaptureLimit == 5 && store.Data.goldUnits == balance && store.Data.diamonds == 37,
+            Check(!store.Recovered && store.Data.hunting.Count(bait) == 0 && store.Data.CaptureLimit == 5 &&
+                store.Data.goldUnits == balance && store.Data.diamonds == 37,
                 "field saves preserve all upgrades");
             var trip = new HuntingCaptureArchive.Hunt { id = "five", animals = new() };
             for (int i = 0; i < 5; ++i)

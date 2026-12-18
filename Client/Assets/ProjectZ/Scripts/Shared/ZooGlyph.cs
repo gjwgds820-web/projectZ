@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace ProjectZ.MapEdit
 {
-    public enum ZooIcon { Paw, Leaf, Coin, Keeper, Carrot, Broom, Lock, Open, Focus, Arrow, Check, Heart, Cross, Move, Sun, Home, Chart, Anchor, Map, Tag, Edit, Info, Star, Clock, Upgrade, Shop, Grid, Storage, Diamond }
+    public enum ZooIcon { Paw, Leaf, Coin, Keeper, Carrot, Broom, Lock, Open, Focus, Arrow, Check, Heart, Cross, Move, Sun, Home, Chart, Anchor, Map, Tag, Edit, Info, Star, Clock, Upgrade, Shop, Grid, Storage, Diamond, Options, Mail, Binoculars }
 
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ZooGlyph : Image
@@ -47,6 +47,28 @@ namespace ProjectZ.MapEdit
             var c = color;
             switch (icon)
             {
+                case ZooIcon.Mail:
+                    Shape(c,2,5,30,5,30,26,2,26);
+                    Line(2,25,16,13,2.4f,Green); Line(30,25,16,13,2.4f,Green);
+                    break;
+                case ZooIcon.Options:
+                    for(int row=0;row<3;row++)
+                    {
+                        int y=6+10*row;
+                        Line(3,y,29,y,3,c);
+                        Dot(row==1?22:10,y,4,4,row==1?Gold:c);
+                    }
+                    break;
+                case ZooIcon.Binoculars:
+                    Line(10,23,22,23,6,c);
+                    for(int i=0;i<2;i++)
+                    {
+                        float x=8+16*i;
+                        Line(11+10*i,24,x,11,10,c);
+                        Dot(x,10,8,8,c); Dot(x,10,5,5,Green);
+                        Dot(x-1.5f,12,1.7f,1.7f,Color.white);
+                    }
+                    break;
                 case ZooIcon.Diamond:
                     Shape(new Color32(32,115,210,255), 1,19,8,28,24,28,31,19,16,2);
                     Shape(new Color32(66,213,255,255), 2,19,9,27,23,27,30,19);
@@ -135,7 +157,18 @@ namespace ProjectZ.MapEdit
                 case ZooIcon.Tag:Shape(c,3,27,29,27,29,9,20,9,12,3,12,9,3,9);
                     for(int i=0;i<3;i++)Dot(9+i*7,18,2,2,Green);break;
                 case ZooIcon.Edit:Line(7,7,23,23,8,c);Shape(c,2,2,4,12,12,4);Line(24,28,28,24,4,c);break;
-                case ZooIcon.Star:Shape(c,16,31,20,20,31,16,20,12,16,1,12,12,1,16,12,20);break;
+                case ZooIcon.Star:
+                {
+                    int start=vh.currentVertCount;
+                    vh.AddVert(P(16,16),c,Vector2.zero);
+                    for(int i=0;i<10;i++)
+                    {
+                        float a=i*Mathf.PI/5, r=i%2==0?16:8;
+                        vh.AddVert(P(16+Mathf.Sin(a)*r,15+Mathf.Cos(a)*r),c,Vector2.zero);
+                    }
+                    for(int i=0;i<10;i++) vh.AddTriangle(start,start+i+1,start+(i+1)%10+1);
+                    break;
+                }
                 case ZooIcon.Info:Dot(16,25,2.8f,2.8f,c);Line(16,17,16,6,5,c);break;
                 default:Line(12,6,22,16,4,c);Line(22,16,12,26,4,c);break;
             }

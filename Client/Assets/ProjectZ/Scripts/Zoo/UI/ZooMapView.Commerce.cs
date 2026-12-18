@@ -44,27 +44,38 @@ namespace ProjectZ.MapEdit
             if (!homePage) return;
             portButton.text = Word($"항구 Lv.{Visits.port}  ·  {guests.Inside}명", $"Port Lv.{Visits.port}   {guests.Inside}");
             int stored = PendingOrders;
-            shopButton.text = stored > 0 ? Word($"상점  ·  보관 {stored}", $"Shop  ·  {stored} stored") : Word("상점", "Shop");
+            shopButton.text = Word("상점", "Shop");
+            if (storedCount) SetBadge(storedCount,stored);
             float scale = wallet.localScale.x;
-            portButton.transform.parent.localScale = shopButton.transform.parent.localScale = wallet.localScale;
+            portButton.transform.parent.localScale = wallet.localScale;
             Anchor(portButton, TL, new Vector2(20 + scale * 97, -52 - 70 * scale));
-            Anchor(shopButton, TL, new Vector2(20 + scale * 293, -52 - 70 * scale));
         }
 
         void Receipt(Vector3 spot, int count, int amount, ZooSale kind)
         {
-            if (amount == 0) { UpdateLifeUI(); return; }
+            if (amount == 0 || !showReceipts) { UpdateLifeUI(); return; }
             saleSpot = spot;
             saleTime = Time.unscaledTime;
+            bool vip = (kind & ZooSale.Vip) != 0;
+            kind &= ~ZooSale.Vip;
             string label = kind switch
             {
                 ZooSale.Feed => Word("먹이", "Feed"),
                 ZooSale.Set => Word("세트 관람", "Set bonus"),
                 ZooSale.Kiosk => Word("매점", "Shop"),
+                ZooSale.Admission when vip => Word("입장", "Ticket"),
                 _ => Word($"{count}명", $"{count} tix")
             };
-            tillText.text = label + $"   +{amount} G";
-            tillText.color = kind == ZooSale.Feed ? Mint : Honey;
+            if (vip && kind == ZooSale.Admission && page == Page.Home && !Shopping && !note.gameObject.activeSelf)
+            {
+                int rate = ZooVisitorRules.Current.vipMultiplier;
+                Notify(Word($"VIP 손님 입장  ·  지출 {rate}배", $"VIP arrival  ·  {rate}× spending"));
+            }
+            tillBubble.sizeDelta = new Vector2(vip ? 196 : 150, 39);
+            tillText.rectTransform.sizeDelta = new Vector2(vip ? 186 : 140, 34);
+            tillBubble.GetComponent<ZooPlate>().color = vip ? Honey : Ink;
+            tillText.text = (vip ? "VIP  " : "") + label + $"   +{amount} G";
+            tillText.color = vip ? Ink : kind == ZooSale.Feed ? Mint : Honey;
             tillBubble.gameObject.SetActive(true);
             UpdateLifeUI();
         }
@@ -129,7 +140,7 @@ namespace ProjectZ.MapEdit
 
         void StartShop()
         {
-            if (!herd.Data.kioskPending) { OpenProduct(null); return; }
+            if (!herd.Data.HasKioskOrder(herd.Data.pendingKioskKind)) { OpenProduct(null); return; }
             ClearShopPreview();
             var roads = guests.Roads;
             foreach (var cell in roads.Sites)
@@ -182,7 +193,7 @@ namespace ProjectZ.MapEdit
                         Word($"먹이 판매   {data.FeedRevenue:N0} G", $"Feed sold    {data.FeedRevenue:N0} G"),
                         Word($"매점 매출  {v.ShopRevenue:N0} G   ·   관람 중 {guests.Inside}명", $"Shops {v.ShopRevenue:N0} G   ·   {guests.Inside} visiting"), ZooIcon.Coin);
                     FirstLabel(Word("항구", "Port"), ZooIcon.Anchor);
-                    SecondLabel(Word("매점", "Kiosks"), ZooIcon.Coin);
+                    SecondLabel(Word("편의 시설", "Services"), ZooIcon.Coin);
                     Change(primary, Word("관리 점수와 먹이 판매", "Score & feed sales"), ZooIcon.Chart, Emerald, Color.white);
                     break;
                 case Page.Management:
@@ -191,9 +202,9 @@ namespace ProjectZ.MapEdit
                         Word($"{stats.Score:N0} / {stats.Next:N0}점", $"{stats.Score:N0} / {stats.Next:N0} pts"),
                         Word($"다음 레벨까지 {stats.Next - stats.Score}점", $"{stats.Next - stats.Score} pts to next level"),
                         Word($"동물 배치 {stats.Animals}   ·   호감도 {stats.Bond}", $"Animals {stats.Animals}   ·   Bond {stats.Bond}"),
-                        Word($"직원 등급 {stats.Staff}   ·   시설 업그레이드 {stats.Facilities}", $"Staff {stats.Staff}   ·   Upgrades {stats.Facilities}"), ZooIcon.Star);
+                        Word($"직원 {stats.Staff}  ·  시설 {stats.Facilities}  ·  꾸미기 {stats.Decorations}", $"Staff {stats.Staff} · Upgrades {stats.Facilities} · Decor {stats.Decorations}"), ZooIcon.Star);
                     FirstLabel(Word("세트 효과","Set bonuses"),ZooIcon.Star);
-                    SecondLabel(Word("사육사","Keepers"),ZooIcon.Keeper);
+                    SecondLabel(Word("직원","Staff"),ZooIcon.Keeper);
                     Change(primary, Word($"먹이 판매   ·   {data.FeedRevenue:N0} G", $"Feed sales   ·   {data.FeedRevenue:N0} G"), ZooIcon.Carrot, Emerald, Color.white);
                     break;
                 case Page.FeedSales:
@@ -220,12 +231,13 @@ namespace ProjectZ.MapEdit
                     var h = guests.Harbor;
                     int cap = ZooVisits.Capacity(v.port);
                     int next = ZooVisits.UpgradeCost(v.port);
-                    long seconds = (long)System.Math.Ceiling((h.Docked ? h.dockSeconds : h.VisitSeconds) - h.Elapsed % h.VisitSeconds);
+                    long seconds = (long)System.Math.Ceiling(h.SecondsToChange);
+                    string interval = ClockText((long)System.Math.Ceiling(h.ServiceInterval));
                     string status = h.Docked ? Word("출항까지  ","Departs in  ") : Word("입항까지  ","Arrives in  ");
                     if (h.CurrentLevel != v.port) status = Word("다음 배부터  ·  ", "Next ship  ·  ");
-                    Summary(Word($"항구  ·  Lv.{v.port} / 3", $"PORT  ·  Lv.{v.port} / 3"), Word("여객 터미널","Terminal"),
+                    Summary(Word($"항구 Lv.{v.port}   ·   누적 VIP {v.vipAdmissions:N0}명", $"PORT Lv.{v.port}   ·   {v.vipAdmissions:N0} VIPs"), Word("여객 터미널","Terminal"),
                         Ship(v.port) + Word($"  ·  {cap}명", $"  ·  {cap} seats"), guests.Operating ? status + (h.CurrentLevel == v.port ? ClockText(seconds) : Word("강화 적용","Upgraded")) : Word("운항 대기", "Waiting for paths"),
-                        guests.Operating ? Word($"이번 배 발권   {v.issued} / {ZooVisits.Capacity(v.ship)}명", $"Tickets   {v.issued} / {ZooVisits.Capacity(v.ship)}") : Word("길이 연결된 사육장에 동물을 배치해 주세요", "Place an animal in a connected habitat"),
+                        guests.Operating ? Word($"발권 {v.issued}/{ZooVisits.Capacity(v.ship)}명   ·   운항 간격 {interval}", $"Tickets {v.issued}/{ZooVisits.Capacity(v.ship)}   ·   Every {interval}") : Word("길이 연결된 사육장에 동물을 배치해 주세요", "Place an animal in a connected habitat"),
                         next == 0 ? Word("최대 규모의 항구입니다", "Maximum harbor level") :
                         Word($"다음 단계   {Ship(v.port+1)}  ·  {ZooVisits.Capacity(v.port+1)}명", $"Next   {Ship(v.port+1)}  ·  {ZooVisits.Capacity(v.port+1)} seats"), ZooIcon.Anchor);
                     Progress(v.issued / (float)ZooVisits.Capacity(v.ship), Emerald);
@@ -235,12 +247,15 @@ namespace ProjectZ.MapEdit
                     break;
                 case Page.Site:
                     bool chosen = shopCell.HasValue;
-                    Summary(Word("구매 완료   ·   배치 대기", "PURCHASED"), Word("매점 배치","Place kiosk"),
-                        Word("간식 매점  Lv.1", "Snack kiosk  Lv.1"),
-                        Word("구매율 25%   ·   1 G", "25% chance   ·   1 G"),
+                    var kind = data.pendingKioskKind;
+                    int rate = ZooKiosk.Rate(kind, 1), price = ZooKiosk.Price(kind, 1);
+                    Summary(Word("구매 완료   ·   배치 대기", "PURCHASED"), Word("편의 시설 배치","Place service"),
+                        ZooKiosk.NameOf(kind, ko) + "  Lv.1",
+                        kind == ZooKioskKind.Rest ? Word($"이용률 {rate}%   ·   무료", $"{rate}% chance   ·   Free") :
+                        Word($"구매율 {rate}%   ·   {price} G", $"{rate}% chance   ·   {price} G"),
                         chosen ? Word("배치를 완료하면 바로 영업해요", "Opens as soon as you place it") :
                         Word($"설치 가능한 길   {sites.Count}곳", $"{sites.Count} available sites"),
-                        chosen ? Word("길 옆에서 손님을 맞이해요", "Serve passersby by the path") :
+                        chosen ? Word("잡아서 다른 길로 끌어 옮길 수 있어요", "Drag to another path to move") :
                         Word("지도에서 금화 표시를 눌러 보세요", "Tap a coin to preview a kiosk"), ZooIcon.Coin);
                     FirstLabel(Word("나중에 배치","Place later"), ZooIcon.Shop);
                     SecondLabel(Word("다시 선택","Reselect"), ZooIcon.Focus, chosen);
@@ -250,16 +265,21 @@ namespace ProjectZ.MapEdit
                 case Page.Shops:
                     var k = v.kiosks[shopIndex];
                     int lv = k.level, cost = ZooKiosk.UpgradeCost(lv);
-                    Summary(Word($"매점   {shopIndex+1} / {v.kiosks.Count}", $"KIOSK   {shopIndex+1} / {v.kiosks.Count}"),
-                        Word($"간식 매점  Lv.{lv}", $"Snack kiosk  Lv.{lv}"),
-                        Word($"구매율  {ZooKiosk.Chance(lv)}%", $"Chance  {ZooKiosk.Chance(lv)}%"),
-                        Word($"구매당  {ZooKiosk.Price(lv)} G", $"{ZooKiosk.Price(lv)} G per order"),
+                    bool rest = k.kind == ZooKioskKind.Rest;
+                    int currentRate = ZooKiosk.Rate(k.kind, lv), nextRate = ZooKiosk.Rate(k.kind, lv + 1);
+                    int nextPrice = ZooKiosk.Price(k.kind, lv + 1);
+                    Summary(Word($"편의 시설   {shopIndex+1} / {v.kiosks.Count}", $"SERVICE   {shopIndex+1} / {v.kiosks.Count}"),
+                        ZooKiosk.NameOf(k.kind,ko) + $"  Lv.{lv}",
+                        Word(rest ? $"이용률  {currentRate}%" : $"구매율  {currentRate}%", $"Chance  {currentRate}%"),
+                        rest ? Word("무료 이용", "Free access") : Word($"구매당  {k.UnitPrice} G", $"{k.UnitPrice} G per order"),
+                        rest ? Word($"누적 이용 {k.orders:N0}명", $"{k.orders:N0} visits") :
                         Word($"판매 {k.orders:N0}건   ·   매출 {k.revenue:N0} G", $"{k.orders:N0} orders   ·   {k.revenue:N0} G"),
-                        cost == 0 ? Word("최대 단계의 매점입니다", "Maximum kiosk level") :
-                        Word($"강화 후  {ZooKiosk.Chance(lv+1)}%   ·   구매당 {ZooKiosk.Price(lv+1)} G", $"Next  {ZooKiosk.Chance(lv+1)}%   ·   {ZooKiosk.Price(lv+1)} G per order"), ZooIcon.Coin);
-                    FirstLabel(Word("다음 매점","Next"), ZooIcon.Arrow, v.kiosks.Count > 1);
-                    SecondLabel(Word("새 매점","Build"), ZooIcon.Edit);
-                    Buy(cost == 0 ? Word("최고 단계","Max level") : Word($"매점 강화  ·  {cost} G", $"Upgrade  ·  {cost} G"), cost);
+                        cost == 0 ? Word("최고 단계의 시설입니다", "Maximum level") :
+                        rest ? Word($"강화 후 이용률  {nextRate}%", $"Next  {nextRate}% chance") :
+                        Word($"강화 후  {nextRate}%   ·   구매당 {nextPrice} G", $"Next  {nextRate}%   ·   {nextPrice} G per order"), rest ? ZooIcon.Leaf : ZooIcon.Coin);
+                    FirstLabel(Word("다음 시설","Next"), ZooIcon.Arrow, v.kiosks.Count > 1);
+                    SecondLabel(Word("추가 설치","Build"), ZooIcon.Edit);
+                    Buy(cost == 0 ? Word("최고 단계","Max level") : Word($"시설 강화  ·  {cost} G", $"Upgrade  ·  {cost} G"), cost);
                     break;
             }
         }
@@ -280,13 +300,14 @@ namespace ProjectZ.MapEdit
                 if (!store.InstallKiosk(placement, guests.Roads, shopCell.Value)) { Notify(SaveError); return; }
                 guests.RefreshShops();
                 OpenKiosk(Visits.kiosks.Count - 1);
-                message = Word("매점 영업을 시작했어요", "Kiosk open");
+                message = ZooKiosk.NameOf(Visits.kiosks[shopIndex].kind, ko) + Word(" 운영을 시작했어요", " is open");
             }
             else if (page == Page.Shops)
             {
                 if (!store.UpgradeKiosk(Visits.kiosks[shopIndex])) { Notify(SaveError); return; }
                 guests.RefreshShops();
-                message = Word("매점 구매율과 판매가가 올랐어요", "Better sales chance and price");
+                message = Visits.kiosks[shopIndex].kind == ZooKioskKind.Rest ? Word("쉼터 이용률이 올랐어요","Rest chance increased") :
+                    Word("매점 구매율과 판매가가 올랐어요", "Better sales chance and price");
             }
             else return;
             purchaseTime = Time.unscaledTime;

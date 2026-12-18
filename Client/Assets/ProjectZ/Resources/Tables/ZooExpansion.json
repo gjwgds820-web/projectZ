@@ -1,0 +1,13 @@
+{
+  "entries": [
+    { "id": 0, "ko": "서쪽 숲", "en": "West Forest", "level": 2, "price": 120, "requires": [] },
+    { "id": 1, "ko": "동쪽 숲", "en": "East Forest", "level": 2, "price": 120, "requires": [] },
+    { "id": 2, "ko": "북서쪽 숲", "en": "Northwest Forest", "level": 3, "price": 160, "requires": [] },
+    { "id": 3, "ko": "북동쪽 숲", "en": "Northeast Forest", "level": 3, "price": 160, "requires": [] },
+    { "id": 4, "ko": "서쪽 언덕", "en": "West Hills", "level": 4, "price": 220, "requires": [0] },
+    { "id": 5, "ko": "동쪽 언덕", "en": "East Hills", "level": 4, "price": 220, "requires": [1] },
+    { "id": 6, "ko": "북서 고원", "en": "Northwest Plateau", "level": 5, "price": 320, "requires": [2] },
+    { "id": 7, "ko": "북동 고원", "en": "Northeast Plateau", "level": 5, "price": 320, "requires": [3] },
+    { "id": 8, "ko": "북쪽 산맥", "en": "Northern Range", "level": 7, "price": 600, "requires": [6,7] }
+  ]
+}

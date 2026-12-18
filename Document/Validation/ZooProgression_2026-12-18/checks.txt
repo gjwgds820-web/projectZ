@@ -1,0 +1,102 @@
+ZL_CIRCUITS PASS | closed paths, enclosure clearance and 12 viewing stations
+ZL_WALKWAYS PASS | habitat and facility round trips, fountain, 43 sites, road extension and undo
+ZL_LAGOON PASS | goldfish confined to the pool at full capacity in all waterside copies
+ZL_FIVE PASS | 45 species fit the feeding bonus threshold in their own exhibit
+ZL_SPECIES PASS | one species per pen, transfers, last departure, rollback and save recovery
+ZL_MODELS PASS | 45 distinct prefabs, distant meshes, materials, poses and animated skinned meshes
+ZL_SETS PASS | 3/5 thresholds, party receipts, no rerolls, storage, rollback and reload
+ZL_OPEN PASS | empty park, first rabbit, duplicate plots, automatic paths, rollback, undo and reload
+ZL_EXPANSIONS PASS | 9 areas, 373 cells, transactions, roads, undo, northern exhibit and replay
+ZL_SHOP PASS | payment, deferred placement, rollback, activation, save replay and undo
+ZL_STAFF_MIGRATION PASS | old orders, sole building, replay, duplicate refund and footprint
+ZL_HUNTING_SHOP PASS | 45 habitat-matched species, initial rope only, level gates, v7 migration, island order, ammo quantities 1–99, consumption and rollback
+ZL_CAPTURE_LIMIT PASS | two starting slots, levels 2–4, gold, rollback, persistence, five returns
+ZL_DECOR_XP PASS | 5 copies, place 2, recover 2, replace 2, 0 extra rewards, place remaining 3, saved total 5
+ZL_DECOR PASS | v6 migration, purchase, storage, rollback, installation, copies and replay
+ZL_AMENITIES PASS | 15 garden models, 4 services, free visits, upgrades, sales, rollback and reload
+ZL_INTEREST PASS | per-resident popularity, placement, dwell time and 500 reaction rolls
+ZL_TICKETS PASS 37
+ZL_VISITORS PASS | inbound delay, level speed, dock, pause, VIP manifest, sales, rollback and replay
+ZL_MANAGEMENT PASS | score thresholds, peak level, adoption, empty park, recovery and admission
+ZL_CARE PASS | two zebras, feeding, petting, deadlines, rollback, reload and migration
+ZL_KEEPERS PASS | grade odds, hiring, slots, shifts, rollback, reassignment and migration
+ZL_ROSTER PASS | 54 profiles, 1200 searches, stable identities and no overlaps
+ZL_RECRUIT PASS | three candidates, explicit hire, refresh, dismissal, currency, KST reset and rollback
+ZL_STAFF_ROOM PASS | room layers, rollback, storage, stacked effects, offline care and rest
+ZL_AUTOCARE PASS | intervals, offline shifts, recruitment, cooldowns, rollback and migration
+ZL_FEED PASS | species prices, settlement, rollback, stale targets and persistence
+ZL_EXHIBITS PASS | three stages, single slot, timed and offline upgrades, rollback, migration and recovery
+ZL_SHELTER PASS 42 lifecycle checks
+ZL_ACCOUNT_RESET PASS | isolated archive, recovery files, unrelated settings and rollback
+Zoo life PASS | 142 profiles, 45 distinct species and models, new and legacy parks, placement, obstacles, save recovery, edits, income, shifts & hunt transfer
+[Hunting][SeasonalSpawns] PASS 861 assertions across 48 seasonal and 12 first hunt seeds.
+REGRESSION COMPLETE errors 0
+
+ZooMain - ZooShop - HuntingGround - ZooMain - ZooParkSample
+[ZooParkSample] PASS | 6 habitats, 22 animals, 36 roads, 3 buildings, 4 kiosks, 18 decorations, admission 156 G
+GARDEN GOOD fresh 30 G before land
+GARDEN SNAP StartMeadow
+GARDEN GOOD button stepAction
+GARDEN GOOD LandForest selectable
+GARDEN GOOD forest needs ground
+GARDEN SNAP LockedPlot
+GARDEN GOOD dim closes details
+GARDEN GOOD LandGrassland selectable
+GARDEN SNAP GrassDetail
+GARDEN GOOD meadow purchase without install
+GARDEN SNAP MeadowPaid
+GARDEN GOOD first hunt launched from purchase
+GARDEN GOOD empty first return
+GARDEN GOOD return with rabbit and 240G
+GARDEN GOOD automatic installation preview
+GARDEN SNAP DragStart
+GARDEN GOOD preview takes drag
+GARDEN GOOD drag changes tile without charging/commit
+GARDEN SNAP DragMoved
+GARDEN GOOD button accept
+GARDEN GOOD first exhibit and auto paths
+GARDEN SNAP AfterFirst
+GARDEN GOOD preview isolated
+GARDEN SNAP ParkHud
+GARDEN GOOD button rightNav
+GARDEN SNAP TeamBefore
+GARDEN GOOD button teamFurnitureAction
+GARDEN GOOD button teamFurnitureAction
+GARDEN GOOD button teamFurnitureAction
+GARDEN GOOD button teamFurnitureAction
+GARDEN SNAP TeamAfter
+GARDEN GOOD staff furniture active
+GARDEN GOOD button expansionButton
+GARDEN GOOD area label 0
+GARDEN SNAP WestFixed
+GARDEN SNAP EastFixed
+GARDEN GOOD button shopButton
+GARDEN SNAP Buildings
+GARDEN GOOD free scroll position
+GARDEN SNAP FreeScroll
+GARDEN GOOD CherryTree selectable
+GARDEN SNAP GardenDetails
+GARDEN GOOD keep in storage
+GARDEN GOOD button storageButton
+GARDEN SNAP Storage
+GARDEN GOOD button returnDecor
+GARDEN GOOD return via actual edit button
+GARDEN GOOD stock five trees
+GARDEN GOOD stock five trees
+GARDEN GOOD store second previously placed tree
+GARDEN GOOD cap and once-only XP
+GARDEN SNAP StorageSplit
+GARDEN GOOD place returned from storage
+GARDEN GOOD button accept
+GARDEN GOOD zero extra XP via UI
+GARDEN GOOD button expansionButton
+GARDEN SNAP NewExpansion
+GARDEN GOOD large office restored
+GARDEN SNAP StaffOutside
+GARDEN GOOD VIP makes a real admission
+GARDEN SNAP Vip
+GARDEN SNAP VipAtEntrance
+GARDEN GOOD VIP notice clear of storage
+GARDEN GOOD button shopButton
+GARDEN SNAP HuntProducts
+GARDEN COMPLETE errors 0

@@ -236,6 +236,21 @@ namespace ProjectZ.MapEdit.Editor
                         damage += rope.Step(96 * 4096, 0, 1, false);
                     Check(!rope.IsBroken && damage >= hp, "Starter rope can exhaust opening animal with HP " + hp);
                 }
+                int originalGround = source.nativeMapVariant;
+                try
+                {
+                    foreach (var row in catalog.Rows.Where(r => HuntingShop.Ground(r.MapVariantId & ~1) != null))
+                    {
+                        source.nativeMapVariant = row.MapVariantId;
+                        long start = (long)row.SeasonIndex * NdsEncounterRules.MinutesPerDay * NdsEncounterRules.DaysPerSeason;
+                        var plan = source.BuildPlan(table, new System.Random(87 + row.TableIndex), start);
+                        Check(plan.Count >= row.BasePopulation && plan.All(choice =>
+                            HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(choice.animal.PrefabKey)) == (row.MapVariantId & ~1) &&
+                            choice.animal.Habitat == choice.group.Habitat && !source.area.IsBeyondOriginalMap(choice.position)),
+                            $"Ground {row.MapVariantId} season {row.SeasonIndex} spawns only matching animals on valid terrain");
+                    }
+                }
+                finally { source.nativeMapVariant = originalGround; }
             }
             for (int season = 0; season < 4; season++)
             {

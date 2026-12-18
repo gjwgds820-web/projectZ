@@ -51,6 +51,7 @@ namespace ProjectZ.MapEdit
                     if (herd.IsOpen(pen)) Reveal(pen);
                 }
                 placement.SetExhibits(herd);
+                overlay.CreateLandscape();
                 overlay.Rebuild();
                 foreach (var animal in data.animals.Where(a => a.Exhibited))
                     if (herd.Check(animal, Destination(animal), animal.Offset) != ZooHerd.Reject.None)
@@ -105,7 +106,7 @@ namespace ProjectZ.MapEdit
                     returnZoom = view.orthographicSize;
                     hasReturn = true;
                 }
-                destination += FrameOffset(zoom);
+                destination += ShowCardOnLeft ? -FrameOffset(zoom) : FrameOffset(zoom);
             }
             initialFocus = navigation.focus;
             initialZoom = view.orthographicSize;
@@ -141,7 +142,7 @@ namespace ProjectZ.MapEdit
         {
             if (!savingEnabled || editing || offer != null || Shopping || herd.Data.FirstHunt) return;
             if (herd.Data.NeedsLand) return;
-            if (next == Page.Staff && !herd.Data.IsInstalled(MapFacilityKind.StaffOffice))
+            if ((next is Page.Team or Page.Staff) && !herd.Data.IsInstalled(MapFacilityKind.StaffOffice))
             {
                 OpenProduct(MapFacilityKind.StaffOffice);
                 return;
@@ -328,12 +329,15 @@ namespace ProjectZ.MapEdit
             }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (hiringShade) BackFromRecruitment();
+                if (storageShade) CloseStorage();
+                else if (hiringShade) BackFromRecruitment();
+                else if (hudMenu && hudMenu.gameObject.activeSelf) HideParkMenu();
                 else if (offer != null) CancelOffer();
                 else if (page != Page.Home) CloseJournal();
                 else Close();
             }
             if (hiringShade) LayoutRecruitment();
+            if (page == Page.Team) LayoutTeam();
             if (note.gameObject.activeSelf && now >= noteUntil) note.gameObject.SetActive(false);
             if (completedExhibit != null && !note.gameObject.activeSelf && offer == null && !switchingScene)
             {
@@ -343,8 +347,10 @@ namespace ProjectZ.MapEdit
             if (card.gameObject.activeSelf)
             {
                 float t = Mathf.Clamp01((now - cardStart) / .21f);
-                var p = narrow ? new Vector2(0, 108 + card.sizeDelta.y * card.localScale.y / 2) : new Vector2(-210, 0);
-                card.anchoredPosition = p + (narrow ? Vector2.down : Vector2.right) * (28f * (1-t) * (1-t));
+                var side = ShowCardOnLeft ? Vector2.left : Vector2.right;
+                card.anchorMin = card.anchorMax = narrow ? Bottom : Mid + side * .5f;
+                var p = narrow ? new Vector2(0, 108 + card.sizeDelta.y * card.localScale.y / 2) : -210 * side;
+                card.anchoredPosition = p + (narrow ? Vector2.down : side) * (28f * (1-t) * (1-t));
             }
             if (flying)
             {

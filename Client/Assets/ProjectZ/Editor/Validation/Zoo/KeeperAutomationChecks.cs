@@ -63,6 +63,34 @@ namespace ProjectZ.MapEdit.Editor
                 Seed();
                 TestRecruitment(store, id, Block, ref now);
 
+                foreach (string art in new[] { "Room", "Bed", "Desk", "Sofa", "Plants" })
+                    Check(Resources.Load<Texture2D>("StaffRoom/" + art), "room art " + art);
+                var member = Start(2, HabitatEnvironment.Grassland);
+                var team = store.Data;
+                using (Block())
+                    Check(!store.SetFurniture(StaffFurniture.Bed, true) && team.Gold == 500 &&
+                        !team.OwnsFurniture(StaffFurniture.Bed) && team.keepers.Single().cycleStart == 0, "furniture rollback");
+                Check(store.SetFurniture(StaffFurniture.Bed, true) && !store.SetFurniture(StaffFurniture.Bed, true) &&
+                    team.RestSeconds == shift - 300 && team.Gold == 475, "first purchase and five-minute rest bonus");
+                Check(store.SetFurniture(StaffFurniture.Bed, false) && team.RestSeconds == shift &&
+                    store.SetFurniture(StaffFurniture.Bed, true) && team.Gold == 475, "restored from storage at no cost");
+                Check(store.SetFurniture(StaffFurniture.Sofa, true) && store.SetFurniture(StaffFurniture.Desk, true) &&
+                    store.SetFurniture(StaffFurniture.Plants, true) && team.RestSeconds == shift - 480 &&
+                    team.CareMinutesSaved == 3 && team.Gold == 400, "all four furniture bonuses");
+                now += 9 * 60 - 1;
+                Check(Tick(0) && member.affection == 0, "accelerated care respects cooldown");
+                now++;
+                Check(Tick(1) && member.affection == 1, "accelerated care");
+                now = origin + day - 481;
+                store.Load();
+                Check(!store.Recovered && store.Data.staffPlaced == 15 && store.Data.Gold == 400 &&
+                    !store.Data.OnDuty(id, now) && Tick(1), "offline reduced rest");
+                ++now;
+                Check(store.Data.OnDuty(id, now) && Tick(1) && Tick(0), "work resumes after shorter rest");
+                Check(store.SetFurniture(StaffFurniture.Bed, false) && store.Data.OnDuty(id, now),
+                    "putting the bed away preserves elapsed shifts");
+                Debug.Log("ZL_STAFF_ROOM PASS | room layers, rollback, storage, stacked effects, offline care and rest");
+
                 foreach (int grade in new[] { 1, 2, 3 })
                 {
                     var resident = Start(grade, HabitatEnvironment.Grassland);

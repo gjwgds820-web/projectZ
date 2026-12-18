@@ -11,13 +11,14 @@ namespace ProjectZ.MapEdit
 
         // Missed rounds during rest do not accumulate. A job already due resumes
         // at the next work shift, unless a chief's relief team covers that shift.
-        static bool TryRound(ZooKeeper keeper, int interval, long from, long until, long now, out long due)
+        bool TryRound(ZooKeeper keeper, int interval, long from, long until, long now, out long due)
         {
             due = 0;
             if (now - from < interval || until > now) return false;
-            due = Math.Max(from + interval, until);
-            if (keeper.HasRelief || keeper.OnDuty(due)) return true;
-            long wait = keeper.ShiftLeft(due);
+            due = Math.Max(Math.Max(from + interval, until), keeper.cycleStart);
+            if (due > now) return false;
+            if (keeper.HasRelief || keeper.OnDuty(due, Data.RestSeconds)) return true;
+            long wait = keeper.ShiftLeft(due, Data.RestSeconds);
             if (now - due < wait) return false;
             due += wait;
             return true;
@@ -25,11 +26,11 @@ namespace ProjectZ.MapEdit
 
         // Count all completed rounds without ticking through months of offline time.
         // The cooldown and the service interval are both shorter than a rest shift.
-        static long FullRounds(ZooKeeper keeper, int period, long first, long now, out long last)
+        long FullRounds(ZooKeeper keeper, int period, long first, long now, out long last)
         {
             long elapsed = now - first;
-            long left = keeper.ShiftLeft(first);
-            if (keeper.HasRelief || elapsed < left + ZooKeeper.Shift)
+            long rest = Data.RestSeconds, left = keeper.ShiftLeft(first, rest);
+            if (keeper.HasRelief || elapsed < left + rest)
             {
                 long available = keeper.HasRelief ? elapsed : Math.Min(elapsed, left - 1);
                 long extra = available / period;
@@ -38,8 +39,8 @@ namespace ProjectZ.MapEdit
             }
 
             long firstCount = 1 + (left - 1) / period;
-            long nextStart = first + left + ZooKeeper.Shift;
-            const long day = 2 * ZooKeeper.Shift;
+            long nextStart = first + left + rest;
+            long day = ZooKeeper.Shift + rest;
             long days = (now - nextStart) / day;
             long currentStart = nextStart + days * day;
             long extraToday = Math.Min(now - currentStart, ZooKeeper.Shift - 1) / period;
@@ -47,11 +48,11 @@ namespace ProjectZ.MapEdit
             return firstCount + days * (1 + (ZooKeeper.Shift - 1) / period) + 1 + extraToday;
         }
 
-        static bool AdvanceCare(ZooAnimal animal, ZooKeeper keeper, HabitatEnvironment habitat, long now)
+        bool AdvanceCare(ZooAnimal animal, ZooKeeper keeper, HabitatEnvironment habitat, long now)
         {
             if (!keeper.CanPet && animal.fed) return false;
             long start = Math.Max(keeper.careFrom, animal.autoCareFrom);
-            int interval = keeper.MinutesIn(habitat) * 60;
+            int interval = keeper.MinutesIn(habitat, Data.CareMinutesSaved) * 60;
             if (!TryRound(keeper, interval, start, animal.careUntil, now, out long first)) return false;
 
             // Juniors supply just the missing meal. A manual pet can complete

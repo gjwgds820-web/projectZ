@@ -8,6 +8,38 @@ using V = UnityEngine.Vector3;
 
 namespace ProjectZ.MapEdit
 {
+    // The receipt number determines the silhouette even in the placement preview.
+    // Small natural details follow the permanent installation record, never the
+    // current transform, so an upgrade, move or reload cannot reshuffle them.
+    internal readonly struct ExhibitDesign
+    {
+        public readonly int variant, seed, color, ground, timber;
+
+        public ExhibitDesign(HabitatRegion region, List<ZooEdit> edits)
+        {
+            int number = ZooStore.LandNumber(region.habitatId);
+            int style = variant = (number - 1) % 3;
+            int site = 0;
+            foreach (var edit in edits)
+            {
+                if (!edit.install || edit.objectId != region.habitatId) continue;
+                site = edit.q * 137 + edit.r * 317;
+                break;
+            }
+            seed = (number * 53 + site) & 1023;
+            int Choose(int a, int b, int c) => style == 0 ? a : style == 1 ? b : c;
+            (color, ground, timber) = region.environment switch
+            {
+                HabitatEnvironment.Forest => (Choose(0x43945A,0x23876B,0x72A342),
+                    Choose(0x60A63F,0x549D47,0x66A644),0x74432D),
+                HabitatEnvironment.Waterside => (Choose(0x22BACC,0x389AD1,0x13ACA1),
+                    Choose(0xF6D48D,0xF6DAA0,0xF5D385),0x1E5666),
+                _ => (Choose(0xF6AB31,0xEF7941,0xE3A045),
+                    Choose(0xACC94B,0xB1C645,0x9FC449),0x935336)
+            };
+        }
+    }
+
     // Geometry belongs to the movable pen, not the ground tiles. A new display is
     // built only on opening a habitat or changing its design or resident mix.
     internal sealed class ZooExhibits : IDisposable
@@ -16,7 +48,7 @@ namespace ProjectZ.MapEdit
         {
             public readonly Mesh solid, panes;
             public readonly Transform root;
-            public int level;
+            public int level, site;
             public bool reinforced, epic;
 
             public Display(Transform parent, ExhibitPaint paint)
@@ -84,21 +116,24 @@ namespace ProjectZ.MapEdit
                 var props = region.transform.Find("Decorations");
                 if (props) foreach (var r in props.GetComponentsInChildren<MeshRenderer>(true)) r.enabled = false;
             }
-            if (display.level == level && display.reinforced == reinforced && display.epic == epic) return;
-            Surround(pen, level, reinforced, epic);
+            var design = new ExhibitDesign(region, herd.Data.edits);
+            if (display.level == level && display.reinforced == reinforced && display.epic == epic &&
+                display.site == design.seed) return;
+            Surround(pen, level, reinforced, epic, design);
             solid.Frame(V.zero,Quaternion.identity);
-            ZooExhibitLandscape.Build(solid, pen, level);
+            ZooExhibitLandscape.Build(solid, pen, level, design);
             solid.Upload(display.solid);
             panes.Upload(display.panes);
             paint.Flush();
             display.level = level;
             display.reinforced = reinforced;
             display.epic = epic;
+            display.site = design.seed;
         }
 
-        void Surround(ZooPen pen, int level, bool reinforced, bool epic)
+        void Surround(ZooPen pen, int level, bool reinforced, bool epic, ExhibitDesign design)
         {
-            var walls = new ZooExhibitWalls(solid, panes, pen, level, reinforced, epic);
+            var walls = new ZooExhibitWalls(solid, panes, pen, level, reinforced, epic, design);
             ZooPromenade.Furnish(solid, pen, level);
             foreach (var bay in pen.Circuit.Bays)
             {
@@ -108,7 +143,7 @@ namespace ProjectZ.MapEdit
                 panes.Frame(centre,rotation);
                 // Seed in local space so moving a habitat never re-rolls the scenery.
                 int seed = Mathf.Abs(Mathf.RoundToInt(centre.x*317 + centre.z*137)) + 41*bay.index;
-                walls.Edge(bay,seed);
+                walls.Edge(bay,seed + design.seed);
             }
         }
 

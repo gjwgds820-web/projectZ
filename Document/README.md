@@ -14,6 +14,10 @@
 
 ## 자주 보는 문서
 
+- [첫 초원 구매부터 개장까지 · 상점, 직원, 방문객, 지도 변경과 검증](Validation/ZooProgression_2026-12-18/README.md)
+- [지도 확장 9개 구역 · 해금 전후와 검증 결과](Validation/ZooExpansion_2026-12-18/README.md)
+- [동물원 꾸미기와 방문객 개선 8종 · 미리보기 사용법과 Unity 화면](Validation/ZooPark_2026-12-18/README.md)
+- [모바일 가로형 동물원 게임 11종 비교](Research/MobileZoo/README.md) · [화면 갤러리](Research/MobileZoo/index.html)
 - [Unity 폴더 구조와 주요 씬](Guides/UnityAssets.md)
 - [포획 구현](Guides/HuntingRope_Implementation.md)
 - [동물 스탯과 포획 밸런스](Guides/HuntingCapture_Balance.md)

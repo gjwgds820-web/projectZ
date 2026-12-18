@@ -9,21 +9,48 @@ namespace ProjectZ.MapEdit
     {
         public List<MapFacilityKind> orders = new();
         public List<MapFacilityKind> installed = new();
+        public bool sharedOfficeLayout;
         public bool kioskPending;
+        public bool juicePending, giftPending, restPending;
+        public ZooKioskKind pendingKioskKind;
+        public int KioskStock => (kioskPending ? 1 : 0) + (juicePending ? 1 : 0) +
+            (giftPending ? 1 : 0) + (restPending ? 1 : 0);
+
+        public bool HasKioskOrder(ZooKioskKind kind) => kind switch
+        {
+            ZooKioskKind.Snack => kioskPending,
+            ZooKioskKind.Juice => juicePending,
+            ZooKioskKind.Gift => giftPending,
+            ZooKioskKind.Rest => restPending,
+            _ => false
+        };
+
+        internal void SetKioskOrder(ZooKioskKind kind, bool value)
+        {
+            switch (kind)
+            {
+                case ZooKioskKind.Snack: kioskPending = value; break;
+                case ZooKioskKind.Juice: juicePending = value; break;
+                case ZooKioskKind.Gift: giftPending = value; break;
+                case ZooKioskKind.Rest: restPending = value; break;
+            }
+        }
 
         public bool IsPurchased(MapFacilityKind kind) => orders.Contains(kind) || IsInstalled(kind);
-        public bool IsInstalled(MapFacilityKind kind) => installed.Contains(kind);
+        public bool IsInstalled(MapFacilityKind kind) => installed.Contains(kind) ||
+            kind == MapFacilityKind.StaffOffice && installed.Contains(MapFacilityKind.RestRoom);
 
         internal void GrantOriginalBuildings()
         {
             orders = new();
             installed = new() { MapFacilityKind.StaffOffice, MapFacilityKind.RestRoom, MapFacilityKind.Shelter, MapFacilityKind.Transport };
-            kioskPending = false;
+            kioskPending = juicePending = giftPending = restPending = false;
+            pendingKioskKind = ZooKioskKind.Snack;
         }
 
         internal bool ValidBuildings(Dictionary<string, HabitatRegion> habitats)
         {
-            if (orders == null || installed == null) return false;
+            if (orders == null || installed == null || ZooKiosk.Cost(pendingKioskKind) < 0 || !ValidStaffRoom()) return false;
             var owned = new HashSet<MapFacilityKind>();
             foreach (var kind in orders.Concat(installed))
                 if (ZooStore.BuildingPrice(kind) < 0 || !owned.Add(kind)) return false;
@@ -63,7 +90,7 @@ namespace ProjectZ.MapEdit
         public bool PurchaseBuilding(MapFacilityKind kind)
         {
             int price = BuildingPrice(kind);
-            if (price < 0 || Data.IsPurchased(kind)) return false;
+            if (kind == MapFacilityKind.RestRoom || price < 0 || Data.IsPurchased(kind)) return false;
             return Trade(-price, () => Data.orders.Add(kind), () => Data.orders.Remove(kind));
         }
 
@@ -71,10 +98,12 @@ namespace ProjectZ.MapEdit
         internal bool InstallBuilding(MapFacilityKind kind, ZooEdit install)
         {
             int index = Data.orders.IndexOf(kind);
-            if (index < 0 || !install.install || install.erase || Data.IsInstalled(kind) ||
+            if (kind == MapFacilityKind.RestRoom || index < 0 || !install.install || install.erase || Data.IsInstalled(kind) ||
                 string.IsNullOrEmpty(install.objectId) || install.objectId != BuildingId(kind)) return false;
+            bool previousOfficeLayout=Data.sharedOfficeLayout;
             return Trade(0, () =>
             {
+                if(kind==MapFacilityKind.StaffOffice) Data.sharedOfficeLayout=true;
                 Data.orders.RemoveAt(index);
                 Data.installed.Add(kind);
                 Data.edits.Add(install);
@@ -82,22 +111,37 @@ namespace ProjectZ.MapEdit
             {
                 Data.edits.RemoveAt(Data.edits.Count - 1);
                 Data.installed.Remove(kind);
+                Data.sharedOfficeLayout=previousOfficeLayout;
                 Data.orders.Insert(index, kind);
             });
         }
 
-        public bool PurchaseKiosk() => !Data.kioskPending &&
-            Trade(-ZooKiosk.BuildCost, () => Data.kioskPending = true, () => Data.kioskPending = false);
+        public bool PurchaseKiosk(ZooKioskKind kind = ZooKioskKind.Snack)
+        {
+            int price = ZooKiosk.Cost(kind);
+            if (price < 0 || Data.HasKioskOrder(kind)) return false;
+            var previous = Data.pendingKioskKind;
+            return Trade(-price, () =>
+            {
+                Data.SetKioskOrder(kind, true);
+                Data.pendingKioskKind = kind;
+            }, () =>
+            {
+                Data.SetKioskOrder(kind, false);
+                Data.pendingKioskKind = previous;
+            });
+        }
 
         public bool InstallKiosk(ZooPlacement placement, ZooWalkways roads, Vector2Int cell)
         {
-            if (!Data.kioskPending || placement == null || !placement.Uses(this) ||
+            var kind = Data.pendingKioskKind;
+            if (!Data.HasKioskOrder(kind) || placement == null || !placement.Uses(this) ||
                 !placement.CanHostKiosk(cell, roads)) return false;
-            var kiosk = new ZooKiosk { cell = cell };
+            var kiosk = new ZooKiosk { cell = cell, kind = kind };
             roads.RememberSite(kiosk);
             var all = Data.visits.kiosks;
-            return Trade(0, () => { all.Add(kiosk); Data.kioskPending = false; },
-                () => { all.Remove(kiosk); Data.kioskPending = true; });
+            return Trade(0, () => { all.Add(kiosk); Data.SetKioskOrder(kind, false); },
+                () => { all.Remove(kiosk); Data.SetKioskOrder(kind, true); });
         }
     }
 }

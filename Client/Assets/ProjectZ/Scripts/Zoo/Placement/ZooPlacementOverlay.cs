@@ -17,6 +17,23 @@ namespace ProjectZ.MapEdit
         readonly Mesh hint;
         readonly MeshRenderer roadSurface;
         readonly Material ownedStone;
+        ZooTerrain landscape;
+        bool editing;
+
+        internal void CreateLandscape() => landscape ??= new ZooTerrain(map,model);
+
+        internal void RefreshLandscape()
+        {
+            landscape?.Build();
+            Rebuild();
+        }
+
+        internal void SetEditing(bool active)
+        {
+            editing = active;
+            landscape?.Editing(active);
+            if (!active) landscape?.Refresh();
+        }
         readonly List<Vector3> vertices = new List<Vector3>();
         readonly List<Vector3> normals = new();
         readonly List<Vector2> uv = new();
@@ -146,6 +163,7 @@ namespace ProjectZ.MapEdit
             Clear();
             Network(0);
             Flush(roads);
+            if (!editing) landscape?.Refresh();
         }
 
         bool Paved(Cell cell) => model.IsRoad(cell) || proposed.Contains(cell);
@@ -255,6 +273,16 @@ namespace ProjectZ.MapEdit
                     var side = normal * Mathf.Lerp(width, lane, flare);
                     centre.y = y;
                     var outside = centre + side;
+                    // Viewing pockets widen outwards, leaving the entire inner
+                    // edge in its original position against the enclosure.
+                    float pocket = 0;
+                    foreach (int stop in loop.Stops)
+                    {
+                        int d = Mathf.Abs((i+n/2)%n - stop);
+                        int steps = Mathf.Min(d,n-d);
+                        if (steps < 8) pocket = Mathf.Max(pocket, Mathf.SmoothStep(.54f,0,steps/8f));
+                    }
+                    outside += normal * pocket;
                     if (Vector3.Dot(normal, frontage) > .5f)
                     {
                         float across = (centre - entry).magnitude;
@@ -337,6 +365,41 @@ namespace ProjectZ.MapEdit
                 branches.Add(Local(layout.entrance.position));
             if (anchored) branches.Add(join);
             Paint(start, guide, anchored);
+            if (!anchored) Forecourt(start, guide);
+        }
+
+        // Same world-aligned bond as the regular path. The entrance widens into
+        // an avenue and tapers at shared midpoints. Keep the centre of a plaza
+        // empty for pedestrians, with a clear outside radius inside the cell.
+        void Forecourt(Vector3 centre, int guide)
+        {
+            if (branches.Count == 0) return;
+            var entry = map.CellPosition(model.EntryCell);
+            float Extra(Vector3 p) => model.HasAuthoredRoads ? 0 :
+                Mathf.SmoothStep(.44f,0,Mathf.InverseLerp(4f,16f,Vector3.Distance(entry,p)));
+            float extra = Extra(centre);
+            bool square = branches.Count >= 3;
+            if (!square && extra == 0 && Vector3.Distance(entry,centre) > 19) return;
+            if (model.HasAuthoredRoads && !square) return;
+            foreach (var (color, curb, y) in Profile)
+            {
+                if (guide != 0 && color != Stone && color != Rim) continue;
+                int face = guide != 0 && color == Rim ? guide : color;
+                float height = face == guide && guide != 0 ? .033f : y;
+                float core = (square ? 1.81f : Width + extra) + curb;
+                Disc(face,centre,core,height);
+                foreach (var b in branches)
+                {
+                    Vector3 a=centre, end=b;
+                    a.y=end.y=height;
+                    var direction=(end-a).normalized;
+                    if(direction.sqrMagnitude < .1f) continue;
+                    var side=Vector3.Cross(Vector3.up,direction);
+                    var outer=side*(Width+curb+Extra(b));
+                    var inner=side*core;
+                    Quad(face,a-inner,end-outer,end+outer,a+inner);
+                }
+            }
         }
 
         // Two neighbouring extensions can return to the same curved path at
@@ -658,6 +721,7 @@ namespace ProjectZ.MapEdit
                     if (filter.sharedMesh == hint || filter.sharedMesh == roads) Object.Destroy(filter.gameObject);
             Object.Destroy(hint);
             Object.Destroy(roads);
+            landscape?.Dispose();
             ZooParkPaving.ReleaseStone(ownedStone);
         }
     }

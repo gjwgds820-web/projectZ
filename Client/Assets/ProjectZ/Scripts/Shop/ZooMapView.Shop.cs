@@ -8,8 +8,8 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooMapView
     {
         enum Department { Zoo, Hunting, Premium }
-        enum Shelf { All, Land, Buildings, Decor, Travel, Shelter, Stored, Grounds, Rope, Ammo, Lures, Traps, Wire, Upgrade, Diamonds }
-        enum ShopReturn { Back, Place, Locate, Depart }
+        enum Shelf { All, Land, Buildings, Decor, Garden, Shelter, Grounds, Rope, Ammo, Lures, Traps, Wire, Upgrade, Diamonds }
+        enum ShopReturn { Back, Place, Locate, Depart, Storage }
         sealed class Product
         {
             internal readonly string Sku;
@@ -20,10 +20,12 @@ namespace ProjectZ.MapEdit
             internal readonly Shelf Section;
             internal readonly int Gems;
             internal bool Special => Gems > 0 || Section == Shelf.Upgrade;
-            internal Department Shop => Gems > 0 ? Department.Premium : Section == Shelf.Upgrade || Hunt != null || Section == Shelf.Travel || Section == Shelf.Shelter ? Department.Hunting : Department.Zoo;
-            internal bool Prop => Section == Shelf.Decor;
+            internal Department Shop => Gems > 0 ? Department.Premium : Section == Shelf.Upgrade || Hunt != null || Section == Shelf.Shelter ? Department.Hunting : Department.Zoo;
+            internal bool Prop => Section is Shelf.Decor or Shelf.Garden;
+            internal readonly ZooKioskKind Kiosk;
+            internal bool HasParkModel => Prop ? ZooDecoration.DesignOf(Sku).price > 0 : Kiosk != ZooKioskKind.Snack;
             internal int Price => Land ? ZooStore.LandPrice(Environment.Value) : Hunt != null ? Hunt.Price : Prop ? ZooStore.DecorationPrice(Sku) :
-                Facility.HasValue ? ZooStore.BuildingPrice(Facility.Value) : ZooKiosk.BuildCost;
+                Facility.HasValue ? ZooStore.BuildingPrice(Facility.Value) : ZooKiosk.Cost(Kiosk);
 
             internal Product(string sku, Shelf section = Shelf.Decor)
             {
@@ -32,6 +34,7 @@ namespace ProjectZ.MapEdit
             }
 
             internal Product(Habitat type) : this("Land" + type, Shelf.Land) => Environment = type;
+            internal Product(ZooKioskKind type) : this(ZooAmenityArt.Sku(type), Shelf.Buildings) => Kiosk = type;
             internal Product(int gems) : this("Diamonds" + gems, Shelf.Diamonds) => Gems = gems;
             internal Product(Kind kind, Shelf section) : this(kind.ToString(), section) => Facility = kind;
             internal Product(HuntingOffer item) : this(item.Key, item.Shelf switch
@@ -48,11 +51,13 @@ namespace ProjectZ.MapEdit
         static readonly Product[] Catalogue = new Product[]
         {
             new(Habitat.Grassland), new(Habitat.Forest), new(Habitat.Waterside),
-            new("Kiosk", Shelf.Buildings), new(Kind.StaffOffice, Shelf.Buildings), new(Kind.RestRoom, Shelf.Buildings),
+            new(ZooKioskKind.Snack), new(Kind.StaffOffice, Shelf.Buildings),
+            new(Kind.Transport, Shelf.Buildings), new(ZooKioskKind.Juice), new(ZooKioskKind.Gift), new(ZooKioskKind.Rest),
             new("Bench"), new("StreetLight"), new("FlowerBed_01"), new("FlowerBed_02"), new("FlowerBed_03"),
             new("FlowerBed_09"), new("FlowerBed_12")
-        }.Concat(HuntingShop.Offers.Where(h=>h.Ground).Select(h=>new Product(h)))
-         .Append(new Product(Kind.Transport, Shelf.Travel)).Append(new Product(Kind.Shelter, Shelf.Shelter))
+        }.Concat(ZooDecoration.Designs.Select(d=>new Product(d.sku, d.garden ? Shelf.Garden : Shelf.Decor)))
+         .Concat(HuntingShop.Offers.Where(h=>h.Ground).Select(h=>new Product(h)))
+         .Append(new Product(Kind.Shelter, Shelf.Shelter))
          .Append(new Product("CaptureLimit", Shelf.Upgrade))
          .Concat(new[] { new Product(30), new Product(100), new Product(300) })
          .Concat(HuntingShop.Offers.Where(h=>!h.Ground).Select(h=>new Product(h))).ToArray();
@@ -61,8 +66,13 @@ namespace ProjectZ.MapEdit
         Storefront market;
         Product requested;
         ShopReturn returnAction;
-        int PendingOrders => herd.Data.landOrders.Count + herd.Data.orders.Count + (herd.Data.kioskPending ? 1 : 0) + herd.Data.decorations.Count(d => !d.installed);
-        ZooPlacement.Item Building(Kind kind) => placement.Items.First(i => i.facility && i.facility.kind == kind);
+        int PendingOrders => herd.Data.landOrders.Count + herd.Data.orders.Count + herd.Data.KioskStock + herd.Data.decorations.Count(d => !d.installed);
+        ZooPlacement.Item Building(Kind kind)
+        {
+            if (kind == Kind.StaffOffice && herd.Data.installed.Contains(Kind.RestRoom) &&
+                !herd.Data.installed.Contains(Kind.StaffOffice)) kind = Kind.RestRoom;
+            return placement.Items.First(i => i.facility && i.facility.kind == kind);
+        }
 
         string DecorName(string sku) => sku switch
         {
@@ -73,7 +83,7 @@ namespace ProjectZ.MapEdit
             "FlowerBed_03" => Word("귤빛 화단","Citrus planter"),
             "FlowerBed_09" => Word("눈꽃 화단","Snowdrop planter"),
             "FlowerBed_12" => Word("꽃길 화단","Blossom border"),
-            _ => Word("장식","Decoration")
+            _ => ZooDecoration.DesignOf(sku) is { price: > 0 } d ? Word(d.ko, d.en) : Word("장식","Decoration")
         };
 
         bool landShelf;
@@ -99,25 +109,28 @@ namespace ProjectZ.MapEdit
         static string PlotSku(ZooPen p) => "Land" + p.Region.environment;
         string ProductName(Product p) => p.Land ? RegionName(Plot(p).Region) + Word(" 사육장"," habitat") : p.Gems > 0 ? Word($"다이아 {p.Gems}개",$"{p.Gems} diamonds") :
             p.Special ? Word("포획 한도", "Capture limit") : p.Hunt != null ? p.Hunt.Name(ko) : p.Prop ? DecorName(p.Sku) :
-            p.Facility.HasValue ? FacilityName(Building(p.Facility.Value).facility) : Word("간식 매점","Snack kiosk");
+            p.Facility.HasValue ? FacilityName(Building(p.Facility.Value).facility) : ZooKiosk.NameOf(p.Kiosk, ko);
 
         bool Stored(Product p) => p.Land ? InStorage(p) != null : p.Special ? false : p.Hunt != null ? !p.Hunt.Ground && herd.Data.hunting.Count(p.Hunt) > 0 :
             p.Prop ? herd.Data.decorations.Exists(d => !d.installed && d.sku == p.Sku) :
-            p.Facility.HasValue ? herd.Data.orders.Contains(p.Facility.Value) : herd.Data.kioskPending;
+            p.Facility.HasValue ? herd.Data.orders.Contains(p.Facility.Value) : herd.Data.HasKioskOrder(p.Kiosk);
 
-        bool Operating(Product p) => p.Land ? !Stored(p) && !herd.Store.CanBuyLand(p.Environment.Value) : p.Facility.HasValue && herd.Data.IsInstalled(p.Facility.Value);
+        bool PlotLocked(Product p) => p.Land && !herd.Data.hunting.HasHabitat(p.Environment.Value);
+        bool Operating(Product p) => p.Land ? !Stored(p) && herd.Store.LandOwned(p.Environment.Value)>=ZooStore.LandLimit(p.Environment.Value) : p.Facility.HasValue && herd.Data.IsInstalled(p.Facility.Value);
         bool BuyProduct(Product p) => p.Land ? BuyPlot(p) : p.Prop ? herd.Store.PurchaseDecoration(p.Sku) :
-            p.Facility.HasValue ? herd.Store.PurchaseBuilding(p.Facility.Value) : herd.Store.PurchaseKiosk();
+            p.Facility.HasValue ? herd.Store.PurchaseBuilding(p.Facility.Value) : herd.Store.PurchaseKiosk(p.Kiosk);
 
         bool CanPlace(Product p) => p.Land || p.Prop || p.Facility.HasValue ||
             guests.Roads.Sites.Any(c => placement.CanHostKiosk(c,guests.Roads));
 
         void OpenMarket() => BrowseMarket(null);
-        void OpenProduct(Kind? kind) => BrowseMarket(kind?.ToString() ?? "Kiosk");
+        void OpenProduct(Kind? kind) => BrowseMarket(kind?.ToString() ?? ZooAmenityArt.Sku(
+            page == Page.Shops && shopIndex < Visits.kiosks.Count ? Visits.kiosks[shopIndex].kind : herd.Data.pendingKioskKind));
 
         void BrowseMarket(string sku)
         {
-            if (!savingEnabled || herd.Data.FirstHunt || Shopping || switchingScene || editing || offer != null) return;
+            if (!savingEnabled || Shopping || switchingScene || editing || offer != null) return;
+            if (herd.Data.FirstHunt && (!herd.Data.NeedsFirstPurchase || sku != null)) return;
             requested = Catalogue.FirstOrDefault(p => p.Sku == sku);
             returnAction = ShopReturn.Back;
             if (!ZooShopScene.Open(this))
@@ -134,7 +147,7 @@ namespace ProjectZ.MapEdit
 
         internal void EnterMarket(ZooShopScene scene)
         {
-            if (!savingEnabled || herd.Data.FirstHunt || switchingScene || editing || offer != null) { scene.Leave(); return; }
+            if (!savingEnabled || switchingScene || editing || offer != null) { scene.Leave(); return; }
             if (!Shopping) Close(); // Play directly from the shop scene.
             Shopping = true;
             tracking = false;
@@ -164,13 +177,20 @@ namespace ProjectZ.MapEdit
             if (!savingEnabled) return;
             if (!Mathf.Approximately(view.aspect, framedAspect)) FitScreen();
             UpdateLifeUI();
+            if (action == ShopReturn.Depart && herd.Data.FirstHunt && !herd.Data.NeedsFirstPurchase) { Depart(); return; }
+            if (action == ShopReturn.Storage) { OpenStorage(); return; }
             if (action == ShopReturn.Depart && item?.Hunt?.Ground == true)
             {
                 Depart();
                 if (switchingScene) ZooTravel.RequestDestination(item.Hunt.Variant);
                 return;
             }
-            if (item == null || action == ShopReturn.Back || item.Hunt != null) return;
+            if (item == null || action == ShopReturn.Back || item.Hunt != null || herd.Data.FirstHunt) return;
+            PlaceProduct(item,action);
+        }
+
+        void PlaceProduct(Product item,ShopReturn action=ShopReturn.Place, ZooDecoration copy=null)
+        {
             if (item.Land)
             {
                 var pen = InStorage(item);
@@ -188,13 +208,17 @@ namespace ProjectZ.MapEdit
             if (!Stored(item)) return;
             if (item.Prop)
             {
-                var order = herd.Data.decorations.First(d => !d.installed && d.sku == item.Sku);
+                var order = copy ?? herd.Data.decorations.Last(d=>!d.installed && d.sku==item.Sku);
                 var prop = placement.Decoration(order.id);
                 if (prop == null) { Notify(Word("장식을 불러오지 못해 보관함에 남겼어요", "Could not load this decoration. Kept in storage.")); return; }
                 BeginInstall(prop);
             }
             else if (item.Facility.HasValue) BeginInstall(Building(item.Facility.Value));
-            else StartShop();
+            else
+            {
+                herd.Data.pendingKioskKind = item.Kiosk;
+                StartShop();
+            }
         }
     }
 }

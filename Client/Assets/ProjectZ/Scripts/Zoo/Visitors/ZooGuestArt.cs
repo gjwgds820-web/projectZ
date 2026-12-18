@@ -10,7 +10,7 @@ namespace ProjectZ.MapEdit
 
     // The park uses flat, faceted shapes with a point-filtered palette. Share each outfit
     // between visitors and keep only the shoulders and hips separate for the walking cycle.
-    public sealed class ZooGuestArt : IDisposable
+    public sealed partial class ZooGuestArt : IDisposable
     {
         const int Cream = 0xFFF1C3, Snow = 0xFFF9EC, Navy = 0x243953, Pine = 0x13474D;
         const int Red = 0xE64C3D, Honey = 0xFFBC38, Teal = 0x259C90, Aqua = 0x45C9D0;
@@ -27,6 +27,7 @@ namespace ProjectZ.MapEdit
         readonly Dictionary<int, Mesh> booths = new();
         readonly Material paint, shadow;
         readonly Mesh footprint, portion;
+        Mesh vipStar;
         readonly Builder builder = new();
 
         public ZooGuestArt()
@@ -56,6 +57,7 @@ namespace ProjectZ.MapEdit
             builder.Orb(new V(.045f, -.014f, .026f), .061f, .056f, .058f, 0xEE6737);
             builder.Orb(new V(.012f, .048f, -.026f), .056f, .053f, .059f, 0xA3CC38);
             portion = builder.Bake("Feed pellets");
+            BuildProps();
         }
 
         public void Dispose()
@@ -65,6 +67,8 @@ namespace ProjectZ.MapEdit
             foreach (var mesh in booths.Values) UnityEngine.Object.Destroy(mesh);
             UnityEngine.Object.Destroy(footprint);
             UnityEngine.Object.Destroy(portion);
+            if (vipStar) UnityEngine.Object.Destroy(vipStar);
+            foreach (var mesh in props) UnityEngine.Object.Destroy(mesh);
             UnityEngine.Object.Destroy(paint);
             UnityEngine.Object.Destroy(shadow);
             UnityEngine.Object.Destroy(builder.Palette);
@@ -89,13 +93,13 @@ namespace ProjectZ.MapEdit
             return t;
         }
 
-        public Transform Guest(Transform parent, ZooAge age, int seed)
+        public Transform Guest(Transform parent, ZooAge age, int seed, bool vip = false)
         {
-            int outfit = (int)((uint)seed % Outfits.Length);
-            int key = (int)age * Outfits.Length + outfit;
+            int outfit = vip ? 0 : (int)((uint)seed % Outfits.Length);
+            int key = vip ? -1 : (int)age * Outfits.Length + outfit;
             if (!guests.TryGetValue(key, out var rig))
-                guests.Add(key, rig = BuildOutfit(age, outfit));
-            var root = Node(parent, age.ToString());
+                guests.Add(key, rig = BuildOutfit(age, outfit, vip));
+            var root = Node(parent, vip ? "VIP" : age.ToString());
             root.localScale = V.one * (age == ZooAge.Child ? .72f : age == ZooAge.Senior ? .93f : 1f);
             var body = Part(root, rig[0], V.zero);
             Part(body, rig[1], new V(-.067f, .34f, 0));
@@ -106,14 +110,34 @@ namespace ProjectZ.MapEdit
             return root;
         }
 
-        public void Pose(Transform guest, float stride, bool walking)
+        internal Transform VipBadge(Transform guest)
+        {
+            if (!vipStar) vipStar = builder.Star();
+            // Keep the walking rig, camera, snacks and thrown pellets independent.
+            // The footprint is the only fixed, unanimated node on this rig.
+            var badge = Part(guest.GetChild(1), vipStar, V.zero);
+            var renderer = badge.GetComponent<MeshRenderer>();
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            return badge;
+        }
+
+        internal void PoseVipBadge(Transform badge, Transform guest, Camera view)
+        {
+            float scale = Mathf.Clamp(view.orthographicSize * .088f, .73f, 3.4f);
+            float lift = .41f + .035f * Mathf.Sin(Time.time * 3.4f);
+            badge.localScale = V.one * scale;
+            badge.SetPositionAndRotation(guest.position + V.up * 1.23f + view.transform.up * (lift * scale),
+                view.transform.rotation);
+        }
+
+        public void Pose(Transform guest, float stride, bool walking, bool performing = false)
         {
             var body = guest.GetChild(0);
-            if (guest.childCount > 2)
-            {
-                body.localRotation = Quaternion.identity;
-                if (walking && guest.GetChild(2).gameObject.activeSelf) guest.GetChild(2).gameObject.SetActive(false);
-            }
+            body.localRotation = Quaternion.identity;
+            if (!performing) HideProps(body);
+            if (walking && guest.childCount > 2 && guest.GetChild(2).gameObject.activeSelf)
+                guest.GetChild(2).gameObject.SetActive(false);
             float swing = walking ? Mathf.Sin(stride) : 0;
             body.localPosition = V.up * (.025f * swing * swing);
             body.GetChild(0).localRotation = Quaternion.Euler(swing * 27, 0, 0);
@@ -180,14 +204,14 @@ namespace ProjectZ.MapEdit
             food.localScale = V.one * (1 - Blend(.89f, .93f));
         }
 
-        Mesh[] BuildOutfit(ZooAge age, int index)
+        Mesh[] BuildOutfit(ZooAge age, int index, bool vip)
         {
             var b = builder;
             bool kid = age == ZooAge.Child, senior = age == ZooAge.Senior;
-            int shirt = Outfits[index], accent = Outfits[(index + 4) % Outfits.Length];
+            int shirt = vip ? Navy : Outfits[index], accent = Outfits[(index + 4) % Outfits.Length];
             int skin = Skin[(index * 3 + (int)age) % Skin.Length];
             int hair = senior ? (index % 2 == 0 ? 0xEBE7DB : 0xAFB7B7) : Hair[index / 3];
-            int trousers = index % 4 == 0 ? 0xA67D53 : index % 3 == 1 ? 0x405782 : Navy;
+            int trousers = vip ? Pine : index % 4 == 0 ? 0xA67D53 : index % 3 == 1 ? 0x405782 : Navy;
             int style = (index + (int)age) % 4;
             float radius = kid ? .213f : .19f;
             var face = new V(0, .823f, senior ? .038f : .012f);
@@ -196,7 +220,15 @@ namespace ProjectZ.MapEdit
             b.Disc(new V(0, .35f, 0), .153f, .122f, .245f, shirt, 8, .92f);
             b.Disc(new V(0, .595f, 0), .141f, .112f, .055f, shirt, 8, .55f);
             b.Disc(new V(0, .627f, 0), .12f, .095f, .024f, Cream, 8, .76f);
-            if (style % 2 == 0)
+            if (vip)
+            {
+                b.Box(new V(0, .565f, .108f), .076f, .112f, .012f, Snow);
+                for (int side = -1; side <= 1; side += 2)
+                    b.Orb(new V(side * .035f, .606f, .126f), .04f, .028f, .017f, Red);
+                b.Orb(new V(0, .606f, .142f), .019f, .019f, .012f, Honey);
+                b.Disc(new V(0, .402f, 0), .154f, .124f, .021f, Honey, 8);
+            }
+            else if (style % 2 == 0)
                 b.Disc(new V(0, .41f, 0), .155f, .124f, .035f, Cream, 8);
             if (!senior && (kid || style != 0))
             {
@@ -226,7 +258,14 @@ namespace ProjectZ.MapEdit
                 }
             }
             if (senior && style % 2 == 1) b.Box(face + new V(0, -.013f, .184f), .046f, .013f, .015f, Pine);
-            if (style == 0 || (kid && style == 2))
+            if (vip)
+            {
+                b.Disc(face + V.up * .118f, .244f, .233f, .027f, Navy, 12);
+                b.Disc(face + V.up * .145f, .183f, .173f, .205f, Navy, 12, 1.09f);
+                b.Disc(face + V.up * .156f, .189f, .179f, .058f, Honey, 12, 1.03f);
+                b.Orb(face + new V(.102f, .186f, .152f), .039f, .039f, .022f, Aqua);
+            }
+            else if (style == 0 || (kid && style == 2))
             {
                 b.Orb(face + V.up * .129f, radius + .023f, .106f, radius + .02f, accent);
                 b.Disc(face + new V(0, .09f, .152f), .17f, .135f, .021f, accent);
@@ -238,7 +277,7 @@ namespace ProjectZ.MapEdit
                 b.Disc(face + V.up * .108f, .174f, .174f, .119f, Honey, 10, .8f);
                 b.Disc(face + V.up * .115f, .177f, .177f, .041f, shirt, 10, .95f);
             }
-            var body = b.Bake("Visitor");
+            var body = b.Bake(vip ? "VIP visitor" : "Visitor");
             b.Disc(new V(0, -.274f, 0), .049f, .054f, .289f, kid ? skin : trousers, 6, 1.19f);
             if (kid) b.Box(new V(0, -.066f, 0), .116f, .151f, .121f, trousers);
             b.Box(new V(0, -.294f, .026f), .103f, .066f, .159f, Cream);
@@ -419,6 +458,24 @@ namespace ProjectZ.MapEdit
 
             public void Box(V center, float x, float height, float depth, int color) =>
                 Beam(center - V.right * (x / 2), center + V.right * (x / 2), depth, height, color);
+
+            public Mesh Star()
+            {
+                V Point(int i, float size)
+                {
+                    float angle = i * Mathf.PI / 5;
+                    float r = (i % 2 == 0 ? .29f : .15f) * size;
+                    return new V(Mathf.Sin(angle) * r, Mathf.Cos(angle) * r, 0);
+                }
+                for (int i = 0; i < 10; i++)
+                {
+                    var a = Point(i, .79f);
+                    var b = Point(i + 1, .79f);
+                    Face(Navy, a, Point(i, 1), Point(i + 1, 1), b);
+                    Face(i % 2 == 0 ? Honey : Cream, V.back * .038f, a, b);
+                }
+                return Bake("VIP gold star");
+            }
 
             public void Beam(V a, V b, float width, float depth, int color)
             {

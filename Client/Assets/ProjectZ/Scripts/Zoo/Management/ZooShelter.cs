@@ -218,6 +218,7 @@ namespace ProjectZ.MapEdit
                 Data.Settle(Now);
                 if (!Save()) throw new IOException(Error);
             }
+            Data.MergeStaffBuildings();
             Data.RepairGiftRecord();
             if (!Expire(out var expired)) throw new IOException(Error);
             ExpiredOnLoad = expired;

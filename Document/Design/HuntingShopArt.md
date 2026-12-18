@@ -2,20 +2,36 @@
 
 내장 이미지 생성 도구로 제작한 투명 PNG 아틀라스입니다. 원본은 `Client/Assets/ProjectZ/Resources/ZooShop`에 있으며 좌상단부터 오른쪽으로 읽습니다. 사냥터 상품 카드와 사냥 준비 화면은 동일한 그림을 사용합니다.
 
-## Unity에서 확인한 화면
+## 사냥터와 사육장
+
+초원섬에서 시작한다. 단풍숲과 노을 호수는 동물원 레벨 조건을 달성한 뒤 순서대로 구매한다. 사냥터를 구매하면 같은 환경의 사육장 상품이 열린다. 사육장 구매와 배치는 별도로 진행한다.
+
+| 사냥터 | 레벨 | 가격 | 사육장 | 출현 동물 |
+|---|---:|---:|---|---|
+| 초원섬 | 1 | 기본 제공 | 초원 22종 | 토끼, 가젤, 얼룩말, 치타, 코끼리, 코뿔소, 물소, 병아리, 젖소, 당나귀, 암탉, 돼지, 수탉, 양, 고양이, 개, 흰비둘기, 생쥐, 비둘기, 육지거북, 하이에나, 타조 |
+| 단풍숲 | 2 | 60 G | 숲 15종 | 여우, 라쿤, 멧돼지, 늑대, 순록, 북극여우, 사향소, 흰올빼미, 흰족제비, 까마귀, 독수리, 코뿔새, 올빼미, 뱀, 앵무새 |
+| 노을 호수 | 3 | 120 G | 수변 8종 | 하마, 펭귄, 바다사자, 바다코끼리, 북극곰, 오리, 금붕어, 홍학 |
+
+첫 사냥은 [FirstHunt.json](../../Client/Assets/ProjectZ/Resources/Tables/FirstHunt.json)의 토끼·가젤·얼룩말 중 4~6마리가 등장한다. 이후에는 출발할 때의 주야간 및 계절에 따라 위 목록 중 일부가 등장한다.
+
+[HuntingSpeciesModels.json](../../Client/Assets/ProjectZ/Resources/Tables/HuntingSpeciesModels.json)의 `groundProfiles`는 기존 출현표의 `from`에 해당하는 개체를 같은 난이도의 `to`로 바꾼다. `to`에는 연중 한 가지 ID를 넣거나 봄·여름·가을·겨울 순서로 네 가지 ID를 넣는다. `ground` 값 0, 2, 4는 각각 초원섬, 단풍숲, 노을 호수다. 별도 지정이 없는 항목은 원래 프로필을 쓴다.
+
+## 장비 구매
+
+신규 계정의 기본 장비는 삼베 로프 하나다. [HuntingShop.cs](../../Client/Assets/ProjectZ/Scripts/Hunting/Equipment/HuntingShop.cs)에서 분류별 첫 상품이 열리는 레벨과 가격을 정한다. 동물원 레벨이 하나 오를 때마다 각 분류의 다음 상품을 구매할 수 있다. 해금 시 장비는 자동 지급되지 않는다. 이전 저장에 이미 보유한 물품은 유지된다.
+
+아래 링크는 이미지 제작 당시의 Unity 화면이다. 보관함 위치, 사냥터 이름과 기본 보유량은 현재와 다르다.
 
 [사냥터 전체](../Validation/HuntingShop_Overview.png) · [세로 화면](../Validation/HuntingShop_Portrait.png) · [보관함](../Validation/HuntingShop_Inventory.png)
 
 | 분류 | 그림 수 | 현재 구매 단위 | 화면 |
 |---|---:|---|---|
-| 지역 | 3 | 초록섬 무료, 단풍섬 60 G, 노을섬 120 G 순서로 개방 | [지역 목록](../Validation/HuntingShop_Islands.png) · [구매 전](../Validation/HuntingShop_Maple.png) · [개방 후](../Validation/HuntingShop_OpenIsland.png) |
-| 로프 | 12 | 삼베 로프 무료, 나머지는 한 번 구매하면 영구 보유 | [목록](../Validation/HuntingShop_Ropes.png) · [포획 단계와 내구도](../Validation/HuntingShop_RopeEffect.png) |
-| 탄약 | 12 | 1개당 1발, 보유 골드 내에서 1~99발 선택 | [목록](../Validation/HuntingShop_Ammunition.png) · [수량 선택](../Validation/HuntingShop_AmmoOrder.png) · [구매 후 잔량](../Validation/HuntingShop_AmmoPaid.png) · [세로 화면](../Validation/HuntingShop_AmmoMobile.png) |
-| 유인 | 8 | 개당 1회 | [목록](../Validation/HuntingShop_Lures.png) · [로봇 오리](../Validation/HuntingShop_LureEffect.png) |
-| 함정 | 8 | 개당 1회 | [목록](../Validation/HuntingShop_Traps.png) · [포획 큐브](../Validation/HuntingShop_TrapEffect.png) |
-| 와이어 | 6 | 개당 1회 | [목록](../Validation/HuntingShop_Wire.png) · [긴 자석 와이어](../Validation/HuntingShop_WireEffect.png) |
-
-계정을 새로 시작하거나 사냥터 상점이 없던 저장 데이터를 처음 변환할 때 정지탄 10발, 신선한 고기 5개, 반동 와이어 5개를 지급합니다. 이미 보유한 수량은 그대로 유지합니다. 수송소와 보호소는 기존 건물 이미지를 사용하며 배치해야 운영됩니다.
+| 지역 | 3 | Lv.1~3, 순서대로 개방 | [지역 목록](../Validation/HuntingShop_Islands.png) · [구매 전](../Validation/HuntingShop_Maple.png) · [개방 후](../Validation/HuntingShop_OpenIsland.png) |
+| 로프 | 12 | Lv.1~12, 삼베 로프 기본 제공, 나머지는 한 번 구매하면 영구 보유 | [목록](../Validation/HuntingShop_Ropes.png) · [포획 단계와 내구도](../Validation/HuntingShop_RopeEffect.png) |
+| 탄약 | 12 | Lv.2~13, 1개당 1발, 보유 골드 내에서 1~99발 선택 | [목록](../Validation/HuntingShop_Ammunition.png) · [수량 선택](../Validation/HuntingShop_AmmoOrder.png) · [구매 후 잔량](../Validation/HuntingShop_AmmoPaid.png) · [세로 화면](../Validation/HuntingShop_AmmoMobile.png) |
+| 유인 | 8 | Lv.3~10, 개당 1회 | [목록](../Validation/HuntingShop_Lures.png) · [로봇 오리](../Validation/HuntingShop_LureEffect.png) |
+| 함정 | 8 | Lv.4~11, 개당 1회 | [목록](../Validation/HuntingShop_Traps.png) · [포획 큐브](../Validation/HuntingShop_TrapEffect.png) |
+| 와이어 | 6 | Lv.5~10, 개당 1회 | [목록](../Validation/HuntingShop_Wire.png) · [긴 자석 와이어](../Validation/HuntingShop_WireEffect.png) |
 
 [출발 준비](../Validation/HuntingShop_Departure.png) · [로프 선택](../Validation/HuntingShop_Loadout.png) · [탄약 잔량](../Validation/HuntingShop_Stock.png) · [단풍섬 플레이](../Validation/HuntingShop_MapleHunt.png) · [노을섬 선택](../Validation/HuntingShop_Sunset.png)
 

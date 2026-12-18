@@ -23,9 +23,10 @@ namespace ProjectZ.MapEdit
             _ => 0xFFB332
         };
 
-        internal static void Build(ExhibitMesh b, ExhibitMesh glass, HabitatEnvironment theme, int level, float top)
+        internal static void Build(ExhibitMesh b, ExhibitMesh glass, HabitatEnvironment theme, int level, float top,
+            ExhibitDesign design)
         {
-            int accent = Accent(theme);
+            int accent = design.color;
             b.Box(new V(0, .106f, 0), new V(2.39f, .212f, .23f), 0xD8AD80);
             b.Box(new V(0, .227f, 0), new V(2.39f, .058f, .25f), Ivory);
             b.Box(new V(0, .265f, 0), new V(2.38f, .034f, .1f), Jade);
@@ -40,7 +41,7 @@ namespace ProjectZ.MapEdit
                 b.Box(new V(side * 1.11f, .31f, 0), new V(.099f, .109f, .119f), Brass);
             }
             Verge(b, theme);
-            Deck(b, level);
+            Deck(b, level, theme);
             int signSide = StandSide(theme);
             FeedStand(b, theme, level);
             if (level >= 3)
@@ -80,7 +81,7 @@ namespace ProjectZ.MapEdit
             }
         }
 
-        static void Deck(ExhibitMesh b, int level)
+        static void Deck(ExhibitMesh b, int level, HabitatEnvironment theme)
         {
             // The deck sits just above both the authored path and player-built path extensions.
             // Shorten the final boards to chamfer the corners where they meet the trail.
@@ -91,6 +92,12 @@ namespace ProjectZ.MapEdit
             float chamfer = expanded ? .18f : .24f;
             float shoulder = depth - chamfer;
             float step = (depth - .14f) / boards;
+            var (light, mid, dark) = theme switch
+            {
+                HabitatEnvironment.Forest => (0xD48D53,0xB9693C,0xA65E34),
+                HabitatEnvironment.Waterside => (0xFFDBA3,0xF1C58D,0xE4B67C),
+                _ => (0xE5AD6C,0xDA9E61,0xD49658)
+            };
             float Half(float z) => width * .5f - Mathf.Max(0, z - shoulder);
             void Strip(float start, float end, float y, float inset, int color)
             {
@@ -105,7 +112,7 @@ namespace ProjectZ.MapEdit
                 float z = .14f + step * i;
                 Strip(z, z + step - .012f, .089f, .065f, (i % 3) switch
                 {
-                    0 => 0xD49658, 1 => 0xE5AD6C, _ => 0xDA9E61
+                    0 => dark, 1 => light, _ => mid
                 });
             }
             for (int side = -1; side <= 1; side += 2)
@@ -120,17 +127,6 @@ namespace ProjectZ.MapEdit
                     float z = .21f + 2 * step * i;
                     var p = new V((Half(z) - .132f) * side, .088f, z);
                     b.Rod(p, p + .006f * V.up, .018f, .018f, 0x885336, 6);
-                }
-            }
-            // Jade paw prints mark the children's viewing position below the handrail.
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var p = new V(.38f * side, .087f, .925f + .085f * side);
-                b.Rod(p, p + V.up * .01f, .095f, .095f, Jade);
-                for (int i = -1; i <= 1; ++i)
-                {
-                    var toe = p + new V(.094f * i, 0, -.148f + .035f * i * i);
-                    b.Rod(toe, toe + V.up * .01f, .048f, .048f, Jade, 6);
                 }
             }
         }

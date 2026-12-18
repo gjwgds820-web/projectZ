@@ -193,6 +193,8 @@ namespace ProjectZ.MapEdit
         public bool customPark, firstHuntRewarded, meadowOpen, forestOpen, shoreOpen;
         public const int FirstHuntGold = 240;
         public bool FirstHunt => customPark && !firstHuntRewarded;
+        public bool NeedsFirstPurchase => FirstHunt && landOrders.Count == 0;
+        public static int StartingGold => ZooStore.LandPrice(HabitatEnvironment.Grassland);
         public bool NeedsLand => customPark && !meadowOpen && !forestOpen && !shoreOpen &&
             !edits.Exists(e => e.install && ZooStore.LandNumber(e.objectId) > 1);
         public long diamonds;
@@ -226,7 +228,7 @@ namespace ProjectZ.MapEdit
 
         public static ZooState Start(ZooSpecies catalog, long now)
         {
-            return new ZooState { starterGranted = true, customPark = true, settledAt = now };
+            return new ZooState { starterGranted = true, customPark = true, settledAt = now, goldUnits = StartingGold * 36000L };
         }
 
         public ZooCare Care(string id)
@@ -349,6 +351,10 @@ namespace ProjectZ.MapEdit
                 throw new InvalidDataException("Invalid hunting inventory");
             if (s.version >= 9 && !s.ValidLand(habitats))
                 throw new InvalidDataException("Invalid land receipts");
+            // Earlier saves have no independent map expansion receipts.
+            s.expansions ??= new List<ZooExpansionReceipt>();
+            if (!s.ValidExpansions())
+                throw new InvalidDataException("Invalid park expansion history");
             if (s.HasRenovation)
             {
                 var target = s.care.Find(c => c.habitatId == s.renovationHabitat);
@@ -366,6 +372,9 @@ namespace ProjectZ.MapEdit
         {
             Recovered = false;
             LoadSnapshot();
+            // An unstarted park saved before the meadow tutorial had no funds.
+            if (Data.NeedsFirstPurchase && Data.Gold < ZooState.StartingGold)
+                Data.goldUnits = ZooState.StartingGold * 36000L;
             Resume();
             Data.zooLevel = Data.Management(Now).Level;
             // An unavailable writer does not invalidate a readable paid job.
@@ -504,14 +513,14 @@ namespace ProjectZ.MapEdit
 
         internal bool SaveRoads(Vector2Int[] cells, bool undo)
         {
-            if (Data.NeedsLand) return false;
+            if (Data.NeedsLand || cells == null || cells.Length < 2) return false;
             var edits = Data.edits;
             int first = edits.Count - (undo ? cells.Length : 0);
+            if (undo && first < Data.ExpansionUndoFloor) return false;
             var steps = cells.Select(c => new ZooEdit { q = c.x, r = c.y }).ToArray();
             steps[0].roadCount = cells.Length;
             if (undo)
             {
-                if (first < 0) return false;
                 for (int i = 0; i < steps.Length; ++i)
                 {
                     var edit = edits[first + i];
@@ -530,7 +539,8 @@ namespace ProjectZ.MapEdit
         public bool SaveEdit(ZooEdit step, bool undo)
         {
             var edits = Data.edits;
-            if (Data.NeedsLand || step.install || undo && (edits.Count == 0 || edits[edits.Count - 1].install)) return false;
+            if (Data.NeedsLand || step.install || undo &&
+                (edits.Count <= Data.ExpansionUndoFloor || edits[edits.Count - 1].install)) return false;
             int legacy = Data.legacyLayoutCount;
             if (undo && legacy == edits.Count) --Data.legacyLayoutCount;
             if (undo) edits.RemoveAt(edits.Count - 1); else edits.Add(step);

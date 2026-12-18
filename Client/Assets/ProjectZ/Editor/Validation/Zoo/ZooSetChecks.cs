@@ -28,6 +28,7 @@ namespace ProjectZ.MapEdit.Editor
                 store.Load();
                 var park = store.Data;
                 park.customPark = false;
+                park.goldUnits = 0;
                 park.forestOpen = park.shoreOpen = true;
                 park.installed.Add(MapFacilityKind.Shelter);
                 foreach (string id in new[] { spare, woods, coast })

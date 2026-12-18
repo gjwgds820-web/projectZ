@@ -78,7 +78,7 @@ namespace ProjectZ.MapEdit
                     ZooIcon.Home, urgent ? Honey : Cream, urgent ? Ink : Forest);
             string label = importFailed ? Word("인계 재시도", "Retry") :
                 herd.Data.IsInstalled(MapFacilityKind.Transport) ? Word("사냥 가기", "Hunt") : Word("사냥 준비", "Hunt prep");
-            Change(transport, label, ZooIcon.Map, Emerald, Color.white, !switchingScene);
+            Change(transport, label, ZooIcon.Binoculars, Emerald, Color.white, !switchingScene);
             if (count > 0)
             {
                 arrivalsButton.text = ko ? $"귀환  {count}마리" : $"Arrivals  {count}";
@@ -126,6 +126,7 @@ namespace ProjectZ.MapEdit
                     bool starter = herd.Data.animals.Any(a => a.huntId?.StartsWith("starter-", StringComparison.Ordinal) == true);
                     Notify(Word($"첫 사냥 완료   +{ZooState.FirstHuntGold} G", $"First hunt   +{ZooState.FirstHuntGold} G") +
                         (starter ? Word("  ·  기본 토끼 1마리", "  ·  1 rabbit") : ""), 5);
+                    PlaceFirstPlot();
                 }
             }
             else if (Pending > 0) NextArrival();
@@ -137,6 +138,7 @@ namespace ProjectZ.MapEdit
         {
             if (!savingEnabled || editing || switchingScene) return;
             if (importFailed) { ImportReturns(); return; }
+            if (herd.Data.NeedsFirstPurchase) { OpenLandMarket(); return; }
             if (!herd.Data.FirstHunt && !herd.Data.IsInstalled(MapFacilityKind.Transport)) { OpenProduct(MapFacilityKind.Transport); return; }
             herd.Data.Settle(herd.Store.Now);
             if (!herd.Store.Save()) { Notify(SaveError); return; }

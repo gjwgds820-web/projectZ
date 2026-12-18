@@ -22,6 +22,8 @@ namespace ProjectZ.MapEdit.Editor
             ZooPlacement.PrepareLand(map);
             var caught = new ZooStore(path + ".catch", catalog, map.GetHabitats());
             caught.Load();
+            var firstHerd = new ZooHerd(caught,catalog,map);
+            Require(firstHerd.PurchaseLand(firstHerd.Pens.Single(p=>p.Region.initiallyUnlocked)), "first plot before a successful hunt");
             var trips = new HuntingCaptureArchive.Document { version = 1, hunts = new()
             {
                 new HuntingCaptureArchive.Hunt { id = "caught", animals = new()
@@ -43,7 +45,7 @@ namespace ProjectZ.MapEdit.Editor
             var plan = new ZooPlacement(map);
             plan.Restore(store);
             Require(!store.Recovered && state.FirstHunt && !herd.Pens.Any(herd.IsOpen) && state.animals.Count == 0 &&
-                state.Gold == 0 && state.diamonds == 0 && state.CaptureLimit == 2, "reset");
+                state.Gold == ZooState.StartingGold && state.NeedsFirstPurchase && state.diamonds == 0 && state.CaptureLimit == 2, "reset");
             Require(!plan.HasAuthoredRoads && plan.Roads.Count == 0 && !new ZooWalkways(map,plan).HasEntrance &&
                 plan.Road(plan.EntryCell,false) == Problem.Locked && !map.GetSurfaceTiles().Any(t=>plan.IsRoad(t.coordinate)), "no default paths");
             Require(herd.Pens.Select(p => p.Region.habitatId).Distinct().Count() == herd.Pens.Count &&
@@ -52,13 +54,22 @@ namespace ProjectZ.MapEdit.Editor
                 "no duplicate slots or reserved habitat footprints");
             var doc = new HuntingCaptureArchive.Document { version = 1, hunts = new() };
             Require(store.Import(doc,out _) && state.FirstHunt, "no reward before departure");
+            var starter = herd.Pens.Single(p=>p.Region.initiallyUnlocked);
+            var starterItem = plan.Items.Single(i=>i.habitat==starter.Region);
+            using (File.Open(path + ".tmp",FileMode.Create,FileAccess.Write,FileShare.None))
+                Require(!herd.PurchaseLand(starter) && state.NeedsFirstPurchase && state.Gold==ZooState.StartingGold,"initial payment rollback");
+            Require(herd.PurchaseLand(starter) && !herd.PurchaseLand(starter) && state.Gold==0 &&
+                !state.NeedsFirstPurchase && state.FirstHunt && plan.Install(starterItem,Vector2Int.zero,0)==Problem.Locked,"buy before hunt, install after");
+            store.Load();
+            state=store.Data;
+            Require(!store.Recovered && state.FirstHunt && state.Gold==0 && state.landOrders.Count==1,"no repeat startup cash");
             doc.hunts.Add(new HuntingCaptureArchive.Hunt { id = "first", animals = new() });
             using (File.Open(path + ".tmp",FileMode.Create,FileAccess.Write,FileShare.None))
                 Require(!store.Import(doc,out _) && state.FirstHunt && state.Gold == 0 && state.animals.Count == 0, "failed return");
             Require(store.Import(doc,out _) && state.NeedsLand && !state.FirstHunt &&
                 store.Import(doc,out _) && state.Gold == ZooState.FirstHuntGold &&
                 state.animals.Count == 1 && state.animals[0].prefabKey == "Rabbit", "one empty-handed first return bonus");
-            Require(herd.Pens.All(p=>herd.Cost(p) > 0 && herd.Cost(p) <= state.Gold),"first choice includes all plots");
+            Require(!store.CanBuyLand(HabitatEnvironment.Forest) && !store.CanBuyLand(HabitatEnvironment.Waterside),"later grounds locked");
             var grass = herd.Pens.Where(p => p.Region.environment == HabitatEnvironment.Grassland)
                 .OrderBy(p => ZooStore.LandNumber(p.Region.habitatId)).ToList();
             int limit = ZooStore.LandLimit(HabitatEnvironment.Grassland);
@@ -72,6 +83,15 @@ namespace ProjectZ.MapEdit.Editor
             {
                 string id = pen.Region.habitatId;
                 var item = plan.Items.Single(i => i.habitat == pen.Region);
+                if (pen.Region.environment != HabitatEnvironment.Grassland && !state.hunting.HasHabitat(pen.Region.environment))
+                {
+                    state.zooLevel=3;
+                    Require(!herd.PurchaseLand(pen),"locked before corresponding hunt");
+                    while(!state.hunting.HasHabitat(pen.Region.environment))
+                        Require(store.PurchaseHunting(HuntingShop.Ground(state.hunting.LatestGround+2).Key),"unlock corresponding ground");
+                }
+                if(pen!=starter)
+                {
                 state.goldUnits = ZooState.FirstHuntGold * 36000L;
                 Require(plan.Install(item, Vector2Int.zero, 0) == Problem.Locked, "require purchase " + id);
                 long previousTime = state.settledAt;
@@ -82,6 +102,7 @@ namespace ProjectZ.MapEdit.Editor
                 Require(herd.PurchaseLand(pen) && !herd.PurchaseLand(pen) &&
                     state.Gold == ZooState.FirstHuntGold-herd.Cost(pen) && !herd.IsOpen(pen) &&
                     !item.Installed && !item.root.gameObject.activeSelf, "store without activating " + id);
+                }
                 if (pen.Region.environment == HabitatEnvironment.Grassland)
                 {
                     int owned = grass.IndexOf(pen) + 1;
@@ -166,7 +187,7 @@ namespace ProjectZ.MapEdit.Editor
             var item = plan.Items.Single(i => i.habitat == pen.Region);
             var counter = new Vector2Int(0, -1);
             var moved = new Vector2Int(-5, 3);
-            Require(herd.PurchaseLand(pen) && plan.Install(item, Vector2Int.zero, 0) == Problem.None &&
+            Require(store.Data.IsLandPurchased(pen.Region) && plan.Install(item, Vector2Int.zero, 0) == Problem.None &&
                 plan.Road(counter, false) == Problem.None && plan.Move(item, moved, 0) == Problem.None &&
                 plan.CanUndo, "move away from a road beside the old circuit");
             var roads = new ZooWalkways(map, plan);

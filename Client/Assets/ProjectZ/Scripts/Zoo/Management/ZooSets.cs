@@ -64,7 +64,16 @@ namespace ProjectZ.MapEdit
     {
         internal readonly int fare, guests;
         internal int paidMask;
-        internal ZooSetPass(int fare, int guests) { this.fare = fare; this.guests = guests; }
+        // Keep the visitor's spending rate for the entire tour, even when the
+        // next ferry has already replaced the current manifest.
+        public int Multiplier { get; }
+        public bool Vip => Multiplier > 1;
+        internal ZooSetPass(int fare, int guests, int multiplier)
+        {
+            this.fare = fare;
+            this.guests = guests;
+            Multiplier = multiplier;
+        }
     }
 
     public sealed partial class ZooStore
@@ -73,7 +82,7 @@ namespace ProjectZ.MapEdit
         {
             pass = null;
             if (!Issue(trip, start, count, out paid)) return false;
-            pass = new ZooSetPass(paid / count, count);
+            pass = new ZooSetPass(paid / count, count, Data.visits.IsVip(start) ? ZooVisitorRules.Current.vipMultiplier : 1);
             return true;
         }
 

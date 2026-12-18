@@ -12,13 +12,14 @@ namespace ProjectZ.MapEdit
         readonly ExhibitMesh b, glass;
         readonly HashSet<Vector3Int> posts = new();
         readonly HabitatEnvironment theme;
+        readonly ExhibitDesign design;
         readonly V deck;
         readonly int level, stone, face, ledge, leaf, tip, accent;
         readonly bool reinforced, epic;
         readonly float top;
 
         internal ZooExhibitWalls(ExhibitMesh b, ExhibitMesh glass, ZooPen pen,
-            int level, bool reinforced, bool epic)
+            int level, bool reinforced, bool epic, ExhibitDesign design)
         {
             this.b = b;
             this.glass = glass;
@@ -27,6 +28,7 @@ namespace ProjectZ.MapEdit
             this.level = level;
             this.reinforced = reinforced;
             this.epic = epic;
+            this.design = design;
             top = reinforced ? 1.65f : level == 1 ? 1.06f : 1.24f;
             (stone,face,ledge,leaf,tip,accent) = theme switch
             {
@@ -61,7 +63,7 @@ namespace ProjectZ.MapEdit
 
             if (bay.gate)
             {
-                ZooExhibitEntry.Build(b, glass, theme, level, top);
+                ZooExhibitEntry.Build(b, glass, theme, level, top, design);
                 if (epic) Crest();
                 return;
             }
@@ -75,12 +77,15 @@ namespace ProjectZ.MapEdit
             Window(side);
             if (!side)
             {
-                b.Box(new V(0,top,0),new V(2.39f,.065f,.101f),Jade);
+                b.Box(new V(0,top,0),new V(2.39f,.065f,.101f),design.timber);
                 b.Box(new V(0,top+.039f,0),new V(2.39f,.028f,.121f),epic || level >= 3 ? Brass : 0xE5CF9C);
             }
             if (bay.lookout)
             {
-                ZooPromenade.Lookout(b, bay.normal.z > .5f);
+                bool rear = bay.normal.z > .5f;
+                ZooPromenade.Lookout(b, rear);
+                if (rear) ZooExhibitLookout.Build(b, theme, design, level);
+                else if (level >= 3) ZooExhibitLookout.Details(b, theme, design);
             }
             else if (side)
             {
@@ -98,16 +103,19 @@ namespace ProjectZ.MapEdit
         // solid plinth and short split lights give way to panoramic glass later.
         void StarterWall(bool viewing)
         {
-            float sill = viewing ? .28f : .52f;
+            bool lagoon = theme == HabitatEnvironment.Waterside;
+            float sill = lagoon ? .22f : viewing ? .28f : .42f;
             b.Box(new V(0,sill*.5f,0),new V(2.39f,sill,.27f),face);
             b.Box(new V(0,sill,0),new V(2.4f,.064f,.325f),ledge);
-            b.Box(new V(0,top,0),new V(2.4f,.07f,.106f),Dark);
-            if (!viewing)
-                b.Box(new V(0,(top+sill)*.5f,0),new V(.075f,top-sill,.081f),Dark);
+            if (theme == HabitatEnvironment.Forest)
+                b.Rod(new V(-1.2f,top,0),new V(1.2f,top,0),.078f,.074f,design.timber,6);
+            else b.Box(new V(0,top,0),new V(2.4f,.085f,.117f),design.timber);
+            if (!viewing && !lagoon)
+                b.Box(new V(0,(top+sill)*.5f,0),new V(.075f,top-sill,.081f),design.timber);
             if (reinforced)
                 b.Box(new V(0,top-.102f,0),new V(2.4f,.035f,.097f),Dark);
             glass.Quad(new V(-1.19f,sill,0),new V(1.19f,sill,0),
-                new V(1.19f,top,0),new V(-1.19f,top,0),0xA8D6CF);
+                new V(1.19f,top,0),new V(-1.19f,top,0),lagoon ? 0x63D7F6 : 0xA8D6CF);
         }
 
         void Window(bool side)
@@ -125,7 +133,7 @@ namespace ProjectZ.MapEdit
                 if (reinforced) Rail(top-.102f,.035f,.09f,Dark);
                 if (!side) return;
                 Rail(.213f,.094f,.18f,face);
-                Rail(top,.075f,.114f,Jade);
+                Rail(top,.075f,.114f,design.timber);
                 Rail(top+.04f,.024f,.071f,epic ? Brass : 0x72BDAD);
             }
             var end = V.right*1.19f;
@@ -175,15 +183,15 @@ namespace ProjectZ.MapEdit
             if (level == 1)
             {
                 Segment(0,.32f,.199f,.19f,stone);
-                Segment(.32f,top-.29f,r,r,Dark);
+                Segment(.32f,top-.29f,r,r,design.timber);
                 Segment(top+.03f,.035f,r+.012f,r,ledge);
                 return;
             }
             Segment(0,.26f,.218f,.206f,face);
             Segment(.26f,.085f,.22f,.20f,Ivory);
-            Segment(.345f,top-.345f,r+.015f,r,theme == HabitatEnvironment.Forest ? 0x754634 : Dark);
+            Segment(.345f,top-.345f,r+.015f,r,design.timber);
             Segment(top-.11f,.05f,r+.009f,r+.009f,epic ? Brass : accent);
-            Segment(top,.083f,r+.045f,r+.045f,Jade);
+            Segment(top,.083f,r+.045f,r+.045f,design.timber);
             Segment(top+.083f,.08f,r+.045f,r-.008f,epic || level >= 3 ? Brass : Ivory);
             if (level >= 3 || epic)
             {

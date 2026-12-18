@@ -168,7 +168,7 @@ namespace ProjectZ.MapEdit
                 var field = KeeperField(candidate.specialty);
                 Copy(inner,Word($"{field} 전문",field+" specialist"),0,-63,190,30,19,match ? Emerald : Forest,TextAnchor.MiddleCenter);
                 Copy(inner,KeeperTasks(candidate.grade),0,-94,195,26,17,Ink,TextAnchor.MiddleCenter);
-                int mins = candidate.MinutesIn(region.environment);
+                int mins = candidate.MinutesIn(region.environment, herd.Data.CareMinutesSaved);
                 string cycle = Word($"{mins}분 주기",$"Every {mins} min");
                 if (match) cycle += Word("  ·  특기 적용","  ·  Match");
                 Copy(inner,cycle,0,-119,192,25,16,match ? Emerald : Faded,TextAnchor.MiddleCenter);

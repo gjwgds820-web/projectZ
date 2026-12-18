@@ -35,11 +35,12 @@ namespace ProjectZ.MapEdit
 
         internal bool ValidLand(Dictionary<string, HabitatRegion> habitats)
         {
-            if (landOrders == null || FirstHunt && landOrders.Count != 0 ||
+            if (landOrders == null || FirstHunt && landOrders.Count > 1 ||
                 legacyLayoutCount < 0 || legacyLayoutCount > edits.Count || customPark && legacyLayoutCount != 0) return false;
             var owned = new HashSet<string>();
             foreach (string id in landOrders)
-                if (string.IsNullOrEmpty(id) || !habitats.TryGetValue(id, out var h) || IsOpen(h) || !owned.Add(id)) return false;
+                if (string.IsNullOrEmpty(id) || !habitats.TryGetValue(id, out var h) || IsOpen(h) || !owned.Add(id) ||
+                    FirstHunt && (h.environment != HabitatEnvironment.Grassland || ZooStore.LandNumber(id) != 1)) return false;
             foreach (var step in edits)
             {
                 if (!step.install || string.IsNullOrEmpty(step.objectId) || !habitats.TryGetValue(step.objectId, out var h)) continue;
@@ -94,7 +95,9 @@ namespace ProjectZ.MapEdit
         public static int LandSlots(HabitatEnvironment type) => Math.Max(1, LandLimit(type));
         public int LandOwned(HabitatEnvironment type) =>
             habitats.Values.Count(h => h.environment == type && Data.IsLandPurchased(h));
-        public bool CanBuyLand(HabitatEnvironment type) => !Data.FirstHunt && LandOwned(type) < LandLimit(type);
+        public bool CanBuyLand(HabitatEnvironment type) =>
+            (!Data.FirstHunt || Data.NeedsFirstPurchase && type == HabitatEnvironment.Grassland) &&
+            Data.hunting.HasHabitat(type) && LandOwned(type) < LandLimit(type);
 
         public static string LandId(string originalId, int number) =>
             number <= 1 ? originalId : originalId + "#" + number.ToString(CultureInfo.InvariantCulture);
@@ -136,6 +139,7 @@ namespace ProjectZ.MapEdit
         {
             if (!region || !habitats.TryGetValue(region.habitatId, out var registered) ||
                 registered.environment != region.environment || Data.IsLandPurchased(region) || !CanBuyLand(region.environment)) return false;
+            if (Data.FirstHunt && LandNumber(region.habitatId) != 1) return false;
             int price = LandPrice(region.environment);
             if (price <= 0 || Data.Gold < price) return false;
             long previousTime = Data.settledAt;
@@ -152,7 +156,7 @@ namespace ProjectZ.MapEdit
         internal bool InstallLand(HabitatRegion region, ZooEdit edit)
         {
             int index = Data.landOrders.IndexOf(region.habitatId);
-            if (index < 0 || !edit.install || edit.erase || edit.roadCount != 0 || edit.turns != 0 ||
+            if (Data.FirstHunt || index < 0 || !edit.install || edit.erase || edit.roadCount != 0 || edit.turns != 0 ||
                 edit.objectId != region.habitatId || Data.IsOpen(region)) return false;
             Data.landOrders.RemoveAt(index);
             Data.SetLandOpen(region, true);

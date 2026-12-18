@@ -14,12 +14,13 @@ namespace ProjectZ.MapEdit
         const int Gold = 0xffb736, Coral = 0xf26745;
         static readonly V Up = V.up;
 
-        internal static void Build(ExhibitMesh b, ZooPen pen, int level)
+        internal static void Build(ExhibitMesh b, ZooPen pen, int level, ExhibitDesign design)
         {
             var root = pen.Region.transform;
             var environment = pen.Region.environment;
             bool shore = environment == HabitatEnvironment.Waterside;
             bool woods = environment == HabitatEnvironment.Forest;
+            Floor(b, pen, design, shore, woods);
             var group = root.Find(shore ? "AfterClearing" : "Decorations");
             if (!group) return;
             // Read mesh centres even before the forest and lagoon have been revealed.
@@ -46,7 +47,7 @@ namespace ProjectZ.MapEdit
                     // Keep the skyline at the back; the visitor edge stays low and transparent.
                     bool tree = woods ? p.z > pen.Centre.z + 2 || p.x < pen.Centre.x - 3
                                       : p.x < pen.Centre.x;
-                    if (tree) ShadeTree(b, p, woods, level, woods && p.z > pen.Centre.z + 2);
+                    if (tree) ShadeTree(b, p, woods, level, woods && p.z > pen.Centre.z + 2, design);
                     // The meadow's back rock sits at a concave corner. Set its cap
                     // back from the glass while keeping the same obstruction centre.
                     else Boulder(b, woods ? p : p + V.back * .28f, woods, stone++, level);
@@ -72,14 +73,56 @@ namespace ProjectZ.MapEdit
                 // terrain. Plant the bank only once the viewing decks open.
                 if (level == 1) return;
                 Beach(b, pen.Centre);
+                Grove(b, bank, pen.Centre, level, design);
                 for (int i = 0; i < bank.Count; ++i)
                     if (i == deck) SunDeck(b, bank[i]);
-                    else Bank(b, bank[i], pen, i);
+                    else Bank(b, bank[i], pen, i + design.seed);
             }
-            else Meadow(b, pen, woods, level);
+            else Meadow(b, pen, woods, level, design);
         }
 
         static V Radial(float radians) => new V(Mathf.Cos(radians), 0, Mathf.Sin(radians));
+
+        // Continue the hex pattern in each habitat's own colours. Keep the
+        // edge in the floor mesh so it moves with the habitat, under the pool.
+        static void Floor(ExhibitMesh b, ZooPen pen, ExhibitDesign design, bool shore, bool woods)
+        {
+            var map = pen.Region.Map;
+            var height = Up * .003f;
+            Color32 grass = ExhibitPaint.Tint(design.ground);
+            int edgeColor = ((grass.r*83/100)<<16) | ((grass.g*89/100)<<8) | (grass.b*83/100);
+            for (int i = 0; i < 6; ++i)
+            {
+                V a = HexGrid.Corner(i, map.hexRadius, map.orientation);
+                V c = HexGrid.Corner((i + 1) % 6, map.hexRadius, map.orientation);
+                foreach (var cell in pen.Cells)
+                {
+                    V centre = cell + height;
+                    V innerA=centre+a*.976f, innerC=centre+c*.976f;
+                    b.Tri(centre, innerC, innerA, design.ground);
+                    b.Quad(innerA,innerC,centre+c,centre+a,edgeColor);
+                }
+            }
+
+            // A broken band of darker soil along the walls anchors the posts.
+            int rim = shore ? 0xEDC47C : woods ? 0x4C8E43 : 0x9AB841;
+            int seed = design.seed;
+            foreach (var edge in pen.Circuit.Bays)
+            {
+                ++seed;
+                if (edge.gate) continue;
+                V start = edge.start + Up * .0045f, end = edge.end + Up * .0045f;
+                float width = edge.normal.z > .5f ? .6f : .29f;
+                V a = V.Lerp(start, end, .23f) - edge.normal * (width * (.83f + seed % 5 * .12f));
+                V c = V.Lerp(start, end, .76f) - edge.normal * (width * (.78f + seed % 3 * .18f));
+                b.Quad(start, a, c, end, rim);
+                if (seed % 3 != 0 && edge.normal.z > .5f)
+                {
+                    Tuft(b, c, woods ? .47f : .31f, woods || shore);
+                    Tuft(b, V.Lerp(a,c,.72f), .20f, woods || shore);
+                }
+            }
+        }
 
         // Uneven silhouettes keep planted beds from reading as rings of repeated dots.
         static void Patch(ExhibitMesh b, V p, float width, float depth, int color, float phase = 0, float angle = 0)
@@ -166,7 +209,7 @@ namespace ProjectZ.MapEdit
             Sandbar(3.54f, -3.06f, 2.97f, 1.53f, .72f, 4);
         }
 
-        static void Meadow(ExhibitMesh b, ZooPen pen, bool woods, int level)
+        static void Meadow(ExhibitMesh b, ZooPen pen, bool woods, int level, ExhibitDesign design)
         {
             Clearing(b, pen.Centre, woods, level);
             // A few broken sweeps of short grass, leaving the centre quiet behind the animals.
@@ -176,12 +219,13 @@ namespace ProjectZ.MapEdit
                 V outwards = (cell - pen.Centre).normalized;
                 if (outwards.sqrMagnitude < .5f) continue;
                 V side = new V(outwards.z, 0, -outwards.x);
-                V bed = cell + outwards * 1.02f + side * (.52f * Mathf.Cos(i * 2.3f));
+                float phase = i * 2.3f + design.seed * .17f;
+                V bed = cell + outwards * 1.02f + side * (.52f * Mathf.Cos(phase));
                 Patch(b, bed + Up * .009f, .83f, .55f, woods ? 0x6ba544 : 0xc3d954, i);
                 Patch(b, bed + Up * .015f + side * .34f, .47f, .32f, woods ? 0x79b44b : 0xd0df65, i + 1);
                 for (int j = 0; j < 4; ++j)
                 {
-                    V p = bed + side * ((j - 1.3f) * .38f) + outwards * (.21f * Mathf.Sin(j * 2 + i));
+                    V p = bed + side * ((j - 1.3f) * .38f) + outwards * (.21f * Mathf.Sin(j * 2 + phase));
                     Tuft(b, p, j == 0 ? .25f : .16f, woods);
                     if ((j == 1 && level >= 3) || (j == 3 && level >= 2))
                         Bloom(b, p + Up * .125f, .103f, woods ? 0xdda2ff : i % 2 == 0 ? Ivory : Gold);
@@ -298,28 +342,50 @@ namespace ProjectZ.MapEdit
             Bloom(b, p + new V(.348f,.173f,-.023f), .12f, Ivory);
         }
 
-        static void ShadeTree(ExhibitMesh b, V p, bool woods, int level, bool rear)
+        static void ShadeTree(ExhibitMesh b, V p, bool woods, int level, bool rear, ExhibitDesign design)
         {
             // The rear tree sits in a shallow notch between two wall runs.
             if (rear) p.z -= .23f;
-            float h = rear ? 2.26f : woods ? 1.67f : 1.72f;
-            float growth = level == 1 ? .78f : 1;
+            float h = rear ? 2.54f : woods ? 1.67f : 1.85f;
+            float growth = level switch { 1 => .75f, 2 => .93f, _ => 1.08f };
             h *= growth;
             V baseFork = p + new V(-.15f,h * .52f,.06f);
             Patch(b, p + Up * .026f, .95f, rear ? .54f : .81f, woods ? 0x4f884c : 0x8cac39);
-            b.Rod(p, baseFork, .293f, .159f, Bark);
+            b.Rod(p, baseFork, .264f, .159f, Bark);
             for (int i = 0; i < 5; ++i)
                 b.Rod(p + Radial(i * 1.26f) * .51f, p + Up * .29f, .087f, .143f, Bark, 5);
-            for (int i = 0; i < 4; ++i)
+            // A high evergreen and a low deciduous tree leave an open sight line
+            // into the clearing. In the meadow a broad acacia marks the horizon.
+            if (rear)
             {
-                V d = Radial(i * 2.4f + .35f);
-                bool abovePerch = i == 2 && level >= 3 && (!woods || rear);
-                float rise = i switch { 0 => .06f, 1 => .25f, 2 => abovePerch ? .19f : -.12f, _ => .66f };
-                V crown = p + d * (i == 3 ? .18f : abovePerch ? .32f : .59f) * growth + Up * (h + rise * growth);
+                int layers = level + 2;
+                float height = h + .58f * growth;
+                b.Rod(baseFork, p + Up * height, .16f, .07f, Bark, 7);
+                for (int j = 0; j < layers; ++j)
+                {
+                    float t = (float)j / (layers - 1);
+                    V basePoint = p + Up * (height * (.43f + t * .56f));
+                    float radius = (1.26f - t * .65f) * growth;
+                    int tint = j == 0 ? 0x17604B : j == layers - 1 ? 0x76BC57 :
+                        design.variant == 1 ? 0x198367 : 0x2D8952;
+                    b.Rod(basePoint, basePoint + Up * (1.02f * growth), radius, 0, tint, 8);
+                }
+            }
+            else for (int i = 0; i < 4; ++i)
+            {
+                V d = Radial(i * 2.4f + .35f + design.variant * .87f);
+                float rise = i switch { 0 => .06f, 1 => .25f, 2 => -.12f, _ => woods ? .66f : .41f };
+                float offset = i == 3 ? .18f : woods ? .59f : .78f;
+                V crown = p + d * (offset * growth) + Up * (h + rise * growth);
                 b.Rod(baseFork, crown, .11f, .061f, Cedar, 6);
                 int tint = i == 3 ? woods ? 0x82bc45 : 0xbfda43 : i == 2 ? woods ? 0x247654 : 0x72ac33
                     : woods ? 0x4c9e47 : 0x9ec739;
-                b.Ball(crown, new V(.84f,woods ? .74f : .54f,.73f) * growth, tint, 7, 4, Quaternion.Euler(4,i * 31,9));
+                if (design.variant == 1 && i != 2)
+                    tint = woods ? (i == 3 ? 0xEFB04A : 0xCE6332) : (i == 3 ? 0xE0D149 : 0xA8AF37);
+                if (design.variant == 2 && i != 2)
+                    tint = woods ? (i == 3 ? 0xA6DA5B : 0x2C9468) : (i == 3 ? 0xA7D73A : 0x66A52D);
+                V mass = woods ? new V(.84f,.74f,.73f) : new V(1.03f,.41f,.86f);
+                b.Ball(crown, mass * growth, tint, 7, 4, Quaternion.Euler(4,i * 31,9));
                 if (level >= 2 && i < 3)
                 {
                     V fruit = crown + (d + V.back * .4f).normalized * .57f;
@@ -339,7 +405,7 @@ namespace ProjectZ.MapEdit
             foreach (float x in new[] { -.45f, .45f })
             {
                 V foot = platform + new V(x,0,-.237f);
-                b.Rod(foot, baseFork + new V(x * .37f,h * .44f,0), .023f,.024f, Sand, 5);
+                b.Rod(foot, baseFork + new V(x * .25f,h * .31f,0), .023f,.024f, Sand, 5);
                 b.Rod(foot, p + Up * .30f, .061f,.044f, Cedar, 5);
             }
         }
@@ -395,6 +461,62 @@ namespace ProjectZ.MapEdit
                     b.Ball(At(i * .258f,.914f,.883f), new V(.129f,.085f,.058f), stripe, 8, 4, turn);
                 }
             }
+        }
+
+        static void Grove(ExhibitMesh b, List<V> bank, V centre, int level, ExhibitDesign design)
+        {
+            // Pick an existing rear shoreline obstruction. Do not put a trunk
+            // in the swimming surface or the waterfall on the right.
+            int prior = -1;
+            for (int j = 0; j < level - 1; ++j)
+            {
+                int root = -1;
+                float best = float.MaxValue;
+                bool second = j > 0;
+                V target = centre + (second ? new V(-4.7f, 0, 2.8f) : new V(-.22f, 0, 4.8f));
+                for (int i = 0; i < bank.Count; ++i)
+                {
+                    V offset = bank[i] - centre;
+                    if (offset.z < 2 || offset.x > 1.6f || i == prior) continue;
+                    float delta = (bank[i] - target).sqrMagnitude;
+                    if (delta >= best) continue;
+                    root = i;
+                    best = delta;
+                }
+                if (root < 0) break;
+                float size = second ? .68f : level == 2 ? .8f : 1;
+                float curl = (design.variant == 1 || second) ? -.46f : .46f;
+                Palm(b, bank[root], size, curl, design.seed);
+                prior = root;
+            }
+        }
+
+        static void Palm(ExhibitMesh b, V p, float scale, float lean, int seed)
+        {
+            V Trunk(float t) => p + new V(lean * t * t, t * 2.52f - .18f, .1f * t) * scale;
+            for (int j = 0; j < 6; ++j)
+            {
+                b.Rod(Trunk(j/6f), Trunk((j+1)/6f), (.19f - j*.01f)*scale, (.16f - j*.01f)*scale,
+                      j % 2 == 0 ? 0xB8784D : 0x925739, 7);
+            }
+            V hub = Trunk(1);
+            // Fold each frond along its midrib and arch it over the rock.
+            for (int j = 0; j < 10; ++j)
+            {
+                V axis = Radial(j * 2.4f + seed * .25f);
+                V side = V.Cross(axis, Up) * (.29f * scale);
+                float rise = j % 2 == 0 ? .31f : .58f;
+                V crest = hub + (axis * .61f + Up * rise) * scale;
+                V tip = hub + (axis * (1.36f - rise * .37f) + Up * (rise * 1.7f - .83f)) * scale;
+                V edge = crest - Up * (.115f * scale);
+                int color = j % 2 == 0 ? 0x209264 : 0x7DCA55;
+                b.Tri(hub, edge + side, crest, Jade);
+                b.Tri(crest, edge + side, tip, Jade);
+                b.Tri(hub, crest, edge - side, color);
+                b.Tri(crest, tip, edge - side, color);
+            }
+            for (int i = -1; i <= 1; ++i)
+                b.Ball(hub + new V(i*.14f,-.18f,-.14f)*scale, V.one*(.145f*scale), i==0 ? Gold : Coral, 6, 3);
         }
 
         static void Bank(ExhibitMesh b, V p, ZooPen pen, int i)

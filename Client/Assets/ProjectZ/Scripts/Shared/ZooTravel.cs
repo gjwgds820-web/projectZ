@@ -68,6 +68,8 @@ namespace ProjectZ.MapEdit
         static void ResetDestination() => destination = null;
 
 #if UNITY_EDITOR
+        internal static string SampleFolder => UnityEditor.SessionState.GetString("ProjectZ.ParkSample.Folder", "");
+
         // A reused process ID must not reopen a previous batch run's park or returns.
         internal static string CheckFile(string name)
         {
@@ -82,6 +84,7 @@ namespace ProjectZ.MapEdit
             get
             {
 #if UNITY_EDITOR
+                if (SampleFolder.Length>0) return Path.Combine(SampleFolder,"ZooMain.json");
                 if (Application.isBatchMode) return CheckFile("ZooMain.json");
 #endif
                 return ZooStore.SavePath;
@@ -93,6 +96,7 @@ namespace ProjectZ.MapEdit
             get
             {
 #if UNITY_EDITOR
+                if (SampleFolder.Length>0) return Path.Combine(SampleFolder,"HuntingCaptures.json");
                 if (!string.IsNullOrEmpty(HuntingSession.ArchivePathOverrideForValidation))
                     return HuntingSession.ArchivePathOverrideForValidation;
                 if (Application.isBatchMode) return CheckFile("HuntingCaptures.json");

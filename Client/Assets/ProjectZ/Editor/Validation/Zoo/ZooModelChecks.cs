@@ -39,7 +39,15 @@ namespace ProjectZ.MapEdit.Editor
                         if (binding.prefab.name != animal.PrefabKey || binding.controller.name != animal.PrefabKey + "_Wander")
                             throw new InvalidOperationException("Wrong visual binding");
                         ZooSpecies.EnvironmentFor(animal.PrefabKey);
-                        instance = (GameObject)PrefabUtility.InstantiatePrefab(binding.prefab, scene);
+                        instance = binding.CreateModel(null,
+                            (prefab, _) => (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene));
+                        foreach (var group in instance.GetComponentsInChildren<LODGroup>(true))
+                        {
+                            var lods = group.GetLODs();
+                            if (lods.Length == 0 || lods[^1].screenRelativeTransitionHeight != 0f ||
+                                !lods[^1].renderers.Any(r => r && r.enabled))
+                                throw new InvalidOperationException("Missing visible mesh at maximum zoom out");
+                        }
                         instance.transform.localScale = Vector3.one * animal.Scale;
                         var animator = instance.GetComponentInChildren<Animator>();
                         animator.runtimeAnimatorController = binding.controller;
@@ -90,7 +98,7 @@ namespace ProjectZ.MapEdit.Editor
                 EditorSceneManager.ClosePreviewScene(scene);
             }
             if (failures.Count > 0) throw new InvalidOperationException("Zoo models: " + string.Join(" | ", failures));
-            Debug.Log($"ZL_MODELS PASS | {animals.Length} distinct prefabs, materials, poses and animated skinned meshes");
+            Debug.Log($"ZL_MODELS PASS | {animals.Length} distinct prefabs, distant meshes, materials, poses and animated skinned meshes");
         }
     }
 }

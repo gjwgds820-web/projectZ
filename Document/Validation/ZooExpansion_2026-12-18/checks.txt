@@ -1,0 +1,115 @@
+ZL_CIRCUITS PASS | closed paths, enclosure clearance and 12 viewing stations
+ZL_WALKWAYS PASS | habitat and facility round trips, fountain, 43 sites, road extension and undo
+ZL_LAGOON PASS | goldfish confined to the pool at full capacity in all waterside copies
+ZL_FIVE PASS | 45 species fit the feeding bonus threshold in their own exhibit
+ZL_SPECIES PASS | one species per pen, transfers, last departure, rollback and save recovery
+ZL_MODELS PASS | 45 distinct prefabs, distant meshes, materials, poses and animated skinned meshes
+ZL_SETS PASS | 3/5 thresholds, party receipts, no rerolls, storage, rollback and reload
+ZL_OPEN PASS | empty park, first rabbit, duplicate plots, automatic paths, rollback, undo and reload
+ZL_EXPANSIONS PASS | 9 areas, 373 cells, transactions, roads, undo, northern exhibit and replay
+ZL_SHOP PASS | payment, deferred placement, rollback, activation, save replay and undo
+ZL_HUNTING_SHOP PASS | names, effects, artwork, v7 migration, island order, ammo quantities 1–99, consumption and rollback
+ZL_CAPTURE_LIMIT PASS | two starting slots, levels 2–4, gold, rollback, persistence, five returns
+ZL_DECOR PASS | v6 migration, purchase, storage, rollback, installation, copies and replay
+ZL_AMENITIES PASS | 15 garden models, 4 services, free visits, upgrades, sales, rollback and reload
+ZL_INTEREST PASS | per-resident popularity, placement, dwell time and 500 reaction rolls
+ZL_TICKETS PASS 37
+ZL_MANAGEMENT PASS | score thresholds, peak level, adoption, empty park, recovery and admission
+ZL_CARE PASS | two zebras, feeding, petting, deadlines, rollback, reload and migration
+ZL_KEEPERS PASS | grade odds, hiring, slots, shifts, rollback, reassignment and migration
+ZL_ROSTER PASS | 54 profiles, 1200 searches, stable identities and no overlaps
+ZL_RECRUIT PASS | three candidates, explicit hire, refresh, dismissal, currency, KST reset and rollback
+ZL_AUTOCARE PASS | intervals, offline shifts, recruitment, cooldowns, rollback and migration
+ZL_FEED PASS | species prices, settlement, rollback, stale targets and persistence
+ZL_EXHIBITS PASS | three stages, single slot, timed and offline upgrades, rollback, migration and recovery
+ZL_SHELTER PASS 42 lifecycle checks
+ZL_ACCOUNT_RESET PASS | isolated archive, recovery files, unrelated settings and rollback
+Zoo life PASS | 142 profiles, 45 distinct species and models, new and legacy parks, placement, obstacles, save recovery, edits, income, shifts & hunt transfer
+[ZooParkSample] PASS | 6 habitats, 22 animals, 40 roads, 4 buildings, 4 kiosks, 18 decorations, admission 154 G
+GARDEN GOOD preview account isolated
+GARDEN GOOD hex terrain root
+GARDEN GOOD visible six-sided tops 664
+GARDEN GOOD visible inset hex edges 664
+GARDEN GOOD construction highlight False
+GARDEN SNAP RegionsHome
+GARDEN TOUCH area 0 True
+GARDEN TOUCH area 1 True
+GARDEN TOUCH area 8 True
+GARDEN GOOD button expansionButton
+GARDEN SNAP RegionTablet
+GARDEN LAYOUT RegionTablet count 9
+GARDEN SNAP RegionWideLocked
+GARDEN LAYOUT RegionWideLocked count 9
+GARDEN SNAP RegionMap
+GARDEN LAYOUT RegionMap count 9
+GARDEN GOOD choice displayed 0
+GARDEN GOOD choice displayed 1
+GARDEN GOOD choice displayed 2
+GARDEN GOOD choice displayed 3
+GARDEN GOOD choice displayed 4
+GARDEN GOOD choice displayed 5
+GARDEN GOOD choice displayed 6
+GARDEN GOOD choice displayed 7
+GARDEN GOOD choice displayed 8
+GARDEN GOOD area label 8
+GARDEN SNAP RegionLocked
+GARDEN GOOD button primary
+GARDEN GOOD mountain directs to first plateau
+GARDEN GOOD button firstAction
+GARDEN GOOD area label 0
+GARDEN SNAP WestBefore
+GARDEN GOOD button primary
+GARDEN GOOD opened west
+GARDEN SNAP WestAfter
+GARDEN GOOD button expansionButton
+GARDEN SNAP MapProgress
+GARDEN GOOD area label 1
+GARDEN SNAP EastBefore
+GARDEN GOOD button primary
+GARDEN GOOD button primary
+GARDEN GOOD area unlocked 2
+GARDEN GOOD button primary
+GARDEN GOOD area unlocked 3
+GARDEN SNAP NewArea4
+GARDEN GOOD button primary
+GARDEN GOOD area unlocked 4
+GARDEN GOOD button primary
+GARDEN GOOD area unlocked 5
+GARDEN SNAP NewArea6
+GARDEN GOOD button primary
+GARDEN GOOD area unlocked 6
+GARDEN GOOD button primary
+GARDEN GOOD area unlocked 7
+GARDEN GOOD button expansionButton
+GARDEN SNAP MountainReady
+GARDEN GOOD area label 8
+GARDEN SNAP MountainBefore
+GARDEN GOOD button primary
+GARDEN GOOD opened summit
+GARDEN GOOD hex terrain root
+GARDEN GOOD visible six-sided tops 664
+GARDEN GOOD visible inset hex edges 664
+GARDEN GOOD construction highlight False
+GARDEN SNAP MountainAfter
+GARDEN GOOD summit flattened
+GARDEN GOOD button expansionButton
+GARDEN SNAP MapFinished
+GARDEN GOOD area label 8
+GARDEN GOOD button primary
+GARDEN GOOD edit new mountain area
+GARDEN GOOD new road to summit
+GARDEN GOOD button editButton
+GARDEN SNAP ExpandedRoad
+GARDEN GOOD guest service on new map
+GARDEN GOOD button expansionButton
+GARDEN SNAP RegionWide
+GARDEN GOOD wide choice displayed 0
+GARDEN GOOD wide choice displayed 1
+GARDEN GOOD wide choice displayed 2
+GARDEN GOOD wide choice displayed 3
+GARDEN GOOD wide choice displayed 4
+GARDEN GOOD wide choice displayed 5
+GARDEN GOOD wide choice displayed 6
+GARDEN GOOD wide choice displayed 7
+GARDEN GOOD wide choice displayed 8
+GARDEN COMPLETE errors 0

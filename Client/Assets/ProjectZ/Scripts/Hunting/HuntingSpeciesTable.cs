@@ -71,8 +71,8 @@ namespace ProjectZ.MapEdit
         public IReadOnlyDictionary<int, Profile> Profiles => profiles;
         public Profile Get(int species) => profiles.TryGetValue(species, out var profile) ? profile : throw new ArgumentException("Missing native species " + species);
 
-        // The three accessible islands share 44 ticket IDs. A summer gazelle and
-        // a winter penguin occupy same-tier slots so all models can be caught again.
+        // Keep the original weighted roll and duplicate branch. Only the resolved
+        // profile is substituted, so captured IDs, models and habitats stay in sync.
         public Profile Encounter(NdsEncounterRow row, int source) =>
             Get(seasonal.TryGetValue((row.MapVariantId & ~1, row.SeasonIndex, source), out int id) ? id : source);
 
@@ -106,15 +106,22 @@ namespace ProjectZ.MapEdit
                 }
             }
             if (seen.Count != profiles.Count) throw new ArgumentException("Incomplete animal bindings.");
-            var swaps = root["seasonal"] as JArray ?? throw new ArgumentException("Missing seasonal bindings.");
+            var swaps = root["groundProfiles"] as JArray ?? throw new ArgumentException("Missing hunting ground profiles.");
             foreach (var swap in swaps)
             {
-                int ground = (int)swap["ground"], season = (int)swap["season"];
-                int from = (int)swap["from"], to = (int)swap["to"];
-                if ((ground & 1) != 0 || (uint)ground >= NdsEncounterRules.MapVariantCount ||
-                    (uint)season >= NdsEncounterRules.SeasonsPerYear || Get(from).Stage != Get(to).Stage ||
-                    !seasonal.TryAdd((ground, season, from), to))
-                    throw new ArgumentException("Invalid seasonal binding: " + swap);
+                int ground = (int)swap["ground"], from = (int)swap["from"];
+                // One fixed profile or four in spring, summer, autumn, winter order.
+                if (HuntingShop.Ground(ground) == null || swap["to"] is not JArray targets ||
+                    (targets.Count != 1 && targets.Count != NdsEncounterRules.SeasonsPerYear))
+                    throw new ArgumentException("Invalid hunting ground binding: " + swap);
+                for (int season = 0; season < NdsEncounterRules.SeasonsPerYear; ++season)
+                {
+                    int to = (int)targets[targets.Count == 1 ? 0 : season];
+                    if (Get(from).Stage != Get(to).Stage ||
+                        HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(Get(to).VisualPrefabKey)) != ground ||
+                        !seasonal.TryAdd((ground, season, from), to))
+                        throw new ArgumentException("Invalid hunting ground profile: " + swap);
+                }
             }
         }
         static readonly string[] ReactionKeys = { "CaptureRank", "RopeResistanceType", "GunResistanceClass", "BombResistanceClass", "NativeResistance74", "FoodResistanceClass", "LightResistanceClass", "DecoyResistanceClass", "MineResistanceClass", "SleepResistanceClass", "PoisonResistanceClass", "StunResistanceClass", "BlindResistanceClass", "MagnetResistanceClass" };

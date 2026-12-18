@@ -55,6 +55,7 @@ namespace ProjectZ.MapEdit
             if (!map) { enabled = false; return; }
             view = GetComponent<Camera>();
             navigation = GetComponent<HuntingCameraController>();
+            navigation.grabsPlacement=OverPlacement;
             home = navigation.focus;
             homeSize = view.orthographicSize;
             font = HuntingCaptureHUD.CreateKoreanFont();
@@ -64,6 +65,7 @@ namespace ProjectZ.MapEdit
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, gameObject.scene);
             canvas = root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.pixelPerfect = true;
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1440, 810);
@@ -151,6 +153,13 @@ namespace ProjectZ.MapEdit
             FitScreen();
             navigation.focus = savingEnabled && herd.Data.customPark ? new Vector3(0, 0, -4) : home;
             view.orthographicSize = HomeZoom;
+#if UNITY_EDITOR
+            if (ZooTravel.SampleFolder.Length>0)
+            {
+                navigation.focus = new Vector3(0,0,7.8f);
+                view.orthographicSize = Mathf.Max(22f,39f/framedAspect);
+            }
+#endif
             navigation.ApplyView();
             homeFocus = navigation.focus;
             UpdateButtons(false, false);
@@ -188,6 +197,16 @@ namespace ProjectZ.MapEdit
             if (savingEnabled) UpdateLifeUI();
             harborButton.text = harbor ? Word("기본 보기", "Home") : Word("항구 보기", "Harbor");
             overview.text = island ? Word("기본 보기", "Home") : Word("전체 보기", "Overview");
+            if (!parkTools) return;
+            static void SetIcon(Text label,ZooIcon icon)
+            {
+                var glyph=label.transform.parent.GetComponentInChildren<ZooGlyph>(true);
+                if(glyph.icon==icon) return;
+                glyph.icon=icon;
+                glyph.SetVerticesDirty();
+            }
+            SetIcon(harborButton,harbor ? ZooIcon.Home : ZooIcon.Anchor);
+            SetIcon(overview,island ? ZooIcon.Home : ZooIcon.Map);
         }
 
         string RegionName(HabitatRegion r) => (ko ? r.displayName : r.environment.ToString()) +
@@ -195,8 +214,7 @@ namespace ProjectZ.MapEdit
         string FacilityName(MapFacility f) => f.kind switch
         {
             MapFacilityKind.Entrance => Word("정문", "Entrance"),
-            MapFacilityKind.StaffOffice => Word("직원 사무소", "Staff office"),
-            MapFacilityKind.RestRoom => Word("휴게실", "Break room"),
+            MapFacilityKind.StaffOffice or MapFacilityKind.RestRoom => Word("직원", "Staff"),
             MapFacilityKind.Shelter => Word("보호소", "Shelter"),
             MapFacilityKind.Transport => Word("수송소", "Transport"),
             MapFacilityKind.Decoration => DecorName(f.name),
@@ -215,15 +233,13 @@ namespace ProjectZ.MapEdit
         {
             if (!f.gameObject.activeInHierarchy) return;
             if (editing) { SelectObject(f.transform); return; }
-            if (savingEnabled && f.kind == MapFacilityKind.StaffOffice) { Visit(Page.Staff); return; }
+            if (savingEnabled && f.kind is MapFacilityKind.StaffOffice or MapFacilityKind.RestRoom) { Visit(Page.Team); return; }
             if (savingEnabled && f.kind == MapFacilityKind.Shelter) { OpenShelter(); return; }
             if (savingEnabled && f.kind == MapFacilityKind.Transport) { Depart(); return; }
-            if (savingEnabled && f.kind == MapFacilityKind.RestRoom) { Visit(Page.Rest); return; }
             var description = f.kind switch
             {
                 MapFacilityKind.Entrance => Word("중앙 광장과 관람로 입구", "Central plaza and visitor path"),
-                MapFacilityKind.StaffOffice => Word($"고용 한도 {f.capacity}명", $"Staff limit {f.capacity}"),
-                MapFacilityKind.RestRoom => Word($"휴식용 침대 {f.capacity}개", $"{f.capacity} beds"),
+                MapFacilityKind.StaffOffice or MapFacilityKind.RestRoom => Word("사육사 관리와 꾸미기", "Manage keepers and furnish the room"),
                 MapFacilityKind.Shelter => Word($"임시 보호 정원 {f.capacity}마리", $"Temporary capacity {f.capacity}"),
                 MapFacilityKind.Transport => Word("사냥터 출발과 귀환 지점", "Departure and return point"),
                 MapFacilityKind.Decoration => Word("배치 편집에서 위치와 방향을 바꿀 수 있어요","Move or rotate in Edit park"),
@@ -246,12 +262,16 @@ namespace ProjectZ.MapEdit
 
         public void SelectAt(Vector2 point)
         {
+            if (page == Page.Team) return;
+            if (hudMenu && hudMenu.gameObject.activeSelf) { HideParkMenu(); return; }
             if (Shopping || savingEnabled && herd.Data.FirstHunt) return;
             if (editing) { EditTap(point); return; }
             if (savingEnabled && herd.Data.NeedsLand) return;
             if (page == Page.ChoosePen) { PickAt(point); return; }
             if (page == Page.Place) { PlacementTap(point); return; }
             if (page == Page.Site) { ChooseShop(point); return; }
+            if (savingEnabled && (page is Page.Home or Page.ExpansionMap or Page.Expansion) && TryAreaTap(point)) return;
+            if (page == Page.ExpansionMap) return;
             if (Physics.Raycast(view.ScreenPointToRay(point), out var hit, view.farClipPlane))
             {
                 if (savingEnabled && InspectTrade(hit.collider.transform)) return;
@@ -281,9 +301,9 @@ namespace ProjectZ.MapEdit
 
         ZooParkPaving paving;
         void OnDestroy() { SaveLife(); guests?.Dispose(); overlay?.Dispose(); exhibits?.Dispose(); paving?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
-        void OnDisable() { tracking = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
+        void OnDisable() { tracking = draggingPlacement = grabbedPlacement = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
         void OnEnable() { if (canvas && !Shopping) canvas.enabled = true; }
-        void OnApplicationFocus(bool focus) { if (!focus) { tracking = false; SaveLife(); } }
+        void OnApplicationFocus(bool focus) { if (!focus) { tracking = draggingPlacement = grabbedPlacement = false; SaveLife(); } }
 
         void LateUpdate()
         {
@@ -306,10 +326,10 @@ namespace ProjectZ.MapEdit
             if ((viewingIsland || viewingHarbor) && ((navigation.focus - overviewFocus).sqrMagnitude > .001f ||
                 Mathf.Abs(view.orthographicSize - overviewSize) > .01f))
                 UpdateButtons(false, false);
-            PlacePins();
             TickLife();
+            PlacePins();
             if (savingEnabled) PositionTradeUI();
-            if (offer == null && !hiringShade) ReadTap();
+            if (offer == null && !hiringShade && !storageShade) ReadTap();
             if (editing) ReadBuildKeys();
         }
 
@@ -335,7 +355,7 @@ namespace ProjectZ.MapEdit
             foreach (var pin in pins)
             {
                 if (!showMapPins || !pin.owner.gameObject.activeInHierarchy ||
-                    (editing ? pin.owner == layout.entrance : pin.facility && !showFacilities))
+                    (editing ? pin.owner == layout.entrance : savingEnabled && !showFacilities))
                 {
                     if (pin.label.gameObject.activeSelf) pin.label.gameObject.SetActive(false);
                     continue;
@@ -361,6 +381,11 @@ namespace ProjectZ.MapEdit
                 if (pin.label.gameObject.activeSelf != visible) pin.label.gameObject.SetActive(visible);
                 if (visible) SetMapPin(pin.label, screen);
             }
+            if (savingEnabled)
+            {
+                PlaceParkActions(area,scale);
+                PositionAreas(area,scale);
+            }
         }
 
         void ReadTap()
@@ -371,7 +396,7 @@ namespace ProjectZ.MapEdit
                 int count = 0;
                 foreach (var t in touch.touches) if (t.press.isPressed) count++;
                 var t0 = touch.primaryTouch;
-                if (count > 1 || t0.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled) { tracking = false; return; }
+                if (count > 1 || t0.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled) { tracking = draggingPlacement = grabbedPlacement = false; return; }
                 Track(t0.position.ReadValue(), t0.press.wasPressedThisFrame, t0.press.wasReleasedThisFrame, t0.touchId.ReadValue());
             }
             else if (Mouse.current != null)
@@ -387,6 +412,21 @@ namespace ProjectZ.MapEdit
             {
                 tracking = !EventSystem.current || !EventSystem.current.IsPointerOverGameObject(id);
                 finger = id; down = point;
+                grabbedPlacement=tracking && OverPlacement(point);
+                draggingPlacement=false;
+                if(grabbedPlacement)
+                {
+                    flying=false;
+                    grabOrigin=editing ? target : shopCell.Value;
+                    GroundPoint(point,out grabPoint);
+                }
+            }
+            if(grabbedPlacement && tracking && finger==id)
+            {
+                if(!draggingPlacement && Vector2.Distance(down,point)>6*canvas.scaleFactor) draggingPlacement=true;
+                if(draggingPlacement) DragPlacement(point,!released);
+                if(released) tracking=draggingPlacement=grabbedPlacement=false;
+                return;
             }
             float threshold = 12f * canvas.scaleFactor;
             if (tracking && (finger != id || (down - point).sqrMagnitude > threshold * threshold))

@@ -46,8 +46,35 @@
     {"model": "Eagle", "profiles": [68, 81, 154]},
     {"model": "PolarBear", "profiles": [71, 107, 165, 174]}
   ],
-  "seasonal": [
-    {"ground": 0, "season": 1, "from": 13, "to": 12},
-    {"ground": 2, "season": 3, "from": 21, "to": 20}
+  "groundProfiles": [
+    {"ground": 0, "from": 10, "to": [8, 8, 16, 16]},
+    {"ground": 0, "from": 11, "to": [17, 17, 17, 8]},
+    {"ground": 0, "from": 13, "to": [13, 12, 13, 13]},
+    {"ground": 0, "from": 18, "to": [16]},
+    {"ground": 0, "from": 23, "to": [26, 29, 23, 23]},
+    {"ground": 0, "from": 24, "to": [24, 24, 24, 32]},
+    {"ground": 0, "from": 25, "to": [25, 30, 25, 25]},
+    {"ground": 0, "from": 27, "to": [27, 28, 27, 27]},
+    {"ground": 0, "from": 36, "to": [36, 60, 36, 36]},
+    {"ground": 0, "from": 44, "to": [40, 42, 40, 42]},
+    {"ground": 2, "from": 21, "to": [33]},
+    {"ground": 2, "from": 35, "to": [46]},
+    {"ground": 2, "from": 51, "to": [65]},
+    {"ground": 2, "from": 72, "to": [128]},
+    {"ground": 2, "from": 174, "to": [161]},
+    {"ground": 4, "from": 8, "to": [18]},
+    {"ground": 4, "from": 10, "to": [18]},
+    {"ground": 4, "from": 11, "to": [18]},
+    {"ground": 4, "from": 25, "to": [20]},
+    {"ground": 4, "from": 26, "to": [21]},
+    {"ground": 4, "from": 30, "to": [21]},
+    {"ground": 4, "from": 54, "to": [43]},
+    {"ground": 4, "from": 55, "to": [39]},
+    {"ground": 4, "from": 56, "to": [44, 44, 43, 43]},
+    {"ground": 4, "from": 60, "to": [71]},
+    {"ground": 4, "from": 78, "to": [89, 113, 98, 107]},
+    {"ground": 4, "from": 111, "to": [116]},
+    {"ground": 4, "from": 145, "to": [151, 151, 170, 170]},
+    {"ground": 4, "from": 156, "to": [165, 159, 165, 159]}
   ]
 }

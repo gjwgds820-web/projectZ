@@ -28,6 +28,7 @@ namespace ProjectZ.MapEdit
         Cell? roadHover, routeTarget;
         readonly System.Collections.Generic.List<Cell> pathPreview = new();
         Text confirmPath, cancelPath;
+        Text returnDecor;
         Text editButton, instruction, move, addRoad, erase, back, accept, rotate, cancel, buildShop;
 
         void CreateEditControls()
@@ -54,6 +55,8 @@ namespace ProjectZ.MapEdit
             cancel = Control(Word("선택 취소", "Cancel"), 160, -170, CancelMove);
             rotate = Control(Word("회전 60°", "Turn 60°"), 160, 0, RotateMove);
             accept = Control(Word("적용", "Apply"), 160, 170, ApplyMove);
+            returnDecor = Control(Word("보관함으로", "Store"),160,0,StoreSelected);
+            Anchor(returnDecor,TL,new Vector2(107,-47));
             instruction = Label("", 622, 45, Ink, Paper, null);
             var box = instruction.transform.parent;
             box.GetComponent<Button>().enabled = false;
@@ -89,6 +92,8 @@ namespace ProjectZ.MapEdit
             }
             Close();
             editing = !editing;
+            if (savingEnabled) StyleEditControl();
+            overlay.SetEditing(editing);
             if (savingEnabled)
             {
                 lifeUI.gameObject.SetActive(!editing);
@@ -114,6 +119,7 @@ namespace ProjectZ.MapEdit
 
         void SetTool(BuildTool mode)
         {
+            grabbedPlacement=draggingPlacement=false;
             tool = mode;
             selected = null;
             roadHover = routeTarget = null;
@@ -144,6 +150,7 @@ namespace ProjectZ.MapEdit
             Show(accept, editing && selected != null);
             Show(cancel, editing && selected != null);
             Show(rotate, editing && selected != null && selected.CanRotate);
+            Show(returnDecor,editing && selected!=null && selected.IsDecoration && selected.Installed);
             if (choosing)
             {
                 void Mark(Text label, bool active) => Style(label, active ? Mint : Ink, active ? Ink : Paper);
@@ -224,12 +231,26 @@ namespace ProjectZ.MapEdit
             // Prefer the authored site, then the nearest buildable hex if the layout has changed.
             if (!placement.Preview(item, target, 0).valid)
             {
-                foreach (var cell in map.GetSurfaceTiles().Where(t => t.level == 0)
-                    .OrderBy(t => (t.transform.position - item.Position).sqrMagnitude))
+                var sites = map.GetSurfaceTiles().Where(t => t.level == 0)
+                    .OrderBy(t => (t.transform.position - item.Position).sqrMagnitude).ToArray();
+                bool found=false;
+                for (int angle=0; angle<(item.CanRotate ? 6 : 1) && !found; angle++)
                 {
-                    if (!placement.Preview(item, cell.coordinate, 0).valid) continue;
-                    target = cell.coordinate;
-                    break;
+                    foreach (var cell in sites)
+                    {
+                        if (!placement.Preview(item, cell.coordinate, angle).valid) continue;
+                        target = cell.coordinate;
+                        turns = angle;
+                        found=true;
+                        break;
+                    }
+                }
+                if(!found)
+                {
+                    ToggleEditing();
+                    Notify(Word("빈자리가 없어 상품을 보관했어요. 공간을 확보한 뒤 배치하세요",
+                        "No available space. The item is in storage."));
+                    return;
                 }
             }
             PreviewMove();
@@ -241,10 +262,18 @@ namespace ProjectZ.MapEdit
         void CancelMove()
         {
             if (!Installing) { SetTool(BuildTool.Move); return; }
-            var sku = selected.habitat ? PlotSku(herd.Pen(selected.habitat.habitatId)) :
-                selected.IsDecoration ? selected.facility.name : selected.facility.kind.ToString();
             ToggleEditing();
-            BrowseMarket(sku);
+            if(!herd.Data.NeedsLand) Notify(Word("보관함에서 다시 배치할 수 있어요","Place it later from storage"));
+        }
+
+        void StoreSelected()
+        {
+            if(!editing || selected==null || !selected.IsDecoration || Installing) return;
+            var issue=placement.StoreDecoration(selected);
+            if(issue!=Problem.None) { Say(Explain(issue),true); return; }
+            overlay.Rebuild();
+            SetTool(BuildTool.Move);
+            Say(Word("보관함으로 옮겼어요  ·  첫 배치 경험치는 유지돼요","Stored  ·  First placement XP retained"));
         }
 
         void PreviewMove()
@@ -255,12 +284,12 @@ namespace ProjectZ.MapEdit
             string title = selected.IsDecoration ? DecorName(selected.facility.name) :
                 selected.facility ? FacilityName(selected.facility) : RegionName(selected.habitat);
             if (proposal.problem == Problem.NoChange)
-                Say(title + Word("  ·  새 위치를 누르세요", "  ·  Tap a new location"));
+                Say(title + Word("  ·  잡아서 원하는 위치로 끌어주세요", "  ·  Drag to a new location"));
             else if (!proposal.valid) Say(Explain(proposal.problem), true);
-            else if (selected.IsDecoration) Say(title + Word("  ·  빈 땅을 골라 배치하세요", "  ·  Select an empty tile"));
+            else if (selected.IsDecoration) Say(title + Word("  ·  원하는 곳으로 끌어서 배치하세요", "  ·  Drag to an empty tile"));
             else if (Installing) Say(title + (proposal.connection.Count > 0
-                ? Word($"  ·  길 {proposal.connection.Count}칸 연결 후 바로 운영", $"  ·  Opens with {proposal.connection.Count} new path tiles")
-                : Word("  ·  위치를 고르고 배치를 완료하세요", "  ·  Choose a spot, then place to open")));
+                ? Word($"  ·  끌어서 이동  ·  길 {proposal.connection.Count}칸 연결", $"  ·  Drag to move  ·  {proposal.connection.Count} new path tiles")
+                : Word("  ·  끌어서 위치를 정한 뒤 배치하세요", "  ·  Drag to position, then place")));
             else if (proposal.connection.Count > 0)
                 Say(title + Word($"  ·  노란 길 {proposal.connection.Count}칸을 함께 연결합니다", $"  ·  Connect {proposal.connection.Count} yellow path tiles"));
             else Say(title + Word("  ·  출입구가 길에 연결됩니다", "  ·  Door connected to path"));
@@ -277,6 +306,7 @@ namespace ProjectZ.MapEdit
         {
             if (selected == null || proposal == null || !proposal.valid) return;
             bool opening = Installing;
+            int previousXp=opening && selected.IsDecoration ? herd.Data.DecorationXp : 0;
             var issue = opening ? placement.Install(selected, target, turns) : placement.Move(selected, target, turns);
             if (issue != Problem.None) { Say(Explain(issue), true); return; }
             if (opening && selected.habitat)
@@ -297,7 +327,8 @@ namespace ProjectZ.MapEdit
                 ToggleEditing();
                 Fly(facility.transform.position, 7.5f, false);
                 Notify(facility.kind == MapFacilityKind.Decoration
-                    ? DecorName(facility.name) + Word(" 배치 완료", " placed")
+                    ? DecorName(facility.name) + Word(" 배치 완료", " placed") +
+                      (herd.Data.DecorationXp>previousXp ? Word($"  ·  경험치 +{ZooDecoration.FirstPlacementXp}",$"  ·  +{ZooDecoration.FirstPlacementXp} XP") : "")
                     : FacilityName(facility) + Word(" 배치 완료  ·  운영을 시작했어요", " placed and open"));
                 return;
             }
@@ -325,6 +356,7 @@ namespace ProjectZ.MapEdit
 
         void EditTap(Vector2 point)
         {
+            if (savingEnabled && tool == BuildTool.Move && selected == null && TryAreaTap(point)) return;
             if (!GroundCell(point, out var cell)) return;
             if (tool != BuildTool.Move) { EditRoad(cell); return; }
             EditObject(point, cell);

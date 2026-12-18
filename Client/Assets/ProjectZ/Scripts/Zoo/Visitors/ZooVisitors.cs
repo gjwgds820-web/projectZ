@@ -7,13 +7,15 @@ using Object = UnityEngine.Object;
 
 namespace ProjectZ.MapEdit
 {
-    public enum ZooSale { Admission, Kiosk, Feed, Set }
+    [Flags]
+    public enum ZooSale { Admission = 1, Kiosk = 2, Feed = 4, Set = 8, Vip = 16 }
 
     // A family shares a route and speed. Children never spawn independently.
     public sealed class ZooVisitors : IDisposable
     {
-        enum Stage { Ramp, Counter, Enter, Snack, Order, Exhibit, Tour, Watch, Feed, Exit, Pier, Wait, Embark }
+        enum Stage { Ramp, Counter, Enter, Snack, Order, Enjoy, Exhibit, Tour, Watch, Feed, Exit, Pier, Wait, Embark }
         const float FeedSeconds = 3.5f;
+        const float Shutter = .48f;
         sealed class Party
         {
             public Stage stage;
@@ -24,11 +26,19 @@ namespace ProjectZ.MapEdit
             public Transform[] people;
             public List<Vector3> path;
             public ZooKiosk stop;
+            public int buyerMask;
+            public float duration;
+            public ZooAnimal subject;
+            public ZooReaction reaction;
+            public bool photographed;
             public readonly HashSet<ZooKiosk> seen = new();
             public ZooPen pen;
             public readonly HashSet<ZooPen> visited = new();
             public ZooFeedPass[] passes;
             public ZooSetPass setPass;
+            public Transform vipBadge;
+            public bool Vip => setPass?.Vip == true;
+            public ZooSale Sale(ZooSale kind) => Vip ? kind | ZooSale.Vip : kind;
             public int customer;
             public ZooAnimal recipient;
             public Vector3 landing;
@@ -69,7 +79,19 @@ namespace ProjectZ.MapEdit
         readonly ZooGuestArt art = new();
         readonly Transform root, guests;
         readonly List<Party> parties = new();
-        readonly List<ZooPen> destinations = new();
+        // Photographs describe this live visit simulation only, never a second source of income.
+        readonly Dictionary<string, int> photos = new();
+        public int Photos(ZooAnimal animal) => animal?.id != null && photos.TryGetValue(animal.id, out int count) ? count : 0;
+        public int Admirers(ZooAnimal animal)
+        {
+            if (animal == null || !animal.Exhibited) return 0;
+            int total = 0;
+            foreach (var p in parties)
+                if (p.pen?.Region.habitatId == animal.habitatId &&
+                    (p.stage == Stage.Watch && p.subject == animal || p.stage == Stage.Feed && p.recipient == animal))
+                    total += p.Count;
+            return total;
+        }
         readonly System.Random random = new();
         readonly IReadOnlyDictionary<ZooAnimal,ZooResident> residents;
         readonly Action<Vector3, int, int, ZooSale> receipt;
@@ -104,7 +126,7 @@ namespace ProjectZ.MapEdit
             footsteps.playOnAwake = false;
             footsteps.spatialBlend = 0;
             Harbor = map.GetComponentInChildren<ZooHarbor>();
-            Harbor.RestoreVisit(data);
+            Harbor.RestoreVisit(data, herd.Data.zooLevel);
             UpdatePort();
             Rebuild();
         }
@@ -115,18 +137,28 @@ namespace ProjectZ.MapEdit
             art.Dispose();
         }
 
-        Transform Stand(bool ticket, int level, Vector3 position, Quaternion angle)
+        Transform Stand(bool ticket, int level, Vector3 position, Quaternion angle, ZooKioskKind kind = ZooKioskKind.Snack)
         {
-            var t = art.Booth(root, ticket, level);
+            var t = ticket || kind == ZooKioskKind.Snack
+                ? art.Booth(root, ticket, level)
+                : ZooAmenityArt.Create(kind, root, position, angle, level);
             t.SetPositionAndRotation(position, angle);
             var b = t.gameObject.AddComponent<BoxCollider>();
             b.center = Vector3.up * .85f;
             b.size = new Vector3(1.55f, 1.7f, 1.2f);
+            // The canopy projects over the path. Make the roof selectable while keeping
+            // the space underneath available to pedestrians and ground editing.
+            if (!ticket && kind == ZooKioskKind.Rest)
+            {
+                var roof = t.gameObject.AddComponent<BoxCollider>();
+                roof.center = new Vector3(0, 1.82f, .63f);
+                roof.size = new Vector3(1.55f, .26f, 2.17f);
+            }
             return t;
         }
 
         public Transform SampleStand(Vector2Int cell) =>
-            Stand(false, 1, Roads.KioskPosition(cell), Roads.KioskRotation(cell));
+            Stand(false, 1, Roads.KioskPosition(cell), Roads.KioskRotation(cell), herd.Data.pendingKioskKind);
 
         public void UpdatePort()
         {
@@ -169,6 +201,11 @@ namespace ProjectZ.MapEdit
             }
             foreach (var p in parties)
             {
+                if (p.stage == Stage.Watch && !WatchingResident(p))
+                {
+                    p.subject = null;
+                    p.wait = 0;
+                }
                 bool touring = p.stage is Stage.Tour or Stage.Watch or Stage.Feed ||
                     p.stage == Stage.Exhibit && p.next >= p.path.Count - 2;
                 if (!roadsChanged)
@@ -207,7 +244,8 @@ namespace ProjectZ.MapEdit
                         if (Roads.CanBuild(p.stop.cell)) p.Go(Stage.Snack, Roads.Route(p.pos, Roads.Spot(p.stop.cell), p.path));
                         else Visit(p);
                         break;
-                    case Stage.Exhibit: Visit(p); break;
+                    // A completed transaction must not be replayed when the path changes.
+                    case Stage.Enjoy: case Stage.Exhibit: Visit(p); break;
                     case Stage.Exit: p.Go(Stage.Exit, Roads.Route(p.pos, Roads.Gate, p.path)); break;
                 }
                 Pose(p, 0, false);
@@ -223,7 +261,7 @@ namespace ProjectZ.MapEdit
             }
             Stands.Clear();
             foreach (var kiosk in data.kiosks)
-                Stands.Add(Stand(false, kiosk.level, Roads.KioskPosition(kiosk.cell), Roads.KioskRotation(kiosk.cell)), kiosk);
+                Stands.Add(Stand(false, kiosk.level, Roads.KioskPosition(kiosk.cell), Roads.KioskRotation(kiosk.cell), kiosk.kind), kiosk);
         }
 
         // Boarding order matches the persisted seat prefix. One family, one senior,
@@ -232,10 +270,12 @@ namespace ProjectZ.MapEdit
         {
             int kind = seat % 4;
             int seed = unchecked((int)unloading * 13 + seat * 7);
-            var leader = art.Guest(guests, kind == 2 ? ZooAge.Senior : ZooAge.Adult, seed);
+            bool vip = data.IsVip(seat);
+            var leader = art.Guest(guests, kind == 2 ? ZooAge.Senior : ZooAge.Adult, seed, vip);
             var party = new Party
             {
                 trip = unloading, seat = seat, pos = Harbor.Landing, stride = seat,
+                vipBadge = vip ? art.VipBadge(leader) : null,
                 speed = kind == 2 ? 1.86f : kind == 0 ? 2.03f : 2.22f,
                 people = kind == 0 ? new[] { leader, art.Guest(guests, ZooAge.Child, seed + 5) } : new[] { leader },
                 lane = kind == 2 ? -.34f : kind == 0 ? .07f : .38f
@@ -245,12 +285,13 @@ namespace ProjectZ.MapEdit
             party.Go(Stage.Ramp, new List<Vector3>(4) { party.pos, Harbor.GatePoint(1), Harbor.GatePoint(2), Harbor.TicketPoint });
             parties.Add(party);
             seat += party.Count;
-            releaseIn = 1.65f;
+            releaseIn = ZooVisitorRules.Current.PartyInterval(herd.Data.zooLevel);
         }
 
         public void Tick(float dt)
         {
             if (!Operating || !Harbor.enabled) return;
+            Harbor.AdvanceTraffic(dt, herd.Data.zooLevel);
             Harbor.RecordVisit(data);
             if (dt <= 0) return;
             if (Harbor.Docked && unloading != Harbor.VisitIndex)
@@ -317,7 +358,12 @@ namespace ProjectZ.MapEdit
                 if (foot != (int)(p.stride / Mathf.PI) && p.stage >= Stage.Snack && p.stage <= Stage.Exit)
                     Footfall(p.pos);
             }
-            if (p.next >= p.path.Count && (p.wait -= dt) <= 0 && !Arrived(p)) return false;
+            if (p.next >= p.path.Count)
+            {
+                p.wait -= dt;
+                if (p.stage == Stage.Watch) Observe(p);
+                if (p.wait <= 0 && !Arrived(p)) return false;
+            }
             Pose(p, dt, walking);
             return true;
         }
@@ -325,12 +371,17 @@ namespace ProjectZ.MapEdit
         void Pose(Party p, float dt, bool walking)
         {
             var facing = Quaternion.LookRotation(p.forward);
+            bool watching = p.stage == Stage.Watch || p.stage == Stage.Feed;
+            bool react = p.stage == Stage.Watch && p.subject != null;
+            bool reverseLane = watching && p.Count == 2 &&
+                p.pen.Region.transform.TransformDirection(p.pen.Circuit.Facing(p.viewpoint)).x < -.9f;
+            float turn = 1 - Mathf.Exp(-15 * dt);
             for (int i = 0; i < p.Count; ++i)
             {
                 var t = p.people[i];
                 float lane = p.Count == 2 ? (i == 0 ? -.23f : .23f) : 0;
-                bool watching = p.stage == Stage.Watch || p.stage == Stage.Feed;
-                if (watching && p.forward.x < -.9f) lane = -lane;
+                // Do not swap family members as the subject moves around their stop.
+                if (reverseLane) lane = -lane;
                 // Keep right on the narrow loop so clockwise and counter-clockwise
                 // families can pass. Ease back to centre as they turn onto a deck.
                 if (p.stage == Stage.Tour)
@@ -343,11 +394,21 @@ namespace ProjectZ.MapEdit
                 if (p.stage == Stage.Counter) lane -= .1f;
                 // Ease each person's lateral offset through the same turn as
                 // their body, rather than jumping between two offset lanes.
-                t.rotation = Quaternion.Slerp(t.rotation, facing, 1 - Mathf.Exp(-15 * dt));
+                t.rotation = Quaternion.Slerp(t.rotation, facing, turn);
                 t.position = p.pos + t.rotation * new Vector3(lane, 0, -i * .11f);
-                art.Pose(t, p.stride + i, walking);
+                bool enjoying = p.stage == Stage.Enjoy && (p.buyerMask & (1 << i)) != 0;
+                art.Pose(t, p.stride + i, walking, react || enjoying);
                 if (p.stage == Stage.Feed) FeedPose(p, i, t);
+                else if (react)
+                {
+                    var action = i > 0 && p.reaction == ZooReaction.Photo ? ZooReaction.Cheer : p.reaction;
+                    art.WatchPose(t, action, 1 - p.wait / p.duration, Shutter, view.transform.rotation, i == 0);
+                }
+                else if (enjoying)
+                    art.EnjoyPose(t, p.stop.kind, 1 - p.wait / p.duration,
+                        i == 0 && (p.seat % 4 == 2 || (p.trip + p.seat) % 2 == 0));
             }
+            if (p.vipBadge) art.PoseVipBadge(p.vipBadge, p.people[0], view);
         }
 
         void Footfall(Vector3 pos)
@@ -427,9 +488,13 @@ namespace ProjectZ.MapEdit
         {
             // One independent roll per guest at each encountered shop, never once per frame.
             if (!Roads.CanBuild(shop.cell) || !p.seen.Add(shop)) return false;
-            p.buyers = 0;
+            p.buyers = p.buyerMask = 0;
             for (int i = 0; i < p.Count; i++)
-                if (shop.WillBuy(random.Next(100))) p.buyers++;
+                if ((p.Vip && shop.UnitPrice > 0) || shop.WillBuy(random.Next(100)))
+                {
+                    p.buyers++;
+                    p.buyerMask |= 1 << i;
+                }
             if (p.buyers == 0) return false;
             var path = Roads.Route(p.pos, Roads.Spot(shop.cell));
             if (path.Count == 0) return false;
@@ -443,22 +508,26 @@ namespace ProjectZ.MapEdit
             if (!Roads.CanView(p.pen, herd))
             {
                 p.pen = null;
-                // Keep the first choice random. Later stops use the closest
-                // unvisited gate without sorting or allocating a new list.
-                destinations.Clear();
+                // Weighted reservoir sampling for the first stop, then the closest
+                // unvisited gate. Everyone still tours all reachable enclosures.
+                int totalWeight = 0;
                 float nearest = float.PositiveInfinity;
                 var pens = placement.OpenPens;
                 for (int i = 0; i < pens.Count; i++)
                 {
                     var pen = pens[i];
                     if (p.visited.Contains(pen) || !Roads.CanView(pen, herd)) continue;
-                    if (p.visited.Count == 0) { destinations.Add(pen); continue; }
+                    if (p.visited.Count == 0)
+                    {
+                        int weight = ZooPopularity.Score(herd.Data, pen.Region.habitatId);
+                        if (weight > 0 && random.Next(totalWeight += weight) < weight) p.pen = pen;
+                        continue;
+                    }
                     float distance = (pen.Gate.position - p.pos).sqrMagnitude;
                     if (distance >= nearest) continue;
                     nearest = distance;
                     p.pen = pen;
                 }
-                if (destinations.Count > 0) p.pen = destinations[random.Next(destinations.Count)];
                 if (p.pen == null)
                 {
                     p.Go(Stage.Exit, Roads.Route(p.pos, Roads.Gate, p.path));
@@ -498,6 +567,50 @@ namespace ProjectZ.MapEdit
             if (dir.sqrMagnitude > .01f) p.forward = dir.normalized;
         }
 
+        bool WatchingResident(Party p) => p.subject != null &&
+            p.subject.habitatId == p.pen.Region.habitatId &&
+            residents.TryGetValue(p.subject, out var actor) && actor;
+
+        void Watch(Party p, bool populated)
+        {
+            p.stage = Stage.Watch;
+            p.subject = null;
+            p.wait = 0;
+            if (!populated) return;
+
+            // Each window gives the family another viewing angle. Keep the physical stop
+            // on the walkway even when the selected resident walks to the other side.
+            int totalWeight = 0;
+            foreach (var animal in herd.Data.animals)
+            {
+                if (animal.habitatId != p.pen.Region.habitatId ||
+                    !residents.TryGetValue(animal, out var actor) || !actor) continue;
+                int weight = ZooPopularity.Score(animal);
+                if (weight > 0 && random.Next(totalWeight += weight) < weight) p.subject = animal;
+            }
+            if (p.subject == null) return;
+            int score = ZooPopularity.Score(p.subject);
+            p.reaction = ZooPopularity.Reaction(score, random.Next(100));
+            p.photographed = false;
+            p.wait = p.duration = ZooPopularity.WatchSeconds(score) + (float)random.NextDouble() * .85f;
+            Observe(p);
+        }
+
+        void Observe(Party p)
+        {
+            if (!WatchingResident(p))
+            {
+                p.subject = null;
+                p.wait = 0;
+                return;
+            }
+            Face(p, residents[p.subject].transform.position);
+            // Crossing the shutter time counts once, including on a slow frame.
+            if (p.reaction != ZooReaction.Photo || p.photographed || p.wait > p.duration * (1 - Shutter)) return;
+            p.photographed = true;
+            photos[p.subject.id] = Photos(p.subject) + 1;
+        }
+
         // The party has already watched the animals from the front window.
         // Take turns at this dispenser; each visitor has their own roll and cap.
         bool OfferFeed(Party p)
@@ -505,7 +618,7 @@ namespace ProjectZ.MapEdit
             var region = p.pen.Region;
             int level = herd.Data.Management(herd.Store.Now).Level;
             if (level < 2) return false;
-            int chance = herd.Data.SetsAt(region.habitatId).FeedChance;
+            int chance = p.Vip ? 100 : herd.Data.SetsAt(region.habitatId).FeedChance;
             while (++p.customer < p.Count)
             {
                 var pass = p.passes[p.customer];
@@ -519,18 +632,19 @@ namespace ProjectZ.MapEdit
                 }
                 if (animal == null) return false;
                 if (!pass.TryBuy(region.habitatId, level, random.Next(100), chance)) continue;
-                if (!herd.Store.SellFeed(region.habitatId, animal, out int paid))
+                if (!herd.Store.SellFeed(region.habitatId, animal, out int paid, p.setPass))
                 {
                     pass.ReleaseUnpaid();
                     failed();
                     continue;
                 }
                 p.recipient = animal;
+                p.forward = region.transform.TransformDirection(p.pen.Circuit.Facing(0));
                 p.landing = animal.Offset;
                 p.delivered = false;
                 p.stage = Stage.Feed;
                 p.wait = FeedSeconds;
-                receipt(p.pos, 1, paid, ZooSale.Feed);
+                receipt(p.pos, 1, paid, p.Sale(ZooSale.Feed));
                 return true;
             }
             return false;
@@ -597,7 +711,7 @@ namespace ProjectZ.MapEdit
                         p.wait = 3;
                         break;
                     }
-                    receipt(Harbor.TicketPoint, p.Count, fare, ZooSale.Admission);
+                    receipt(Harbor.TicketPoint, p.Count, fare, p.Sale(ZooSale.Admission));
                     p.path.Clear();
                     for (int i = 4; i <= 6; i++) p.path.Add(Harbor.GatePoint(i));
                     p.path.Add(Roads.Gate);
@@ -612,15 +726,18 @@ namespace ProjectZ.MapEdit
                     p.wait = 1.6f;
                     break;
                 case Stage.Order:
-                    if (!herd.Store.Sell(p.stop, p.buyers))
+                    if (!herd.Store.Sell(p.stop, p.buyers, p.setPass, out int payment))
                     {
                         failed();
                         p.wait = 3;
                         break;
                     }
-                    receipt(p.pos, p.buyers, ZooKiosk.Price(p.stop.level) * p.buyers, ZooSale.Kiosk);
-                    Visit(p);
+                    if (payment > 0)
+                        receipt(p.pos, p.buyers, payment, p.Sale(ZooSale.Kiosk));
+                    p.stage = Stage.Enjoy;
+                    p.wait = p.duration = p.stop.kind == ZooKioskKind.Rest ? 3.8f : 2.4f;
                     break;
+                case Stage.Enjoy: Visit(p); break;
                 case Stage.Exhibit:
                 case Stage.Tour:
                     if (p.stage == Stage.Tour && p.viewpoint == 0)
@@ -640,15 +757,18 @@ namespace ProjectZ.MapEdit
                             p.wait = 3;
                             break;
                         }
-                        if (extra > 0) receipt(p.pos, p.Count, extra, ZooSale.Set);
+                        if (extra > 0) receipt(p.pos, p.Count, extra, p.Sale(ZooSale.Set));
                     }
-                    p.stage = Stage.Watch;
-                    p.wait = watching ? 2.25f + (float)random.NextDouble()*1.8f : 0;
+                    Watch(p, watching);
                     break;
                 case Stage.Feed:
                 case Stage.Watch:
                     if (p.stage == Stage.Feed) EndFeed(p);
-                    else p.customer = -1;
+                    else
+                    {
+                        p.customer = -1;
+                        p.subject = null;
+                    }
                     if (p.viewpoint == 0 && OfferFeed(p)) break;
                     var leg = p.pen.Circuit.Leg(p.pen.Region.transform, p.viewpoint, p.direction, out int next);
                     p.viewpoint = next;

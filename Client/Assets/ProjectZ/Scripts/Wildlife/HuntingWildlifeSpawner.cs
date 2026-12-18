@@ -347,8 +347,7 @@ namespace ProjectZ.MapEdit
                     }
                     var data = choice.animal;
                     var binding = catalog.Find(data.PrefabKey);
-                    var go = SpawnFactory != null ? SpawnFactory(binding.prefab, parent) : Instantiate(binding.prefab, parent);
-                    if (go == null) throw new InvalidOperationException("Animal instantiation returned null: " + data.Id);
+                    var go = binding.CreateModel(parent, SpawnFactory);
                     go.name = data.Id + "_" + (candidates.Count + 1).ToString("00");
                     go.transform.SetPositionAndRotation(choice.position + Vector3.up * data.SurfaceOffset, Quaternion.Euler(0, choice.yaw, 0));
                     go.transform.localScale = Vector3.one * data.Scale;

@@ -15,7 +15,7 @@ namespace ProjectZ.MapEdit
             int orderCount;
             HuntingInventory Bag => park.herd.Data.hunting;
 
-            bool Locked(HuntingOffer offer) => offer.Ground && offer.Variant > Bag.LatestGround + 2;
+            bool Locked(HuntingOffer offer) => !Bag.Unlocked(offer,park.herd.Data.zooLevel);
             bool Owned(HuntingOffer offer) => !offer.Consumable && Bag.Count(offer) > 0;
             string Units(HuntingOffer offer, int n) => offer.Shelf == HuntingShelf.Ammo
                 ? T($"{n:N0}발",n == 1 ? "1 shot" : $"{n:N0} shots") : T($"{n:N0}개",n == 1 ? "1 item" : $"{n:N0} items");
@@ -29,6 +29,7 @@ namespace ProjectZ.MapEdit
                 tile.Badge.transform.parent.gameObject.SetActive(nextIsland || offer.Consumable && count > 0);
                 tile.Badge.text = nextIsland ? T("다음 지역","Next") : Units(offer,count);
                 tile.State.text = owned ? (offer.Ground ? T("개방 완료","Open") : T("보유 중","Owned")) :
+                    locked ? $"Lv.{offer.RequiredLevel}" :
                     offer.Shelf == HuntingShelf.Ammo ? T($"1발  {offer.Price} G",$"×1   {offer.Price} G") : Cost(tile.Item);
                 tile.State.color = owned ? Color.white : locked ? Faded : Ink;
                 tile.Symbol.icon = owned ? ZooIcon.Check : locked ? ZooIcon.Lock : ZooIcon.Coin;
@@ -64,7 +65,7 @@ namespace ProjectZ.MapEdit
                 effectRow.gameObject.SetActive(equipment);
                 info.gameObject.SetActive(!equipment);
                 if (equipment) effectDescription.text = offer.Effect(park.ko);
-                bool stepper = offer != null && offer.MaxPurchase > 1 && !purchased;
+                bool stepper = offer != null && offer.MaxPurchase > 1 && !purchased && !Locked(offer);
                 quantity.gameObject.SetActive(stepper);
                 effect.rectTransform.anchoredPosition = new Vector2(stepper ? -105 : 0,-88);
                 effect.rectTransform.sizeDelta = new Vector2(stepper ? 242 : 455,36);
@@ -113,6 +114,8 @@ namespace ProjectZ.MapEdit
                     effect.text = T("한 번 구매하면 계속 사용할 수 있어요","Yours to keep after purchase");
                     warning.text = T("사냥 준비 화면에서 로프를 선택하세요","Choose your rope before departure");
                 }
+                bool needsLevel = locked && park.herd.Data.zooLevel<offer.RequiredLevel;
+                if(needsLevel) warning.text=T($"동물원 Lv.{offer.RequiredLevel}부터 구매할 수 있어요",$"Available at zoo Lv.{offer.RequiredLevel}");
                 cost.text = owned && !purchased ? status : $"{price:N0} G";
                 total.text = bought || locked ? T($"보유 골드  {balance:N0} G",$"Balance  {balance:N0} G") :
                     shortfall ? T($"{-left:N0} G 부족",$"Need {-left:N0} G more") : T($"구매 후  {left:N0} G",$"After purchase  {left:N0} G");
@@ -120,7 +123,7 @@ namespace ProjectZ.MapEdit
                 Change(secondary,T("닫기","Close"),ZooIcon.Cross,Mist,Forest);
                 bool enabled = !locked && !shortfall;
                 string label = owned && offer.Ground ? (transport ? T("출발 준비","Prepare") : T("수송소 보기","View transit")) :
-                    bought ? T("확인","OK") : locked ? T("이전 지역 필요","Locked") :
+                    bought ? T("확인","OK") : needsLevel ? T($"동물원 Lv.{offer.RequiredLevel} 필요",$"Requires zoo Lv.{offer.RequiredLevel}") : locked ? T("이전 지역 필요","Locked") :
                     shortfall ? T("골드 부족","Not enough gold") : offer.Ground ? T("사냥터 구매","Buy island") :
                     offer.Shelf == HuntingShelf.Ammo ? T($"{amount.text} 구매",$"Buy {amount.text}") : T("구매하기","Buy");
                 Change(confirm,label,!enabled ? ZooIcon.Lock : owned && offer.Ground ? ZooIcon.Map :
@@ -135,7 +138,7 @@ namespace ProjectZ.MapEdit
                     else
                     {
                         Back();
-                        if (offer.Ground) Detail(Catalogue.First(p=>p.Facility==Kind.Transport));
+                        if (offer.Ground) { Switch(Department.Zoo); Choose(Shelf.Buildings); Detail(Catalogue.First(p=>p.Facility==Kind.Transport)); }
                     }
                     return false;
                 }

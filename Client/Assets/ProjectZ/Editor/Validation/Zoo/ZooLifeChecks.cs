@@ -55,11 +55,16 @@ namespace ProjectZ.MapEdit.Editor
                 ZooModelChecks.Run();
                 ZooSetChecks.Run(FreshMap(), species, path + ".sets");
                 ZooOpeningChecks.Run(FreshMap, species, path + ".open");
+                ZooExpansionChecks.Run(FreshMap, species, path + ".expansions");
                 TestShop(FreshMap, species, path + ".shop");
+                TestStaffMigration(FreshMap, species, path + ".staff");
                 TestHuntingShop(map, species, path + ".hunting");
                 HuntingSessionValidation.ValidateCaptureUpgrades(map, species, path + ".capture");
                 TestDecorations(FreshMap, species, path + ".decor");
+                ZooAmenityChecks.Run(FreshMap, species, path + ".amenities");
+                ZooPopularityChecks.Run();
                 TestTickets(map, species, path + ".tickets");
+                ZooVisitorChecks.Run(FreshMap(), species, path + ".visitors", MigrateBuiltPark);
                 TestManagement(map, species, path + ".management");
                 TestIndividualCare(map, species, path + ".care");
                 TestKeepers(map, species, path + ".keepers");
@@ -75,7 +80,7 @@ namespace ProjectZ.MapEdit.Editor
                 Require(Resources.Load<Texture2D>("ZooPortraits"), "animal portraits");
                 Require(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == "Assets/ProjectZ/Scenes/HuntingGround.unity"), "hunting scene");
                 Require(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == ZooShopScene.Path), "shop scene");
-                foreach (string sku in new[] { "Kiosk", "StaffOffice", "RestRoom", "Transport", "Shelter", "Bench",
+                foreach (string sku in new[] { "Kiosk", "StaffOffice", "Transport", "Shelter", "Bench",
                     "StreetLight", "FlowerBed_01", "FlowerBed_02", "FlowerBed_03", "FlowerBed_09", "FlowerBed_12" })
                     Require(Resources.Load<Texture2D>("ZooShop/"+sku), "shop art " + sku);
                 ProjectZAccountReset.Check();
@@ -89,20 +94,24 @@ namespace ProjectZ.MapEdit.Editor
                 {
                     File.Delete(path + suffix);
                     File.Delete(path + ".open" + suffix);
+                    File.Delete(path + ".expansions" + suffix);
                     File.Delete(path + ".open.catch" + suffix);
                     File.Delete(path + ".capture" + suffix);
                     File.Delete(path + ".returns" + suffix);
                     File.Delete(path + ".gift" + suffix);
                     File.Delete(path + ".shelter" + suffix);
                     File.Delete(path + ".tickets" + suffix);
+                    File.Delete(path + ".visitors" + suffix);
                     File.Delete(path + ".management" + suffix);
                     File.Delete(path + ".care" + suffix);
                     File.Delete(path + ".keepers" + suffix);
                     File.Delete(path + ".feed" + suffix);
                     File.Delete(path + ".exhibits" + suffix);
                     File.Delete(path + ".shop" + suffix);
+                    File.Delete(path + ".staff" + suffix);
                     File.Delete(path + ".hunting" + suffix);
                     File.Delete(path + ".decor" + suffix);
+                    File.Delete(path + ".amenities" + suffix);
                 }
             }
         }
@@ -112,6 +121,7 @@ namespace ProjectZ.MapEdit.Editor
         static void SeedLegacyPark(ZooState data, ZooSpecies species)
         {
             data.customPark = false;
+            data.goldUnits = 0;
             data.animals.Add(species.Starter());
         }
 
@@ -138,6 +148,11 @@ namespace ProjectZ.MapEdit.Editor
         // Simulate a pre-v9 plot at its original location, without recording a placement edit.
         static bool OpenLegacyPlot(ZooHerd herd, ZooPen pen)
         {
+            // Old parks could already own every biome at level one. Preserve
+            // that starting level for staff and admission tests. New unlocks
+            // are exercised through real purchases in ZooOpeningChecks.
+            if(!herd.Data.hunting.HasHabitat(pen.Region.environment))
+                JsonUtility.FromJsonOverwrite("{\"latestGround\":4}",herd.Data.hunting);
             if (!herd.PurchaseLand(pen)) return false;
             var data = herd.Data;
             Require(data.landOrders.Remove(pen.Region.habitatId), "remove purchased plot from legacy storage");
@@ -152,10 +167,56 @@ namespace ProjectZ.MapEdit.Editor
             return true;
         }
 
+        static void TestStaffMigration(Func<ZooMap> freshMap, ZooSpecies species, string path)
+        {
+            var map = freshMap();
+            var store = new ZooStore(path, species, map.GetHabitats());
+            store.Load();
+            SeedLegacyPark(store, species);
+            void Reload()
+            {
+                Require(store.Save(), "staff migration fixture");
+                store.Load();
+                Require(!store.Recovered, "staff ownership loads directly");
+            }
+            store.Data.orders.Add(Kind.RestRoom);
+            Reload();
+            Require(store.Data.orders.SequenceEqual(new[] { Kind.StaffOffice }) &&
+                !store.Data.IsInstalled(Kind.StaffOffice), "unplaced rest room becomes a staff order");
+            store.Data.orders.Add(Kind.RestRoom);
+            Reload();
+            Reload();
+            Require(store.Data.Gold == 15 && store.Data.orders.SequenceEqual(new[] { Kind.StaffOffice }),
+                "duplicate unplaced room refunded once");
+
+            store.Data.orders.Clear();
+            store.Data.installed.Add(Kind.RestRoom);
+            Reload();
+            var old = new ZooPlacement(map);
+            old.Restore(store);
+            var room = old.Items.Single(i => i.facility && i.facility.kind == Kind.RestRoom);
+            Require(store.Data.IsInstalled(Kind.StaffOffice) && room.Installed &&
+                !old.Items.Single(i => i.facility && i.facility.kind == Kind.StaffOffice).Installed &&
+                store.KeeperSlots > 0, "a lone rest room keeps its location and provides all staff services");
+
+            // Simulate an earlier paid room installation made alongside the office.
+            var cell = old.CellAt(room.Position);
+            store.Data.installed.Add(Kind.StaffOffice);
+            store.Data.edits.Add(new ZooEdit { install = true, objectId = room.facility.facilityId, q = cell.x, r = cell.y });
+            Reload();
+            Reload();
+            var upgraded = new ZooPlacement(freshMap());
+            upgraded.Restore(store);
+            Require(store.Data.Gold == 30 && upgraded.Items.Single(i => i.facility && i.facility.kind == Kind.StaffOffice).Installed &&
+                !upgraded.Items.Single(i => i.facility && i.facility.kind == Kind.RestRoom).Installed &&
+                !upgraded.CanUndo && upgraded.ItemAt(cell) == null, "duplicate room refunded once and footprint released");
+            Debug.Log("ZL_STAFF_MIGRATION PASS | old orders, sole building, replay, duplicate refund and footprint");
+        }
+
         static void TestShop(Func<ZooMap> freshMap, ZooSpecies species, string path)
         {
             const long unit = 36000;
-            var kinds = new[] { Kind.Transport, Kind.StaffOffice, Kind.Shelter, Kind.RestRoom };
+            var kinds = new[] { Kind.Transport, Kind.Shelter, Kind.StaffOffice };
             var map = freshMap();
             var store = new ZooStore(path, species, map.GetHabitats());
             store.Load();
@@ -184,6 +245,8 @@ namespace ProjectZ.MapEdit.Editor
             long balance = 1000 * unit + 123;
             store.Data.goldUnits = balance;
             Require(store.Save(), "shop fixture balance");
+            Require(!store.PurchaseBuilding(Kind.RestRoom) && !store.SetFurniture(StaffFurniture.Bed, true) &&
+                !Building(Kind.RestRoom).Installed && store.Data.goldUnits == balance, "only a placed staff building permits furnishing");
             using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
                 Require(!store.PurchaseBuilding(Kind.StaffOffice) && !store.Data.IsPurchased(Kind.StaffOffice) &&
                     store.Data.goldUnits == balance, "failed payment rolls back ownership and gold");
@@ -205,7 +268,7 @@ namespace ProjectZ.MapEdit.Editor
                 Require(store.Data.IsPurchased(kind) && !store.Data.IsInstalled(kind) &&
                     !store.PurchaseBuilding(kind) && layout.Preview(item, cell, 0).valid,
                     "resume placement at authored site " + kind);
-                if (kind == Kind.RestRoom)
+                if (kind == Kind.StaffOffice)
                 {
                     // The last building uses a new entrance and an automatically paved approach.
                     turns = 1;
@@ -228,7 +291,7 @@ namespace ProjectZ.MapEdit.Editor
                     !store.PurchaseBuilding(kind) && store.Data.edits.Count == edits + 1 && store.Data.goldUnits == balance,
                     "no duplicate placement or refund by undo " + kind);
             }
-            var room = Building(Kind.RestRoom);
+            var room = Building(Kind.StaffOffice);
             var at = room.Position;
             var roads = layout.Roads.ToHashSet();
             var road = map.GetSurfaceTiles().First(t => t.kind == MapTileKind.Decoration &&
@@ -242,9 +305,10 @@ namespace ProjectZ.MapEdit.Editor
             store.Load();
             restored.Restore(store);
             Require(!store.Recovered && store.Data.goldUnits == balance && store.Data.edits.Count == kinds.Length &&
-                !restored.CanUndo && restored.Items.Where(i => i.facility).All(i => i.Installed && i.root.gameObject.activeSelf) &&
+                !restored.CanUndo && restored.Items.Where(i => i.facility).All(i => i.facility.kind == Kind.RestRoom
+                    ? !i.Installed && !i.root.gameObject.activeSelf : i.Installed && i.root.gameObject.activeSelf) &&
                 restored.Roads.ToHashSet().SetEquals(roads) && restored.ItemAt(restored.CellAt(at)) is { Turns: 1 } saved &&
-                saved.Position == at && saved.facility.kind == Kind.RestRoom, "restore installations, rotation and paths");
+                saved.Position == at && saved.facility.kind == Kind.StaffOffice, "restore installations, rotation and paths");
             Debug.Log("ZL_SHOP PASS | payment, deferred placement, rollback, activation, save replay and undo");
         }
 
@@ -316,10 +380,11 @@ namespace ProjectZ.MapEdit.Editor
             var trap = HuntingShop.Item(Tool.Bait, (int)HuntingFieldGear.TrapKinds[0]);
             var wire = HuntingShop.Item(Tool.Wire, (int)HuntingFieldGear.WireKinds[1]);
             bool Starter(HuntingInventory initial) => initial.LatestGround == 0 && initial.HasGround(0) && !initial.HasGround(2) &&
-                initial.HasItem(Tool.Rope, (int)NdsRopeGrade.DigiAlpha) && initial.Count(Tool.Gun, (int)HuntingGunId.HandAlpha) == 10 &&
-                initial.Count(Tool.Bait, (int)HuntingFieldItemKind.Meat) == 5 && initial.Count(Tool.Wire, (int)HuntingFieldItemKind.NormalAlpha) == 5;
+                initial.HasItem(Tool.Rope, (int)NdsRopeGrade.DigiAlpha) &&
+                HuntingShop.Offers.All(o => initial.Count(o) == (o.Price == 0 ? 1 : 0));
+            store.Data.goldUnits = 0;
             Require(Starter(store.Data.hunting) && !store.PurchaseHunting(second.Key) && !store.PurchaseHunting(ammo.Key) &&
-                store.Data.goldUnits == 0 && store.Data.hunting.Count(ammo) == 0, "starter supplies and insufficient funds");
+                store.Data.goldUnits == 0 && store.Data.hunting.Count(ammo) == 0, "basic rope only and insufficient funds");
 
             var herd = new ZooHerd(store, species, map);
             var grass = herd.Pens.Single(p => p.Region.initiallyUnlocked);
@@ -337,6 +402,19 @@ namespace ProjectZ.MapEdit.Editor
             var bag = store.Data.hunting;
             Require(!store.Recovered && store.Data.version == ZooState.CurrentVersion && Starter(bag) &&
                 store.Data.goldUnits == balance && Starter(HuntingShop.ReadOwned(path)), "migrate v7 and publish starter inventory");
+            Require(bag.HasHabitat(HabitatEnvironment.Grassland) && !bag.HasHabitat(HabitatEnvironment.Forest) &&
+                !bag.HasHabitat(HabitatEnvironment.Waterside) && !bag.HasHabitat(HabitatEnvironment.Ocean), "only grassland initially");
+            foreach (var item in HuntingShop.Offers.Where(o => o.Price > 0))
+            {
+                store.Data.zooLevel = item.RequiredLevel - 1;
+                Require(item.RequiredLevel >= 2 && !bag.Unlocked(item, store.Data.zooLevel) &&
+                    !store.PurchaseHunting(item.Key) && store.Data.goldUnits == balance && bag.Count(item) == 0,
+                    "level blocks purchases before unlock " + item.Key);
+                store.Data.zooLevel++;
+                Require(bag.Unlocked(item, store.Data.zooLevel) == (item != third) && bag.Count(item) == 0,
+                    "unlock never grants inventory " + item.Key);
+            }
+            store.Data.zooLevel = HuntingShop.Offers.Max(o => o.RequiredLevel);
             Require(!store.PurchaseHunting(null) && !store.PurchaseHunting("missing") && !store.PurchaseHunting(third.Key) &&
                 !store.PurchaseHunting(HuntingShop.Ground(0).Key) && !store.PurchaseHunting(second.Key, 2) &&
                 !store.PurchaseHunting(rope.Key, 2) && !store.PurchaseHunting(ammo.Key, 0) && !store.PurchaseHunting(ammo.Key, 100) &&
@@ -354,10 +432,15 @@ namespace ProjectZ.MapEdit.Editor
                     store.Data.goldUnits == balance, "hunting purchase " + item.Key);
             }
             Buy(second);
-            Require(bag.HasGround(0) && bag.HasGround(2) && !bag.HasGround(4) && !store.PurchaseHunting(second.Key),
+            Require(bag.HasGround(0) && bag.HasHabitat(HabitatEnvironment.Forest) &&
+                !bag.HasHabitat(HabitatEnvironment.Waterside) && !store.PurchaseHunting(second.Key),
                 "second island unlocks once");
             Buy(third);
+            Require(bag.HasHabitat(HabitatEnvironment.Waterside) && HuntingShop.ReadOwned(path).HasHabitat(HabitatEnvironment.Forest),
+                "both additional habitat purchases are now enabled");
             Buy(rope);
+            var starterAmmo = HuntingShop.Item(Tool.Gun, (int)HuntingGunId.HandAlpha);
+            Buy(starterAmmo, 10);
             Buy(ammo);
             Require(HuntingShop.ReadOwned(path).Count(ammo) == 1, "first ammo purchase persists exactly one unit");
             Buy(ammo);
@@ -413,7 +496,6 @@ namespace ProjectZ.MapEdit.Editor
                 "last ammo unit can only be spent once");
             store.Load();
             bag = store.Data.hunting;
-            var starterAmmo = HuntingShop.Item(Tool.Gun, (int)HuntingGunId.HandAlpha);
             Require(bag.Count(ammo) == 0 && bag.Count(starterAmmo) == 10, "reloading retains empty and existing ammo stocks");
             var ammoOffers = HuntingShop.Offers.Where(o => o.Shelf == HuntingShelf.Ammo).ToArray();
             Require(ammoOffers.Length == 12, "all twelve ammo variants are for sale");
@@ -435,7 +517,18 @@ namespace ProjectZ.MapEdit.Editor
                 "insufficient balance rejects the entire quantity without a partial purchase");
             Buy(ammo);
             Require(HuntingShop.ReadOwned(path).Count(ammo) == 4, "a smaller affordable order persists after rejection");
-            Debug.Log("ZL_HUNTING_SHOP PASS | names, effects, artwork, v7 migration, island order, ammo quantities 1–99, consumption and rollback");
+            var profiles = HuntingSpeciesTable.Load();
+            var found = new HashSet<string>();
+            foreach (var row in HuntingEncounterTable.Load().Rows.Where(r => HuntingShop.Ground(r.MapVariantId & ~1) != null))
+            foreach (var ticket in row.Entries.Where(t => t.BaseWeight > 0))
+            {
+                var profile = profiles.Encounter(row, ticket.SpeciesId);
+                Require(HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(profile.VisualPrefabKey)) == (row.MapVariantId & ~1) &&
+                    profile.Stage == profiles.Get(ticket.SpeciesId).Stage, "environment and tier of " + profile.VisualPrefabKey);
+                found.Add(profile.VisualPrefabKey);
+            }
+            Require(found.Count == 45 && found.Count == species.SpeciesCount, "all zoo species available after opening");
+            Debug.Log("ZL_HUNTING_SHOP PASS | 45 habitat-matched species, initial rope only, level gates, v7 migration, island order, ammo quantities 1–99, consumption and rollback");
         }
 
         static void TestDecorations(Func<ZooMap> freshMap, ZooSpecies species, string path)
@@ -477,7 +570,7 @@ namespace ProjectZ.MapEdit.Editor
                 int price = sku == "Bench" ? 5 : sku == "StreetLight" ? 6 : 4;
                 balance -= price * unit;
                 Require(Resources.Load<GameObject>("ZooDecor/" + sku) && ZooStore.DecorationPrice(sku) == price &&
-                    store.PurchaseDecoration(sku) && !store.PurchaseDecoration(sku) &&
+                    store.PurchaseDecoration(sku) &&
                     store.Data.goldUnits == balance, "one paid pending copy of " + sku);
             }
             string id = store.Data.decorations.Single(d => d.sku == "Bench").id;
@@ -501,7 +594,7 @@ namespace ProjectZ.MapEdit.Editor
                 layout.Install(bench, first, 0) == Problem.None && bench.Installed && bench.root.gameObject.activeSelf &&
                 layout.ItemAt(first) == bench && !layout.CanUndo && store.Data.edits.Last().objectId == id &&
                 store.Data.decorations.Single(d => d.installed).id == id, "activate decoration exactly once");
-            Require(store.PurchaseDecoration("Bench") && !store.PurchaseDecoration("Bench"), "repeat after placement");
+            Require(store.PurchaseDecoration("Bench"), "repeat after placement");
             balance -= 5 * unit;
             string held = store.Data.decorations.Single(d => d.sku == "Bench" && !d.installed).id;
             Require(held != id && layout.Install(layout.Decoration(held), first, 0) != Problem.None,
@@ -516,13 +609,43 @@ namespace ProjectZ.MapEdit.Editor
             var placed = restored.Decoration(id);
             Require(!store.Recovered && placed.Installed && placed.root.gameObject.activeSelf &&
                 restored.ItemAt(second) == placed && placed.Turns == 1 && !restored.Decoration(held).Installed &&
-                store.Data.goldUnits == balance && store.Data.Management(store.Now).Score == score,
+                store.Data.goldUnits == balance && store.Data.Management(store.Now).Score == score+ZooDecoration.FirstPlacementXp,
                 "restore the correct bench and retain the unplaced copy");
             store.Data.decorations.Single(d => d.id == held).installed = true;
             Require(store.Save(), "write invalid decoration ownership fixture");
             store.Load();
             Require(store.Recovered && !store.Data.decorations.Single(d => d.id == held).installed &&
                 store.Data.goldUnits == balance, "reject missing installation and recover valid inventory");
+            store.Data.goldUnits = 1000*unit;
+            for(int i=2;i<5;i++) Require(store.PurchaseDecoration("Bench"), "stock five benches");
+            Require(!store.PurchaseDecoration("Bench") && store.Data.DecorationCount("Bench")==5,"sixth bench refused");
+            var next=restored.Decoration(held);
+            var free=cells.First(c=>restored.Preview(next,c,0).valid);
+            Require(restored.Install(next,free,0)==Problem.None &&
+                store.Data.DecorationXp==2*ZooDecoration.FirstPlacementXp,"two rewards for two copies");
+            using(File.Open(path+".tmp",FileMode.Create,FileAccess.Write,FileShare.None))
+                Require(restored.StoreDecoration(placed)==Problem.Storage && placed.Installed,"failed return rolls back");
+            Require(restored.StoreDecoration(placed)==Problem.None && restored.StoreDecoration(next)==Problem.None &&
+                !restored.CanUndo && store.Data.DecorationXp==2*ZooDecoration.FirstPlacementXp,"storage retains both rewards");
+            store.Load();
+            restored=new ZooPlacement(freshMap());
+            restored.Restore(store);
+            Require(!store.Recovered && restored.Install(restored.Decoration(id),second,1)==Problem.None &&
+                restored.Install(restored.Decoration(held),free,0)==Problem.None &&
+                store.Data.DecorationXp==2*ZooDecoration.FirstPlacementXp,"replacing the same two grants zero");
+            foreach(var order in store.Data.decorations.Where(d=>d.sku=="Bench" && !d.rewarded).ToArray())
+            {
+                var piece=restored.Decoration(order.id);
+                var at=cells.First(c=>restored.Preview(piece,c,0).valid);
+                Require(restored.Install(piece,at,0)==Problem.None,"first placement of stored copy");
+            }
+            for(int i=0;i<5;i++) Require(store.PurchaseDecoration("CherryTree"),"stock five landscape items");
+            Require(!store.PurchaseDecoration("CherryTree") && store.Data.DecorationXp==5*ZooDecoration.FirstPlacementXp,
+                "landscape purchase cap and no unplaced rewards");
+            store.Load();
+            new ZooPlacement(freshMap()).Restore(store);
+            Require(!store.Recovered && store.Data.DecorationXp==5*ZooDecoration.FirstPlacementXp,"all five rewards persist once");
+            Debug.Log("ZL_DECOR_XP PASS | 5 copies, place 2, recover 2, replace 2, 0 extra rewards, place remaining 3, saved total 5");
             Debug.Log("ZL_DECOR PASS | v6 migration, purchase, storage, rollback, installation, copies and replay");
         }
 
@@ -1262,8 +1385,9 @@ namespace ProjectZ.MapEdit.Editor
             long afterPurchase = beforeShop - ZooKiosk.BuildCost;
             var layout = new ZooPlacement(map);
             layout.Restore(store);
-            Check(layout.Items.Where(i => i.facility).All(i => i.Installed && i.root.gameObject.activeSelf),
-                "existing v5 facilities are active");
+            Check(layout.Items.Where(i => i.facility).All(i => i.facility.kind==Kind.RestRoom
+                    ? !i.Installed && !i.root.gameObject.activeSelf : i.Installed && i.root.gameObject.activeSelf),
+                "v5 facilities are active with a single staff room");
             var paths = new ZooWalkways(map, layout);
             var cell = paths.Sites.First(c => layout.CanHostKiosk(c, paths));
             Check(!store.InstallKiosk(layout, paths, cell), "no unpaid kiosk");

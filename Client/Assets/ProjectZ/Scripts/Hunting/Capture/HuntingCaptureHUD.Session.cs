@@ -56,7 +56,7 @@ namespace ProjectZ.MapEdit
             var preparation = prepareContent.gameObject.AddComponent<ZooPlate>();
             preparation.radius = 26;
             preparation.color = new Color32(20, 57, 49, 255);
-            var title = session.IsFirstHunt ? Word("초록섬 첫 사냥", "FIRST HUNT") : Word("사냥 준비", "PREPARE HUNT");
+            var title = session.IsFirstHunt ? Word("초원섬 첫 사냥", "FIRST HUNT") : Word("사냥 준비", "PREPARE HUNT");
             SessionLabel(prepareContent, "Title", title, 21, -32, 42).fontStyle = FontStyle.Bold;
             if (!session.IsFirstHunt) BuildDestinations();
             float timeRow = -79 - DestinationHeight;
@@ -475,6 +475,9 @@ namespace ProjectZ.MapEdit
             slot.name.color = !available ? new Color32(212, 224, 220, 255) : carried ? Color.white : DayPanel;
             string status = !available ? Word("상점에서 구매", "Buy in shop") :
                 carried ? Word("장착", "Equipped") : Word("보유", "Owned");
+            if (!available && capture.Inventory != null && HuntingShop.Item(tool, variant) is { } offer &&
+                !capture.Inventory.Unlocked(offer, capture.Inventory.departureLevel))
+                status = Word($"동물원 Lv.{offer.RequiredLevel}", $"Zoo Lv.{offer.RequiredLevel}");
             if (available && tool != HuntingCaptureTool.Rope && capture.Inventory != null)
             {
                 int count = capture.Inventory.Count(tool, variant);

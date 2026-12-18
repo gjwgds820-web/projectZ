@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ProjectZ.MapAuthoring;
 using UnityEngine;
 using UnityEngine.UI;
 using Tool = ProjectZ.MapEdit.HuntingCaptureTool;
@@ -14,19 +15,20 @@ namespace ProjectZ.MapEdit
     {
         public readonly HuntingShelf Shelf;
         public readonly Tool Tool;
-        public readonly int Variant, Price, Tile;
+        public readonly int Variant, Price, Tile, RequiredLevel;
         public readonly string Key;
         public bool Ground => Shelf == HuntingShelf.Grounds;
         public bool Consumable => !Ground && Shelf != HuntingShelf.Rope;
         public int MaxPurchase => Consumable ? 99 : 1;
 
-        internal HuntingOffer(HuntingShelf shelf, Tool tool, int variant, int price, int tile)
+        internal HuntingOffer(HuntingShelf shelf, Tool tool, int variant, int price, int tile, int level)
         {
             Shelf = shelf;
             Tool = tool;
             Variant = variant;
             Price = price;
             Tile = tile;
+            RequiredLevel = level;
             Key = (Ground ? "Ground" : tool.ToString()) + "_" + variant;
         }
 
@@ -42,9 +44,9 @@ namespace ProjectZ.MapEdit
         {
             HuntingShelf.Grounds => Variant switch
             {
-                0 => ko ? "푸른 초원에서 시작하는 첫 사냥터" : "Your first island of open meadows",
-                2 => ko ? "여름과 가을엔 단풍섬에서 순록을 찾아보세요" : "Find reindeer on Maple Isle in summer and autumn",
-                _ => ko ? "노을빛 들판에서 하이에나를 찾아보세요" : "Look for hyenas on the sunset plains"
+                0 => ko ? "초원 동물만 만날 수 있는 첫 사냥터" : "Your first hunting ground for grassland animals",
+                2 => ko ? "숲 동물만 출현하며 숲 사육장을 구매할 수 있어요" : "Find forest animals and unlock forest habitat purchases",
+                _ => ko ? "수변 동물만 출현하며 수변 사육장을 구매할 수 있어요" : "Find waterside animals and unlock waterside habitat purchases"
             },
             HuntingShelf.Rope => HuntingItemText.RopeEffect((NdsRopeGrade)Variant,ko),
             HuntingShelf.Ammo => HuntingItemText.AmmoEffect((HuntingGunId)Variant,ko),
@@ -82,30 +84,39 @@ namespace ProjectZ.MapEdit
         static List<HuntingOffer> Create()
         {
             var list = new List<HuntingOffer>();
-            void Shelf<T>(HuntingShelf category, Tool tool, IReadOnlyList<T> variants, params int[] prices)
+            void Shelf<T>(HuntingShelf category, Tool tool, IReadOnlyList<T> variants, int firstLevel, params int[] prices)
             {
                 if (variants.Count != prices.Length) throw new InvalidOperationException("Missing prices for " + category);
                 for (int i=0; i<variants.Count; i++)
-                    list.Add(new HuntingOffer(category,tool,Convert.ToInt32(variants[i]),prices[i],i));
+                    list.Add(new HuntingOffer(category,tool,Convert.ToInt32(variants[i]),prices[i],i,firstLevel+i));
             }
 
-            Shelf(HuntingShelf.Grounds, Tool.Move, new[]{0,2,4}, 0,60,120);
-            Shelf(HuntingShelf.Rope, Tool.Rope, NdsRopeRules.Grades, 0,10,15,20,25,30,40,45,50,60,70,80);
-            Shelf(HuntingShelf.Ammo, Tool.Gun, HuntingGunKit.All, 3,4,4,5,5,6,5,6,6,7,7,8);
-            Shelf(HuntingShelf.Lures, Tool.Bait, HuntingFieldGear.BaitKinds, 1,2,3,3,3,4,2,3);
-            Shelf(HuntingShelf.Traps, Tool.Bait, HuntingFieldGear.TrapKinds, 2,3,3,3,4,5,5,6);
-            Shelf(HuntingShelf.Wire, Tool.Wire, HuntingFieldGear.WireKinds, 2,3,3,4,4,5);
+            // The first variant opens at firstLevel, then one more at each zoo level.
+            Shelf(HuntingShelf.Grounds, Tool.Move, new[]{0,2,4}, 1, 0,60,120);
+            Shelf(HuntingShelf.Rope, Tool.Rope, NdsRopeRules.Grades, 1, 0,10,15,20,25,30,40,45,50,60,70,80);
+            Shelf(HuntingShelf.Ammo, Tool.Gun, HuntingGunKit.All, 2, 3,4,4,5,5,6,5,6,6,7,7,8);
+            Shelf(HuntingShelf.Lures, Tool.Bait, HuntingFieldGear.BaitKinds, 3, 1,2,3,3,3,4,2,3);
+            Shelf(HuntingShelf.Traps, Tool.Bait, HuntingFieldGear.TrapKinds, 4, 2,3,3,3,4,5,5,6);
+            Shelf(HuntingShelf.Wire, Tool.Wire, HuntingFieldGear.WireKinds, 5, 2,3,3,4,4,5);
             return list;
         }
 
         public static HuntingOffer Find(string key) => key != null && keys.TryGetValue(key,out var item) ? item : null;
         public static HuntingOffer Item(Tool tool, int variant) => items.TryGetValue((tool,variant),out var item) ? item : null;
         public static HuntingOffer Ground(int variant) => islands.TryGetValue(variant,out var island) ? island : null;
+        public static int GroundFor(HabitatEnvironment environment) => environment switch
+        {
+            HabitatEnvironment.Grassland => 0,
+            HabitatEnvironment.Forest => 2,
+            HabitatEnvironment.Waterside => 4,
+            _ => -1
+        };
+
         public static string GroundName(int variant, bool korean) => variant switch
         {
-            0 => korean ? "초록섬" : "Green Isle",
-            2 => korean ? "단풍섬" : "Maple Isle",
-            4 => korean ? "노을섬" : "Sunset Isle",
+            0 => korean ? "초원섬" : "Meadow Isle",
+            2 => korean ? "단풍숲" : "Maple Forest",
+            4 => korean ? "노을 호수" : "Sunset Lake",
             _ => ""
         };
 

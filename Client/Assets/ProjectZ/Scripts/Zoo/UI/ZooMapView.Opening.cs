@@ -39,8 +39,10 @@ namespace ProjectZ.MapEdit
             stepCopy = Copy(firstSteps,"",-45,-21,288,40,19,Faded);
             stepAction = ButtonAt(firstSteps,"Start journey","",ZooIcon.Arrow,203,0,176,74,Emerald,Color.white,() =>
             {
-                if (herd.Data.FirstHunt || importFailed) Depart();
-                else OpenLandMarket();
+                if (importFailed) ImportReturns();
+                else if (herd.Data.NeedsFirstPurchase || herd.Data.landOrders.Count == 0) OpenLandMarket();
+                else if (herd.Data.FirstHunt) Depart();
+                else PlaceFirstPlot();
             },23);
         }
 
@@ -66,13 +68,26 @@ namespace ProjectZ.MapEdit
             if (!opening) return;
             var icon = first ? ZooIcon.Map : ZooIcon.Leaf;
             if (stepIcon.icon != icon) { stepIcon.icon = icon; stepIcon.SetVerticesDirty(); }
-            stepTitle.text = first ? Word("첫 사냥을 떠나요", "Your first hunt") : Word("첫 사육장 땅 고르기", "Choose your first plot");
-            stepCopy.text = first ? Word($"귀환 보상  {ZooState.FirstHuntGold} G   ·   최대 {data.CaptureLimit}마리", $"Return for {ZooState.FirstHuntGold} G   ·   {data.CaptureLimit} spots") :
-                data.landOrders.Count > 0 ? Word("보관함에서 땅을 골라 배치하세요","Place a plot from storage") :
+            bool buy = data.NeedsFirstPurchase;
+            stepTitle.text = buy ? Word("첫 초원을 준비해요","Your first meadow") : first ? Word("첫 사냥을 떠나요", "Your first hunt") :
+                data.landOrders.Count > 0 ? Word("사육장을 배치해요","Place your habitat") : Word("첫 사육장 땅 고르기", "Choose your first plot");
+            stepCopy.text = buy ? Word("초원 구매 후 사냥을 떠나요","Buy grassland before hunting") :
+                first ? Word($"귀환 보상  {ZooState.FirstHuntGold} G   ·   최대 {data.CaptureLimit}마리", $"Return for {ZooState.FirstHuntGold} G   ·   {data.CaptureLimit} spots") :
+                data.landOrders.Count > 0 ? Word("끌어서 놓으면 길이 연결돼요","Drag to place and connect a path") :
                 Current == null ? Word("땅을 배치하면 길이 연결돼요", "Place a plot to connect its path") :
                 Word($"{AnimalName}에게 맞는 땅은 {RegionName(Destination(Current).Region)}이에요", $"Best for {AnimalName}   ·   {RegionName(Destination(Current).Region)}");
             stepAction.text = importFailed ? Word("인계 재시도", "Retry") :
-                first ? Word("사냥 가기", "Hunt") : Word("땅 상점", "Land shop");
+                buy ? Word("초원 구매","Buy plot") : first ? Word("사냥 가기", "Hunt") :
+                data.landOrders.Count > 0 ? Word("배치하기","Place") : Word("땅 상점", "Land shop");
+        }
+
+        void PlaceFirstPlot()
+        {
+            var state=herd.Data;
+            if(state.FirstHunt || !state.NeedsLand || state.landOrders.Count==0 || editing || Shopping) return;
+            var plot=herd.Pen(state.landOrders[0]);
+            foreach(var item in placement.Items)
+                if(item.habitat==plot.Region) { BeginInstall(item); return; }
         }
 
         bool NeedsPath(ZooPen pen) => herd.IsOpen(pen) && !guests.Roads.CanVisit(pen);

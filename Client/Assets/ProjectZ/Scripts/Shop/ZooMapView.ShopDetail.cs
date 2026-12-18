@@ -21,7 +21,11 @@ namespace ProjectZ.MapEdit
                 dialog = Panel(canvas.transform,"Product overlay",Mid,0,0,0,0,new Color(.02f,.13f,.11f,.62f),0,true);
                 dialog.anchorMin = BL; dialog.anchorMax = TR;
                 dialog.GetComponent<Image>().raycastTarget = true;
+                Action(dialog,Back);
+                dialog.GetComponent<Button>().transition = Selectable.Transition.None;
                 popup = Panel(dialog,"Product details",Mid,0,0,514,632,Milk,34);
+                // Absorb clicks inside the panel so only the dimmed surround dismisses it.
+                popup.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
                 category = park.Copy(popup,"",-53,275,344,31,17,Emerald);
                 heading = park.Copy(popup,"",-43,234,364,57,33,Ink);
                 var dismiss = Panel(popup,"Close details",Mid,196,255,54,54,Mist,26);
@@ -88,33 +92,42 @@ namespace ProjectZ.MapEdit
                     RefreshDetail();
                     return;
                 }
-                model.texture = Resources.Load<Texture2D>("ZooShop/"+item.Sku);
+                model.texture = ProductArt(item);
                 info.text = item.Facility switch
                 {
-                    Kind.StaffOffice => T("사육사를 채용하고 사육장에 배정해요","Hire keepers and assign them to habitats"),
-                    Kind.RestRoom => T("직원의 근무와 휴식 현황을 확인해요","Check staff work and rest schedules"),
+                    Kind.StaffOffice => T("사육사를 채용하고 근무와 휴식을 관리해요","Hire keepers and manage work and rest"),
                     Kind.Transport => T("동물원에서 사냥터로 출발할 수 있어요","Travel from the zoo to the hunting ground"),
                     Kind.Shelter => T("귀환한 동물을 임시로 보호해요","Provide temporary care for returning animals"),
                     _ => item.Prop ? T("빈 땅에 배치해 동물원을 꾸며요","Decorate a free patch of grass") :
-                        T("관람로를 지나는 손님에게 간식을 팔아요","Sell snacks to visitors along a path")
+                        item.Kiosk switch
+                        {
+                            ZooKioskKind.Juice => T("관람객에게 시원한 생과일주스를 팔아요","Sell fresh juice along the path"),
+                            ZooKioskKind.Gift => T("관람객에게 동물원 기념품을 팔아요","Sell park souvenirs to visitors"),
+                            ZooKioskKind.Rest => T("손님이 관람 중 그늘에서 잠시 쉬어요","Visitors can rest in the shade"),
+                            _ => T("관람로를 지나는 손님에게 간식을 팔아요","Sell snacks to visitors along a path")
+                        }
                 };
                 effect.text = item.Facility switch
                 {
-                    Kind.StaffOffice => T("첫 채용 무료  ·  사육장마다 1명","First hire free  ·  One keeper per habitat"),
-                    Kind.RestRoom => T($"침대 {park.Building(Kind.RestRoom).facility.capacity}개  ·  12시간 교대","Two beds  ·  12-hour shifts"),
+                    Kind.StaffOffice => T("가구를 놓으면 돌봄과 휴식 시간이 단축돼요","Furnish the room to shorten care and rest times"),
                     Kind.Transport => T("기본 사냥터  ·  배치 후 바로 출발 가능","Starter area  ·  Available once placed"),
                     Kind.Shelter => T($"정원 {park.shelterLimit}마리  ·  한 마리당 누적 12시간",$"{park.shelterLimit} spaces  ·  12 h total per animal"),
-                    _ => item.Prop ? T("장식용  ·  배치한 뒤 추가 구매 가능","Cosmetic  ·  Place to buy another") :
-                        T($"구매율 {ZooKiosk.Chance(1)}%  ·  1건당 {ZooKiosk.Price(1)} G  ·  여러 곳에 설치 가능",
-                          $"{ZooKiosk.Chance(1)}% chance  ·  {ZooKiosk.Price(1)} G each  ·  Repeatable")
+                    _ => item.Prop ? T($"개당 첫 배치 시 동물원 경험치 +{ZooDecoration.FirstPlacementXp}  ·  회수해도 유지",
+                        $"+{ZooDecoration.FirstPlacementXp} zoo XP per copy on first placement. Keep XP after storage.") :
+                        item.Kiosk == ZooKioskKind.Rest ?
+                        T($"이용률 {ZooKiosk.Rate(item.Kiosk,1)}%  ·  무료 이용  ·  강화 시 이용률 증가",
+                          $"{ZooKiosk.Rate(item.Kiosk,1)}% chance  ·  Free  ·  Upgrade to increase visits") :
+                        T($"구매율 {ZooKiosk.Rate(item.Kiosk,1)}%  ·  1건당 {ZooKiosk.Price(item.Kiosk,1)} G  ·  여러 곳에 설치 가능",
+                          $"{ZooKiosk.Rate(item.Kiosk,1)}% chance  ·  {ZooKiosk.Price(item.Kiosk,1)} G each  ·  Repeatable")
                 };
                 dialog.gameObject.SetActive(true);
                 RefreshDetail();
             }
 
             bool FromStorage(Product item, bool inDialog = true) => park.Stored(item) &&
-                (!item.Land || section == Shelf.Stored || inDialog && purchased && selected == item ||
-                    !park.herd.Store.CanBuyLand(item.Environment.Value));
+                (inDialog && purchased && selected == item ||
+                 (item.Prop ? park.herd.Data.DecorationCount(item.Sku)>=ZooDecoration.Limit :
+                  !item.Land || !park.herd.Store.CanBuyLand(item.Environment.Value)));
 
             void RefreshDetail()
             {
@@ -122,6 +135,8 @@ namespace ProjectZ.MapEdit
                 if (item.Special) { SpecialDetail(item); return; }
                 if (item.Hunt != null) { HuntDetail(item.Hunt); return; }
                 bool live = park.Operating(item), stored = FromStorage(item);
+                bool locked = park.PlotLocked(item) && !stored;
+                bool capped = item.Prop && !stored && park.herd.Data.DecorationCount(item.Sku)>=ZooDecoration.Limit;
                 string status = purchased ? T("구매 완료","Purchased") : stored ? T("보관 중","In storage") :
                     live ? T("운영 중","Open") : T("상품 상세","Details");
                 category.text = (department==Department.Zoo?T("동물원","Zoo"):T("사냥터","Hunting")) +
@@ -129,7 +144,7 @@ namespace ProjectZ.MapEdit
                 long remaining = balance-item.Price;
                 bool buy = !live && !stored;
                 bool shortfall = buy && remaining<0;
-                bool allowed = !shortfall && !(stored && !space);
+                bool allowed = !locked && !capped && !shortfall && !(stored && !space);
                 cost.text = buy || purchased ? Cost(item) : status;
                 total.text = !buy ? T($"보유 골드  {balance:N0} G",$"Balance  {balance:N0} G") :
                     shortfall ? T($"{-remaining:N0} G 부족","Need "+(-remaining).ToString("N0")+" G more") :
@@ -147,13 +162,37 @@ namespace ProjectZ.MapEdit
                     int stock = park.PlotStock(item);
                     warning.text = T($"보유 {owned} / {limit}개   ·   배치 {owned-stock}개   ·   보관 {stock}개",
                         $"Owned {owned} / {limit}   ·   Placed {owned-stock}   ·   Stored {stock}");
+                    if (locked)
+                    {
+                        var area=HuntingShop.GroundName(HuntingShop.GroundFor(type),park.ko);
+                        warning.text=T($"사냥터 ‘{area}’ 해금 후 구매 가능",$"Unlock {area} to buy this habitat");
+                        warning.color=Danger;
+                    }
+                    else if (park.herd.Data.FirstHunt)
+                        warning.text=T("첫 사냥을 마치고 돌아오면 초원을 배치해요","Place this habitat after your first hunt");
+                }
+                if(item.Prop)
+                {
+                    int count=park.herd.Data.DecorationCount(item.Sku);
+                    int stock=park.herd.Data.DecorationCount(item.Sku,true);
+                    warning.text=T($"보유 {count} / {ZooDecoration.Limit}개   ·   배치 {count-stock}개   ·   보관 {stock}개",
+                        $"Owned {count} / {ZooDecoration.Limit}   ·   Placed {count-stock}   ·   Stored {stock}");
                 }
                 Change(secondary,purchased?T("보관하기","Store"):T("닫기","Close"),
                     purchased?ZooIcon.Storage:ZooIcon.Cross,Mist,Forest);
                 string label = live ? T("위치 보기","Locate") : stored ? T("바로 배치","Place now") :
                     shortfall ? T("골드 부족","Not enough gold") : item.Price==0 ? T("무료 구매","Get for free") : T("구매하기","Buy");
                 if (live && item.Land) label = T("사육장 목록","Habitats");
-                Change(confirm,label,live?ZooIcon.Focus:stored?ZooIcon.Move:shortfall?ZooIcon.Lock:ZooIcon.Shop,
+                if (locked) label=T("사냥터 해금 필요","Ground locked");
+                if (capped) label=T("구매 한도 도달","Limit reached");
+                if(stored && item.Prop && !purchased) label=T("보관함 보기","View storage");
+                if (stored && item.Land && park.herd.Data.FirstHunt)
+                {
+                    label=T("첫 사냥 가기","First hunt");
+                    Change(secondary,T("닫기","Close"),ZooIcon.Cross,Mist,Forest);
+                }
+                Change(confirm,label,!allowed?ZooIcon.Lock:live?ZooIcon.Focus:stored && park.herd.Data.FirstHunt ? ZooIcon.Arrow :
+                    stored && item.Prop && !purchased ? ZooIcon.Storage : stored?ZooIcon.Move:ZooIcon.Shop,
                     allowed?Emerald:Mist,allowed?Color.white:Faded,allowed);
             }
 
@@ -171,9 +210,12 @@ namespace ProjectZ.MapEdit
                 if (park.Operating(selected)) { Return(ShopReturn.Locate); return; }
                 if (FromStorage(selected))
                 {
+                    if(selected.Prop && !purchased) { Return(ShopReturn.Storage); return; }
+                    if (selected.Land && park.herd.Data.FirstHunt) { Return(ShopReturn.Depart); return; }
                     if (space) Return(ShopReturn.Place);
                     return;
                 }
+                if (park.PlotLocked(selected) || selected.Prop && park.herd.Data.DecorationCount(selected.Sku)>=ZooDecoration.Limit) return;
                 if (park.herd.Data.Gold < selected.Price) { RefreshDetail(); return; }
                 if (!park.BuyProduct(selected))
                 {
@@ -195,15 +237,15 @@ namespace ProjectZ.MapEdit
                 money.text = $"{balance:N0} G";
                 AnimatePurchase();
                 RefreshDetail();
-                int first = Mathf.RoundToInt(rail.horizontalNormalizedPosition * steps);
+                float scroll = rail.horizontalNormalizedPosition;
                 Choose(section);
-                rail.Configure(steps, first);
+                rail.horizontalNormalizedPosition = Mathf.Clamp01(scroll);
+                PositionIndicator();
             }
 
             void Secondary()
             {
                 Back();
-                if (purchased && !selected.Special && selected.Hunt == null) Choose(Shelf.Stored);
             }
 
             void Back()

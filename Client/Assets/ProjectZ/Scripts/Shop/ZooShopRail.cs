@@ -4,72 +4,61 @@ using UnityEngine.UI;
 
 namespace ProjectZ.MapEdit
 {
-    // Keep each pair of items aligned after a touch swipe, mouse drag or wheel step.
+    // ScrollRect handles flick velocity and deceleration. Only an explicit arrow
+    // tap has a destination, and dragging immediately takes control back.
     public sealed class ZooShopRail : ScrollRect
     {
-        int steps, target;
-        float start;
-        bool sliding, held;
+        int steps;
+        float target;
+        bool sliding;
 
         public void Configure(int extraColumns, int first)
         {
-            steps = extraColumns;
-            held = sliding = false;
+            steps=extraColumns;
+            sliding=false;
             StopMovement();
-            horizontal = steps > 0;
-            target = Mathf.Clamp(first,0,steps);
-            horizontalNormalizedPosition = steps == 0 ? 0 : (float)target / steps;
+            horizontal=steps>0;
+            horizontalNormalizedPosition=steps==0 ? 0 : Mathf.Clamp01((float)first/steps);
         }
 
         public void Step(int direction)
         {
-            if (steps == 0) return;
-            SetTarget((sliding ? target : Mathf.RoundToInt(horizontalNormalizedPosition * steps)) + direction);
-        }
-
-        void SetTarget(int column)
-        {
+            if(steps==0) return;
             StopMovement();
-            target = Mathf.Clamp(column, 0, steps);
-            sliding = true;
+            target=Mathf.Clamp01((sliding ? target : horizontalNormalizedPosition)+(float)direction/steps);
+            sliding=true;
         }
 
         public override void OnScroll(PointerEventData e)
         {
-            var delta = e.scrollDelta;
-            float wheel = Mathf.Abs(delta.x) > Mathf.Abs(delta.y) ? -delta.x : delta.y;
-            if (wheel != 0) Step(wheel > 0 ? -1 : 1);
+            if(steps==0) return;
+            sliding=false;
+            var delta=e.scrollDelta;
+            float wheel=Mathf.Abs(delta.x)>Mathf.Abs(delta.y) ? delta.x : -delta.y;
+            float width=viewport.rect.width;
+            float speed=Mathf.Clamp(velocity.x-wheel*width*.31f,-width*2,width*2);
+            velocity=new Vector2(speed,0);
+        }
+
+        public override void OnInitializePotentialDrag(PointerEventData e)
+        {
+            sliding=false;
+            base.OnInitializePotentialDrag(e);
         }
 
         public override void OnBeginDrag(PointerEventData e)
         {
-            if (steps == 0 || e.button != PointerEventData.InputButton.Left) return;
-            held = true;
-            sliding = false;
-            start = horizontalNormalizedPosition * steps;
+            sliding=false;
             base.OnBeginDrag(e);
-        }
-
-        public override void OnEndDrag(PointerEventData e)
-        {
-            base.OnEndDrag(e);
-            if (!held || e.button != PointerEventData.InputButton.Left) return;
-            held = false;
-            float position = horizontalNormalizedPosition * steps;
-            int end = Mathf.RoundToInt(position);
-            if (Mathf.Abs(position - start) > .16f && end == Mathf.RoundToInt(start))
-                end += position > start ? 1 : -1;
-            SetTarget(end);
         }
 
         protected override void LateUpdate()
         {
-            if (sliding && !held && steps > 0)
+            if(sliding)
             {
-                float end = (float)target / steps;
-                float value = Mathf.Lerp(horizontalNormalizedPosition, end, 1 - Mathf.Exp(-17 * Time.unscaledDeltaTime));
-                if (Mathf.Abs(value - end) < .001f) { value = end; sliding = false; }
-                horizontalNormalizedPosition = value;
+                float p=Mathf.Lerp(horizontalNormalizedPosition,target,1-Mathf.Exp(-15*Time.unscaledDeltaTime));
+                if(Mathf.Abs(p-target)<.0005f){ p=target; sliding=false; }
+                horizontalNormalizedPosition=p;
             }
             base.LateUpdate();
         }

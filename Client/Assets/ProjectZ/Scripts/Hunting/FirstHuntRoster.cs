@@ -29,6 +29,7 @@ namespace ProjectZ.MapEdit
                 var profile = species.Get(roster.speciesIds[i]);
                 if (!seen.Add(profile.VisualPrefabKey) || profile.Stage != 1 ||
                     profile.Reactions[0] != 1 || profile.Reactions[1] != 1 ||
+                    HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(profile.VisualPrefabKey)) != 0 ||
                     (profile.VisualPrefabKey != "Rabbit" && profile.VisualPrefabKey != "Gazelle" && profile.VisualPrefabKey != "Zebra"))
                     throw new InvalidDataException("Invalid beginner meadow animal: " + profile.SpeciesId);
                 roster.profiles[i] = profile;

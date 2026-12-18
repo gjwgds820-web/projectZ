@@ -49,12 +49,26 @@ namespace ProjectZ.MapEdit
         [Min(1)] public float channelHalfWidth = 17f;
         [Min(1)] public float offshoreDistance = 160f;
         public Ferry[] fleet = Array.Empty<Ferry>();
+        // Saves and the boat's authored path use the original 62-second timeline.
+        // Only elapsed travel time changes with zoo level. This keeps docked
+        // passengers, the manifest and the ship's position stable on a level-up.
         public double VisitSeconds => dockSeconds + 2 * sailingSeconds + gapSeconds;
-        public double Elapsed => enabled ? Math.Max(0, Time.timeAsDouble - startedAt) : lastSample;
+        public double Elapsed => lastSample;
+        public double SailingTime { get; private set; }
+        public double ServiceInterval => dockSeconds + 2 * SailingTime + gapSeconds;
+        public double SecondsToChange
+        {
+            get
+            {
+                double local = ToServiceTime(lastSample % VisitSeconds);
+                return Math.Max(0, (Docked ? dockSeconds : ServiceInterval) - local);
+            }
+        }
         public long VisitIndex { get; private set; }
         public int CurrentLevel { get; private set; } = 1;
         public bool Docked { get; private set; }
-        double startedAt, lastSample;
+        readonly System.Random random = new();
+        double lastSample;
         int selectedLevel;
         ZooLanding landing;
 
@@ -80,11 +94,16 @@ namespace ProjectZ.MapEdit
         public Vector3[] ToGate => new[] { GatePoint(0), GatePoint(1), GatePoint(2), GatePoint(3),
             GatePoint(4), GatePoint(5), GatePoint(6), GatePoint(7) };
 
-        public void RestoreVisit(ZooVisits visits)
+        public void RestoreVisit(ZooVisits visits, int zooLevel = 1)
         {
-            long trip = (long)((visits.elapsed + sailingSeconds) / VisitSeconds);
+            SailingTime = ZooVisitorRules.Current.SailingSeconds(zooLevel);
+            // New parks begin at the first inbound leg, not with a boat already
+            // at the quay. A disconnected park never advances this clock.
+            double elapsed = visits.voyage < 0 && visits.elapsed == 0
+                ? VisitSeconds - sailingSeconds : visits.elapsed;
+            long trip = (long)((elapsed + sailingSeconds) / VisitSeconds);
             SetLevel(visits.voyage == trip ? visits.ship : visits.port);
-            ResumeVisit(visits.elapsed);
+            ResumeVisit(elapsed);
             SetLevel(visits.port);
         }
 
@@ -93,7 +112,8 @@ namespace ProjectZ.MapEdit
         public void RecordVisit(ZooVisits visits)
         {
             visits.elapsed = lastSample;
-            visits.Arrive(VisitIndex, CurrentLevel);
+            if (VisitIndex > visits.voyage)
+                visits.Arrive(VisitIndex, CurrentLevel, ZooVisitorRules.Current.VipSeat(CurrentLevel, random.Next(100)));
         }
 
         // The first call restores the saved boat. Further purchases take effect only when
@@ -112,8 +132,34 @@ namespace ProjectZ.MapEdit
         public void ResumeVisit(double elapsed)
         {
             if (double.IsNaN(elapsed) || double.IsInfinity(elapsed) || elapsed < 0) elapsed = 0;
-            startedAt = Time.timeAsDouble - elapsed;
             SampleTraffic(elapsed);
+        }
+
+        // The two sailing legs are separated by a fixed offshore gap.
+        double ToServiceTime(double local)
+        {
+            double leg = local - dockSeconds;
+            if (leg <= 0) return local;
+            if (leg <= sailingSeconds) return dockSeconds + leg * SailingTime / sailingSeconds;
+            if (leg < sailingSeconds + gapSeconds) return local + SailingTime - sailingSeconds;
+            return ServiceInterval - (VisitSeconds - local) * SailingTime / sailingSeconds;
+        }
+
+        public void AdvanceTraffic(double seconds, int zooLevel)
+        {
+            SailingTime = ZooVisitorRules.Current.SailingSeconds(zooLevel);
+            if (!enabled || seconds <= 0) return;
+            double t = ToServiceTime(lastSample % VisitSeconds) + seconds;
+            double cycles = Math.Floor(lastSample / VisitSeconds) + Math.Floor(t / ServiceInterval);
+            double local = t % ServiceInterval;
+            double leg = local - dockSeconds;
+            if (leg > 0)
+            {
+                if (leg <= SailingTime) local = dockSeconds + leg * sailingSeconds / SailingTime;
+                else if (leg < SailingTime + gapSeconds) local += sailingSeconds - SailingTime;
+                else local = VisitSeconds - (ServiceInterval - local) * sailingSeconds / SailingTime;
+            }
+            SampleTraffic(cycles * VisitSeconds + local);
         }
 
         // A park without a connected attraction has no sailings. Preserve both
@@ -129,10 +175,14 @@ namespace ProjectZ.MapEdit
         }
 
         void OnEnable() => ResumeVisit(lastSample);
-        void Update() => SampleTraffic(Elapsed);
+        // In the standalone preview there is no visitor controller.
+        void Update()
+        {
+            if (selectedLevel == 0) AdvanceTraffic(Time.deltaTime, 1);
+        }
         void OnDestroy() => landing?.Dispose();
 
-        // Start with the rowboat already at the quay. A single clock prevents overlapping visits.
+        // A single clock prevents overlapping visits.
         public void SampleTraffic(double elapsedSeconds)
         {
             if (fleet == null || fleet.Length == 0 || VisitSeconds <= 0 || sailingSeconds <= 0) return;

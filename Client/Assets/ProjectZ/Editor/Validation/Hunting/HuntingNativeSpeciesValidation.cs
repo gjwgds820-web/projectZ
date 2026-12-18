@@ -31,8 +31,11 @@ namespace ProjectZ.MapEdit.Editor
                 var after = zoo.Rule(resolved.SpeciesId);
                 Check(before.Gold == after.Gold && before.Rarity == after.Rarity && before.FeedPrice == after.FeedPrice,
                     "A seasonal model change must preserve rarity, adoption and feed values");
-                Check(zoo.Visual(resolved.VisualPrefabKey).Habitat == zoo.Visual(species.Get(ticket.SpeciesId).VisualPrefabKey).Habitat,
-                    "A seasonal model change must not send animals to the wrong spawn surface");
+                Check(HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(resolved.VisualPrefabKey)) == ground.Variant,
+                    $"Spawned {resolved.VisualPrefabKey} on the wrong ground {ground.Variant}");
+                Check(visuals.Groups.Values.Any(g => g.Enabled && g.Scene == source.gameObject.scene.name &&
+                    g.Habitat == zoo.Visual(resolved.VisualPrefabKey).Habitat),
+                    $"No valid spawn surface on this map for {resolved.VisualPrefabKey}");
                 available.Add(resolved.VisualPrefabKey);
             }
             Check(available.Count == 45 && available.SetEquals(visuals.Animals.Values.Where(a=>a.Enabled).Select(a=>a.PrefabKey)),

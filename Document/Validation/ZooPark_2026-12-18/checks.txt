@@ -1,0 +1,86 @@
+ZL_CIRCUITS PASS | closed paths, enclosure clearance and 12 viewing stations
+ZL_WALKWAYS PASS | habitat and facility round trips, fountain, 43 sites, road extension and undo
+ZL_LAGOON PASS | goldfish confined to the pool at full capacity in all waterside copies
+ZL_FIVE PASS | 45 species fit the feeding bonus threshold in their own exhibit
+ZL_SPECIES PASS | one species per pen, transfers, last departure, rollback and save recovery
+ZL_MODELS PASS | 45 distinct prefabs, distant meshes, materials, poses and animated skinned meshes
+ZL_SETS PASS | 3/5 thresholds, party receipts, no rerolls, storage, rollback and reload
+ZL_OPEN PASS | empty park, first rabbit, duplicate plots, automatic paths, rollback, undo and reload
+ZL_SHOP PASS | payment, deferred placement, rollback, activation, save replay and undo
+ZL_HUNTING_SHOP PASS | names, effects, artwork, v7 migration, island order, ammo quantities 1–99, consumption and rollback
+ZL_CAPTURE_LIMIT PASS | two starting slots, levels 2–4, gold, rollback, persistence, five returns
+ZL_DECOR PASS | v6 migration, purchase, storage, rollback, installation, copies and replay
+ZL_AMENITIES PASS | 15 garden models, 4 services, free visits, upgrades, sales, rollback and reload
+ZL_INTEREST PASS | per-resident popularity, placement, dwell time and 500 reaction rolls
+ZL_TICKETS PASS 37
+ZL_MANAGEMENT PASS | score thresholds, peak level, adoption, empty park, recovery and admission
+ZL_CARE PASS | two zebras, feeding, petting, deadlines, rollback, reload and migration
+ZL_KEEPERS PASS | grade odds, hiring, slots, shifts, rollback, reassignment and migration
+ZL_ROSTER PASS | 54 profiles, 1200 searches, stable identities and no overlaps
+ZL_RECRUIT PASS | three candidates, explicit hire, refresh, dismissal, currency, KST reset and rollback
+ZL_AUTOCARE PASS | intervals, offline shifts, recruitment, cooldowns, rollback and migration
+ZL_FEED PASS | species prices, settlement, rollback, stale targets and persistence
+ZL_EXHIBITS PASS | three stages, single slot, timed and offline upgrades, rollback, migration and recovery
+ZL_SHELTER PASS 42 lifecycle checks
+ZL_ACCOUNT_RESET PASS | isolated archive, recovery files, unrelated settings and rollback
+Zoo life PASS | 142 profiles, 45 distinct species and models, new and legacy parks, placement, obstacles, save recovery, edits, income, shifts & hunt transfer
+GARDEN ZOOLIFE PASS
+[ZooParkSample] PASS | 6 habitats, 22 animals, 40 roads, 4 buildings, 4 kiosks, 18 decorations, admission 154 G
+GARDEN GOOD preview account isolated
+GARDEN GOOD guest service
+GARDEN GUESTS 14 PHOTOS 18
+GARDEN GOOD hex terrain root
+GARDEN GOOD visible six-sided tops 664
+GARDEN GOOD visible inset hex edges 664
+GARDEN GOOD construction highlight False
+GARDEN SNAP Park
+GARDEN SNAP Popular
+GARDEN GOOD button editButton
+GARDEN GOOD hex terrain root
+GARDEN GOOD visible six-sided tops 664
+GARDEN GOOD visible inset hex edges 664
+GARDEN GOOD construction highlight True
+GARDEN SNAP Edit
+GARDEN GOOD button editButton
+GARDEN SNAP Grass
+GARDEN SNAP Forest
+GARDEN SNAP Water
+GARDEN SNAP Animal
+GARDEN GOOD animal journal prompt single line
+GARDEN GOOD animal journal hint single line
+GARDEN GOOD button overview
+GARDEN SNAP Overview
+GARDEN GOOD button harborButton
+GARDEN SNAP Harbor
+GARDEN GOOD button harborButton
+GARDEN SNAP Wide
+GARDEN SNAP Inbox
+GARDEN SNAP Options
+GARDEN GOOD button shopButton
+GARDEN SNAP Shop
+GARDEN SNAP Garden
+GARDEN SNAP Facilities
+GARDEN SNAP Decor
+GARDEN GOOD PlazaFountain selectable
+GARDEN SNAP Detail
+GARDEN GOOD decoration purchased and inactive
+GARDEN SNAP Purchased
+GARDEN SNAP Storage
+GARDEN GOOD inbox opens storage
+GARDEN GOOD PlazaFountain selectable
+GARDEN GOOD decoration placement
+GARDEN SNAP Install
+GARDEN GOOD decoration installed from storage
+GARDEN GOOD hex terrain root
+GARDEN GOOD visible six-sided tops 664
+GARDEN GOOD visible inset hex edges 664
+GARDEN GOOD construction highlight False
+GARDEN SNAP Placed
+GARDEN GOOD temporary park folder
+GARDEN GOOD isolated opening
+GARDEN GOOD hex terrain root
+GARDEN GOOD visible six-sided tops 664
+GARDEN GOOD visible inset hex edges 664
+GARDEN GOOD construction highlight False
+GARDEN SNAP Opening
+GARDEN COMPLETE errors 0
