@@ -17,9 +17,11 @@ namespace ProjectZ.MapEdit
         HuntingDayNightCycle clock;
         HuntingCaptureInput input;
         HuntingDestinationView destination;
+        ZooMapView park;
         string sessionId;
         bool catchSaved, restarting, pausedBySession, calendarLoadFailed, starting;
         float previousTimeScale;
+        double checkpointIn = 20;
 
         public HuntingSessionPhase Phase => timeline.Phase;
         internal HuntingInventory Inventory { get; private set; }
@@ -34,8 +36,7 @@ namespace ProjectZ.MapEdit
         public float DeadlineHour => Phase == HuntingSessionPhase.Preparing
             ? (float)HuntingSessionTimeline.DeadlineFor(DepartureHour) : (float)timeline.DeadlineHour;
         public double RemainingMinutes => Phase == HuntingSessionPhase.Preparing
-            ? HuntingSessionTimeline.CanDepart(DepartureHour, DeadlineHour) ? (DeadlineHour - DepartureHour) * 60d : 0
-            : timeline.RemainingMinutes;
+            ? HuntingSessionTimeline.MaximumHuntHours * 60d : timeline.RemainingMinutes;
         public double RemainingSeconds => timeline.RemainingSeconds;
         public bool CanStart => isActiveAndEnabled && !starting && !calendarLoadFailed && Phase == HuntingSessionPhase.Preparing && clock != null
             && capture != null && capture.isActiveAndEnabled && HuntingSessionTimeline.CanDepart(clock.hour, ClosingHour);
@@ -63,7 +64,16 @@ namespace ProjectZ.MapEdit
             {
                 try
                 {
-                    Inventory = HuntingShop.ReadOwned(ZooTravel.ParkPath, out bool firstHunt);
+                    bool firstHunt;
+                    park = ZooTravel.ParkForHunt(gameObject.scene);
+                    if (park)
+                    {
+                        var data = park.OperatingStore.Data;
+                        firstHunt = data.FirstHunt;
+                        Inventory = data.hunting;
+                        Inventory.AttachPark(park);
+                    }
+                    else Inventory = HuntingShop.ReadOwned(ZooTravel.ParkPath, out firstHunt);
                     if (capture != null) capture.Inventory = Inventory;
                     int preferred = ZooTravel.TakeDestination(Inventory.LatestGround);
                     SelectedGround = Inventory.HasGround(preferred) ? preferred : Inventory.LatestGround;
@@ -75,7 +85,12 @@ namespace ProjectZ.MapEdit
                         Opening = FirstHuntRoster.Load();
                         SelectedGround = 0;
                     }
-                    if (saved.totalGameMinutes.HasValue) clock.RestoreCalendar(saved.totalGameMinutes.Value);
+#if UNITY_EDITOR
+                    // The archive reload fixture must never advance the player's real clock.
+                    if (!string.IsNullOrEmpty(ArchivePathOverrideForValidation)) Inventory.parkClock = null;
+#endif
+                    if (Inventory.parkClock != null) clock.RestoreCalendar(Inventory.DepartureMinutes(saved.totalGameMinutes));
+                    else if (saved.totalGameMinutes.HasValue) clock.RestoreCalendar(saved.totalGameMinutes.Value);
                 }
                 catch (Exception error) when (IsArchiveError(error))
                 {
@@ -85,9 +100,6 @@ namespace ProjectZ.MapEdit
                     return;
                 }
             }
-            // Draw once per visit, before the lighting and departure UI read the clock.
-            // The calendar advances only after a successful departure.
-            clock.hour = HuntingSessionTimeline.DrawDepartureHour(IsFirstHunt, new System.Random(Guid.NewGuid().GetHashCode()));
         }
 
         void Start()
@@ -179,8 +191,21 @@ namespace ProjectZ.MapEdit
             double usedSeconds = timeline.Advance(seconds);
             if (usedSeconds <= 0) return;
             clock.AdvanceGameMinutes(timeline.ElapsedMinutes - previousMinutes, (float)usedSeconds);
+            Inventory?.AdvanceParkClock(usedSeconds);
             if (Phase == HuntingSessionPhase.Finished) Finish();
+            else if ((checkpointIn -= usedSeconds) <= 0) CheckpointClock();
         }
+
+        void CheckpointClock()
+        {
+            checkpointIn = 20;
+            if (Phase == HuntingSessionPhase.Hunting && Inventory != null && !Inventory.SaveParkClock())
+                Debug.LogWarning("Park clock could not be saved. Retrying at the next checkpoint.", this);
+        }
+
+        void OnApplicationPause(bool paused) { if (paused) CheckpointClock(); }
+        void OnApplicationFocus(bool focused) { if (!focused) CheckpointClock(); }
+        void OnApplicationQuit() => CheckpointClock();
 
         public bool EndHunt()
         {
@@ -216,6 +241,8 @@ namespace ProjectZ.MapEdit
             if (string.IsNullOrEmpty(sessionId)) return false;
             try
             {
+                if (Inventory != null && !Inventory.SaveParkClock())
+                    throw new IOException("Could not save the park clock. Please retry.");
                 new HuntingCaptureArchive(ArchivePath).Append(sessionId, gameObject.scene.name, EndReason, capture.Collected, clock.TotalMinutes);
                 catchSaved = true; SaveError = null;
                 return true;
@@ -233,7 +260,7 @@ namespace ProjectZ.MapEdit
             if (restarting || Phase == HuntingSessionPhase.Hunting) return false;
             if (Phase == HuntingSessionPhase.Finished && (!TrySaveCatch() ||
                 (!saveReturnedAnimals && capture != null && capture.Collected.Count > 0))) return false;
-            restarting = ZooTravel.Load(ZooTravel.Zoo);
+            restarting = park ? ZooTravel.LeaveField(gameObject.scene, false) : ZooTravel.Load(ZooTravel.Zoo);
             return restarting;
         }
 
@@ -243,6 +270,12 @@ namespace ProjectZ.MapEdit
                 restarting || !TrySaveCatch()) return false;
             var current = gameObject.scene;
             if (!current.IsValid() || string.IsNullOrEmpty(current.path)) return false;
+            if (park)
+            {
+                restarting = ZooTravel.LeaveField(current, true);
+                if (restarting) ZooTravel.RequestDestination(SelectedGround);
+                return restarting;
+            }
             AsyncOperation operation;
             try
             {

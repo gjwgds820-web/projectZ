@@ -70,8 +70,10 @@ namespace ProjectZ.MapEdit
                 candidate=site.cell;
             }
             if(candidate==shopCell.Value) return;
+            bool firstChoice = !SiteChosen;
             shopCell=candidate;
             shopPreview.SetPositionAndRotation(guests.Roads.KioskPosition(candidate),guests.Roads.KioskRotation(candidate));
+            if (firstChoice) UpdateLifeUI();
         }
     }
 }

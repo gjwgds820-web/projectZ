@@ -23,6 +23,76 @@ namespace ProjectZ.MapEdit
         [SerializeField] List<Entry> stock = new();
         [NonSerialized] internal Func<bool> persist;
         [NonSerialized] internal int departureLevel = 1;
+        [NonSerialized] internal ZooVisits parkClock;
+        [NonSerialized] Action<double> simulatePark;
+        [NonSerialized] double unsavedSeconds, queuedSeconds;
+        [SerializeField] long calendarOffsetDays;
+
+        // Before the clocks were linked a hunt could skip to a random future day.
+        // Preserve that seasonal progress without changing the park's time of day.
+        internal double DepartureMinutes(double? priorHunt)
+        {
+            double minutes = parkClock.TotalMinutes + calendarOffsetDays * (double)ZooVisits.MinutesPerDay;
+            if (priorHunt is double previous && previous > minutes)
+            {
+                if (previous - minutes < .00001) return previous;
+                long days = (long)Math.Ceiling((previous - minutes) / ZooVisits.MinutesPerDay);
+                calendarOffsetDays += days;
+                minutes += days * (double)ZooVisits.MinutesPerDay;
+            }
+            return minutes;
+        }
+
+        // A live hunt uses the zoo's actual inventory and writer. Ticket, stall and
+        // ammunition transactions therefore always include each other's latest changes.
+        internal void AttachPark(ZooMapView park)
+        {
+            var store = park.OperatingStore;
+            departureLevel = store.Data.zooLevel;
+            parkClock = store.Data.visits;
+            simulatePark = park.RunDuringHunt;
+            persist = store.Save;
+            unsavedSeconds = queuedSeconds = 0;
+        }
+
+        internal void DetachPark()
+        {
+            simulatePark = null;
+            persist = null;
+            parkClock = null;
+            unsavedSeconds = queuedSeconds = 0;
+        }
+
+        internal void AdvanceParkClock(double seconds)
+        {
+            if (parkClock == null || seconds <= 0) return;
+            if (simulatePark != null)
+            {
+                // Hidden guests don't need a simulation update on every rendered frame.
+                queuedSeconds += seconds;
+                if (queuedSeconds >= ZooVisitors.HuntStepSeconds)
+                    RunPark(queuedSeconds - queuedSeconds % ZooVisitors.HuntStepSeconds);
+            }
+            else parkClock.AdvanceOnHunt(seconds);
+            unsavedSeconds += seconds;
+        }
+
+        void RunPark(double seconds)
+        {
+            simulatePark(seconds);
+            queuedSeconds -= seconds;
+        }
+
+        internal bool SaveParkClock() => unsavedSeconds <= 0 || Persist();
+
+        bool Persist()
+        {
+            // Include the fractional step on an early return, checkpoint or gear purchase.
+            if (queuedSeconds > 0) RunPark(queuedSeconds);
+            if (persist == null || !persist()) return false;
+            unsavedSeconds = 0;
+            return true;
+        }
 
         public int LatestGround => latestGround;
         public int CaptureLimit => ZooState.BaseCaptureLimit + captureUpgrades;
@@ -59,7 +129,7 @@ namespace ProjectZ.MapEdit
 
         internal bool Valid()
         {
-            if (stock == null || HuntingShop.Ground(latestGround) == null ||
+            if (stock == null || HuntingShop.Ground(latestGround) == null || calendarOffsetDays < 0 ||
                 captureUpgrades < 0 || captureUpgrades > ZooState.MaxCaptureLimit - ZooState.BaseCaptureLimit) return false;
             var seen = new HashSet<string>();
             foreach (var entry in stock)
@@ -77,7 +147,7 @@ namespace ProjectZ.MapEdit
             int before = Count(item);
             if (before == 0 || !item.Consumable || persist == null) return false;
             Set(item,before-1);
-            if (persist()) return true;
+            if (Persist()) return true;
             Set(item,before);
             return false;
         }
@@ -102,8 +172,7 @@ namespace ProjectZ.MapEdit
     {
         public static HuntingInventory ReadOwned() => ReadOwned(ZooTravel.ParkPath);
 
-        // The zoo scene saves just before travel and unloads. While away, only the
-        // stock changes. Refuse to overwrite a replaced, unreadable or stale park.
+        // Consumables and the park clock share one checked snapshot while ZooMain is unloaded.
         public static HuntingInventory ReadOwned(string path) => ReadOwned(path, out _);
 
         internal static HuntingInventory ReadOwned(string path, out bool firstHunt)
@@ -115,10 +184,12 @@ namespace ProjectZ.MapEdit
                 string snapshot = File.ReadAllText(path);
                 var park = JsonUtility.FromJson<ZooState>(snapshot);
                 if (park == null || !park.starterGranted || park.version != ZooState.CurrentVersion ||
-                    park.hunting == null || !park.hunting.Valid()) return new HuntingInventory();
+                    park.hunting == null || !park.hunting.Valid() || park.visits == null || !park.visits.Valid())
+                    return new HuntingInventory();
 
                 firstHunt = park.FirstHunt;
                 park.hunting.departureLevel = park.zooLevel;
+                park.hunting.parkClock = park.visits;
                 park.hunting.persist = () =>
                 {
                     try

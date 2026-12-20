@@ -28,7 +28,7 @@ namespace ProjectZ.MapEdit.Editor
         static int stage, priorInstance;
         static double deadline, savedMinutes;
         static bool previousPause, previousBackground;
-        const double InitialMinutes = 3 * 11520 - 180; // Autumn day 8, 21:00.
+        const double InitialMinutes = 3 * 11520 - 15; // Autumn day 8, 23:45.
         public static string Status => report?.status ?? "IDLE";
         static string ReportPath => Path.GetFullPath(Path.Combine(Application.dataPath, "../../Document/Validation/HuntingSession_Reload_Unity_Validation.json"));
 
@@ -96,23 +96,24 @@ namespace ProjectZ.MapEdit.Editor
                     Check(clockUI && clockUI.slider && !clockUI.slider.interactable,
                         "The preparation clock is read-only");
                     clockUI.SetTime(1f);
-                    Check(!session.IsFirstHunt && session.DepartureHour == departure && departure >= 0 && departure <= 19
-                        && departure == Mathf.Floor(departure) && session.DeadlineHour == departure + 3,
-                        "A regular departure uses one complete randomly assigned window and rejects manual changes");
+                    Check(!session.IsFirstHunt && session.DepartureHour == departure && departure == 23.75f
+                        && session.DeadlineHour == 26.75f && clock.IsWildlifeSleepTime,
+                        "Departure uses the restored night hour and rejects manual changes");
                     double preview = clock.PreviewDepartureMinutes;
-                    Check(preview == 3 * 11520 + departure * 60 && clock.TotalMinutes == InitialMinutes,
-                        "Earlier departure previews winter day one without changing saved calendar");
+                    Check(preview == InitialMinutes && clock.TotalMinutes == InitialMinutes,
+                        "The departure preview keeps the date and time of the save");
                     int variant = session.SelectedGround + (HuntingDayNightCycle.IsWildlifeSleepHour(departure) ? 1 : 0);
                     int expected = HuntingEncounterTable.Load().GetRow(variant, (long)preview).BasePopulation;
-                    Check(session.StartHunt() && clock.SeasonIndex == 3 && Math.Abs(clock.TotalMinutes - preview) < .00001,
-                        "Actual departure advances across the season boundary");
+                    Check(session.StartHunt() && clock.SeasonIndex == 2 && Math.Abs(clock.TotalMinutes - preview) < .00001,
+                        "Actual departure preserves the autumn calendar");
                     Check(spawner.nativeMapVariant == variant && spawner.BasePopulation == expected &&
-                        spawner.Spawned.Count >= expected && spawner.SpawnSeasonIndex == 3,
-                        "New scene spawns the winter encounter profile for the assigned day or night");
-                    session.Advance(30f);
+                        spawner.Spawned.Count >= expected && spawner.SpawnSeasonIndex == 2,
+                        "New scene spawns the autumn night encounter profile");
+                    session.Advance(152.5f);
                     clock.timeRunning = false;
                     savedMinutes = clock.TotalMinutes;
-                    Check(Math.Abs(savedMinutes - preview - 30) < .00001, "The live session advances exactly thirty game minutes");
+                    Check(Math.Abs(savedMinutes - preview - 30.5) < .00001 && clock.SeasonIndex == 3 &&
+                        spawner.SpawnSeasonIndex == 2, "Midnight changes the season while preserving the original encounter");
                     Check(capture.Collected.Count == 0 && session.EndHunt() && session.SaveError == null,
                         "An empty hunt saves its clock on production return");
                     var saved = new HuntingCaptureArchive(fixtureArchive).Read();
@@ -133,8 +134,9 @@ namespace ProjectZ.MapEdit.Editor
                 {
                     Check(session.Phase == HuntingSessionPhase.Preparing && Math.Abs(clock.TotalMinutes - savedMinutes) < .00001,
                         "Restart reloads the actual scene and Awake restores the newly saved minute");
-                    Check(clock.SeasonIndex == 3 && session.CanStart && capture.Collected.Count == 0,
-                        "Season, departure availability and empty capture state survive scene reload");
+                    Check(clock.SeasonIndex == 3 && session.CanStart && capture.Collected.Count == 0 &&
+                        clock.PreviewDepartureMinutes == savedMinutes && Mathf.Approximately(session.DepartureHour, 15.5f / 60),
+                        "The next departure keeps the returned date and fractional minute");
                     Check(!capture.IsLoadoutLocked && !capture.CaptureCapacityLocked,
                         "Restart unlocks preparation equipment and capture capacity");
                     var persisted = new HuntingCaptureArchive(fixtureArchive).Read();

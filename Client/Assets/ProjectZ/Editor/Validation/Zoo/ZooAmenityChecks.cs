@@ -98,12 +98,116 @@ namespace ProjectZ.MapEdit.Editor
                 turns = (turns + 1) % 6;
             }
             store.Load();
-            var replay = new ZooPlacement(freshMap());
+            var replayMap = freshMap();
+            var replay = new ZooPlacement(replayMap);
             replay.Restore(store);
             Check(!store.Recovered && store.Data.goldUnits == expected &&
                 replay.Items.Count(i => i.Installed && i.IsDecoration) == Garden.Length &&
                 store.Data.visits.kiosks.Count == 4, "restore services and decor");
-            Debug.Log("ZL_AMENITIES PASS | 15 garden models, 4 services, free visits, upgrades, sales, rollback and reload");
+            CheckRelocation(store, replayMap, replay, path, shopTotal);
+            CheckHuntSettlement(replayMap, species, path);
+            Debug.Log("ZL_AMENITIES PASS | 15 garden models, 4 services, free visits, upgrades, sales, moves, storage, rollback and reload");
+        }
+
+        static void CheckHuntSettlement(ZooMap map, ZooSpecies species, string source)
+        {
+            string path = source + ".settlement";
+            File.Copy(source, path);
+            try
+            {
+                var store = new ZooStore(path, species, map.GetHabitats());
+                store.Load();
+                // Withhold 5 G of the recorded kiosk sales until the player returns.
+                long settled = store.Data.goldUnits, sales = store.Data.visits.ShopRevenue;
+                long before = settled - 5 * 36000L;
+                var due = new ZooHuntProceeds { Shops = 5 };
+                store.Data.goldUnits = before;
+                store.Data.pendingHunt = due;
+                Check(sales >= 5 && before % 36000 == 99 && store.Save(), "save outstanding hunt proceeds");
+                using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                    Check(!store.SettleHunt(out var failed) && failed.Equals(default(ZooHuntProceeds)) &&
+                        store.Data.goldUnits == before && store.Data.pendingHunt.Equals(due), "settlement rollback");
+                store.Load();
+                Check(!store.Recovered && store.Data.goldUnits == before && store.Data.pendingHunt.Equals(due) &&
+                    store.SettleHunt(out var paid) && paid.Equals(due) && paid.Total == 5 &&
+                    store.Data.goldUnits == settled && store.Data.pendingHunt.Total == 0, "retry after reload keeps fractions");
+                store.Load();
+                Check(!store.Recovered && store.SettleHunt(out var duplicate) && duplicate.Equals(default(ZooHuntProceeds)) &&
+                    store.Data.goldUnits == settled && store.Data.visits.ShopRevenue == sales, "no duplicate settlement or sales");
+                Debug.Log("ZL_HUNT_SETTLEMENT PASS | write failure, reload, retry, fractional balance and single payout");
+            }
+            finally
+            {
+                foreach (var suffix in new[] { "", ".tmp", ".bak", ".damaged" }) File.Delete(path + suffix);
+            }
+        }
+
+        static void CheckRelocation(ZooStore store, ZooMap map, ZooPlacement layout, string path, long total)
+        {
+            const ZooKioskKind kind = ZooKioskKind.Gift;
+            var gift = store.Data.visits.kiosks.Single(k => k.kind == kind);
+            var origin = gift.cell;
+            var occupied = store.Data.visits.kiosks.First(k => k != gift).cell;
+            var counter = gift.counterOffset;
+            var stop = gift.stopOffset;
+            long balance = store.Data.goldUnits, earned = gift.revenue;
+
+            // Use player paving so both road deletion and undo can be tested.
+            (Vector2Int cell, ZooWalkways paths) Extend()
+            {
+                foreach (var tile in map.GetSurfaceTiles().Where(t => t.kind == MapTileKind.Decoration))
+                {
+                    var cell = tile.coordinate;
+                    if (layout.CheckRoad(cell, false) != Problem.None) continue;
+                    Check(layout.Road(cell, false) == Problem.None, "extend road for a service");
+                    var paths = new ZooWalkways(map, layout);
+                    if (layout.CanHostKiosk(cell, paths) && layout.CheckRoad(cell, true) == Problem.None)
+                        return (cell, paths);
+                    Check(layout.Undo(), "discard unsuitable extension");
+                }
+                throw new InvalidOperationException("No free roadside extension for kiosk movement");
+            }
+
+            var (target, roads) = Extend();
+            Check(!store.MoveKiosk(layout, roads, gift, origin) && !store.MoveKiosk(layout, roads, gift, occupied),
+                "reject unchanged and occupied sites");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Check(!store.MoveKiosk(layout, roads, gift, target) && !store.StoreKiosk(gift) &&
+                    gift.cell == origin && gift.counterOffset == counter && gift.stopOffset == stop &&
+                    store.Data.visits.kiosks.First() == gift && store.Data.KioskStock == 0, "move and storage rollback");
+            Check(store.MoveKiosk(layout, roads, gift, target) && layout.CanHostKiosk(origin, roads) &&
+                layout.CheckRoad(target, true) == Problem.Fixed && !layout.CanUndo, "move transfers road protection");
+            store.Load();
+            gift = store.Data.visits.kiosks.Single(k => k.kind == kind);
+            Check(!store.Recovered && gift.cell == target && store.Data.goldUnits == balance &&
+                store.MoveKiosk(layout, roads, gift, origin) && layout.CanUndo &&
+                layout.CheckRoad(target, true) == Problem.None, "free move persists and releases the road");
+
+            Check(store.PurchaseKiosk(kind) && store.InstallKiosk(layout, roads, target) &&
+                store.PurchaseKiosk(kind), "two counters plus an unplaced purchase of the same kind");
+            balance -= 2L * ZooKiosk.Cost(kind) * 36000;
+            var other = store.Data.visits.kiosks.Single(k => k.cell == target);
+            Check(store.StoreKiosk(gift) && store.StoreKiosk(other) && !store.StoreKiosk(gift) &&
+                !store.Sell(gift) && !store.UpgradeKiosk(other) && layout.Undo() && !layout.IsRoad(target),
+                "stored counters are inactive and release paving");
+            store.Load();
+            roads = new ZooWalkways(map, layout);
+            gift = store.Data.storedKiosks.Single(k => k.level == 3);
+            Check(!store.Recovered && store.Data.KioskStock == 3 && store.Data.HasKioskOrder(kind) &&
+                store.Data.storedKiosks.Count == 2 && gift.orders == 6 && gift.revenue == earned &&
+                store.Data.visits.ShopRevenue == total && store.Data.goldUnits == balance, "stored copies keep receipts and sales");
+            Check(!store.RestoreKiosk(layout, roads, gift, occupied), "reject occupied restore");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Check(!store.RestoreKiosk(layout, roads, gift, origin) && store.Data.storedKiosks.First() == gift &&
+                    store.Data.KioskStock == 3 && layout.CanHostKiosk(origin, roads), "restore rollback");
+            Check(store.RestoreKiosk(layout, roads, gift, origin) && !store.RestoreKiosk(layout, roads, gift, origin),
+                "restore exactly once");
+            store.Load();
+            gift = store.Data.visits.kiosks.Single(k => k.kind == kind);
+            Check(!store.Recovered && gift.cell == origin && gift.level == 3 && gift.orders == 6 && gift.revenue == earned &&
+                store.Data.visits.ShopRevenue == total && store.Data.goldUnits == balance && store.Data.KioskStock == 2 &&
+                store.Data.storedKiosks.Single().level == 1 && store.Data.HasKioskOrder(kind),
+                "free restore preserves level, lifetime sales, second copy and unplaced order");
         }
     }
 }

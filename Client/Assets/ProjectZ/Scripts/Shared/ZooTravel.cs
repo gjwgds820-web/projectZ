@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 
 namespace ProjectZ.MapEdit
@@ -57,6 +58,9 @@ namespace ProjectZ.MapEdit
         internal const string Zoo = "Assets/ProjectZ/Scenes/ZooMain.unity";
         internal const string Field = "Assets/ProjectZ/Scenes/HuntingGround.unity";
         static int? destination;
+        static ZooMapView parked;
+        static EventSystem parkInput;
+        static GameObject[] hiddenRoots;
         internal static void RequestDestination(int variant) => destination = variant;
         internal static int TakeDestination(int fallback)
         {
@@ -65,7 +69,14 @@ namespace ProjectZ.MapEdit
             return value;
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetDestination() => destination = null;
+        static void ResetDestination()
+        {
+            destination = null;
+            parked = null;
+            parkInput = null;
+            hiddenRoots = null;
+            SceneManager.sceneLoaded -= ActivateField;
+        }
 
 #if UNITY_EDITOR
         internal static string SampleFolder => UnityEditor.SessionState.GetString("ProjectZ.ParkSample.Folder", "");
@@ -105,10 +116,84 @@ namespace ProjectZ.MapEdit
             }
         }
 
-        internal static bool Load(string scene)
+        // Retain the running park, including visitors between stops and their purchase passes.
+        // The field owns rendering, input and physics until it is unloaded.
+        internal static bool Depart(ZooMapView park)
+        {
+            if (parked || !park || SceneManager.GetSceneByPath(Field).isLoaded) return false;
+            parked = park;
+            if (!OpenField())
+            {
+                parked = null;
+                return false;
+            }
+            // The field's EventSystem can enable before HuntingSession.Awake.
+            // Leave the travelling overlay visible until the field is ready.
+            var input = EventSystem.current;
+            if (input && input.gameObject.scene == park.gameObject.scene)
+            {
+                parkInput = input;
+                input.enabled = false;
+            }
+            return true;
+        }
+
+        static bool OpenField()
+        {
+            SceneManager.sceneLoaded += ActivateField;
+            if (Load(Field, LoadSceneMode.Additive)) return true;
+            SceneManager.sceneLoaded -= ActivateField;
+            return false;
+        }
+
+        static void ActivateField(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.path != Field) return;
+            SceneManager.sceneLoaded -= ActivateField;
+            // Start creates additional HUD roots and configures the scene's lighting.
+            SceneManager.SetActiveScene(scene);
+        }
+
+        internal static ZooMapView ParkForHunt(Scene field)
+        {
+#if UNITY_EDITOR
+            if (!string.IsNullOrEmpty(HuntingSession.ArchivePathOverrideForValidation)) return null;
+#endif
+            if (!parked || field.path != Field || !parked.gameObject.scene.isLoaded) return null;
+            if (hiddenRoots == null)
+            {
+                hiddenRoots = Array.FindAll(parked.gameObject.scene.GetRootGameObjects(), root => root.activeSelf);
+                foreach (var root in hiddenRoots) root.SetActive(false);
+            }
+            return parked;
+        }
+
+        internal static bool LeaveField(Scene field, bool restart)
+        {
+            if (!parked || !parked.gameObject.scene.isLoaded || !field.isLoaded || field.path != Field) return false;
+            var operation = SceneManager.UnloadSceneAsync(field);
+            if (operation == null) return false;
+            operation.completed += _ =>
+            {
+                if (!parked) return;
+                if (restart && OpenField()) return;
+                var park = parked;
+                parked = null;
+                SceneManager.SetActiveScene(park.gameObject.scene);
+                if (parkInput) parkInput.enabled = true;
+                parkInput = null;
+                if (hiddenRoots != null)
+                    foreach (var root in hiddenRoots) if (root) root.SetActive(true);
+                hiddenRoots = null;
+                park.ResumeFromHunt();
+            };
+            return true;
+        }
+
+        internal static bool Load(string scene, LoadSceneMode mode = LoadSceneMode.Single)
         {
             if (!Application.CanStreamedLevelBeLoaded(scene)) return false;
-            try { return SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single) != null; }
+            try { return SceneManager.LoadSceneAsync(scene, mode) != null; }
             catch (Exception error) when (error is ArgumentException || error is InvalidOperationException || error is UnityException)
             {
                 Debug.LogError("Scene change failed: " + error.Message);

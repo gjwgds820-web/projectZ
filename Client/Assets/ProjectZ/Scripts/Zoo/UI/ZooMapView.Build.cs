@@ -368,7 +368,7 @@ namespace ProjectZ.MapEdit
             {
                 roadHover = cell;
                 overlay.ShowRoad(cell, false, true);
-                Say(Word("매점이 있는 길은 지울 수 없어요", "A kiosk uses this path"), true);
+                Say(Word("편의시설을 먼저 회수하거나 옮겨 주세요", "Store or move the service first"), true);
                 return;
             }
             bool remove = tool == BuildTool.Erase;
@@ -413,6 +413,12 @@ namespace ProjectZ.MapEdit
             }
             if (Physics.Raycast(view.ScreenPointToRay(point), out var hit, view.farClipPlane))
             {
+                if (savingEnabled && guests.Stands.TryGetValue(hit.collider.transform, out var service))
+                {
+                    ToggleEditing();
+                    OpenKiosk(Visits.kiosks.IndexOf(service), true);
+                    return;
+                }
                 var f = hit.collider.GetComponentInParent<MapFacility>();
                 if (f) { SelectObject(f.transform); return; }
                 if (hit.collider.GetComponentInParent<ZooHarbor>()) { Say(Explain(Problem.Fixed), true); return; }

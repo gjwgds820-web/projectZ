@@ -315,8 +315,12 @@ namespace ProjectZ.MapEdit
                 var departure = (session.DepartureHour, minutes, today, canStart, saveFailed, startFailed);
                 if (shownDeparture.HasValue && shownDeparture.Value == departure) return true;
                 shownDeparture = departure;
-                string window = canStart ? FormatHour(session.DepartureHour) + " – " + FormatHour(session.DeadlineHour)
-                    : Word(FormatHour(session.ClosingHour) + "부터 출발 불가", "CLOSED AT " + FormatHour(session.ClosingHour));
+                long deadline = minutes + HuntingSessionTimeline.MaximumHuntHours * 60;
+                string nextDay = deadline / 1440 > minutes / 1440 ? Word("다음 날 ", "Next day ") : "";
+                const int duration = HuntingSessionTimeline.DurationSeconds / 60;
+                string window = canStart ? FormatTime(minutes) + " – " + nextDay + FormatTime(deadline)
+                    + Word($"  ·  최대 {duration}분", $"  ·  {duration} min max")
+                    : Word("출발 준비 중", "Preparing");
                 departureText.text = saveFailed ? Word("저장 파일 확인 필요", "CHECK SAVE FILE")
                     : startFailed ? Word("사냥터 준비 실패", "HUNT PREPARATION FAILED") : window;
                 if (departureDateText != null)
@@ -341,10 +345,9 @@ namespace ProjectZ.MapEdit
             if (input != null) input.SetModalInputBlocked(visible);
         }
 
-        static string FormatHour(double hour)
+        static string FormatTime(long minutes)
         {
-            int minutes = (int)System.Math.Floor(hour * 60d + .0001d);
-            return $"{minutes / 60:00}:{minutes % 60:00}";
+            return $"{minutes / 60 % 24:00}:{minutes % 60:00}";
         }
 
         void BuildLoadoutSetup(Vector2 top)

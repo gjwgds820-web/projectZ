@@ -8,7 +8,7 @@ namespace ProjectZ.MapEdit
     {
         public Light sun;
         public Camera worldCamera;
-        [Min(30)] public float dayLengthSeconds = 600;
+        [Min(30)] public float dayLengthSeconds = 24 * 60 * HuntingSessionTimeline.SecondsPerMinute;
         [Range(0,24)] public float hour = 10;
         public bool timeRunning = true;
         [Range(.05f,1)] public float lightingInterval = .1f;
@@ -38,7 +38,7 @@ namespace ProjectZ.MapEdit
         internal void RestoreCalendar(double totalMinutes)
         {
             calendar = new HuntingCalendar(totalMinutes);
-            hour = (float)calendar.Hour;
+            hour = calendar.DisplayHour;
         }
         internal bool StartHunt(HuntingSessionTimeline timeline)
         {
@@ -46,7 +46,7 @@ namespace ProjectZ.MapEdit
             // Unity's first unscaled delta can include synchronous scene and wildlife preparation.
             // Establish a fresh baseline on the first playable frame, as on mobile resume.
             waitingForGameplayFrame = true;
-            hour = (float)Calendar.Hour;
+            hour = Calendar.DisplayHour;
             return true;
         }
         void Start() { ApplyLighting(); }
@@ -78,7 +78,7 @@ namespace ProjectZ.MapEdit
         internal void AdvanceGameMinutes(double minutes, float seconds)
         {
             Calendar.Advance(minutes);
-            hour = (float)Calendar.Hour;
+            hour = Calendar.DisplayHour;
             elapsed += seconds;
             float interval = Mathf.Max(.05f, lightingInterval);
             if (elapsed < interval) return;

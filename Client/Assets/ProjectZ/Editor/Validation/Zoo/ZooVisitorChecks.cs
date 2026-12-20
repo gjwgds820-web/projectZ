@@ -13,37 +13,100 @@ namespace ProjectZ.MapEdit.Editor
             if (!ok) throw new InvalidOperationException("Visitor event: " + detail);
         }
 
+        static void CheckServiceDay(ZooVisitorRules rules)
+        {
+            var clock = new ZooVisits();
+            int day = clock.DayNumber;
+            Check(clock.MinuteOfDay == 540 && clock.OpenNow, "first opening at 09:00");
+            clock.AdvanceClock(300);
+            Check(clock.MinuteOfDay == 600 && clock.DayNumber == 1, "five real minutes per hour");
+            clock.AdvanceClock(2999.5);
+            Check(clock.MinuteOfDay == 1199 && clock.OpenNow, "last admission minute");
+            clock.AdvanceClock(.5);
+            Check(clock.MinuteOfDay == 1200 && !clock.OpenNow, "closed at 20:00");
+            clock.AdvanceClock(1200);
+            Check(clock.DayNumber == day + 1 && clock.MinuteOfDay == 0 && !clock.OpenNow, "midnight rollover");
+            clock.AdvanceClock(2699);
+            Check(!clock.OpenNow, "closed at 08:59");
+            clock.AdvanceClock(1);
+            Check(clock.OpenNow && clock.MinuteOfDay == 540 && clock.playSeconds == 7200 && clock.pendingOpening,
+                "two-hour day and fresh morning manifest");
+
+            foreach (var (minute, small, medium, large) in new[]
+            {
+                (539, 0, 0, 0), (540, 3, 6, 10), (659, 3, 6, 10), (660, 4, 8, 14),
+                (959, 4, 8, 14), (960, 3, 6, 10), (1079, 3, 6, 10), (1080, 2, 4, 6),
+                (1199, 2, 4, 6), (1200, 0, 0, 0)
+            })
+            {
+                var counts = new[] { small, medium, large };
+                for (int ship = 1; ship <= counts.Length; ship++)
+                {
+                    int count = counts[ship - 1];
+                    Check(rules.Passengers(ship, minute) == count && count % 4 != 1, "whole parties at " + minute);
+                    int events = 0;
+                    for (int roll = 0; roll < 100; roll++)
+                    {
+                        int seat = rules.VipSeatForPassengers(count, roll);
+                        if (seat == 0) continue;
+                        Check(seat < count && seat % 4 == 3, "VIP must occupy an available solo seat");
+                        events++;
+                    }
+                    Check(events == (count < 4 ? 0 : rules.vipShipChance), "VIP chance on a partial manifest");
+                }
+            }
+        }
+
         public static void Run(ZooMap map, ZooSpecies species, string path, Action<ZooStore,ZooSpecies> migrate)
         {
             var rules = ZooVisitorRules.Current;
+            CheckServiceDay(rules);
             var harbor = map.GetComponentInChildren<ZooHarbor>(true);
+            bool DueIn(double seconds) => Math.Abs(harbor.SecondsToChange - seconds) < .001;
+            Check(harbor.dockSeconds == 30 && harbor.gapSeconds == 2 &&
+                rules.PartyInterval(1) > rules.PartyInterval(15), "fixed berth, gap and separate party cadence");
+            foreach (var (ship, leg) in new[] { (1, 90), (2, 60), (3, 45) })
+            {
+                harbor.RestoreVisit(new ZooVisits { port = ship });
+                Check(!harbor.Docked && DueIn(leg) && harbor.SailingTime == leg &&
+                    harbor.ServiceInterval == 2 * leg + 32, "one-way duration by ship " + ship);
+                harbor.AdvanceTraffic(leg);
+                Check(harbor.Docked && DueIn(30), "full dock stop " + ship);
+                harbor.AdvanceTraffic(30 + leg + 1);
+                Check(!harbor.Docked && DueIn(leg + 1) && harbor.fleet.All(f => !f.root.gameObject.activeSelf),
+                    "offshore gap " + ship);
+                harbor.AdvanceTraffic(leg + 1);
+                Check(harbor.Docked && harbor.VisitIndex == 2 && DueIn(30), "next docking " + ship);
+            }
+
             var manifest = new ZooVisits();
-            int last = rules.sailingSecondsByLevel.Length;
-            int slow = rules.SailingSeconds(1), fast = rules.SailingSeconds(last);
-            Check(slow > fast && fast > harbor.sailingSeconds && fast == rules.SailingSeconds(last + 100) &&
-                rules.PartyInterval(1) > rules.PartyInterval(last), "ferry and party cadence");
             harbor.RestoreVisit(manifest);
-            Check(!harbor.Docked && Math.Abs(harbor.SecondsToChange - slow) < .001, "start at sea");
-            harbor.AdvanceTraffic(slow * .5, 1);
+            harbor.AdvanceTraffic(45);
             harbor.RecordVisit(manifest);
             double halfway = harbor.Elapsed;
             long inbound = harbor.VisitIndex;
             harbor.enabled = false;
-            harbor.AdvanceTraffic(180, 1);
+            harbor.AdvanceTraffic(180);
             Check(!harbor.Docked && harbor.Elapsed == halfway, "paused voyage");
             harbor.enabled = true;
-            harbor.AdvanceTraffic(0, last);
-            Check(harbor.Elapsed == halfway && !harbor.Docked &&
-                Math.Abs(harbor.SecondsToChange - fast * .5) < .001, "speed changes without teleporting");
-            harbor.RestoreVisit(manifest, last);
-            harbor.AdvanceTraffic(fast * .5 + .1, last);
-            Check(harbor.Docked && harbor.VisitIndex == inbound &&
-                Math.Abs(harbor.SecondsToChange - (harbor.dockSeconds - .1)) < .001, "restore inbound and dock");
-            harbor.AdvanceTraffic(harbor.ServiceInterval - .2, last);
-            Check(!harbor.Docked && harbor.VisitIndex == inbound + 1 &&
-                Math.Abs(harbor.SecondsToChange - .1) < .001, "one real service interval");
-            harbor.AdvanceTraffic(.2, last);
-            Check(harbor.Docked && harbor.VisitIndex == inbound + 1, "next docking");
+            manifest.port = 2;
+            harbor.SetLevel(manifest.port);
+            Check(harbor.Elapsed == halfway && DueIn(45), "purchase keeps the rowboat's inbound speed");
+            harbor.RestoreVisit(JsonUtility.FromJson<ZooVisits>(JsonUtility.ToJson(manifest)));
+            Check(harbor.CurrentLevel == 1 && DueIn(45) && harbor.Elapsed == halfway, "restore inbound after upgrade");
+            harbor.AdvanceTraffic(45 + 30 + 90 + 1);
+            Check(harbor.CurrentLevel == 1 && DueIn(61), "rowboat returns before faster inbound ferry");
+            harbor.AdvanceTraffic(11);
+            Check(harbor.CurrentLevel == 2 && harbor.VisitIndex == inbound + 1 && DueIn(50), "carry time into new ship");
+            harbor.AdvanceTraffic(50 + 30 + 15);
+            harbor.RecordVisit(manifest);
+            manifest.port = 3;
+            harbor.SetLevel(manifest.port);
+            harbor.RestoreVisit(JsonUtility.FromJson<ZooVisits>(JsonUtility.ToJson(manifest)));
+            Check(harbor.CurrentLevel == 2 && DueIn(45 + 2 + 45), "restore outbound after upgrade");
+            harbor.AdvanceTraffic(45 + 2 + 45);
+            Check(harbor.CurrentLevel == 3 && harbor.VisitIndex == inbound + 2 && harbor.Docked && DueIn(30),
+                "clipper docks after one 45-second leg");
 
             for (int ship = 1; ship <= 3; ship++)
             {
@@ -100,7 +163,36 @@ namespace ProjectZ.MapEdit.Editor
             Check(!store.Recovered && restored.visits.vipAdmissions == 1 && restored.visits.admissions == 4 &&
                 restored.Gold == balance && restored.FeedRevenue == feed &&
                 restored.visits.ShopRevenue == rate * kiosk.UnitPrice, "VIP ledger survives reload");
-            Debug.Log("ZL_VISITORS PASS | inbound delay, level speed, dock, pause, VIP manifest, sales, rollback and replay");
+            v = restored.visits;
+            Check(v.PassengerLimit == ZooVisits.Capacity(v.ship), "legacy manifest defaults to full capacity");
+            v.Arrive(3, 1, passengers: 3);
+            v.AdvanceClock(602.5);
+            Check(store.Issue(3, 0, 2, out int pair), "family admission across a demand change");
+            store.Load();
+            v = store.Data.visits;
+            Check(!store.Recovered && v.playSeconds == 602.5 && v.MinuteOfDay == 660 &&
+                v.PassengerLimit == 3 && v.issued == 2 && store.Data.Gold == balance + pair,
+                "reload preserves time, partial manifest and paid seats");
+            Check(!store.Issue(3, 2, 2, out _) && store.Issue(3, 2, 1, out _) &&
+                !store.Issue(3, 3, 1, out _), "no sale beyond passenger limit");
+            v.AdvanceClock(2697);
+            v.Arrive(4, 1, passengers: 2);
+            v.AdvanceClock(.5);
+            balance = store.Data.Gold;
+            Check(v.voyage == 4 && v.PassengerLimit == 2 && !store.Issue(4, 0, 2, out _) &&
+                v.issued == 0 && store.Data.Gold == balance,
+                "no ticket revenue after closing");
+            // A v10 park stored a second per game minute. A second load must not convert it again.
+            store.Data.version = 10;
+            v.playSeconds = 1440 + 61.25;
+            Check(store.Save(), "legacy clock fixture");
+            store.Load();
+            store.Load();
+            v = store.Data.visits;
+            Check(!store.Recovered && store.Data.version == ZooState.CurrentVersion &&
+                v.playSeconds == 7506.25 && v.DayNumber == 2 && v.MinuteOfDay == 601 && store.Data.Gold == balance,
+                "keep day, minute, subminute and cash when migrating the old clock");
+            Debug.Log("ZL_VISITORS PASS | 90/60/45s sailing, upgraded voyage reload, dock, pause, VIP manifest, sales, rollback, replay, opening hours and passenger bands");
         }
     }
 }

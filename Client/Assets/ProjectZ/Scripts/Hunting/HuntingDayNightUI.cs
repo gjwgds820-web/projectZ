@@ -109,19 +109,20 @@ namespace ProjectZ.MapEdit
                     slider.interactable = session == null || !session.isActiveAndEnabled;
                     slider.SetValueWithoutNotify(hour / 24);
                 }
-                int minutes = Mathf.FloorToInt(hour * 60 + .001f);
+                double shownMinutes = cycle.Session != null && cycle.Session.Phase == HuntingSessionPhase.Preparing
+                    ? cycle.PreviewDepartureMinutes : cycle.TotalMinutes;
+                long whole = (long)System.Math.Floor(shownMinutes + 1e-8);
+                int minutes = cycle.Session == null ? Mathf.FloorToInt(hour * 60 + .001f) % 1440 : (int)(whole % 1440);
                 if (timeLabel != null && minutes != displayedMinute)
                 {
                     timeLabel.text = $"{minutes / 60:00}:{minutes % 60:00}";
                     displayedMinute = minutes;
                 }
-                double shownMinutes = cycle.Session != null && cycle.Session.Phase == HuntingSessionPhase.Preparing
-                    ? cycle.PreviewDepartureMinutes : cycle.TotalMinutes;
-                long shownDay = (long)System.Math.Floor(shownMinutes / 1440d);
+                long shownDay = whole / 1440;
                 if (calendarLabel != null && shownDay != displayedDay)
                 {
-                    int season = NdsEncounterRules.SeasonIndex((long)shownMinutes);
-                    int day = NdsEncounterRules.DayWithinSeason((long)shownMinutes) + 1;
+                    int season = NdsEncounterRules.SeasonIndex(whole);
+                    int day = NdsEncounterRules.DayWithinSeason(whole) + 1;
                     string seasonName = hasKoreanFont
                         ? (season == 0 ? "봄" : season == 1 ? "여름" : season == 2 ? "가을" : "겨울")
                         : (season == 0 ? "SPRING" : season == 1 ? "SUMMER" : season == 2 ? "AUTUMN" : "WINTER");

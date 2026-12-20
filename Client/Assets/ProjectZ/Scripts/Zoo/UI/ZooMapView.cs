@@ -300,15 +300,88 @@ namespace ProjectZ.MapEdit
         }
 
         ZooParkPaving paving;
+        Light parkSun;
+        Color originalSunColor;
+        float originalSunIntensity, originalShadowStrength;
+        Image skyTint;
+        int lightMinute = -1;
+
+        void RestoreParkLight()
+        {
+            if (lightMinute < 0) return;
+            if (parkSun)
+            {
+                parkSun.color = originalSunColor;
+                parkSun.intensity = originalSunIntensity;
+                parkSun.shadowStrength = originalShadowStrength;
+                parkSun = null;
+            }
+            if (skyTint) skyTint.enabled = false;
+            lightMinute = -1;
+        }
+
+        void UpdateParkLight()
+        {
+            int minute = savingEnabled ? Visits.MinuteOfDay : 12 * 60;
+            if (minute >= 9 * 60 && minute <= 17 * 60 || !view.enabled ||
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene() != gameObject.scene)
+            {
+                RestoreParkLight();
+                return;
+            }
+            // The same moonlight continues across midnight. No rendering changes while the clock is paused.
+            if (minute <= 6 * 60 || minute >= 20 * 60) minute = 20 * 60;
+            if (minute == lightMinute) return;
+            if (lightMinute < 0)
+            {
+                var sun = RenderSettings.sun;
+                if (sun && sun.gameObject.scene == gameObject.scene)
+                {
+                    parkSun = sun;
+                    originalSunColor = sun.color;
+                    originalSunIntensity = sun.intensity;
+                    originalShadowStrength = sun.shadowStrength;
+                }
+            }
+            lightMinute = minute;
+            bool dawn = minute < 9 * 60;
+            float phase = dawn ? Mathf.InverseLerp(9 * 60, 6 * 60, minute) : Mathf.InverseLerp(17 * 60, 20 * 60, minute);
+            float glow = Mathf.SmoothStep(0, 1, phase * 2);
+            float night = Mathf.SmoothStep(0, 1, phase * 2 - 1);
+            Color warm = dawn ? new Color(1, .81f, .70f) : new Color(1, .69f, .44f);
+            if (parkSun)
+            {
+                parkSun.color = Color.Lerp(Color.Lerp(originalSunColor, warm, glow), new Color(.56f, .72f, 1), night);
+                parkSun.intensity = originalSunIntensity * (1 - .1f * glow - .37f * night);
+                parkSun.shadowStrength = originalShadowStrength * (1 - .5f * night);
+            }
+            // The unlit hex sea and paths need the same shift. Keep this below all HUD and touch targets.
+            if (!skyTint)
+            {
+                var layer = At(canvas.transform, "Park sky tint", BL, 0, 0, 0, 0);
+                layer.anchorMax = TR;
+                layer.SetAsFirstSibling();
+                skyTint = layer.gameObject.AddComponent<Image>();
+                skyTint.raycastTarget = false;
+            }
+            skyTint.color = Color.Lerp(new Color(1, dawn ? .62f : .5f, .26f, .09f * glow),
+                new Color(.07f, .14f, .38f, .38f), night);
+            skyTint.enabled = true;
+        }
+
         void OnDestroy() { SaveLife(); guests?.Dispose(); overlay?.Dispose(); exhibits?.Dispose(); paving?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
-        void OnDisable() { tracking = draggingPlacement = grabbedPlacement = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
+        void OnDisable() { RestoreParkLight(); tracking = draggingPlacement = grabbedPlacement = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
         void OnEnable() { if (canvas && !Shopping) canvas.enabled = true; }
         void OnApplicationFocus(bool focus) { if (!focus) { tracking = draggingPlacement = grabbedPlacement = false; SaveLife(); } }
 
         void LateUpdate()
         {
-            if (switchingScene) return;
-            if (Shopping) { TickLife(); return; }
+            if (switchingScene || Shopping)
+            {
+                RestoreParkLight();
+                if (!switchingScene) TickLife();
+                return;
+            }
             if (!Mathf.Approximately(view.aspect, framedAspect))
             {
                 if (page == Page.ChoosePen) ChooseDestination();
@@ -327,8 +400,10 @@ namespace ProjectZ.MapEdit
                 Mathf.Abs(view.orthographicSize - overviewSize) > .01f))
                 UpdateButtons(false, false);
             TickLife();
+            UpdateParkLight();
             PlacePins();
             if (savingEnabled) PositionTradeUI();
+            if (HuntReceiptOpen) return;
             if (offer == null && !hiringShade && !storageShade) ReadTap();
             if (editing) ReadBuildKeys();
         }

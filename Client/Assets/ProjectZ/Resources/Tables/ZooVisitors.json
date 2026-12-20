@@ -1,7 +1,10 @@
 {
-  "sailingSecondsByLevel": [45, 41, 38, 35, 32, 30, 28, 27, 26, 25, 24, 23, 22, 21, 20],
+  "sailingSecondsByShip": [90, 60, 45],
+  "shoulderPassengers": [3, 6, 10],
+  "eveningPassengers": [2, 4, 6],
   "firstPartyInterval": 2.8,
   "lastPartyInterval": 1.8,
+  "lastPartyLevel": 15,
   "vipShipChance": 25,
   "vipMultiplier": 3
 }

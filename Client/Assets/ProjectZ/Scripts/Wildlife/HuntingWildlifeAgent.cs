@@ -1857,7 +1857,8 @@ namespace ProjectZ.MapEdit
             => !area.IsTravelSegmentClear(surfacePoint, next, this, out blockingAnimal);
         void SetAnimation(bool moving)
         {
-            if (animator == null) return;
+            // Releasing traps during the return to the zoo can outlive the animator.
+            if (animator == null || !animator.isActiveAndEnabled) return;
             // Natural rest updates the eye layer separately; shot and equipment poses reuse the body.
             bool resting = IsSleeping || IsShotStopped || IsFieldSleeping || (captureTarget != null && captureTarget.IsReadyForCollection);
             int state = IsNativeBombReacting || IsNativeTouchReacting ? Idle : resting ? Sleep : IsFieldStunned || IsFieldHeld ? Idle : IsSwimming ? Swim : moving ? Move : Idle;

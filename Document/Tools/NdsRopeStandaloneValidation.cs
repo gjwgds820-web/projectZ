@@ -165,9 +165,9 @@ internal static class NdsRopeStandaloneValidation
         int checks = 0;
         void Check(bool ok, string label) { Require(ok, "Timeline: " + label); checks++; }
         bool Near(double a, double b) => Math.Abs(a - b) < 1e-7;
-        foreach (var row in new[] { (0d, 3d), (6d, 9d), (8d, 11d), (12d, 15d), (19d, 22d), (20d, 22d), (21.5d, 22d) })
+        foreach (var row in new[] { (0d, 3d), (6d, 9d), (8d, 11d), (12d, 15d), (19d, 22d), (20d, 23d), (21.5d, 24.5d) })
             Check(Near(HuntingSessionTimeline.DeadlineFor(row.Item1), row.Item2), "Game departure/deadline boundary " + row.Item1);
-        Check(Near(HuntingSessionTimeline.DeadlineFor(8.008d), 11d), "Game deadline uses whole departure minutes.");
+        Check(Near(HuntingSessionTimeline.DeadlineFor(8.008d), 11.008d), "Game deadline keeps fractional departure minutes.");
 
         var t = new HuntingSessionTimeline();
         Check(t.Phase == HuntingSessionPhase.Preparing && t.Advance(100) == 0, "preparation consumes no time");
@@ -177,33 +177,33 @@ internal static class NdsRopeStandaloneValidation
         Check(!HuntingSessionTimeline.CanDepart(1, 25) && !HuntingSessionTimeline.CanDepart(0, double.NaN), "invalid closing hour rejected");
         Check(t.Start(12, 22) && Near(t.RemainingMinutes, 180), "three-hour noon-to-15 period starts");
         Check(!t.Start(13, 22), "second start cannot reset clock");
-        Check(Near(t.Advance(60), 60) && Near(t.CurrentHour, 13) && Near(t.RemainingMinutes, 120), "One minute per second");
+        Check(Near(t.Advance(300), 300) && Near(t.CurrentHour, 13) && Near(t.RemainingMinutes, 120), "Five seconds per game minute");
         foreach (double delta in new[] { 0d, -1d, double.NaN, double.PositiveInfinity })
             Check(t.Advance(delta) == 0 && Near(t.CurrentHour, 13), "invalid delta ignored: " + delta);
 
-        Check(Near(t.Advance(1000), 120) && Near(t.CurrentHour, 15), "long frame clamps to deadline");
+        Check(Near(t.Advance(1000), 600) && Near(t.CurrentHour, 15), "long frame clamps to deadline");
         Check(t.Phase == HuntingSessionPhase.Finished && t.EndReason == HuntingEndReason.Deadline && t.RemainingMinutes == 0, "deadline ends session");
         Check(!t.End(HuntingEndReason.Returned) && t.Advance(1) == 0 && t.EndReason == HuntingEndReason.Deadline, "finished state is stable");
         var manual = new HuntingSessionTimeline();
         Check(manual.Start(8, 22), "manual-return fixture starts");
-        manual.Advance(30);
+        manual.Advance(150);
         Check(manual.End(HuntingEndReason.Returned) && Near(manual.CurrentHour, 8.5) && Near(manual.RemainingMinutes, 150), "manual return preserves actual time");
         foreach (int fps in new[] { 30, 60, 120, 144 })
         {
             var trace = new HuntingSessionTimeline(); trace.Start(12, 22);
             int frames = 0;
-            while (trace.Phase == HuntingSessionPhase.Hunting && frames <= 210 * fps)
+            while (trace.Phase == HuntingSessionPhase.Hunting && frames <= 900 * fps)
             { trace.Advance(1d / fps); frames++; }
             Check(trace.EndReason == HuntingEndReason.Deadline && Near(trace.CurrentHour, 15) &&
-                Math.Abs(frames / (double)fps - 180) <= 1d / fps + 1e-6, fps + " FPS deadline conversion");
+                Math.Abs(frames / (double)fps - 900) <= 1d / fps + 1e-6, fps + " FPS deadline conversion");
         }
         var midnight = new HuntingSessionTimeline(); midnight.Start(23.5, 24);
-        midnight.Advance(179);
+        midnight.Advance(899);
         Check(midnight.Phase == HuntingSessionPhase.Hunting && Near(midnight.RemainingSeconds, 1), "Late start gets full play time");
         midnight.Advance(1);
-        Check(midnight.CurrentHour == 24 && midnight.RemainingMinutes == 0, "configured midnight clamp");
+        Check(midnight.CurrentHour == 2.5 && midnight.RemainingMinutes == 0, "midnight rollover");
         Console.WriteLine("PASS: " + checks + " production session-timeline checks, including 30/60/120/144 FPS.");
-        Console.WriteLine("Timeline uses the Project Z three-minute clock. This suite runs outside the scene.");
+        Console.WriteLine("Timeline uses the Project Z fifteen-minute clock. This suite runs outside the scene.");
     }
     static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
 }

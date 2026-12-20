@@ -37,6 +37,7 @@ namespace ProjectZ.MapEdit
             public ZooFeedPass[] passes;
             public ZooSetPass setPass;
             public Transform vipBadge;
+            public bool vipSeat;
             public bool Vip => setPass?.Vip == true;
             public ZooSale Sale(ZooSale kind) => Vip ? kind | ZooSale.Vip : kind;
             public int customer;
@@ -45,7 +46,7 @@ namespace ProjectZ.MapEdit
             public bool delivered;
             public int viewpoint, direction;
             public Vector3 circuitOrigin;
-            public int Count => people.Length;
+            public int Count => passes.Length;
 
             public void Go(Stage dest, List<Vector3> points)
             {
@@ -100,6 +101,7 @@ namespace ProjectZ.MapEdit
         readonly AudioSource footsteps;
         readonly AudioClip[] steps;
         float footDelay;
+        bool hunting;
         int stepClip;
         long unloading = -1;
         float releaseIn, boardIn;
@@ -126,7 +128,7 @@ namespace ProjectZ.MapEdit
             footsteps.playOnAwake = false;
             footsteps.spatialBlend = 0;
             Harbor = map.GetComponentInChildren<ZooHarbor>();
-            Harbor.RestoreVisit(data, herd.Data.zooLevel);
+            Harbor.RestoreVisit(data);
             UpdatePort();
             Rebuild();
         }
@@ -157,8 +159,9 @@ namespace ProjectZ.MapEdit
             return t;
         }
 
-        public Transform SampleStand(Vector2Int cell) =>
-            Stand(false, 1, Roads.KioskPosition(cell), Roads.KioskRotation(cell), herd.Data.pendingKioskKind);
+        public Transform SampleStand(Vector2Int cell, ZooKiosk copy = null) =>
+            Stand(false, copy?.level ?? 1, Roads.KioskPosition(cell), Roads.KioskRotation(cell),
+                copy?.kind ?? herd.Data.pendingKioskKind);
 
         public void UpdatePort()
         {
@@ -188,12 +191,11 @@ namespace ProjectZ.MapEdit
         void RefreshDestinations(bool roadsChanged)
         {
             Operating = placement.OpenPens.Any(pen => Roads.CanView(pen, herd));
-            Harbor.SetService(Operating);
+            Harbor.SetService(Operating && (data.OpenNow || parties.Count > 0));
             guests.gameObject.SetActive(Operating);
             if (!Operating)
             {
-                foreach (var p in parties)
-                    foreach (var guest in p.people) Object.Destroy(guest.gameObject);
+                foreach (var p in parties) RemovePeople(p);
                 parties.Clear();
                 Inside = Waiting = 0;
                 unloading = -1;
@@ -241,8 +243,7 @@ namespace ProjectZ.MapEdit
                 {
                     case Stage.Snack: case Stage.Order:
                         if (!Roads.CanView(p.pen, herd)) p.pen = null;
-                        if (Roads.CanBuild(p.stop.cell)) p.Go(Stage.Snack, Roads.Route(p.pos, Roads.Spot(p.stop.cell), p.path));
-                        else Visit(p);
+                        RedirectOrder(p);
                         break;
                     // A completed transaction must not be replayed when the path changes.
                     case Stage.Enjoy: case Stage.Exhibit: Visit(p); break;
@@ -252,8 +253,24 @@ namespace ProjectZ.MapEdit
             }
         }
 
-        public void RefreshShops()
+        // Keep the original purchase roll. Never collect payment at an abandoned counter.
+        void RedirectOrder(Party p)
         {
+            if (data.kiosks.Contains(p.stop) && Roads.CanBuild(p.stop.cell))
+            {
+                var path = Roads.Route(p.pos, Roads.Spot(p.stop.cell), p.path);
+                if (path.Count > 0) { p.Go(Stage.Snack, path); return; }
+            }
+            p.stop = null;
+            Visit(p);
+        }
+
+        public void RefreshShops(ZooKiosk changed = null)
+        {
+            if (changed != null)
+                foreach (var p in parties)
+                    if (p.stop == changed && p.stage is Stage.Snack or Stage.Order)
+                        RedirectOrder(p);
             foreach (var stand in Stands.Keys)
             {
                 stand.gameObject.SetActive(false);
@@ -264,23 +281,40 @@ namespace ProjectZ.MapEdit
                 Stands.Add(Stand(false, kiosk.level, Roads.KioskPosition(kiosk.cell), Roads.KioskRotation(kiosk.cell), kiosk.kind), kiosk);
         }
 
+        // The manifest may have changed by the time a party first becomes visible.
+        void CreatePeople(Party p)
+        {
+            int seed = unchecked((int)p.trip * 13 + p.seat * 7);
+            var age = p.seat % 4 == 2 ? ZooAge.Senior : ZooAge.Adult;
+            var leader = art.Guest(guests, age, seed, p.vipSeat);
+            p.vipBadge = p.vipSeat ? art.VipBadge(leader) : null;
+            p.people = p.Count == 2 ? new[] { leader, art.Guest(guests, ZooAge.Child, seed + 5) } : new[] { leader };
+        }
+
+        static void RemovePeople(Party p)
+        {
+            if (p.people == null) return;
+            foreach (var guest in p.people)
+            {
+                guest.gameObject.SetActive(false);
+                Object.Destroy(guest.gameObject);
+            }
+        }
+
         // Boarding order matches the persisted seat prefix. One family, one senior,
         // one adult per four seats, plus a final family on the largest ship.
         void Unload()
         {
             int kind = seat % 4;
-            int seed = unchecked((int)unloading * 13 + seat * 7);
-            bool vip = data.IsVip(seat);
-            var leader = art.Guest(guests, kind == 2 ? ZooAge.Senior : ZooAge.Adult, seed, vip);
             var party = new Party
             {
                 trip = unloading, seat = seat, pos = Harbor.Landing, stride = seat,
-                vipBadge = vip ? art.VipBadge(leader) : null,
+                vipSeat = data.IsVip(seat),
                 speed = kind == 2 ? 1.86f : kind == 0 ? 2.03f : 2.22f,
-                people = kind == 0 ? new[] { leader, art.Guest(guests, ZooAge.Child, seed + 5) } : new[] { leader },
+                passes = new ZooFeedPass[kind == 0 ? 2 : 1],
                 lane = kind == 2 ? -.34f : kind == 0 ? .07f : .38f
             };
-            party.passes = new ZooFeedPass[party.Count];
+            if (!hunting) CreatePeople(party);
             for (int i = 0; i < party.Count; i++) party.passes[i] = new ZooFeedPass();
             party.Go(Stage.Ramp, new List<Vector3>(4) { party.pos, Harbor.GatePoint(1), Harbor.GatePoint(2), Harbor.TicketPoint });
             parties.Add(party);
@@ -290,11 +324,62 @@ namespace ProjectZ.MapEdit
 
         public void Tick(float dt)
         {
+            // Keep the first morning for the tutorial. Once opened, even a closed or
+            // disconnected park advances independently of ship speed and the visitor list.
+            if (hunting || !Operating && data.voyage < 0 && data.playSeconds == 0) return;
+            TickStep(dt);
+        }
+
+        internal const double HuntStepSeconds = 3d / 16;
+
+        internal void TickDuringHunt(double seconds)
+        {
+            if (!(seconds > 0 && seconds <= HuntingSessionTimeline.DurationSeconds)) return;
+            hunting = true;
+            // One exact binary step divides all three sailing times. Substep long
+            // updates so a landing, customer or closing time cannot be skipped.
+            while (seconds > HuntStepSeconds)
+            {
+                TickStep(HuntStepSeconds);
+                seconds -= HuntStepSeconds;
+            }
+            TickStep(seconds);
+        }
+
+        public void ResumeAfterHunt()
+        {
+            if (!hunting) return;
+            hunting = false;
+            foreach (var p in parties)
+            {
+                if (p.people == null) CreatePeople(p);
+                // A held prop or thrown pellet may have finished while away.
+                else foreach (var member in p.people) art.Pose(member, 0, true);
+                Pose(p, 0, p.next < p.path.Count, snap: true);
+            }
+        }
+
+        void TickStep(double seconds)
+        {
+            data.AdvanceClock(seconds);
+            if (data.pendingOpening && data.OpenNow && Operating)
+            {
+                unloading = -1;
+                Harbor.BeginDay(data, Operating);
+                data.pendingOpening = false;
+            }
             if (!Operating || !Harbor.enabled) return;
-            Harbor.AdvanceTraffic(dt, herd.Data.zooLevel);
+            Harbor.AdvanceTraffic(seconds + data.sailingWhileAway);
+            data.sailingWhileAway = 0;
             Harbor.RecordVisit(data);
+            float dt = (float)seconds;
             if (dt <= 0) return;
-            if (Harbor.Docked && unloading != Harbor.VisitIndex)
+            if (!data.OpenNow && parties.Count == 0 && Harbor.Offshore)
+            {
+                Harbor.SetService(false);
+                return;
+            }
+            if (data.OpenNow && Harbor.Docked && unloading != Harbor.VisitIndex)
             {
                 unloading = Harbor.VisitIndex;
                 seat = data.issued;
@@ -303,7 +388,7 @@ namespace ProjectZ.MapEdit
             footDelay -= dt;
             releaseIn -= dt;
             boardIn -= dt;
-            if (Harbor.Docked && seat < ZooVisits.Capacity(data.ship) && releaseIn <= 0 &&
+            if (data.OpenNow && Harbor.Docked && seat < data.PassengerLimit && releaseIn <= 0 &&
                 data.elapsed % Harbor.VisitSeconds < Harbor.dockSeconds - 2f) Unload();
 
             Inside = Waiting = 0;
@@ -312,7 +397,7 @@ namespace ProjectZ.MapEdit
                 Party p = parties[i];
                 if (!Advance(p, dt))
                 {
-                    foreach (var guest in p.people) Object.Destroy(guest.gameObject);
+                    RemovePeople(p);
                     parties.RemoveAt(i);
                     continue;
                 }
@@ -324,9 +409,18 @@ namespace ProjectZ.MapEdit
 
         bool Advance(Party p, float dt)
         {
+            if (!data.OpenNow)
+            {
+                // Parties already at the pier join the return queue without buying a ticket.
+                // Guests on the recessed viewing loop leave at its gate, never across the pen.
+                if (p.stage is Stage.Ramp or Stage.Counter) QueueForFerry(p, false);
+                else if (p.stage is Stage.Snack or Stage.Order ||
+                    p.stage == Stage.Exhibit && p.next < p.path.Count - 2) Visit(p);
+                else if (p.stage == Stage.Watch) p.wait = 0;
+            }
             if (p.path.Count == 0) return false;
             // The last two steps are on the exhibit's recessed viewing deck.
-            if (p.stage == Stage.Exhibit && p.next < p.path.Count - 2)
+            if (data.OpenNow && p.stage == Stage.Exhibit && p.next < p.path.Count - 2)
             {
                 foreach (var shop in data.kiosks)
                 {
@@ -353,10 +447,13 @@ namespace ProjectZ.MapEdit
                     step -= distance;
                     p.next++;
                 }
-                int foot = (int)(p.stride / Mathf.PI);
-                p.stride += dt * p.speed * 5.5f;
-                if (foot != (int)(p.stride / Mathf.PI) && p.stage >= Stage.Snack && p.stage <= Stage.Exit)
-                    Footfall(p.pos);
+                if (!hunting)
+                {
+                    int foot = (int)(p.stride / Mathf.PI);
+                    p.stride += dt * p.speed * 5.5f;
+                    if (foot != (int)(p.stride / Mathf.PI) && p.stage >= Stage.Snack && p.stage <= Stage.Exit)
+                        Footfall(p.pos);
+                }
             }
             if (p.next >= p.path.Count)
             {
@@ -368,14 +465,15 @@ namespace ProjectZ.MapEdit
             return true;
         }
 
-        void Pose(Party p, float dt, bool walking)
+        void Pose(Party p, float dt, bool walking, bool snap = false)
         {
+            if (hunting) return;
             var facing = Quaternion.LookRotation(p.forward);
             bool watching = p.stage == Stage.Watch || p.stage == Stage.Feed;
             bool react = p.stage == Stage.Watch && p.subject != null;
             bool reverseLane = watching && p.Count == 2 &&
                 p.pen.Region.transform.TransformDirection(p.pen.Circuit.Facing(p.viewpoint)).x < -.9f;
-            float turn = 1 - Mathf.Exp(-15 * dt);
+            float turn = snap ? 1 : 1 - Mathf.Exp(-15 * dt);
             for (int i = 0; i < p.Count; ++i)
             {
                 var t = p.people[i];
@@ -439,7 +537,8 @@ namespace ProjectZ.MapEdit
                 if (party.path.Count == 0 || party.pen != null && !Roads.CanVisit(party.pen))
                     throw new InvalidOperationException("Unreachable visitor destination in " + party.stage);
                 Check(party.pos, true);
-                foreach (var member in party.people) Check(member.position, false);
+                if (!hunting)
+                    foreach (var member in party.people) Check(member.position, false);
 
                 void Check(Vector3 point, bool centre)
                 {
@@ -505,6 +604,12 @@ namespace ProjectZ.MapEdit
 
         void Visit(Party p)
         {
+            if (!data.OpenNow)
+            {
+                p.pen = null;
+                p.Go(Stage.Exit, Roads.Route(p.pos, Roads.Gate, p.path));
+                return;
+            }
             if (!Roads.CanView(p.pen, herd))
             {
                 p.pen = null;
@@ -686,10 +791,13 @@ namespace ProjectZ.MapEdit
         // A long frame can skip the last pose of the throw.
         void EndFeed(Party p)
         {
-            if (!p.delivered && p.recipient.habitatId == p.pen.Region.habitatId &&
-                residents.TryGetValue(p.recipient, out var actor) && actor)
-                actor.AcceptFeed(p.pos);
-            art.FeedPose(p.people[p.customer], Vector3.zero, Vector3.zero, 1);
+            if (!hunting)
+            {
+                if (!p.delivered && p.recipient.habitatId == p.pen.Region.habitatId &&
+                    residents.TryGetValue(p.recipient, out var actor) && actor)
+                    actor.AcceptFeed(p.pos);
+                art.FeedPose(p.people[p.customer], Vector3.zero, Vector3.zero, 1);
+            }
             p.recipient = null;
         }
 
@@ -748,7 +856,7 @@ namespace ProjectZ.MapEdit
                         break;
                     }
                     p.forward = p.pen.Region.transform.TransformDirection(p.pen.Circuit.Facing(p.viewpoint));
-                    bool watching = Roads.CanView(p.pen, herd);
+                    bool watching = data.OpenNow && Roads.CanView(p.pen, herd);
                     if (watching && p.stage == Stage.Exhibit)
                     {
                         if (!herd.Store.ViewExhibit(p.setPass, p.pen.Region.habitatId, out int extra))
@@ -769,31 +877,13 @@ namespace ProjectZ.MapEdit
                         p.customer = -1;
                         p.subject = null;
                     }
-                    if (p.viewpoint == 0 && OfferFeed(p)) break;
+                    if (p.viewpoint == 0 && data.OpenNow && OfferFeed(p)) break;
                     var leg = p.pen.Circuit.Leg(p.pen.Region.transform, p.viewpoint, p.direction, out int next);
                     p.viewpoint = next;
                     p.Go(Stage.Tour, leg);
                     break;
                 case Stage.Exit:
-                    var queue = Harbor.ExitQueue;
-                    // Match the ten painted queue markers. Overflow waits in a
-                    // parallel row on the quay rather than extending into water.
-                    Vector3 Place(int row) => queue + Vector3.left * (.83f * (row % 10)) + Vector3.forward * (.85f * (row / 10));
-                    bool Occupied(Vector3 spot)
-                    {
-                        foreach (var group in parties)
-                            if ((group.stage == Stage.Wait || group.stage == Stage.Pier) &&
-                                (group.path[group.path.Count - 1] - spot).sqrMagnitude < .5f) return true;
-                        return false;
-                    }
-                    int row = 0;
-                    while (row < 19 && Occupied(Place(row))) row++;
-                    p.path.Clear();
-                    p.path.Add(Harbor.GatePoint(6) + Vector3.left * .76f);
-                    p.path.Add(Harbor.GatePoint(5) + Vector3.left * 1.61f);
-                    p.path.Add(new Vector3(queue.x + 1.8f, queue.y, queue.z + 1.3f));
-                    p.path.Add(Place(row));
-                    p.Go(Stage.Pier, p.path);
+                    QueueForFerry(p, true);
                     break;
                 case Stage.Pier:
                     p.stage = Stage.Wait;
@@ -815,6 +905,32 @@ namespace ProjectZ.MapEdit
                     return false;
             }
             return true;
+        }
+
+        void QueueForFerry(Party p, bool fromPark)
+        {
+            var queue = Harbor.ExitQueue;
+            // Match the ten painted queue markers and the parallel overflow row.
+            Vector3 Place(int row) => queue + Vector3.left * (.83f * (row % 10)) + Vector3.forward * (.85f * (row / 10));
+            bool Occupied(Vector3 spot)
+            {
+                foreach (var group in parties)
+                    if ((group.stage == Stage.Wait || group.stage == Stage.Pier) &&
+                        (group.path[group.path.Count - 1] - spot).sqrMagnitude < .5f) return true;
+                return false;
+            }
+            int row = 0;
+            while (row < 19 && Occupied(Place(row))) row++;
+            p.path.Clear();
+            if (fromPark)
+            {
+                p.path.Add(Harbor.GatePoint(6) + Vector3.left * .76f);
+                p.path.Add(Harbor.GatePoint(5) + Vector3.left * 1.61f);
+            }
+            else if (p.stage == Stage.Ramp && p.next <= 1) p.path.Add(Harbor.GatePoint(1));
+            p.path.Add(new Vector3(queue.x + 1.8f, queue.y, queue.z + 1.3f));
+            p.path.Add(Place(row));
+            p.Go(Stage.Pier, p.path);
         }
     }
 }

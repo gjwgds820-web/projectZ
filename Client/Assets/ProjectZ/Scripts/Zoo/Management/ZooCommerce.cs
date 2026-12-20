@@ -4,6 +4,25 @@ using UnityEngine;
 
 namespace ProjectZ.MapEdit
 {
+    // Persisted alongside the sales counters, separately from spendable gold.
+    // A save from before hunt settlements deserializes to an empty receipt.
+    [Serializable]
+    public struct ZooHuntProceeds
+    {
+        public long Admissions, Tickets, Shops, Feed;
+        public long Total => Tickets + Shops + Feed;
+
+        internal bool Valid(ZooState data, long feedRevenue)
+        {
+            if (Admissions < 0 || Tickets < Admissions || Shops < 0 || Feed < 0) return false;
+            if (Tickets == 0 && Shops == 0 && Feed == 0) return true;
+            long capacity = (long.MaxValue - data.goldUnits) / 36000;
+            return Tickets <= capacity && Shops <= capacity - Tickets && Feed <= capacity - Tickets - Shops &&
+                data.visits != null && Admissions <= data.visits.admissions && Tickets <= data.visits.ticketRevenue &&
+                Shops <= data.visits.ShopRevenue && Feed <= feedRevenue;
+        }
+    }
+
     // Value 0 preserves snack kiosks from saves before the other services were added.
     public enum ZooKioskKind { Snack, Juice, Gift, Rest }
 
@@ -58,59 +77,147 @@ namespace ProjectZ.MapEdit
     [Serializable]
     public sealed class ZooVisits
     {
+        // The park calendar is independent of the scaled ferry path and the UTC care timers.
+        // The first day starts at 09:00. Both scenes share the same active-play clock.
+        public const int Opens = 9 * 60, Closes = 20 * 60, MinutesPerDay = 24 * 60;
+        public const int SecondsPerMinute = HuntingSessionTimeline.SecondsPerMinute;
+        public const int SecondsPerDay = SecondsPerMinute * MinutesPerDay;
+        public double playSeconds;
+        public bool pendingOpening;
+        public double sailingWhileAway;
+        public double TotalMinutes => Opens + playSeconds / SecondsPerMinute;
+        public int DayNumber => 1 + (int)(TotalMinutes / MinutesPerDay);
+        public int MinuteOfDay => (int)(TotalMinutes % MinutesPerDay);
+        public static bool IsOpen(int minute) => minute >= Opens && minute < Closes;
+        public bool OpenNow => IsOpen(MinuteOfDay);
+        public void AdvanceClock(double seconds)
+        {
+            if (!(seconds > 0 && playSeconds + seconds < (int.MaxValue - 1d) * SecondsPerDay)) return;
+            // A hunt can cross 09:00 with ZooMain unloaded. Retire the old manifest once on return.
+            if ((int)((playSeconds + seconds) / SecondsPerDay) > (int)(playSeconds / SecondsPerDay))
+                pendingOpening = true;
+            playSeconds += seconds;
+        }
+
+        // Standalone field previews have no running park or guest graph.
+        // Normal trips keep ZooMain loaded and use the real visitor simulation.
+        internal void AdvanceOnHunt(double seconds)
+        {
+            double before = playSeconds;
+            AdvanceClock(seconds);
+            sailingWhileAway = voyage < 0 || !OpenNow ? 0 :
+                Math.Min(playSeconds % SecondsPerDay, sailingWhileAway + (playSeconds - before));
+        }
+
         public int port = 1, ship = 1, issued, vipSeat;
+        // Zero empty seats preserves the full manifests of parks saved before opening hours.
+        public int emptySeats;
+        public int PassengerLimit => Capacity(ship) - emptySeats;
         public long voyage = -1, admissions, vipAdmissions, ticketRevenue, setRevenue;
         public double elapsed;
         public List<ZooKiosk> kiosks = new List<ZooKiosk>();
+        // Returned copies keep their own upgrades and receipts, even for the same product.
+        public List<ZooKiosk> storedKiosks = new();
         public long ShopRevenue
         {
             get
             {
                 long total = 0;
                 foreach (var kiosk in kiosks) total += kiosk.revenue;
+                foreach (var kiosk in storedKiosks) total += kiosk.revenue;
                 return total;
             }
         }
         public static int Capacity(int level) => level == 1 ? 4 : level == 2 ? 8 : 14;
         public static int UpgradeCost(int level) => level == 1 ? 40 : level == 2 ? 160 : 0;
         public bool IsVip(int seat) => vipSeat > 0 && vipSeat == seat;
-        static bool AllowedSeat(int seat, int level) => seat == 0 ||
-            seat > 0 && seat < Capacity(level) && seat % 4 == 3;
+        static bool ValidManifest(int level, int count, int vip) =>
+            count >= 0 && count <= Capacity(level) && count % 4 != 1 &&
+            (vip == 0 || vip > 0 && vip < count && vip % 4 == 3);
 
         public bool Valid()
         {
             if (port < 1 || port > 3 || ship < 1 || ship > port || voyage < -1 ||
-                !AllowedSeat(vipSeat, ship) || vipAdmissions < 0 || vipAdmissions > admissions ||
+                !(playSeconds >= 0 && playSeconds < (int.MaxValue - 1d) * SecondsPerDay) ||
+                !(sailingWhileAway >= 0 && sailingWhileAway < SecondsPerDay) ||
+                !ValidManifest(ship, PassengerLimit, vipSeat) || vipAdmissions < 0 || vipAdmissions > admissions ||
                 elapsed < 0 || double.IsNaN(elapsed) || double.IsInfinity(elapsed) ||
-                issued < 0 || issued > Capacity(ship) || admissions < issued || ticketRevenue < 0 ||
-                setRevenue < 0 || setRevenue > ticketRevenue || kiosks == null)
+                issued < 0 || issued > PassengerLimit || admissions < issued || ticketRevenue < 0 ||
+                setRevenue < 0 || setRevenue > ticketRevenue || kiosks == null || storedKiosks == null)
                 return false;
             var cells = new HashSet<Vector2Int>();
+            var copies = new HashSet<ZooKiosk>();
             long total = 0;
-            foreach (var k in kiosks)
+            bool Accept(ZooKiosk k)
             {
-                if (k == null || ZooKiosk.Cost(k.kind) < 0 || k.level < 1 || k.level > 3 || k.orders < 0 ||
+                if (k == null || !copies.Add(k) || ZooKiosk.Cost(k.kind) < 0 || k.level < 1 || k.level > 3 || k.orders < 0 ||
                     (k.kind == ZooKioskKind.Rest ? k.revenue != 0 : k.revenue < k.orders) ||
-                    k.orders == 0 && k.revenue != 0 || k.revenue > long.MaxValue - total || !cells.Add(k.cell))
+                    k.orders == 0 && k.revenue != 0 || k.revenue > long.MaxValue - total)
                     return false;
                 total += k.revenue;
+                return true;
             }
+            foreach (var k in kiosks)
+                if (!Accept(k) || !cells.Add(k.cell)) return false;
+            foreach (var k in storedKiosks)
+                if (!Accept(k)) return false;
             return true;
         }
 
         // Each voyage owns a contiguous manifest. Reloads resume at the first unissued ticket.
-        public void Arrive(long trip, int level, int eventSeat = 0)
+        public void Arrive(long trip, int level, int eventSeat = 0, int? passengers = null)
         {
-            if (trip <= voyage || level < 1 || level > port || !AllowedSeat(eventSeat, level)) return;
+            int count = passengers ?? Capacity(level);
+            if (trip <= voyage || level < 1 || level > port || !ValidManifest(level, count, eventSeat)) return;
             voyage = trip;
             issued = 0;
             ship = level;
+            emptySeats = Capacity(level) - count;
             vipSeat = eventSeat;
         }
     }
 
     public sealed partial class ZooStore
     {
+        internal bool DeferHuntSales { get; set; }
+
+        bool Sale(ZooHuntProceeds amount, Action apply, Action revert)
+        {
+            if (!DeferHuntSales) return Trade((int)amount.Total, apply, revert);
+            ref var due = ref Data.pendingHunt;
+            if (Data.NeedsLand || amount.Total > (long.MaxValue - Data.goldUnits) / 36000 - due.Total)
+                return false;
+            // Batch the order and its unpaid proceeds into the same hunt checkpoint.
+            // Do not write a full save or increase spendable gold for each visitor.
+            apply();
+            due.Admissions += amount.Admissions;
+            due.Tickets += amount.Tickets;
+            due.Shops += amount.Shops;
+            due.Feed += amount.Feed;
+            Data.Settle(Now);
+            return true;
+        }
+
+        public bool SettleHunt(out ZooHuntProceeds receipt)
+        {
+            receipt = default;
+            var due = Data.pendingHunt;
+            if (DeferHuntSales || !due.Valid(Data, Data.FeedRevenue)) return false;
+            if (due.Total == 0) return true;
+            long units = due.Total * 36000L;
+            Data.goldUnits += units;
+            Data.pendingHunt = default;
+            // Both changes must be published together, including on recovery after a quit.
+            if (Save())
+            {
+                receipt = due;
+                return true;
+            }
+            Data.goldUnits -= units;
+            Data.pendingHunt = due;
+            return false;
+        }
+
         bool Trade(int delta, Action apply, Action revert)
         {
             if (Data.NeedsLand) return false;
@@ -131,8 +238,8 @@ namespace ProjectZ.MapEdit
         {
             paid = 0;
             var v = Data.visits;
-            if (trip < 0 || trip != v.voyage || start != v.issued || count < 1 ||
-                count > ZooVisits.Capacity(v.ship) - start) return false;
+            if (!v.OpenNow || trip < 0 || trip != v.voyage || start != v.issued || count < 1 ||
+                count > v.PassengerLimit - start) return false;
             // The VIP always travels solo. Never apply a premium to an entire family.
             if (count > 1 && v.vipSeat > 0 && start <= v.vipSeat && v.vipSeat < start + count) return false;
             int vip = v.IsVip(start) ? 1 : 0;
@@ -140,7 +247,7 @@ namespace ProjectZ.MapEdit
             if (price <= 0 || price > int.MaxValue) return false;
             int total = (int)price;
             if (v.ticketRevenue > long.MaxValue - total || v.admissions > long.MaxValue - count) return false;
-            if (!Trade(total,
+            if (!Sale(new ZooHuntProceeds { Admissions = count, Tickets = total },
                 () => { v.issued += count; v.admissions += count; v.vipAdmissions += vip; v.ticketRevenue += total; },
                 () => { v.issued -= count; v.admissions -= count; v.vipAdmissions -= vip; v.ticketRevenue -= total; })) return false;
             paid = total;
@@ -152,7 +259,7 @@ namespace ProjectZ.MapEdit
         public bool SellFeed(string habitatId, ZooAnimal target, out int paid, ZooSetPass pass = null)
         {
             paid = 0;
-            if (target == null || !target.Exhibited || target.habitatId != habitatId ||
+            if (!Data.visits.OpenNow || target == null || !target.Exhibited || target.habitatId != habitatId ||
                 !Data.animals.Contains(target) || !habitats.TryGetValue(habitatId, out var region) ||
                 !Data.IsOpen(region) || Data.Management(Now).FeedLimit == 0) return false;
             long cost = (long)species.Rule(target.speciesId).FeedPrice * (pass?.Multiplier ?? 1);
@@ -160,7 +267,7 @@ namespace ProjectZ.MapEdit
             int price = (int)cost;
             int before = Data.care.Count;
             var c = Data.Care(habitatId);
-            if (!Trade(price, () => { c.feedOrders++; c.feedRevenue += price; },
+            if (!Sale(new ZooHuntProceeds { Feed = price }, () => { c.feedOrders++; c.feedRevenue += price; },
                 () => { c.feedOrders--; c.feedRevenue -= price; }))
             {
                 if (Data.care.Count > before) Data.care.RemoveAt(before);
@@ -236,11 +343,11 @@ namespace ProjectZ.MapEdit
         public bool Sell(ZooKiosk kiosk, int buyers, ZooSetPass pass, out int paid)
         {
             paid = 0;
-            if (kiosk == null || !Data.visits.kiosks.Contains(kiosk) || buyers < 1 || buyers > 2) return false;
+            if (!Data.visits.OpenNow || kiosk == null || !Data.visits.kiosks.Contains(kiosk) || buyers < 1 || buyers > 2) return false;
             if (pass != null && buyers > pass.guests) return false;
             long price = (long)kiosk.UnitPrice * buyers * (pass?.Multiplier ?? 1);
             if (price > int.MaxValue || kiosk.orders > long.MaxValue - buyers || Data.visits.ShopRevenue > long.MaxValue - price) return false;
-            if (!Trade((int)price, () => { kiosk.orders += buyers; kiosk.revenue += price; },
+            if (!Sale(new ZooHuntProceeds { Shops = price }, () => { kiosk.orders += buyers; kiosk.revenue += price; },
                 () => { kiosk.orders -= buyers; kiosk.revenue -= price; })) return false;
             paid = (int)price;
             return true;

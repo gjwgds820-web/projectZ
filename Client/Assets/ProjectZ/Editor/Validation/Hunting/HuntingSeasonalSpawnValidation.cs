@@ -28,7 +28,7 @@ namespace ProjectZ.MapEdit.Editor
                 root = new GameObject("DepartureFailureFixture");
                 root.SetActive(false);
                 SceneManager.MoveGameObjectToScene(root, source.gameObject.scene);
-                clock = root.AddComponent<HuntingDayNightCycle>(); clock.hour = 12; clock.dayLengthSeconds = 600;
+                clock = root.AddComponent<HuntingDayNightCycle>(); clock.hour = 12;
                 session = root.AddComponent<HuntingSession>();
                 typeof(HuntingSession).GetField("saveReturnedAnimals", Private).SetValue(session, false);
                 area = root.AddComponent<HuntingWildlifeArea>();

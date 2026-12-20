@@ -25,70 +25,68 @@ namespace ProjectZ.MapEdit.Editor
             }
             bool Near(double a, double b, double tolerance = 1e-7) => Math.Abs(a - b) <= tolerance;
 
-            var hours = new System.Random(12345);
-            var seen = new HashSet<int>();
-            for (int trial = 0; trial < 512; ++trial)
-            {
-                if (HuntingSessionTimeline.DrawDepartureHour(true, hours) != 12)
-                    throw new InvalidOperationException("First hunt must always start at noon.");
-                seen.Add(HuntingSessionTimeline.DrawDepartureHour(false, hours));
-            }
-            Check(seen.SetEquals(Enumerable.Range(0, 20)) &&
-                seen.All(h => HuntingSessionTimeline.DeadlineFor(h) == h + 3),
-                "First hunt starts at noon; regular hunts draw from all 20 complete three-hour windows.");
-
-            foreach (var row in new[] { (0d, 3d), (6d, 9d), (8d, 11d), (12d, 15d), (19d, 22d), (20d, 22d), (21.5d, 22d) })
-                Check(Near(HuntingSessionTimeline.DeadlineFor(row.Item1), row.Item2), "Game departure/deadline boundary " + row.Item1);
-            Check(Near(HuntingSessionTimeline.DeadlineFor(8.008d), 11d), "Game deadline uses whole departure minutes.");
+            const double closing = HuntingSessionTimeline.ClosingHour;
+            Check(closing == 24 && HuntingSessionTimeline.DurationSeconds == 900 &&
+                Enumerable.Range(0, 24).All(h => HuntingSessionTimeline.CanDepart(h, closing) &&
+                    HuntingSessionTimeline.DeadlineFor(h) == h + 3),
+                "Departures at any hour get three game hours including overnight trips.");
+            Check(Near(HuntingSessionTimeline.DeadlineFor(8.008d), 11.008d), "Fractional departure time survives.");
 
             var clock = new HuntingSessionTimeline();
             Check(clock.Phase == HuntingSessionPhase.Preparing && clock.Advance(100) == 0,
                 "Preparation does not consume hunt time.");
             Check(!clock.End(HuntingEndReason.Returned), "Return cannot finish an unstarted hunt.");
-            foreach (double hour in new[] { -1d, 22d, 23.9d, double.NaN, double.PositiveInfinity })
-                Check(!clock.Start(hour, 22), "Invalid/closed departure rejected: " + hour);
+            foreach (double hour in new[] { -1d, 24d, 25d, double.NaN, double.PositiveInfinity })
+                Check(!clock.Start(hour, closing), "Invalid departure rejected: " + hour);
             Check(!HuntingSessionTimeline.CanDepart(1, 25) && !HuntingSessionTimeline.CanDepart(0, double.NaN),
                 "Invalid closing configurations rejected.");
-            Check(clock.Start(12, 22) && Near(clock.RemainingMinutes, 180), "Noon departure ends at 15:00 after three game hours.");
-            Check(!clock.Start(13, 22), "Repeated Start cannot reset a running deadline.");
-            Check(Near(clock.Advance(60), 60) && Near(clock.CurrentHour, 13) && Near(clock.RemainingMinutes, 120),
-                "The game calendar advances one game hour each real minute.");
+            Check(clock.Start(12, closing) && Near(clock.RemainingMinutes, 180), "Noon departure ends at 15:00 after three game hours.");
+            Check(!clock.Start(13, closing), "Repeated Start cannot reset a running deadline.");
+            Check(Near(clock.Advance(300), 300) && Near(clock.CurrentHour, 13) && Near(clock.RemainingMinutes, 120),
+                "Five real minutes advance the game calendar by one hour.");
             foreach (double invalid in new[] { 0d, -1d, double.NaN, double.PositiveInfinity })
                 Check(clock.Advance(invalid) == 0 && Near(clock.CurrentHour, 13), "Invalid/zero delta is ignored: " + invalid);
 
-            Check(Near(clock.Advance(1000), 120) && Near(clock.CurrentHour, 15),
-                "Long frame is clamped exactly to closing; overshoot is not applied.");
+            Check(Near(clock.Advance(1000), 600) && Near(clock.CurrentHour, 15),
+                "Long frame is clamped to the deadline.");
             Check(clock.Phase == HuntingSessionPhase.Finished && clock.EndReason == HuntingEndReason.Deadline
                 && clock.RemainingMinutes == 0, "Deadline transitions to finished exactly once.");
             Check(!clock.End(HuntingEndReason.Returned) && clock.Advance(1) == 0
                 && clock.EndReason == HuntingEndReason.Deadline, "Finished hunt cannot advance or replace its end reason.");
 
             var manual = new HuntingSessionTimeline();
-            Check(manual.Start(8, 22), "Morning departure opens.");
-            manual.Advance(30);
-            Check(manual.End(HuntingEndReason.Returned) && Near(manual.CurrentHour, 8.5)
-                && Near(manual.RemainingMinutes, 150), "Manual return keeps actual elapsed time instead of jumping to closing.");
+            Check(manual.Start(8, closing), "Morning departure opens.");
+            manual.Advance(152.5);
+            Check(manual.End(HuntingEndReason.Returned) && Near(manual.ElapsedMinutes, 30.5)
+                && Near(manual.RemainingMinutes, 149.5), "Manual return preserves a fraction of a game minute.");
 
             foreach (int fps in new[] { 30, 60, 120, 144 })
             {
-                var trace = new HuntingSessionTimeline(); trace.Start(12, 22);
+                var trace = new HuntingSessionTimeline(); trace.Start(12, closing);
                 int frames = 0;
-                while (trace.Phase == HuntingSessionPhase.Hunting && frames <= 210 * fps)
+                while (trace.Phase == HuntingSessionPhase.Hunting && frames <= 900 * fps)
                 { trace.Advance(1d / fps); frames++; }
                 Check(trace.EndReason == HuntingEndReason.Deadline && Near(trace.CurrentHour, 15)
-                    && Math.Abs(frames / (double)fps - 180) <= 1d / fps + 1e-6,
-                    fps + " FPS closes at the same 180-second deadline.");
+                    && Math.Abs(frames / (double)fps - 900) <= 1d / fps + 1e-6,
+                    fps + " FPS reaches the same 900-second deadline.");
             }
-            var midnight = new HuntingSessionTimeline(); midnight.Start(23.5, 24);
-            midnight.Advance(179);
-            Check(midnight.Phase == HuntingSessionPhase.Hunting && Near(midnight.RemainingSeconds, 1), "Late starts still get all three minutes.");
+            var midnight = new HuntingSessionTimeline();
+            var calendar = new HuntingCalendar(8 * 1440 - 30);
+            Check(calendar.StartHunt(midnight, calendar.DisplayHour, closing) && Near(midnight.DeadlineHour, 26.5),
+                "A 23:30 departure ends at 02:30 the next day.");
+            midnight.Advance(150);
+            calendar.Advance(midnight.ElapsedMinutes);
+            Check(midnight.CurrentHour == 0 && calendar.Hour == 0 && calendar.SeasonIndex == 1 &&
+                calendar.DayWithinSeason == 0, "Midnight changes the season during a hunt.");
+            midnight.Advance(749);
+            Check(midnight.Phase == HuntingSessionPhase.Hunting && Near(midnight.RemainingSeconds, 1), "The final second is playable.");
             midnight.Advance(1);
-            Check(midnight.CurrentHour == 24 && midnight.RemainingMinutes == 0, "Configurable midnight deadline has no negative remaining time.");
+            Check(midnight.CurrentHour == 2.5 && midnight.RemainingMinutes == 0, "Overnight deadline wraps the display.");
 
             ValidateArchive(Check);
             Write("HuntingSession_Validation.txt", checks,
                 "Scope: ProjectZ session contracts, time conversion, transitions and persistent catch storage.\n"
-                + "Project Z uses 180 active seconds up to 180 game minutes.\n");
+                + "Project Z uses 900 active seconds for 180 game minutes.\n");
         }
 
         static void ValidateArchive(Action<bool, string> check)
@@ -282,7 +280,7 @@ namespace ProjectZ.MapEdit.Editor
                         trip.session.EndReason == HuntingEndReason.CapacityFull && !trip.session.Restart() &&
                         !trip.session.EndHunt(), "Final capture immediately requires a zoo return");
                 }
-                var cycle = fixture.AddComponent<HuntingDayNightCycle>(); cycle.hour = 12; cycle.dayLengthSeconds = 600;
+                var cycle = fixture.AddComponent<HuntingDayNightCycle>(); cycle.hour = 23.5f;
                 var session = fixture.AddComponent<HuntingSession>();
                 var input = fixture.AddComponent<HuntingCaptureInput>();
                 input.area = source.area; input.targetCamera = source.targetCamera; input.curvedWorld = source.curvedWorld;
@@ -299,8 +297,8 @@ namespace ProjectZ.MapEdit.Editor
                 Check(!AcceptsInput(input) && !input.EndPointer(Vector2.zero),
                     "Preparation rejects direct pointer input as well as Update input.");
                 float assignedHour = session.DepartureHour;
-                Check(assignedHour >= 0 && assignedHour <= 19 && assignedHour == Mathf.Floor(assignedHour)
-                    && session.DeadlineHour == assignedHour + 3, "Preparing has a complete assigned three-hour window.");
+                Check(assignedHour == 23.5f && session.DeadlineHour == 26.5f && session.RemainingMinutes == 180,
+                    "Preparing retains the scene calendar and permits a midnight crossing.");
                 session.Advance(100);
                 Check(Mathf.Approximately(cycle.hour, assignedHour), "Preparation freezes the actual scene clock.");
                 Check(capture.CaptureCapacity == 2 && capture.RemainingCaptureCapacity == 2 && session.StartHunt(),
@@ -312,15 +310,15 @@ namespace ProjectZ.MapEdit.Editor
                 cycle.timeRunning = false;
                 session.Advance(100);
                 cycle.timeRunning = true;
-                Check(Mathf.Approximately(cycle.hour, assignedHour) && session.RemainingSeconds == 180, "Paused sessions consume no hunt time.");
-                session.Advance(60);
-                Check(Mathf.Approximately(cycle.hour, assignedHour + 1) && Math.Abs(session.RemainingSeconds - 120) < .001,
-                    "One real minute advances the scene clock one hour.");
-                session.Advance(119.5f);
+                Check(Mathf.Approximately(cycle.hour, assignedHour) && session.RemainingSeconds == 900, "Paused sessions consume no hunt time.");
+                session.Advance(300);
+                Check(Mathf.Approximately(cycle.hour, .5f) && Math.Abs(session.RemainingSeconds - 600) < .001,
+                    "Five real minutes advance the scene clock from 23:30 to 00:30.");
+                session.Advance(599.5f);
                 Check(session.Phase == HuntingSessionPhase.Hunting && session.RemainingSeconds == .5, "Last partial second is playable.");
                 session.Advance(1000);
                 Check(session.Phase == HuntingSessionPhase.Finished && session.EndReason == HuntingEndReason.Deadline
-                    && Mathf.Approximately(cycle.hour, assignedHour + 3) && session.RemainingSeconds == 0 && !session.Restart(), "Deadline ends actual session without advancing beyond closing.");
+                    && Mathf.Approximately(cycle.hour, 2.5f) && session.RemainingSeconds == 0 && !session.Restart(), "Deadline ends actual session at 02:30.");
                 Check(events == 2 && !session.EndHunt(), "Start and finish each emit one transition; repeated return is ignored.");
                 Check(!input.IsPointerCaptured && !capture.IsPulling, "Ending clears input and rope ownership.");
                 Check(!AcceptsInput(input) && !input.EndPointer(Vector2.zero),

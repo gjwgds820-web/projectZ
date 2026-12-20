@@ -10,10 +10,14 @@ namespace ProjectZ.MapEdit
     {
         ZooVisitors guests;
         ZooVisits Visits => herd.Data.visits;
-        Text portButton, shopButton, tillText;
+        Text portButton, parkClock, parkStatus, shopButton, tillText, recallService;
+        ZooPlate statusBadge;
         RectTransform tillBubble, siteMarkers;
         readonly List<(RectTransform pin, Cell cell)> sites = new();
-        Transform shopPreview;
+        Transform shopPreview, hiddenStand;
+        ZooKiosk siteKiosk;
+        bool movingService;
+        bool SiteChosen => shopCell.HasValue && (!movingService || shopCell.Value != siteKiosk.cell);
         Cell? shopCell;
         int shopIndex;
         Vector3 saleSpot;
@@ -24,9 +28,24 @@ namespace ProjectZ.MapEdit
         string Ship(int level) => level == 1 ? Word("나룻배", "Rowboat") :
             level == 2 ? Word("여객선", "Ferry") : Word("대형 범선","Clipper");
 
+        static string ParkTime(int minute) => $"{minute / 60:00}:{minute % 60:00}";
+        static readonly string ParkHours = ParkTime(ZooVisits.Opens) + "–" + ParkTime(ZooVisits.Closes);
+        string OpeningStatus => !Visits.OpenNow ? Word("폐장", "Closed") :
+            guests.Operating ? Word("개장 중", "Open") : Word("준비 중", "Pending");
+
         void CreateTradeUI()
         {
-            portButton = ButtonAt(lifeUI, "Harbor office", "", ZooIcon.Anchor, 0, 0, 194, 49, Cream, Forest, OpenPort, 18);
+            recallService = ButtonAt(card, "Store service", Word("회수하기", "Store"), ZooIcon.Storage,
+                0, -94, 330, 54, Mist, Forest, StoreService, 21);
+            // Keep the clock and status inside the existing harbor shortcut's hit area.
+            portButton = ButtonAt(lifeUI, "Harbor office", "", ZooIcon.Anchor, 0, 0, 194, 49, Cream, Forest, OpenPort, 16);
+            var port = portButton.transform.parent;
+            portButton.rectTransform.anchoredPosition = new Vector2(16, -10);
+            portButton.rectTransform.sizeDelta = new Vector2(140, 21);
+            parkClock = Copy(port, "", -19, 10, 66, 24, 20, Ink, TextAnchor.MiddleCenter);
+            var badge = Panel(port, "Opening status", Mid, 49, 10, 68, 20, Forest, 10, true);
+            statusBadge = badge.GetComponent<ZooPlate>();
+            parkStatus = Copy(badge, "", 0, 0, 62, 20, 15, Cream, TextAnchor.MiddleCenter);
             shopButton = ButtonAt(lifeUI, "Shop", "", ZooIcon.Shop, 0, 0, 166, 49, Honey, Ink, OpenMarket, 20);
             siteMarkers = At(lifeUI, "Kiosk sites", Mid, 0, 0, 0, 0);
             siteMarkers.SetAsFirstSibling();
@@ -40,9 +59,18 @@ namespace ProjectZ.MapEdit
         {
             Show(portButton, homePage);
             Show(shopButton, homePage);
-            siteMarkers.gameObject.SetActive(page == Page.Site && !shopCell.HasValue);
+            Show(firstAction, page != Page.Service);
+            Show(secondAction, page != Page.Service);
+            Show(recallService, page == Page.Service);
+            siteMarkers.gameObject.SetActive(page == Page.Site && !SiteChosen);
             if (!homePage) return;
-            portButton.text = Word($"항구 Lv.{Visits.port}  ·  {guests.Inside}명", $"Port Lv.{Visits.port}   {guests.Inside}");
+            parkClock.text = ParkTime(Visits.MinuteOfDay);
+            parkStatus.text = OpeningStatus;
+            bool pending = Visits.OpenNow && !guests.Operating;
+            statusBadge.color = pending ? Honey : Visits.OpenNow ? Forest : Faded;
+            parkStatus.color = pending ? Ink : Cream;
+            int count = Visits.OpenNow ? guests.Inside : guests.Active;
+            portButton.text = Word($"항구 Lv.{Visits.port}  ·  {count}명", $"Port Lv.{Visits.port}  ·  {count}");
             int stored = PendingOrders;
             shopButton.text = Word("상점", "Shop");
             if (storedCount) SetBadge(storedCount,stored);
@@ -53,6 +81,7 @@ namespace ProjectZ.MapEdit
 
         void Receipt(Vector3 spot, int count, int amount, ZooSale kind)
         {
+            if (switchingScene) return; // Show one settlement after the hunt.
             if (amount == 0 || !showReceipts) { UpdateLifeUI(); return; }
             saleSpot = spot;
             saleTime = Time.unscaledTime;
@@ -108,7 +137,7 @@ namespace ProjectZ.MapEdit
         {
             if (hit == guests.Counter) { OpenPort(); return true; }
             if (!guests.Stands.TryGetValue(hit, out var kiosk)) return false;
-            OpenKiosk(Visits.kiosks.IndexOf(kiosk));
+            OpenKiosk(Visits.kiosks.IndexOf(kiosk), true);
             return true;
         }
 
@@ -118,57 +147,154 @@ namespace ProjectZ.MapEdit
             Fly(guests.Harbor.TicketPoint + Vector3.back * 1.5f, 7.45f);
         }
 
-        void OpenKiosk(int index)
+        void OpenKiosk(int index, bool fromMap = false)
         {
             if (Visits.kiosks.Count == 0) { OpenProduct(null); return; }
+            if (index < 0) return;
             shopIndex = index % Visits.kiosks.Count;
-            Visit(Page.Shops);
+            Visit(fromMap ? Page.Service : Page.Shops);
             Fly(guests.Roads.KioskPosition(Visits.kiosks[shopIndex].cell), 6.4f);
+        }
+
+        void StoreService()
+        {
+            if (page != Page.Service) return;
+            var kiosk = Visits.kiosks[shopIndex];
+            if (!herd.Store.StoreKiosk(kiosk)) { Notify(SaveError); return; }
+            guests.RefreshShops(kiosk);
+            Close();
+            Notify(Word("보관함으로 옮겼어요. 다시 배치할 수 있어요", "Stored. Place it again from storage."));
         }
 
         void ClearShopPreview()
         {
+            if (hiddenStand) hiddenStand.gameObject.SetActive(true);
+            hiddenStand = null;
+            siteKiosk = null;
+            movingService = false;
             if (shopPreview)
             {
                 shopPreview.gameObject.SetActive(false);
                 Destroy(shopPreview.gameObject);
+                shopPreview = null;
             }
             shopCell = null;
             foreach (var (pin, _) in sites) Destroy(pin.gameObject);
             sites.Clear();
         }
 
-        void StartShop()
+        void StartShop(ZooKiosk copy = null)
         {
-            if (!herd.Data.HasKioskOrder(herd.Data.pendingKioskKind)) { OpenProduct(null); return; }
+            bool move = copy != null && Visits.kiosks.Contains(copy);
+            if (copy == null ? !herd.Data.HasKioskOrder(herd.Data.pendingKioskKind) :
+                !move && !herd.Data.storedKiosks.Contains(copy)) return;
             ClearShopPreview();
             var roads = guests.Roads;
             foreach (var cell in roads.Sites)
             {
-                if (!placement.CanHostKiosk(cell, roads)) continue;
+                if (!placement.CanHostKiosk(cell, roads, move ? copy : null)) continue;
                 var pin = Panel(siteMarkers, "Site", Mid, 0, 0, 29, 29, Cream, 15);
-                Glyph(pin, ZooIcon.Coin, 0, 0, 23, Forest);
+                Glyph(pin, move ? ZooIcon.Move : ZooIcon.Coin, 0, 0, 23, Forest);
                 Action(pin, () => PreviewShop(cell));
                 sites.Add((pin, cell));
             }
+            if (sites.Count == 0)
+            {
+                Notify(Word("옮길 자리가 없어요. 길을 더 만들어 주세요", "No free sites. Add another path."));
+                return;
+            }
+            siteKiosk = copy;
+            movingService = move;
             Visit(Page.Site);
-            Fly(map.transform.position + Vector3.back * 3, 26f);
+            if (move)
+            {
+                // Only the preview moves. The saved counter and its guests stay put until confirmation.
+                hiddenStand = guests.Stands.FirstOrDefault(s => s.Value == copy).Key;
+                if (hiddenStand) hiddenStand.gameObject.SetActive(false);
+                shopCell = copy.cell;
+                shopPreview = guests.SampleStand(copy.cell, copy);
+                Fly(shopPreview.position, 10f);
+            }
+            else Fly(map.transform.position + Vector3.back * 3, 26f);
         }
 
         void ChooseShop(Vector2 screen)
         {
             if (!GroundCell(screen, out var cell)) return;
             if (sites.Any(s => s.cell == cell)) PreviewShop(cell);
-            else Notify(Word("금화로 표시된 길을 골라 주세요", "Pick a path marked with a coin"));
+            else Notify(Word("표시된 길을 골라 주세요", "Pick a marked path"));
         }
 
         void PreviewShop(Cell cell)
         {
             if (page != Page.Site || !sites.Any(s => s.cell == cell)) return;
-            if (shopPreview) Destroy(shopPreview.gameObject);
             shopCell = cell;
-            shopPreview = guests.SampleStand(cell);
+            if (shopPreview) shopPreview.SetPositionAndRotation(guests.Roads.KioskPosition(cell), guests.Roads.KioskRotation(cell));
+            else shopPreview = guests.SampleStand(cell, siteKiosk);
+            UpdateLifeUI();
             Fly(shopPreview.position, 6.1f);
+        }
+
+        void PortSummary()
+        {
+            var v = Visits;
+            var h = guests.Harbor;
+            int minute = v.MinuteOfDay;
+            int ship = guests.Operating && v.OpenNow ? h.CurrentLevel : v.port;
+            string timing, traffic;
+            float progress = -1;
+            if (!v.OpenNow)
+            {
+                string opens = ParkTime(ZooVisits.Opens);
+                timing = Word($"{opens} 개장", $"Opens at {opens}");
+                int leaving = guests.Active;
+                traffic = leaving > 0 ? Word($"귀가 중인 손님  {leaving}명", $"{leaving} visitors heading home") :
+                    Word("입장 마감", "Admissions closed");
+            }
+            else if (!guests.Operating)
+            {
+                timing = Word("운항 준비 중", "Service pending");
+                traffic = Word("정문과 연결된 사육장에 동물을 배치해 주세요", "Place an animal in a connected habitat");
+            }
+            else
+            {
+                string eta = ClockText((long)System.Math.Ceiling(h.SecondsToChange));
+                timing = h.Docked ? Word($"출항까지  {eta}", $"Departs in  {eta}") :
+                    Word($"입항까지  {eta}", $"Arrives in  {eta}");
+                // Seats are locked as the boat enters the channel, even across demand changes.
+                if (h.Docked && v.PassengerLimit > 0)
+                {
+                    traffic = Word($"발권  {v.issued}/{v.PassengerLimit}명", $"Tickets  {v.issued}/{v.PassengerLimit}");
+                    progress = v.issued / (float)v.PassengerLimit;
+                }
+                else if (h.Inbound && v.voyage == h.VisitIndex)
+                {
+                    traffic = Word($"오는 손님  {v.PassengerLimit}명", $"On board  {v.PassengerLimit}");
+                    progress = v.PassengerLimit / (float)ZooVisits.Capacity(v.ship);
+                }
+                else
+                {
+                    int demand = ZooVisitorRules.Current.Passengers(ship, minute);
+                    string period = minute < 11 * 60 ? Word("오전", "Morning") : minute < 16 * 60 ? Word("혼잡 시간", "Peak") :
+                        minute < 18 * 60 ? Word("오후", "Afternoon") : Word("저녁", "Evening");
+                    traffic = period + Word($"  ·  한 배에 {demand}명", $"  ·  {demand} per trip");
+                    progress = demand / (float)ZooVisits.Capacity(ship);
+                }
+            }
+            int nextShip = ship < v.port ? v.port : v.port + 1;
+            string LegTime(int level) => ZooVisitorRules.Current.SailingSeconds(level) + Word("초", "s");
+            string upgrade = ZooVisits.UpgradeCost(ship) == 0 ? Word("최고 단계", "Max level") :
+                (ship < v.port ? Word("다음 배", "Next trip") : Word("다음 단계", "Next level")) +
+                $"  {Ship(nextShip)}" + Word($" {ZooVisits.Capacity(nextShip)}인승", $" · {ZooVisits.Capacity(nextShip)} seats") +
+                " · " + LegTime(nextShip);
+            string interval = ClockText((long)System.Math.Ceiling(h.IntervalFor(ship)));
+            Summary(Word($"{v.DayNumber}일차", $"Day {v.DayNumber}") + $"   ·   {OpeningStatus}   ·   {ParkHours}",
+                Word($"항구 Lv.{v.port}", $"Port Lv.{v.port}") + "    " + ParkTime(minute),
+                Ship(ship) + Word($"  ·  {ZooVisits.Capacity(ship)}인승", $"  ·  {ZooVisits.Capacity(ship)} seats"),
+                timing, traffic, upgrade + "\n" +
+                Word($"편도 {LegTime(ship)}  ·  간격 {interval}  ·  누적 VIP {v.vipAdmissions:N0}명",
+                    $"{LegTime(ship)} one way · Every {interval} · {v.vipAdmissions:N0} VIPs"), ZooIcon.Anchor);
+            Progress(progress, Emerald);
         }
 
         void TradeCard()
@@ -228,55 +354,57 @@ namespace ProjectZ.MapEdit
                     Change(primary, Word("사육장 보기", "Visit habitats"), ZooIcon.Leaf, Emerald, Color.white);
                     break;
                 case Page.Port:
-                    var h = guests.Harbor;
-                    int cap = ZooVisits.Capacity(v.port);
+                    PortSummary();
                     int next = ZooVisits.UpgradeCost(v.port);
-                    long seconds = (long)System.Math.Ceiling(h.SecondsToChange);
-                    string interval = ClockText((long)System.Math.Ceiling(h.ServiceInterval));
-                    string status = h.Docked ? Word("출항까지  ","Departs in  ") : Word("입항까지  ","Arrives in  ");
-                    if (h.CurrentLevel != v.port) status = Word("다음 배부터  ·  ", "Next ship  ·  ");
-                    Summary(Word($"항구 Lv.{v.port}   ·   누적 VIP {v.vipAdmissions:N0}명", $"PORT Lv.{v.port}   ·   {v.vipAdmissions:N0} VIPs"), Word("여객 터미널","Terminal"),
-                        Ship(v.port) + Word($"  ·  {cap}명", $"  ·  {cap} seats"), guests.Operating ? status + (h.CurrentLevel == v.port ? ClockText(seconds) : Word("강화 적용","Upgraded")) : Word("운항 대기", "Waiting for paths"),
-                        guests.Operating ? Word($"발권 {v.issued}/{ZooVisits.Capacity(v.ship)}명   ·   운항 간격 {interval}", $"Tickets {v.issued}/{ZooVisits.Capacity(v.ship)}   ·   Every {interval}") : Word("길이 연결된 사육장에 동물을 배치해 주세요", "Place an animal in a connected habitat"),
-                        next == 0 ? Word("최대 규모의 항구입니다", "Maximum harbor level") :
-                        Word($"다음 단계   {Ship(v.port+1)}  ·  {ZooVisits.Capacity(v.port+1)}명", $"Next   {Ship(v.port+1)}  ·  {ZooVisits.Capacity(v.port+1)} seats"), ZooIcon.Anchor);
-                    Progress(v.issued / (float)ZooVisits.Capacity(v.ship), Emerald);
                     FirstLabel(Word("운영 장부","Sales"), ZooIcon.Chart);
                     SecondLabel(Word("부두 전경","Pier view"), ZooIcon.Map);
                     Buy(next == 0 ? Word("최고 단계","Max level") : Word($"항구 강화  ·  {next} G", $"Upgrade  ·  {next} G"), next);
                     break;
                 case Page.Site:
-                    bool chosen = shopCell.HasValue;
-                    var kind = data.pendingKioskKind;
-                    int rate = ZooKiosk.Rate(kind, 1), price = ZooKiosk.Price(kind, 1);
-                    Summary(Word("구매 완료   ·   배치 대기", "PURCHASED"), Word("편의 시설 배치","Place service"),
-                        ZooKiosk.NameOf(kind, ko) + "  Lv.1",
+                    bool chosen = SiteChosen;
+                    var kind = siteKiosk?.kind ?? data.pendingKioskKind;
+                    int level = siteKiosk?.level ?? 1;
+                    int rate = ZooKiosk.Rate(kind, level), price = ZooKiosk.Price(kind, level);
+                    Summary(movingService ? Word("위치 변경   ·   무료", "MOVE   ·   FREE") :
+                        siteKiosk != null ? Word("보관함   ·   재배치", "FROM STORAGE") : Word("구매 완료   ·   배치 대기", "PURCHASED"),
+                        movingService ? Word("편의시설 이동", "Move service") : Word("편의시설 배치","Place service"),
+                        ZooKiosk.NameOf(kind, ko) + $"  Lv.{level}",
                         kind == ZooKioskKind.Rest ? Word($"이용률 {rate}%   ·   무료", $"{rate}% chance   ·   Free") :
                         Word($"구매율 {rate}%   ·   {price} G", $"{rate}% chance   ·   {price} G"),
-                        chosen ? Word("배치를 완료하면 바로 영업해요", "Opens as soon as you place it") :
+                        chosen ? Word("확정하면 이 위치에서 영업해요", "Confirm to open at this spot") :
                         Word($"설치 가능한 길   {sites.Count}곳", $"{sites.Count} available sites"),
                         chosen ? Word("잡아서 다른 길로 끌어 옮길 수 있어요", "Drag to another path to move") :
-                        Word("지도에서 금화 표시를 눌러 보세요", "Tap a coin to preview a kiosk"), ZooIcon.Coin);
-                    FirstLabel(Word("나중에 배치","Place later"), ZooIcon.Shop);
+                        movingService ? Word("시설을 끌거나 표시된 길을 누르세요", "Drag the service or tap a marked path") :
+                        Word("지도에서 금화 표시를 눌러 보세요", "Tap a coin to preview a kiosk"), movingService ? ZooIcon.Move : ZooIcon.Coin);
+                    FirstLabel(movingService ? Word("이동 취소","Cancel") : Word("나중에 배치","Place later"),
+                        movingService ? ZooIcon.Cross : ZooIcon.Storage);
                     SecondLabel(Word("다시 선택","Reselect"), ZooIcon.Focus, chosen);
-                    Change(primary, Word("배치 완료", "Place kiosk"), ZooIcon.Check, chosen ? Emerald : Mist,
+                    Change(primary, movingService ? Word("이동 완료", "Confirm move") : Word("배치 완료", "Place kiosk"), ZooIcon.Check, chosen ? Emerald : Mist,
                         chosen ? Color.white : Faded, chosen);
                     break;
+                case Page.Service:
                 case Page.Shops:
                     var k = v.kiosks[shopIndex];
                     int lv = k.level, cost = ZooKiosk.UpgradeCost(lv);
                     bool rest = k.kind == ZooKioskKind.Rest;
                     int currentRate = ZooKiosk.Rate(k.kind, lv), nextRate = ZooKiosk.Rate(k.kind, lv + 1);
                     int nextPrice = ZooKiosk.Price(k.kind, lv + 1);
-                    Summary(Word($"편의 시설   {shopIndex+1} / {v.kiosks.Count}", $"SERVICE   {shopIndex+1} / {v.kiosks.Count}"),
+                    Summary(page == Page.Service ? Word("편의시설 관리", "MANAGE SERVICE") :
+                        Word($"편의 시설   {shopIndex+1} / {v.kiosks.Count}", $"SERVICE   {shopIndex+1} / {v.kiosks.Count}"),
                         ZooKiosk.NameOf(k.kind,ko) + $"  Lv.{lv}",
                         Word(rest ? $"이용률  {currentRate}%" : $"구매율  {currentRate}%", $"Chance  {currentRate}%"),
                         rest ? Word("무료 이용", "Free access") : Word($"구매당  {k.UnitPrice} G", $"{k.UnitPrice} G per order"),
                         rest ? Word($"누적 이용 {k.orders:N0}명", $"{k.orders:N0} visits") :
                         Word($"판매 {k.orders:N0}건   ·   매출 {k.revenue:N0} G", $"{k.orders:N0} orders   ·   {k.revenue:N0} G"),
+                        page == Page.Service ? Word("회수해도 레벨과 판매 기록이 유지돼요", "Storage keeps levels and sales history") :
                         cost == 0 ? Word("최고 단계의 시설입니다", "Maximum level") :
                         rest ? Word($"강화 후 이용률  {nextRate}%", $"Next  {nextRate}% chance") :
                         Word($"강화 후  {nextRate}%   ·   구매당 {nextPrice} G", $"Next  {nextRate}%   ·   {nextPrice} G per order"), rest ? ZooIcon.Leaf : ZooIcon.Coin);
+                    if (page == Page.Service)
+                    {
+                        Change(primary, Word("이동하기", "Move"), ZooIcon.Move, Emerald, Color.white);
+                        break;
+                    }
                     FirstLabel(Word("다음 시설","Next"), ZooIcon.Arrow, v.kiosks.Count > 1);
                     SecondLabel(Word("추가 설치","Build"), ZooIcon.Edit);
                     Buy(cost == 0 ? Word("최고 단계","Max level") : Word($"시설 강화  ·  {cost} G", $"Upgrade  ·  {cost} G"), cost);
@@ -295,12 +423,20 @@ namespace ProjectZ.MapEdit
                 guests.UpdatePort();
                 message = Word($"다음 입항부터 {Ship(Visits.port)} 운항", $"Next arrival   ·   {Ship(Visits.port)}");
             }
-            else if (page == Page.Site && shopCell.HasValue)
+            else if (page == Page.Site && SiteChosen)
             {
-                if (!store.InstallKiosk(placement, guests.Roads, shopCell.Value)) { Notify(SaveError); return; }
-                guests.RefreshShops();
-                OpenKiosk(Visits.kiosks.Count - 1);
-                message = ZooKiosk.NameOf(Visits.kiosks[shopIndex].kind, ko) + Word(" 운영을 시작했어요", " is open");
+                var copy = siteKiosk;
+                var cell = shopCell.Value;
+                bool moved = movingService;
+                bool saved = moved ? store.MoveKiosk(placement, guests.Roads, copy, cell) :
+                    copy != null ? store.RestoreKiosk(placement, guests.Roads, copy, cell) :
+                    store.InstallKiosk(placement, guests.Roads, cell);
+                if (!saved) { Notify(SaveError); return; }
+                Close();
+                guests.RefreshShops(moved ? copy : null);
+                Fly(guests.Roads.KioskPosition(cell), 6.4f, false);
+                message = moved ? Word("편의시설을 옮겼어요", "Service moved") :
+                    Word("편의시설 운영을 시작했어요", "Service is open");
             }
             else if (page == Page.Shops)
             {

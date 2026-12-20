@@ -181,10 +181,11 @@ namespace ProjectZ.MapEdit
     [Serializable]
     public sealed partial class ZooState
     {
-        public const int CurrentVersion = 10;
+        public const int CurrentVersion = 11;
         public HuntingInventory hunting = HuntingInventory.Starter();
         public int version = CurrentVersion;
         public ZooVisits visits = new ZooVisits();
+        public ZooHuntProceeds pendingHunt;
         public bool starterGranted;
         public List<ZooAnimal> animals = new List<ZooAnimal>();
         public List<ZooCare> care = new List<ZooCare>();
@@ -284,6 +285,10 @@ namespace ProjectZ.MapEdit
         {
             var s = JsonUtility.FromJson<ZooState>(File.ReadAllText(file, Encoding.UTF8));
             if (s != null && s.version > ZooState.CurrentVersion) throw new NotSupportedException("A newer version of the zoo save is present.");
+            // Before kiosk storage, saves only recorded installed amenities and pending purchases.
+            if (s?.visits != null) s.visits.storedKiosks ??= new List<ZooKiosk>();
+            if (s?.visits != null && s.version <= 10 && s.visits.playSeconds >= (int.MaxValue - 1d) * ZooVisits.MinutesPerDay)
+                throw new InvalidDataException("Invalid legacy park clock.");
             if (s == null || s.version < 1 || !s.starterGranted || s.animals == null || s.care == null || s.edits == null ||
                 (s.version >= 2 && s.departures == null) || (s.version >= 3 && (s.visits == null || !s.visits.Valid())) || (!s.customPark && s.animals.Count == 0 && (s.version == 1 || s.departures.Count == 0)) ||
                 s.diamonds < 0 || (s.FirstHunt && (!s.NeedsLand || s.edits.Count != 0)) ||
@@ -341,6 +346,7 @@ namespace ProjectZ.MapEdit
                     throw new InvalidDataException("Invalid care data");
                 feedTotal += c.feedRevenue;
             }
+            if (!s.pendingHunt.Valid(s, feedTotal)) throw new InvalidDataException("Invalid unclaimed hunt proceeds");
             if (s.version >= 5 && (s.zooLevel < 1 || s.zooLevel >= int.MaxValue / ZooManagement.PerLevel || !ValidKeepers(s)))
                 throw new InvalidDataException("Invalid park management");
             if (s.version >= 6 && !s.ValidBuildings(habitats))

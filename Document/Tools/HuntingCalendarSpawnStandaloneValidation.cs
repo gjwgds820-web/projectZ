@@ -24,17 +24,17 @@ static class HuntingCalendarSpawnStandaloneValidation
         {
             var saved = new HuntingCalendar(day8 + minute);
             float displayed = (float)saved.Hour; // HuntingDayNightCycle.RestoreCalendar
-            double deadline = Math.Min(minute + 180, closing);
+            double deadline = minute + 180;
             Check(saved.NextDepartureMinutes(displayed) == day8 + minute, "Restored preview changed date at " + minute);
             Check(Near(HuntingSessionTimeline.DeadlineFor(displayed) * 60, deadline), "Wrong HUD deadline at " + minute);
             var hunt = new HuntingSessionTimeline();
-            Check(saved.StartHunt(hunt, displayed, 22) && saved.TotalMinutes == day8 + minute
+            Check(saved.StartHunt(hunt, displayed, 24) && saved.TotalMinutes == day8 + minute
                 && saved.SeasonIndex == 0 && saved.DayWithinSeason == 7, "Restored departure changed season at " + minute);
             Check(Near(hunt.DeadlineHour * 60, deadline), "Restored deadline lost a minute at " + minute);
 
             var fresh = new HuntingCalendar(0);
             var selected = new HuntingSessionTimeline();
-            Check(fresh.StartHunt(selected, minute / 60f, 22) && fresh.TotalMinutes == minute
+            Check(fresh.StartHunt(selected, minute / 60f, 24) && fresh.TotalMinutes == minute
                 && Near(selected.DeadlineHour * 60, deadline), "Slider selected the wrong minute at " + minute);
         }
         var previous = new HuntingCalendar(day8 + 722.75);
@@ -93,13 +93,14 @@ static class HuntingCalendarSpawnStandaloneValidation
                 absolute.SelectDepartureHour(10);
                 Check(absolute.SeasonIndex == 1 && absolute.DayWithinSeason == 0, "Reentry moves to next season only after midnight " + fps);
             }
-            foreach (double minute in new[] { 600.5, 839.75, 840.5, 1319.5 })
+            foreach (double minute in new[] { 600.5, 839.75, 840.5, 1319.5, 1439.99999 })
                 foreach (int fps in new[] { 30, 60, 120, 144 })
                 {
                     var saved = new HuntingCalendar(7 * 1440 + minute);
                     var hunt = new HuntingSessionTimeline();
                     double selected = Math.Floor(minute) / 60d;
-                    Check(saved.StartHunt(hunt, selected, 22), "Production calendar-start bridge accepts restored fractional minute");
+                    Check(saved.NextDepartureMinutes(saved.DisplayHour) == saved.TotalMinutes, "Restored float does not skip midnight");
+                    Check(saved.StartHunt(hunt, selected, 24), "Production calendar-start bridge accepts restored fractional minute");
                     Check(Near(hunt.DepartureHour * 60, minute), "Restored seconds survive the minute-only selection without a float conversion");
                     double started = saved.TotalMinutes;
                     Check(!saved.StartHunt(hunt, 1, 22) && saved.TotalMinutes == started, "Repeated departure cannot advance the date of a running hunt");
@@ -109,9 +110,9 @@ static class HuntingCalendarSpawnStandaloneValidation
                         hunt.Advance(1d / fps);
                         saved.Advance(hunt.ElapsedMinutes - before);
                     }
-                    double expectedMinute = Math.Min(Math.Floor(minute) + 180, 1320);
+                    double expectedMinute = minute + 180;
                     Check(Near(saved.TotalMinutes, 7 * 1440 + expectedMinute)
-                        && Near(saved.Hour, hunt.CurrentHour), "Saved calendar and timeline end on the same whole-minute deadline");
+                        && Near(saved.Hour, hunt.CurrentHour), "Saved calendar and timeline preserve fractional time across midnight");
                 }
             var refused = new HuntingCalendar(600.5);
             Check(!refused.StartHunt(new HuntingSessionTimeline(), 22, 22) && refused.TotalMinutes == 600.5,

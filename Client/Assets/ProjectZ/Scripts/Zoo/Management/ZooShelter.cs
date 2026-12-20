@@ -216,6 +216,12 @@ namespace ProjectZ.MapEdit
                 Data.recruitmentDay = 0;
                 Data.version = 10;
                 Data.Settle(Now);
+            }
+            if (Data.version == 10)
+            {
+                // V10 stored one second for each game minute. Keep the existing day and hour.
+                Data.visits.playSeconds *= ZooVisits.SecondsPerMinute;
+                Data.version = 11;
                 if (!Save()) throw new IOException(Error);
             }
             Data.MergeStaffBuildings();

@@ -12,6 +12,34 @@ namespace ProjectZ.MapEdit
         RawImage tipAvatar;
         Text transport, shelter, arrivalsButton;
         bool switchingScene, importFailed, storedList;
+        RectTransform travelBlock;
+        bool parkSaveFailed;
+        internal ZooStore OperatingStore => herd.Store;
+
+        internal void RunDuringHunt(double seconds)
+        {
+            herd.Store.DeferHuntSales = true;
+            try { guests.TickDuringHunt(seconds); }
+            finally { herd.Store.DeferHuntSales = false; }
+        }
+
+        internal void ResumeFromHunt()
+        {
+            switchingScene = false;
+            if (travelBlock)
+            {
+                travelBlock.gameObject.SetActive(false);
+                Destroy(travelBlock.gameObject);
+                travelBlock = null;
+            }
+            herd.Data.hunting.DetachPark();
+            guests.ResumeAfterHunt();
+            checkpoint = Time.unscaledTime + 20;
+            ShowHome();
+            ImportReturns();
+            if (parkSaveFailed) Notify(SaveError);
+            parkSaveFailed = false;
+        }
         int shelterLimit;
         bool ShelterOpen => herd.Data.IsInstalled(MapFacilityKind.Shelter);
         string ShelterAction => ShelterOpen ? Word("보호소 입소","Shelter") : Word("보호소 보기","Get shelter");
@@ -98,6 +126,20 @@ namespace ProjectZ.MapEdit
         void ImportReturns()
         {
             if (!savingEnabled || switchingScene) return;
+            // Also handles re-opening the park from a saved hunt checkpoint.
+            if (!herd.Store.SettleHunt(out var receipt))
+            {
+                importFailed = true;
+                UpdateLifeUI();
+                Notify(Word("정산 보류  ·  수익은 보관 중이에요. 다시 시도해 주세요", "Payout saved for later. Please retry."), 6);
+                return;
+            }
+            ImportCaptures();
+            if (receipt.Total > 0) ShowHuntReceipt(receipt);
+        }
+
+        void ImportCaptures()
+        {
             bool first = herd.Data.FirstHunt;
             importFailed = false;
             int skipped = 0;
@@ -136,16 +178,16 @@ namespace ProjectZ.MapEdit
 
         void Depart()
         {
-            if (!savingEnabled || editing || switchingScene) return;
+            if (!savingEnabled || editing || switchingScene || HuntReceiptOpen) return;
             if (importFailed) { ImportReturns(); return; }
             if (herd.Data.NeedsFirstPurchase) { OpenLandMarket(); return; }
             if (!herd.Data.FirstHunt && !herd.Data.IsInstalled(MapFacilityKind.Transport)) { OpenProduct(MapFacilityKind.Transport); return; }
             herd.Data.Settle(herd.Store.Now);
             if (!herd.Store.Save()) { Notify(SaveError); return; }
-            switchingScene = ZooTravel.Load(ZooTravel.Field);
+            switchingScene = ZooTravel.Depart(this);
             if (!switchingScene) { Notify(Word("사냥터를 열 수 없습니다","Cannot open hunting ground")); return; }
             tracking = false;
-            var block = Panel(lifeUI, "Travelling", Mid, 0, 0, 4096, 4096, new Color(0,.12f,.1f,.52f), 0, true);
+            var block = travelBlock = Panel(lifeUI, "Travelling", Mid, 0, 0, 4096, 4096, new Color(0,.12f,.1f,.52f), 0, true);
             block.GetComponent<Image>().raycastTarget = true;
             var box = Panel(block, "Loading", Mid, 0, 0, 320, 74, Ink, 30);
             Glyph(box, ZooIcon.Map, -116, 0, 36, Mint);

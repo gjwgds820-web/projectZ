@@ -59,7 +59,11 @@ namespace ProjectZ.MapEdit
                 foreach (var animal in data.animals.Where(a => a.Exhibited))
                     actors.Add(animal, ZooResident.Spawn(herd, animal, Destination(animal), rabbitEat, rabbitGreet));
                 if (Current != null) actors.TryGetValue(Current, out resident);
-                guests = new ZooVisitors(view, map, herd, placement, actors, Receipt, () => Notify(SaveError));
+                guests = new ZooVisitors(view, map, herd, placement, actors, Receipt, () =>
+                {
+                    if (switchingScene) parkSaveFailed = true;
+                    else Notify(SaveError);
+                });
                 data.Settle(herd.Store.Now);
                 CreateLifeUI();
                 savingEnabled = true;
@@ -80,7 +84,8 @@ namespace ProjectZ.MapEdit
 
         void SaveLife()
         {
-            if (!savingEnabled) return;
+            // Depart() saved the shared snapshot before loading the hunting scene.
+            if (!savingEnabled || switchingScene) return;
             herd.Data.Settle(herd.Store.Now);
             if (!herd.Store.Save() && note) Notify(SaveError);
             checkpoint = Time.unscaledTime + 20;
@@ -327,6 +332,7 @@ namespace ProjectZ.MapEdit
                 market?.Tick();
                 return;
             }
+            if (HuntReceiptOpen) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (storageShade) CloseStorage();

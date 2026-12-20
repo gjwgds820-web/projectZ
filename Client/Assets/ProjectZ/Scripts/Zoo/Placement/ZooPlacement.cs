@@ -808,9 +808,10 @@ namespace ProjectZ.MapEdit
             return false;
         }
 
-        public bool CanHostKiosk(Cell cell, ZooWalkways roads)
+        public bool CanHostKiosk(Cell cell, ZooWalkways roads, ZooKiosk moving = null)
         {
             if (roads == null || !roads.Uses(this) || !roads.CanBuild(cell) || !IsRoad(cell) || occupants.ContainsKey(cell)) return false;
+            if (moving != null && (moving.cell == cell || store == null || !store.Data.visits.kiosks.Contains(moving))) return false;
             var site = roads.KioskPosition(cell);
             if (OnCircuit(site, .85f)) return false;
             foreach (var item in items)
@@ -818,7 +819,7 @@ namespace ProjectZ.MapEdit
                     (DoorCell(item) == cell || NearBuilding(site, item, item.Position, item.root.rotation))) return false;
             if (store != null)
                 foreach (var kiosk in store.Data.visits.kiosks)
-                    if (kiosk.cell == cell || (roads.KioskPosition(kiosk.cell) - site).sqrMagnitude < 5) return false;
+                    if (kiosk != moving && (kiosk.cell == cell || (roads.KioskPosition(kiosk.cell) - site).sqrMagnitude < 5)) return false;
             return true;
         }
 

@@ -3,7 +3,7 @@ using System;
 namespace ProjectZ.MapEdit
 {
     // Persistent ProjectZ clock using the native 4 seasons / 8 days / 24 hours.
-    // Preview the assigned departure without advancing the saved clock during preparation.
+    // Preparation keeps the exact saved time, including partial game minutes.
     public sealed class HuntingCalendar
     {
         public double TotalMinutes { get; private set; }
@@ -11,6 +11,9 @@ namespace ProjectZ.MapEdit
         public int SeasonIndex => NdsEncounterRules.SeasonIndex(WholeMinutes);
         public int DayWithinSeason => NdsEncounterRules.DayWithinSeason(WholeMinutes);
         public double Hour => TotalMinutes % NdsEncounterRules.MinutesPerDay / 60d;
+        // A float can round the last fraction before midnight to the invalid departure 24:00.
+        public float DisplayHour => Math.Min((float)Hour, 23.999998f);
+        double rounding;
 
         public HuntingCalendar(double totalMinutes)
         {
@@ -20,15 +23,19 @@ namespace ProjectZ.MapEdit
         public void Advance(double minutes)
         {
             Validate(minutes);
-            Validate(TotalMinutes + minutes);
-            TotalMinutes += minutes;
+            // Preserve the date boundary when adding a small frame delta to a long-running calendar.
+            double delta = minutes - rounding;
+            double next = TotalMinutes + delta;
+            Validate(next);
+            rounding = (next - TotalMinutes) - delta;
+            TotalMinutes = next;
         }
         public double NextDepartureMinutes(double hour)
         {
             if (double.IsNaN(hour) || double.IsInfinity(hour) || hour < 0 || hour >= 24)
                 throw new ArgumentOutOfRangeException(nameof(hour));
             // Leaving the restored float untouched must preserve even sub-minute precision.
-            if (hour == (float)Hour) return TotalMinutes;
+            if (hour == DisplayHour) return TotalMinutes;
             const int day = NdsEncounterRules.MinutesPerDay;
             long currentMinute = WholeMinutes % day;
             double selectedMinute = HuntingSessionTimeline.MinutesFromHour(hour);
@@ -38,7 +45,11 @@ namespace ProjectZ.MapEdit
             Validate(result);
             return result;
         }
-        public void SelectDepartureHour(double hour) => TotalMinutes = NextDepartureMinutes(hour);
+        public void SelectDepartureHour(double hour)
+        {
+            TotalMinutes = NextDepartureMinutes(hour);
+            rounding = 0;
+        }
         public bool StartHunt(HuntingSessionTimeline timeline, double selectedHour, double closingHour)
         {
             if (timeline == null) throw new ArgumentNullException(nameof(timeline));
@@ -47,6 +58,7 @@ namespace ProjectZ.MapEdit
             // The displayed float hour must not discard seconds restored from the save.
             if (!timeline.Start(departure % NdsEncounterRules.MinutesPerDay / 60d, closingHour)) return false;
             TotalMinutes = departure;
+            rounding = 0;
             return true;
         }
         internal static void Validate(double minutes)

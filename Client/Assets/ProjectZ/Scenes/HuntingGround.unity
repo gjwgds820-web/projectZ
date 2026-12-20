@@ -23207,7 +23207,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.HuntingDayNightCycle
   sun: {fileID: 1176166187}
   worldCamera: {fileID: 532971075}
-  dayLengthSeconds: 600
+  dayLengthSeconds: 7200
   hour: 12
   timeRunning: 1
   lightingInterval: 0.1

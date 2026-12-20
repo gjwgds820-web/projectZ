@@ -5,19 +5,19 @@ namespace ProjectZ.MapEdit
     public enum HuntingSessionPhase { Preparing, Hunting, Finished }
     public enum HuntingEndReason { None, Returned, Deadline, CapacityFull }
 
-    // Active play always lasts at most three real minutes. The calendar maps
-    // that interval onto the available daylight, even for a late departure.
+    // The calendar runs at the same rate on the island and on a hunt.
+    // Midnight changes the date without cutting a trip short.
     public sealed class HuntingSessionTimeline
     {
-        public const double ClosingHour = 22;
-        public const int DurationSeconds = 180;
-        public const double MaximumHuntHours = 3;
+        public const double ClosingHour = 24;
+        public const int SecondsPerMinute = 5;
+        public const int MaximumHuntHours = 3;
+        public const int DurationSeconds = MaximumHuntHours * 60 * SecondsPerMinute;
         public const int LogicalTicksPerSecond = 60;
         const ulong TimerEpoch = 1000000;
         const int NativeTicksPerMinute = (int)NdsHuntingClock.MinuteInterval / (1000 / LogicalTicksPerSecond);
         NdsHuntingClock nativeClock;
         double elapsedSeconds;
-        double departureMinutes;
         ulong logicalTicks;
         internal NdsHuntingClock NativeClock => nativeClock;
         internal ulong LogicalTickCount => logicalTicks;
@@ -29,11 +29,8 @@ namespace ProjectZ.MapEdit
         public double PlannedMinutes { get; private set; }
         public double RemainingMinutes => Math.Max(0, PlannedMinutes - ElapsedMinutes);
         public double RemainingSeconds => Math.Max(0, DurationSeconds - elapsedSeconds);
-        public double CurrentHour => DepartureHour + ElapsedMinutes / 60d;
-
-        // Only offer whole-hour starts that leave a complete three-hour trip before closing.
-        public static int DrawDepartureHour(bool firstHunt, Random random) =>
-            firstHunt ? 12 : random.Next((int)(ClosingHour - MaximumHuntHours) + 1);
+        // CurrentHour is a time of day. DeadlineHour stays unwrapped to identify next-day returns.
+        public double CurrentHour => (DepartureHour + ElapsedMinutes / 60d) % 24d;
 
         public static bool CanDepart(double hour, double closingHour)
             => Finite(hour) && Finite(closingHour) && hour >= 0 && hour < closingHour && closingHour <= 24;
@@ -48,23 +45,22 @@ namespace ProjectZ.MapEdit
             return hour == step || hour == (float)step ? nearest : minutes;
         }
 
-        public static double DeadlineFor(double departureHour, double closingHour = ClosingHour)
-            => Math.Min(Math.Floor(MinutesFromHour(departureHour) + 1e-7) / 60d + MaximumHuntHours, closingHour);
+        public static double DeadlineFor(double departureHour)
+            => MinutesFromHour(departureHour) / 60d + MaximumHuntHours;
 
         public bool Start(double departureHour, double closingHour)
         {
             if (Phase != HuntingSessionPhase.Preparing || !CanDepart(departureHour, closingHour)) return false;
-            departureMinutes = MinutesFromHour(departureHour);
+            double departureMinutes = MinutesFromHour(departureHour);
             DepartureHour = departureMinutes / 60d;
-            DeadlineHour = DeadlineFor(DepartureHour, closingHour);
-            PlannedMinutes = (DeadlineHour - DepartureHour) * 60d;
+            DeadlineHour = DeadlineFor(DepartureHour);
+            PlannedMinutes = MaximumHuntHours * 60;
             ElapsedMinutes = 0;
             uint wholeMinutes = (uint)Math.Floor(departureMinutes + 1e-7);
             // Preserve legacy saved fractions; initialize native carry without rewinding the calendar.
             uint restoredCarry = (uint)Math.Min(399, Math.Max(0,
                 Math.Floor((departureMinutes - wholeMinutes) * NdsHuntingClock.MinuteInterval + 1e-7)));
-            nativeClock = new NdsHuntingClock(wholeMinutes, restoredCarry,
-                closingHour: (uint)Math.Ceiling(closingHour));
+            nativeClock = new NdsHuntingClock(wholeMinutes, restoredCarry, closingHour: (uint)ClosingHour);
             nativeClock.Sample(TimerEpoch); // native first sample primes, advances no time
             elapsedSeconds = 0; logicalTicks = 0;
             EndReason = HuntingEndReason.None;
@@ -81,20 +77,16 @@ namespace ProjectZ.MapEdit
             elapsedSeconds += used;
             if (RemainingSeconds < 1e-8) elapsedSeconds = DurationSeconds;
 
-            double minutes = PlannedMinutes * elapsedSeconds / DurationSeconds;
-            ulong target = (ulong)Math.Floor(minutes * NativeTicksPerMinute + 1e-8);
+            // Save fractional progress even when returning before the next native tick.
+            ElapsedMinutes = elapsedSeconds / SecondsPerMinute;
+            ulong target = (ulong)Math.Floor(ElapsedMinutes * NativeTicksPerMinute + 1e-8);
             while (logicalTicks < target)
             {
                 ++logicalTicks;
                 ulong timestamp = TimerEpoch + logicalTicks * NdsHuntingClock.BusClock / (64UL * LogicalTicksPerSecond);
                 nativeClock.Sample(timestamp);
             }
-            ElapsedMinutes = Math.Min(PlannedMinutes, Math.Max(0, nativeClock.Minutes - departureMinutes));
-            if (RemainingSeconds == 0)
-            {
-                ElapsedMinutes = PlannedMinutes;
-                End(HuntingEndReason.Deadline);
-            }
+            if (RemainingSeconds == 0) End(HuntingEndReason.Deadline);
             return used;
         }
 

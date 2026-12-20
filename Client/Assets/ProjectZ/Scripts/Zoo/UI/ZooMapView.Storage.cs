@@ -50,30 +50,38 @@ namespace ProjectZ.MapEdit
             list.content.pivot=top;
             int index=0;
 
-            void AddRow(Product product,int count,ZooDecoration copy)
+            void AddRow(Product product,int count,ZooDecoration copy, ZooKiosk service = null)
             {
-                var row=Panel(list.content,product.Sku+(copy?.rewarded==true ? " returned" : ""),top,0,-56-index++*116,650,104,Color.white,21,true);
+                var row=Panel(list.content,product.Sku+(service!=null || copy?.rewarded==true ? " returned" : ""),top,0,-56-index++*116,650,104,Color.white,21,true);
                 var image=At(row,"Model",Mid,-263,0,100,90).gameObject.AddComponent<RawImage>();
                 image.raycastTarget=false;
                 if(product.Land) Storefront.PlotArt(image,product,88);
                 else image.texture=product.HasParkModel ? ZooAmenityArt.On(map).Preview(product.Sku) :
                     Resources.Load<Texture2D>("ZooShop/"+product.Sku);
-                Copy(row,ProductName(product)+"  ×"+count,-34,18,348,40,23,Ink);
-                string state=copy==null ? Word("배치하면 사용할 수 있어요","Ready to place") :
+                Copy(row,ProductName(product)+(service!=null ? $"  Lv.{service.level}" : "  ×"+count),-34,18,348,40,23,Ink);
+                string state=service!=null ?
+                    (service.kind==ZooKioskKind.Rest ? Word($"회수한 시설  ·  이용 {service.orders:N0}명",$"Returned  ·  {service.orders:N0} visits") :
+                        Word($"회수한 시설  ·  누적 매출 {service.revenue:N0} G",$"Returned  ·  {service.revenue:N0} G earned")) :
+                    copy==null ? Word("배치하면 사용할 수 있어요","Ready to place") :
                     copy.rewarded ? Word("회수한 상품  ·  경험치 지급 완료","Returned  ·  XP already earned") :
                     Word($"첫 배치 보상 가능  ·  경험치 +{ZooDecoration.FirstPlacementXp}",$"First placement  ·  +{ZooDecoration.FirstPlacementXp} XP");
                 Copy(row,state,-34,-18,348,34,18,copy!=null && !copy.rewarded ? Emerald : Faded);
                 ButtonAt(row,"Place",Word("배치","Place"),ZooIcon.Move,225,0,151,60,Emerald,Color.white,()=>
                 {
-                    if(!storageShade || !Stored(product)) return;
+                    if(!storageShade || (service!=null ? !herd.Data.storedKiosks.Contains(service) : !Stored(product))) return;
                     if(!CanPlace(product)) { CloseStorage(); Notify(Word("배치할 수 있는 길을 먼저 만들어 주세요","Make room along a path first")); return; }
                     CloseStorage();
-                    PlaceProduct(product,ShopReturn.Place,copy);
+                    if(service!=null) StartShop(service);
+                    else PlaceProduct(product,ShopReturn.Place,copy);
                 },21);
             }
             foreach(var item in Catalogue)
             {
-                if(item.Hunt!=null || item.Special || !Stored(item)) continue;
+                if(item.Hunt!=null || item.Special) continue;
+                if(!item.Land && !item.Prop && !item.Facility.HasValue)
+                    foreach(var service in herd.Data.storedKiosks)
+                        if(service.kind==item.Kiosk) AddRow(item,1,null,service);
+                if(!Stored(item)) continue;
                 if(!item.Prop) AddRow(item,item.Land ? PlotStock(item) : 1,null);
                 else
                 {
@@ -87,7 +95,7 @@ namespace ProjectZ.MapEdit
             {
                 Glyph(viewport,ZooIcon.Storage,0,83,90,Emerald);
                 Copy(viewport,Word("보관 중인 상품이 없어요","Storage is empty"),0,-7,600,48,26,Ink,TextAnchor.MiddleCenter);
-                Copy(viewport,Word("구매한 시설과 회수한 장식을 여기서 배치할 수 있어요","Place purchased facilities and returned decorations here"),0,-54,620,38,18,Faded,TextAnchor.MiddleCenter);
+                Copy(viewport,Word("구매하거나 회수한 시설과 장식을 여기서 배치할 수 있어요","Place purchased or returned facilities and decorations here"),0,-54,620,38,18,Faded,TextAnchor.MiddleCenter);
             }
         }
     }

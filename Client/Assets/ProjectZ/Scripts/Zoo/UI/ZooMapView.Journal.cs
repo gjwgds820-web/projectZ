@@ -16,7 +16,7 @@ namespace ProjectZ.MapEdit
         [SerializeField] Texture2D rabbitPicture;
         [SerializeField] AnimationClip rabbitEat, rabbitGreet;
 
-        enum Page { Home, Animal, Place, Pen, Staff, Regions, Income, Management, FeedSales, Arrivals, Roster, ChoosePen, Records, Port, Shops, Site, Renovate, Team, Sets, ExpansionMap, Expansion }
+        enum Page { Home, Animal, Place, Pen, Staff, Regions, Income, Management, FeedSales, Arrivals, Roster, ChoosePen, Records, Port, Shops, Service, Site, Renovate, Team, Sets, ExpansionMap, Expansion }
         static readonly Color Forest = new Color32(22, 79, 63, 255);
         static readonly Color Emerald = new Color32(16, 135, 96, 255);
         static readonly Color Cream = new Color32(255, 251, 234, 255);
@@ -404,7 +404,7 @@ namespace ProjectZ.MapEdit
                     break;
                 case Page.Staff: KeeperCard(); break;
 
-                case Page.Port: case Page.Shops: case Page.Site: case Page.Income: case Page.Management: case Page.FeedSales:
+                case Page.Port: case Page.Shops: case Page.Service: case Page.Site: case Page.Income: case Page.Management: case Page.FeedSales:
                     TradeCard();
                     break;
             }
@@ -432,7 +432,7 @@ namespace ProjectZ.MapEdit
                 case Page.Arrivals: BrowseArrivals(storedList, true); break;
                 case Page.Income: OpenPort(); break;
                 case Page.Port: Visit(Page.Income); break;
-                case Page.Site: OpenProduct(null); break;
+                case Page.Site: CloseJournal(); break;
                 case Page.Shops: OpenKiosk(shopIndex + 1); break;
                 case Page.Management: OpenSets(); break;
                 case Page.FeedSales: Visit(Page.Management); break;
@@ -459,7 +459,7 @@ namespace ProjectZ.MapEdit
                 case Page.Income: OpenKiosk(0); break;
                 case Page.Port: CloseJournal(); ShowHarbor(); break;
                 case Page.Shops: OpenProduct(null); break;
-                case Page.Site: StartShop(); break;
+                case Page.Site: StartShop(siteKiosk); break;
                 case Page.Management: Visit(Page.Team); break;
                 case Page.FeedSales: Visit(Page.Income); break;
                 case Page.Staff: KeeperSecond(); break;
@@ -486,6 +486,7 @@ namespace ProjectZ.MapEdit
                 case Page.Income: Visit(Page.Management); break;
                 case Page.Management: Visit(Page.FeedSales); break;
                 case Page.FeedSales: Visit(Page.Regions); break;
+                case Page.Service: StartShop(Visits.kiosks[shopIndex]); break;
                 case Page.Port: case Page.Shops: case Page.Site: ConfirmTrade(); break;
                 case Page.Staff: KeeperPrimary(); break;
             }

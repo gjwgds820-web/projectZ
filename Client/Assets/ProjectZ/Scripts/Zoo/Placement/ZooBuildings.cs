@@ -13,7 +13,8 @@ namespace ProjectZ.MapEdit
         public bool kioskPending;
         public bool juicePending, giftPending, restPending;
         public ZooKioskKind pendingKioskKind;
-        public int KioskStock => (kioskPending ? 1 : 0) + (juicePending ? 1 : 0) +
+        public List<ZooKiosk> storedKiosks => visits.storedKiosks;
+        public int KioskStock => storedKiosks.Count + (kioskPending ? 1 : 0) + (juicePending ? 1 : 0) +
             (giftPending ? 1 : 0) + (restPending ? 1 : 0);
 
         public bool HasKioskOrder(ZooKioskKind kind) => kind switch
@@ -142,6 +143,58 @@ namespace ProjectZ.MapEdit
             var all = Data.visits.kiosks;
             return Trade(0, () => { all.Add(kiosk); Data.SetKioskOrder(kind, false); },
                 () => { all.Remove(kiosk); Data.SetKioskOrder(kind, true); });
+        }
+
+        public bool StoreKiosk(ZooKiosk kiosk)
+        {
+            if (kiosk == null || !Data.visits.Valid()) return false;
+            var active = Data.visits.kiosks;
+            int index = active.IndexOf(kiosk);
+            if (index < 0) return false;
+            var before = (kiosk.cell, kiosk.counterOffset, kiosk.stopOffset);
+            return Trade(0, () =>
+            {
+                active.RemoveAt(index);
+                kiosk.cell = default;
+                kiosk.counterOffset = kiosk.stopOffset = default;
+                Data.storedKiosks.Add(kiosk);
+            }, () =>
+            {
+                Data.storedKiosks.Remove(kiosk);
+                (kiosk.cell, kiosk.counterOffset, kiosk.stopOffset) = before;
+                active.Insert(index, kiosk);
+            });
+        }
+
+        public bool MoveKiosk(ZooPlacement placement, ZooWalkways roads, ZooKiosk kiosk, Vector2Int cell) =>
+            PlaceKioskCopy(placement, roads, kiosk, cell, restoring: false);
+
+        public bool RestoreKiosk(ZooPlacement placement, ZooWalkways roads, ZooKiosk kiosk, Vector2Int cell) =>
+            PlaceKioskCopy(placement, roads, kiosk, cell, restoring: true);
+
+        // Keep the old counter live during a move preview. Only the final, valid
+        // site is committed, without consuming a separate unplaced purchase.
+        bool PlaceKioskCopy(ZooPlacement placement, ZooWalkways roads, ZooKiosk kiosk, Vector2Int cell, bool restoring)
+        {
+            if (kiosk == null || placement == null || !placement.Uses(this) || !Data.visits.Valid()) return false;
+            var active = Data.visits.kiosks;
+            int index = (restoring ? Data.storedKiosks : active).IndexOf(kiosk);
+            if (index < 0 || !placement.CanHostKiosk(cell, roads, restoring ? null : kiosk)) return false;
+            var before = (kiosk.cell, kiosk.counterOffset, kiosk.stopOffset);
+            return Trade(0, () =>
+            {
+                kiosk.cell = cell;
+                roads.RememberSite(kiosk);
+                if (!restoring) return;
+                Data.storedKiosks.RemoveAt(index);
+                active.Add(kiosk);
+            }, () =>
+            {
+                (kiosk.cell, kiosk.counterOffset, kiosk.stopOffset) = before;
+                if (!restoring) return;
+                active.Remove(kiosk);
+                Data.storedKiosks.Insert(index, kiosk);
+            });
         }
     }
 }

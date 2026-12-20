@@ -49,19 +49,26 @@ namespace ProjectZ.MapEdit
         [Min(1)] public float channelHalfWidth = 17f;
         [Min(1)] public float offshoreDistance = 160f;
         public Ferry[] fleet = Array.Empty<Ferry>();
-        // Saves and the boat's authored path use the original 62-second timeline.
-        // Only elapsed travel time changes with zoo level. This keeps docked
-        // passengers, the manifest and the ship's position stable on a level-up.
+        // The authored 62-second timeline stays stable in old saves. The active
+        // ship determines real travel time for both legs of a single voyage.
         public double VisitSeconds => dockSeconds + 2 * sailingSeconds + gapSeconds;
         public double Elapsed => lastSample;
-        public double SailingTime { get; private set; }
-        public double ServiceInterval => dockSeconds + 2 * SailingTime + gapSeconds;
+        public double SailingTime => ZooVisitorRules.Current.SailingSeconds(CurrentLevel);
+        public double ServiceInterval => IntervalFor(CurrentLevel);
+        internal double IntervalFor(int ship) => dockSeconds + 2 * ZooVisitorRules.Current.SailingSeconds(ship) + gapSeconds;
+        // The visit boundary is the start of the inbound leg, before docking.
+        double PathPhase => (lastSample + sailingSeconds) % VisitSeconds;
+        internal bool Inbound => PathPhase < sailingSeconds;
+        internal bool Offshore => PathPhase >= dockSeconds + 2 * sailingSeconds;
+        int ShipFor(long visit) => selectedLevel == 0 ? 1 + (int)(visit % fleet.Length) : selectedLevel;
         public double SecondsToChange
         {
             get
             {
-                double local = ToServiceTime(lastSample % VisitSeconds);
-                return Math.Max(0, (Docked ? dockSeconds : ServiceInterval) - local);
+                double phase = ScaleLegs(PathPhase, sailingSeconds, SailingTime);
+                if (Inbound) return SailingTime - phase;
+                if (Docked) return SailingTime + dockSeconds - phase;
+                return ServiceInterval - phase + ZooVisitorRules.Current.SailingSeconds(ShipFor(VisitIndex + 1));
             }
         }
         public long VisitIndex { get; private set; }
@@ -94,15 +101,16 @@ namespace ProjectZ.MapEdit
         public Vector3[] ToGate => new[] { GatePoint(0), GatePoint(1), GatePoint(2), GatePoint(3),
             GatePoint(4), GatePoint(5), GatePoint(6), GatePoint(7) };
 
-        public void RestoreVisit(ZooVisits visits, int zooLevel = 1)
+        public void RestoreVisit(ZooVisits visits)
         {
-            SailingTime = ZooVisitorRules.Current.SailingSeconds(zooLevel);
+            if (fleet == null || fleet.Length == 0) return;
             // New parks begin at the first inbound leg, not with a boat already
             // at the quay. A disconnected park never advances this clock.
             double elapsed = visits.voyage < 0 && visits.elapsed == 0
                 ? VisitSeconds - sailingSeconds : visits.elapsed;
             long trip = (long)((elapsed + sailingSeconds) / VisitSeconds);
             SetLevel(visits.voyage == trip ? visits.ship : visits.port);
+            CurrentLevel = selectedLevel;
             ResumeVisit(elapsed);
             SetLevel(visits.port);
         }
@@ -113,7 +121,22 @@ namespace ProjectZ.MapEdit
         {
             visits.elapsed = lastSample;
             if (VisitIndex > visits.voyage)
-                visits.Arrive(VisitIndex, CurrentLevel, ZooVisitorRules.Current.VipSeat(CurrentLevel, random.Next(100)));
+            {
+                // Lock seats at the start of the inbound leg. A return-only boat cannot bring new arrivals.
+                var rules = ZooVisitorRules.Current;
+                int count = rules.Passengers(CurrentLevel, visits.MinuteOfDay);
+                int vip = rules.VipSeatForPassengers(count, random.Next(100));
+                visits.Arrive(VisitIndex, CurrentLevel, vip, count);
+            }
+        }
+
+        // The previous evening's unissued seats must never be reused after reopening.
+        internal void BeginDay(ZooVisits visits, bool connected)
+        {
+            long next = Math.Max(VisitIndex, visits.voyage) + 1;
+            ResumeVisit(next * VisitSeconds - sailingSeconds);
+            RecordVisit(visits);
+            SetService(connected);
         }
 
         // The first call restores the saved boat. Further purchases take effect only when
@@ -135,31 +158,37 @@ namespace ProjectZ.MapEdit
             SampleTraffic(elapsed);
         }
 
-        // The two sailing legs are separated by a fixed offshore gap.
-        double ToServiceTime(double local)
+        // Convert between path and wall time, stretching only the two sailing
+        // legs. The stop between them and the offshore gap run at normal speed.
+        double ScaleLegs(double phase, double from, double to)
         {
-            double leg = local - dockSeconds;
-            if (leg <= 0) return local;
-            if (leg <= sailingSeconds) return dockSeconds + leg * SailingTime / sailingSeconds;
-            if (leg < sailingSeconds + gapSeconds) return local + SailingTime - sailingSeconds;
-            return ServiceInterval - (VisitSeconds - local) * SailingTime / sailingSeconds;
+            if (phase < from) return phase * to / from;
+            if (phase < from + dockSeconds) return phase + to - from;
+            if (phase < 2 * from + dockSeconds) return dockSeconds + (phase - dockSeconds) * to / from;
+            return phase + 2 * (to - from);
         }
 
-        public void AdvanceTraffic(double seconds, int zooLevel)
+        public void AdvanceTraffic(double seconds)
         {
-            SailingTime = ZooVisitorRules.Current.SailingSeconds(zooLevel);
-            if (!enabled || seconds <= 0) return;
-            double t = ToServiceTime(lastSample % VisitSeconds) + seconds;
-            double cycles = Math.Floor(lastSample / VisitSeconds) + Math.Floor(t / ServiceInterval);
-            double local = t % ServiceInterval;
-            double leg = local - dockSeconds;
-            if (leg > 0)
+            if (!enabled || !(seconds > 0) || double.IsInfinity(seconds) || fleet == null || fleet.Length == 0) return;
+            long visit = VisitIndex;
+            double leg = SailingTime;
+            double phase = ScaleLegs(PathPhase, sailingSeconds, leg) + seconds;
+            double interval = ServiceInterval;
+            while (phase >= interval)
             {
-                if (leg <= SailingTime) local = dockSeconds + leg * sailingSeconds / SailingTime;
-                else if (leg < SailingTime + gapSeconds) local += sailingSeconds - SailingTime;
-                else local = VisitSeconds - (ServiceInterval - local) * sailingSeconds / SailingTime;
+                phase -= interval;
+                leg = ZooVisitorRules.Current.SailingSeconds(ShipFor(++visit));
+                interval = dockSeconds + 2 * leg + gapSeconds;
+                // The standalone preview rotates ships. In a park, all later
+                // visits in this update use the same purchased vessel.
+                if (selectedLevel != 0 && phase >= interval)
+                {
+                    visit += (long)(phase / interval);
+                    phase %= interval;
+                }
             }
-            SampleTraffic(cycles * VisitSeconds + local);
+            SampleTraffic(visit * VisitSeconds - sailingSeconds + ScaleLegs(phase, leg, sailingSeconds));
         }
 
         // A park without a connected attraction has no sailings. Preserve both
@@ -178,7 +207,7 @@ namespace ProjectZ.MapEdit
         // In the standalone preview there is no visitor controller.
         void Update()
         {
-            if (selectedLevel == 0) AdvanceTraffic(Time.deltaTime, 1);
+            if (selectedLevel == 0) AdvanceTraffic(Time.deltaTime);
         }
         void OnDestroy() => landing?.Dispose();
 
@@ -191,8 +220,7 @@ namespace ProjectZ.MapEdit
             long visit = (long)(clock / VisitSeconds);
             double local = clock % VisitSeconds - sailingSeconds;
             // The standalone scene preview still cycles through every model.
-            if (selectedLevel == 0) CurrentLevel = 1 + (int)(visit % fleet.Length);
-            else if (visit != VisitIndex) CurrentLevel = selectedLevel;
+            if (selectedLevel == 0 || visit != VisitIndex) CurrentLevel = ShipFor(visit);
             VisitIndex = visit;
             Docked = local >= 0 && local < dockSeconds;
             landing?.SetGangway(Docked, RampFoot);
