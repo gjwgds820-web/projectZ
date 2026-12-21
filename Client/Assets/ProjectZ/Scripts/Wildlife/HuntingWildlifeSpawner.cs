@@ -28,6 +28,7 @@ namespace ProjectZ.MapEdit
         public HuntingSession huntingSession;
         HuntingSession session;
         bool prepared;
+        FirstHuntGuide preparedGuide;
         List<SpawnChoice> preparedPlan;
         long preparedMinutes;
         int preparedMapVariant;
@@ -112,7 +113,7 @@ namespace ProjectZ.MapEdit
             if (area == null) area = GetComponent<HuntingWildlifeArea>();
             if (area == null || catalog == null) throw new InvalidOperationException("Missing wildlife area/catalog.");
             catalog.Validate(table);
-            if (useNativeSpecies) return BuildNativePlan(table, random, totalGameMinutes, variant, opening);
+            if (useNativeSpecies || opening != null) return BuildNativePlan(table, random, totalGameMinutes, variant, opening);
             var row = HuntingEncounterTable.Load().GetRow(variant, totalGameMinutes);
             int basePopulation = row.BasePopulation;
             var groups = table.Groups.Values.Where(g => g.Enabled && g.Scene == gameObject.scene.name).OrderBy(g => g.Id, StringComparer.Ordinal).ToArray();
@@ -227,9 +228,9 @@ namespace ProjectZ.MapEdit
                     throw new InvalidOperationException(animal.Id + ": visual body radius exceeds obstacle clearance.");
                 var candidates = points[group.Id]; int chosen = -1;
                 // Keep a pair near the entry view without bypassing spacing or terrain checks.
-                bool nearStart = opening != null && plan.Count < 2;
+                bool nearStart = opening != null;
                 float nearest = float.PositiveInfinity;
-                var start = new Vector3(group.CenterX - group.MinSpacing * .5f, 0, group.CenterZ);
+                var start = new Vector3(group.CenterX + (plan.Count == 0 ? -.5f : .5f) * group.MinSpacing, 0, group.CenterZ);
                 for (int i=0;i<candidates.Count;i++)
                 {
                     float distance = nearStart ? HuntingWildlifeArea.HorizontalDistanceSquared(candidates[i], start) : 0;
@@ -397,6 +398,12 @@ namespace ProjectZ.MapEdit
                 foreach (var agent in Spawned)
                     if (agent == null || !agent.isActiveAndEnabled)
                         throw new InvalidOperationException("Prepared animal failed to activate.");
+                if (ResolveSession()?.Opening != null)
+                {
+                    var input = FindObjectsByType<HuntingCaptureInput>(FindObjectsSortMode.None)
+                        .FirstOrDefault(candidate => candidate.area == area);
+                    preparedGuide = new FirstHuntGuide(input, Spawned);
+                }
                 return true;
             }
             catch (Exception exception) { error = PreparationError = exception.Message; return false; }
@@ -408,6 +415,8 @@ namespace ProjectZ.MapEdit
             prepared = false;
             var plan = preparedPlan;
             preparedPlan = null;
+            preparedGuide?.Start();
+            preparedGuide = null;
             nativeMapVariant = preparedMapVariant;
             SpawnSeasonIndex = NdsEncounterRules.SeasonIndex(preparedMinutes);
             BasePopulation = plan.Count(choice => !choice.isAdditional);
@@ -440,6 +449,7 @@ namespace ProjectZ.MapEdit
             runtimeRoot = null;
             prepared = false;
             preparedPlan = null;
+            preparedGuide = null;
             sessionRandom = null;
             DiscardRoot(discarded);
             Spawned.Clear();

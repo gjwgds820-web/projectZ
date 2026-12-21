@@ -1,7 +1,7 @@
 {
   "entries": [
-    { "environment": "Grassland", "price": 30,  "limit": 3 },
-    { "environment": "Forest",    "price": 60,  "limit": 3 },
-    { "environment": "Waterside", "price": 240, "limit": 3 }
+    { "environment": "Grassland", "price": 30,  "initial": 3 },
+    { "environment": "Forest",    "price": 60,  "initial": 3 },
+    { "environment": "Waterside", "price": 240, "initial": 3 }
   ]
 }

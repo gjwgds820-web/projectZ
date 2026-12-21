@@ -17,7 +17,7 @@
 
 Result: **159 assertions PASS**, covering stages, rest entry/countdown, full-stomach increments, sleep ammunition, drowsiness hysteresis, interruption, pauses and 30/60/120/144 FPS agreement. This is a production-contract test, not newly obtained ARM execution evidence.
 
-`ProjectZ/Wildlife/Validate Natural Rest (Play Mode)` replaces the obsolete Night Sleep validation. It uses disposable catalog clones, adds Agent before the RequireComponent Target, and checks clock independence, rest poses, fixed position/facing, waking, disable cleanup and status integration. It does not require exactly ten spawned animals.
+`Tools/Project Z/Wildlife/Validate Natural Rest (Play Mode)` replaces the obsolete Night Sleep validation. It uses disposable catalog clones, adds Agent before the RequireComponent Target, and checks clock independence, rest poses, fixed position/facing, waking, disable cleanup and status integration. It does not require exactly ten spawned animals.
 
 **Unity Play Mode/animation checks have not been executed by this task.** The parent task owns final compile and live verification.
 

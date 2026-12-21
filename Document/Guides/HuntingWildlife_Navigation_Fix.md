@@ -25,7 +25,7 @@
 
 기존 검사: 육지 7·바다 3 스폰과 도주 지형, 숨기와 재등장, 터치 고정 시 로프 동작, 로프 통합 동작, 야간 수면.
 
-다시 실행하려면 HuntingGround에서 Play 후 `ProjectZ > Wildlife > Validate Animal Avoidance (Play Mode)`를 선택합니다. 검사는 임시 동물을 사용하고 끝나면 제거합니다.
+다시 실행하려면 HuntingGround에서 Play 후 `Tools > Project Z > Wildlife > Validate Animal Avoidance (Play Mode)`를 선택합니다. 검사는 임시 동물을 사용하고 끝나면 제거합니다.
 
 수정 파일:
 - `Client/Assets/ProjectZ/Scripts/Wildlife/HuntingWildlifeAgent.cs`

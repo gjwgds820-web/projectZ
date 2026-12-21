@@ -8,7 +8,7 @@ namespace ProjectZ.MapEdit.Editor
     // describe the superseded ProjectZ tuning, not the current NDS implementation.
     public static class HuntingGunKitValidation
     {
-        [MenuItem("ProjectZ/Wildlife/Validate Hunting Guns (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Hunting Guns (Play Mode)")]
         public static void ValidatePlay()
         {
             int contracts = HuntingEquipmentValidation.ValidateGunContracts();

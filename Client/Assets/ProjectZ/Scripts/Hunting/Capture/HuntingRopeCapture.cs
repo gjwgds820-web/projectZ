@@ -16,7 +16,10 @@ namespace ProjectZ.MapEdit
             public string animalId, name;
             public WildlifeHabitat habitat;
             public int capacityCost;
+            public ZooRarity rarity;
         }
+        // Use an independent stream so catching an animal never alters a spawn sequence.
+        readonly System.Random rarityRolls = new System.Random();
         public HuntingCaptureTool tool = HuntingCaptureTool.Rope;
         public NdsRopeGrade ropeGrade = NdsRopeGrade.DigiAlpha;
         public Sprite ropeIcon, handIcon;
@@ -43,6 +46,13 @@ namespace ProjectZ.MapEdit
         public int CaptureCapacity { get; private set; } = ZooState.BaseCaptureLimit;
         public bool CaptureCapacityLocked { get; private set; }
         public bool IsLoadoutLocked { get; private set; }
+        internal bool RequireManualLoadout { get; set; }
+        internal FirstHuntGuide Tutorial { get; private set; }
+        internal void StartTutorial(FirstHuntGuide guide)
+        {
+            CaptureCapacity = FirstHuntRoster.PairSize;
+            Tutorial = guide;
+        }
         public int EquippedItemCount => equippedItems.Count;
         // Persistent sessions supply one snapshot before Awake. Standalone fixtures
         // have no player account and exercise the full equipment catalog.
@@ -139,10 +149,13 @@ namespace ProjectZ.MapEdit
             Guns.BindInventory(Inventory);
             FieldGear.BindInventory(Inventory);
             if (!OwnsEquipment(HuntingCaptureTool.Rope, (int)ropeGrade)) ropeGrade = NdsRopeGrade.DigiAlpha;
-            TryToggleEquipment(HuntingCaptureTool.Rope, (int)ropeGrade);
-            TryToggleEquipment(HuntingCaptureTool.Gun, (int)Guns.Selected);
-            TryToggleEquipment(HuntingCaptureTool.Bait, (int)BaitKind);
-            TryToggleEquipment(HuntingCaptureTool.Wire, (int)WireKind);
+            if (!RequireManualLoadout)
+            {
+                TryToggleEquipment(HuntingCaptureTool.Rope, (int)ropeGrade);
+                TryToggleEquipment(HuntingCaptureTool.Gun, (int)Guns.Selected);
+                TryToggleEquipment(HuntingCaptureTool.Bait, (int)BaitKind);
+                TryToggleEquipment(HuntingCaptureTool.Wire, (int)WireKind);
+            }
             RegisterNativeController();
         }
         void OnEnable() => RegisterNativeController();
@@ -237,6 +250,7 @@ namespace ProjectZ.MapEdit
         }
         public void SelectTool(HuntingCaptureTool value)
         {
+            if (Tutorial != null && value != HuntingCaptureTool.Hand && value != HuntingCaptureTool.Rope) return;
             if (IsLoadoutLocked)
             {
                 if (!IsToolAvailable(value)) return;
@@ -571,6 +585,11 @@ namespace ProjectZ.MapEdit
             if (tool != HuntingCaptureTool.Rope || !CanUseVariant(HuntingCaptureTool.Rope, (int)ropeGrade)
                 || !CanInteract || input.targetCamera == null || !input.targetCamera.pixelRect.Contains(position)) return false;
             OwnsPointer = true; PointerPosition = position;
+            if (Tutorial != null)
+            {
+                points.Add(position);
+                return true;
+            }
             // Enclosure (0x23) and retouch (0x69) are separate native input events.
             var touched = input.FindTarget(position);
             var markedTarget = touched != null ? touched.GetComponent<HuntingCaptureTarget>() : null;
@@ -608,6 +627,12 @@ namespace ProjectZ.MapEdit
             if (IsPulling || pendingRetouchTarget != null) { if (IsPulling) MeasureRope(); return; }
             if (input.targetCamera == null || !input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position))
             { Message = "Stroke cancelled outside the play area or over a button."; CancelGesture(); return; }
+            if (Tutorial != null)
+            {
+                // Allow an unhurried first loop. Regular rope particles expire after 20 ticks.
+                FirstHuntGuide.Sample(points, position, input.targetCamera.pixelHeight);
+                return;
+            }
             while (Time.timeAsDouble + 1e-9 >= nextStrokeTick)
             {
                 SampleStroke(position);
@@ -756,6 +781,13 @@ namespace ProjectZ.MapEdit
                 if (!input.targetCamera.pixelRect.Contains(position) || input.IsOverUI(position)) CancelGesture();
             }
             if (!OwnsPointer) return false;
+            if (Tutorial != null)
+            {
+                FirstHuntGuide.Sample(points, position, input.targetCamera.pixelHeight);
+                bool hit = Tutorial.TryLoop(points);
+                ClearGesture(false);
+                return hit;
+            }
             var releasedSlots = new NdsEnclosureSlot[nativeStroke.Slots.Count];
             for (int i = 0; i < releasedSlots.Length; i++) releasedSlots[i] = nativeStroke.Slots[i];
             int releasedSamples = nativeStroke.SampleCounter;
@@ -840,6 +872,7 @@ namespace ProjectZ.MapEdit
         {
             if (tool != HuntingCaptureTool.Hand || !Application.isPlaying || !CanInteract || animal == null)
                 return false;
+            if (Tutorial != null && Tutorial.Target != animal) return false;
             LastCollectionResult = HuntingCollectionResult.None;
             Message = HandMessage;
             var target = animal.GetComponent<HuntingCaptureTarget>();
@@ -863,7 +896,9 @@ namespace ProjectZ.MapEdit
                 capacityCost = 1
             };
             if (!target.Collect()) return false;
+            record.rarity = ZooGrades.At(rarityRolls.Next(100));
             collected.Add(record); SelectedTarget = null;
+            Tutorial?.Collected(animal);
             LastCollectionResult = HuntingCollectionResult.Collected;
             Message = "Collected " + record.animalId + "! Total: " + collected.Count;
             Debug.Log("[Wildlife][Collected] " + record.animalId + " | Session total=" + collected.Count, this);

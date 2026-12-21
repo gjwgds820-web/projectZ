@@ -16,7 +16,8 @@ namespace ProjectZ.MapEdit
 
         internal static void Build(ExhibitMesh b, ZooPen pen, int level, ExhibitDesign design)
         {
-            var root = pen.Region.transform;
+            // The authored local coordinates are identical for every copy.
+            var root = pen.Template ? pen.Template.transform : pen.Region.transform;
             var environment = pen.Region.environment;
             bool shore = environment == HabitatEnvironment.Waterside;
             bool woods = environment == HabitatEnvironment.Forest;
@@ -59,10 +60,15 @@ namespace ProjectZ.MapEdit
                         deck = bank.Count;
                     bank.Add(p);
                 }
-                else if (shore && level >= 3 && filter.name == "waterlily_A")
+                else if (shore && (level >= 3 || (pen.District & ZooDistrict.Pond) != 0) && filter.name == "waterlily_A")
                 {
                     Bloom(b, p, .154f, 0xff8eab);
                     Bloom(b, p + Up * .031f, .104f, 0xffd1d6);
+                    if ((pen.District & ZooDistrict.Pond) != 0)
+                    {
+                        Bloom(b, p + V.right * .26f, .122f, 0xfffaea);
+                        Bloom(b, p + V.right * .26f + Up * .02f, .061f, Gold);
+                    }
                 }
             }
             if (firstBale.HasValue && secondBale.HasValue)
@@ -116,6 +122,11 @@ namespace ProjectZ.MapEdit
                 V a = V.Lerp(start, end, .23f) - edge.normal * (width * (.83f + seed % 5 * .12f));
                 V c = V.Lerp(start, end, .76f) - edge.normal * (width * (.78f + seed % 3 * .18f));
                 b.Quad(start, a, c, end, rim);
+                if ((pen.District & ZooDistrict.Garden) != 0 && !edge.lookout && seed % 2 == 0)
+                {
+                    Tuft(b, a, .26f, false);
+                    Bloom(b, a + Up * .18f, .115f, seed % 4 == 0 ? Coral : Gold);
+                }
                 if (seed % 3 != 0 && edge.normal.z > .5f)
                 {
                     Tuft(b, c, woods ? .47f : .31f, woods || shore);

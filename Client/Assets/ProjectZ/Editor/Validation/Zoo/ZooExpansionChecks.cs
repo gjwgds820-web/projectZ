@@ -154,6 +154,7 @@ namespace ProjectZ.MapEdit.Editor
             Check(store.Recovered && store.Data.expansions[0].editCount == firstBoundary && store.Save(),
                 "recover the last complete road and purchase from backup");
             Debug.Log("ZL_EXPANSIONS PASS | 9 areas, 373 cells, transactions, roads, undo, northern exhibit and replay");
+            ZooDistrictChecks.Run(freshMap, catalog, path + ".districts");
         }
     }
 }

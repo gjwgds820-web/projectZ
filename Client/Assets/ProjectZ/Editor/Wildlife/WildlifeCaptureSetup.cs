@@ -9,7 +9,7 @@ namespace ProjectZ.MapEdit.Editor
 {
     public static class WildlifeCaptureSetup
     {
-        [MenuItem("ProjectZ/Wildlife/Create Editable Refuge Points")]
+        [MenuItem("Tools/Project Z/Wildlife/Create Editable Refuge Points")]
         public static void Configure()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play before editing refuge points.");

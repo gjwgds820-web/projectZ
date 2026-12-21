@@ -16,6 +16,7 @@ namespace ProjectZ.MapEdit.Editor
 
         public static void Run(ZooMap map, ZooSpecies species, string path)
         {
+            ZooAwayChecks.Run(map, species, path + ".away");
             const long origin = 1900000000, shift = 43200, day = 2 * shift;
             long now = origin;
             var store = new ZooStore(path, species, map.GetHabitats(), () => now);

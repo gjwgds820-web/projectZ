@@ -13,7 +13,8 @@ namespace ProjectZ.MapEdit
         [SerializeField] HuntingRopeCapture capture;
         [SerializeField] bool saveReturnedAnimals = true;
 
-        readonly HuntingSessionTimeline timeline = new HuntingSessionTimeline();
+        HuntingSessionTimeline timeline = new HuntingSessionTimeline();
+        internal ZooStore DepartureStore => park ? park.OperatingStore : null;
         HuntingDayNightCycle clock;
         HuntingCaptureInput input;
         HuntingDestinationView destination;
@@ -27,6 +28,8 @@ namespace ProjectZ.MapEdit
         internal HuntingInventory Inventory { get; private set; }
         internal FirstHuntRoster Opening { get; private set; }
         public bool IsFirstHunt => Opening != null;
+        internal bool FirstRopeEquipped => capture && capture.EquippedItemCount == 1
+            && capture.IsEquipped(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha);
         public int SelectedGround { get; private set; }
         public HuntingEndReason EndReason => timeline.EndReason;
         public float DepartureHour => Phase == HuntingSessionPhase.Preparing ? clock != null ? clock.hour : 0 : (float)timeline.DepartureHour;
@@ -39,7 +42,8 @@ namespace ProjectZ.MapEdit
             ? HuntingSessionTimeline.MaximumHuntHours * 60d : timeline.RemainingMinutes;
         public double RemainingSeconds => timeline.RemainingSeconds;
         public bool CanStart => isActiveAndEnabled && !starting && !calendarLoadFailed && Phase == HuntingSessionPhase.Preparing && clock != null
-            && capture != null && capture.isActiveAndEnabled && HuntingSessionTimeline.CanDepart(clock.hour, ClosingHour);
+            && capture != null && capture.isActiveAndEnabled && (!IsFirstHunt || FirstRopeEquipped)
+            && HuntingSessionTimeline.CanDepart(clock.hour, ClosingHour);
         public string SaveError { get; private set; }
         public string StartError { get; private set; }
 #if UNITY_EDITOR
@@ -84,6 +88,7 @@ namespace ProjectZ.MapEdit
                     {
                         Opening = FirstHuntRoster.Load();
                         SelectedGround = 0;
+                        if (capture) capture.RequireManualLoadout = true;
                     }
 #if UNITY_EDITOR
                     // The archive reload fixture must never advance the player's real clock.
@@ -126,7 +131,9 @@ namespace ProjectZ.MapEdit
             return true;
         }
 
-        public bool StartHunt()
+        public bool StartHunt() => StartWithAdoptions(Array.Empty<ZooAnimal>());
+
+        internal bool StartWithAdoptions(ZooAnimal[] approved)
         {
             if (!CanStart || Time.timeScale <= 0) return false;
             starting = true;
@@ -137,6 +144,10 @@ namespace ProjectZ.MapEdit
             {
                 foreach (var spawner in FindObjectsByType<HuntingWildlifeSpawner>(FindObjectsSortMode.None))
                     if (spawner.IsManagedBy(this)) participants.Add(spawner);
+                // This trip has no manual return or timeout. Do not lock its
+                // equipment or start its clock without the one guided pair.
+                if (IsFirstHunt && participants.Count != 1)
+                { StartError = "The first hunt requires one meadow spawner."; return false; }
                 long departureMinutes = (long)Math.Floor(clock.PreviewDepartureMinutes + 1e-8);
                 foreach (var spawner in participants)
                     if (!spawner.TryPrepareSession(departureMinutes, out string error))
@@ -145,8 +156,17 @@ namespace ProjectZ.MapEdit
                 foreach (var spawner in participants)
                     if (!spawner.TryActivatePrepared(out string error))
                     { StartError = error; return false; }
-                if (!clock.StartHunt(timeline))
+                var attempt = new HuntingSessionTimeline();
+                double previousTime = clock.TotalMinutes;
+                if (!clock.StartHunt(attempt))
                 { StartError = "The selected departure time is no longer available."; return false; }
+                if (park && !park.OperatingStore.AdoptForHunt(approved))
+                {
+                    clock.RestoreCalendar(previousTime);
+                    StartError = "Shelter roster changed or could not be saved.";
+                    return false;
+                }
+                timeline = attempt;
                 ready = true;
             }
             catch (Exception error) { StartError = error.Message; return false; }
@@ -162,6 +182,7 @@ namespace ProjectZ.MapEdit
             capture.Captured += OnCaptured;
             capture.LockCaptureCapacity();
             capture.LockLoadout();
+            if (IsFirstHunt) capture.SelectTool(HuntingCaptureTool.Rope);
             clock.timeRunning = true;
             foreach (var spawner in participants) spawner.CommitPreparedSession();
             PhaseChanged?.Invoke(Phase);
@@ -186,7 +207,9 @@ namespace ProjectZ.MapEdit
         public void Advance(float seconds)
         {
             if (Phase != HuntingSessionPhase.Hunting || clock == null || !clock.timeRunning || Time.timeScale <= 0) return;
-            if (FinishIfFull()) return;
+            // Keep the simulation and input running while the first two captures
+            // are taught. Only the hunt deadline and linked calendars stand still.
+            if (FinishIfFull() || IsFirstHunt) return;
             double previousMinutes = timeline.ElapsedMinutes;
             double usedSeconds = timeline.Advance(seconds);
             if (usedSeconds <= 0) return;
@@ -203,13 +226,21 @@ namespace ProjectZ.MapEdit
                 Debug.LogWarning("Park clock could not be saved. Retrying at the next checkpoint.", this);
         }
 
-        void OnApplicationPause(bool paused) { if (paused) CheckpointClock(); }
-        void OnApplicationFocus(bool focused) { if (!focused) CheckpointClock(); }
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) CheckpointClock();
+            if (park) park.OfflinePause(paused);
+        }
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) CheckpointClock();
+            if (park) park.OfflineFocus(focused);
+        }
         void OnApplicationQuit() => CheckpointClock();
 
         public bool EndHunt()
         {
-            if (!timeline.End(HuntingEndReason.Returned)) return false;
+            if (IsFirstHunt || !timeline.End(HuntingEndReason.Returned)) return false;
             Finish();
             return true;
         }
@@ -257,7 +288,8 @@ namespace ProjectZ.MapEdit
 
         public bool ReturnToZoo()
         {
-            if (restarting || Phase == HuntingSessionPhase.Hunting) return false;
+            if (restarting || Phase == HuntingSessionPhase.Hunting ||
+                (IsFirstHunt && Phase != HuntingSessionPhase.Finished)) return false;
             if (Phase == HuntingSessionPhase.Finished && (!TrySaveCatch() ||
                 (!saveReturnedAnimals && capture != null && capture.Collected.Count > 0))) return false;
             restarting = park ? ZooTravel.LeaveField(gameObject.scene, false) : ZooTravel.Load(ZooTravel.Zoo);
@@ -266,7 +298,7 @@ namespace ProjectZ.MapEdit
 
         public bool Restart()
         {
-            if (Phase != HuntingSessionPhase.Finished || EndReason != HuntingEndReason.Returned ||
+            if (IsFirstHunt || Phase != HuntingSessionPhase.Finished || EndReason != HuntingEndReason.Returned ||
                 restarting || !TrySaveCatch()) return false;
             var current = gameObject.scene;
             if (!current.IsValid() || string.IsNullOrEmpty(current.path)) return false;
@@ -299,7 +331,7 @@ namespace ProjectZ.MapEdit
 
         internal void ConfirmingReturn(bool visible)
         {
-            if (Phase != HuntingSessionPhase.Hunting) return;
+            if (IsFirstHunt || Phase != HuntingSessionPhase.Hunting) return;
             if (visible) Pause();
             else Resume();
         }
@@ -332,6 +364,8 @@ namespace ProjectZ.MapEdit
             public string animalId, name;
             public WildlifeHabitat habitat;
             public int capacityCost;
+            [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+            public ZooRarity rarity;
         }
         [Serializable] public sealed class Hunt
         {
@@ -439,7 +473,8 @@ namespace ProjectZ.MapEdit
                 if (hunt == null || string.IsNullOrWhiteSpace(hunt.id) || !ids.Add(hunt.id) || hunt.animals == null)
                     throw new InvalidDataException("Invalid or duplicate hunt record.");
                 foreach (var animal in hunt.animals)
-                    if (animal == null || string.IsNullOrWhiteSpace(animal.animalId) || animal.capacityCost < 0)
+                    if (animal == null || string.IsNullOrWhiteSpace(animal.animalId) || animal.capacityCost < 0 ||
+                        (animal.rarity != ZooRarity.Legacy && !ZooGrades.Valid(animal.rarity)))
                         throw new InvalidDataException("Invalid captured animal record.");
             }
             return data;
@@ -456,9 +491,11 @@ namespace ProjectZ.MapEdit
             var animals = new List<Animal>(records.Count);
             foreach (var record in records)
             {
-                if (record == null || string.IsNullOrWhiteSpace(record.animalId) || record.capacityCost < 0)
+                if (record == null || string.IsNullOrWhiteSpace(record.animalId) || record.capacityCost < 0 ||
+                    (record.rarity != ZooRarity.Legacy && !ZooGrades.Valid(record.rarity)))
                     throw new InvalidDataException("Invalid catch; save aborted without replacing the archive.");
-                animals.Add(new Animal { animalId = record.animalId, name = record.name, habitat = record.habitat, capacityCost = record.capacityCost });
+                animals.Add(new Animal { animalId = record.animalId, name = record.name, habitat = record.habitat,
+                    capacityCost = record.capacityCost, rarity = record.rarity });
             }
             if (totalGameMinutes.HasValue)
             {

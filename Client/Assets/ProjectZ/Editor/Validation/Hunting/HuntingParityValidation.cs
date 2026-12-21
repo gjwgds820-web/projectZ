@@ -17,7 +17,7 @@ namespace ProjectZ.MapEdit.Editor
             public int passed, failed;
             public List<Check> checks = new List<Check>();
         }
-        [MenuItem("ProjectZ/Hunting/Run Integration Checks (Play Mode)")]
+        [MenuItem("Tools/Project Z/Hunting/Run Integration Checks (Play Mode)")]
         public static void Run()
         {
             var session = UnityEngine.Object.FindFirstObjectByType<HuntingSession>();

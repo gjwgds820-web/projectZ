@@ -106,7 +106,7 @@ namespace ProjectZ.MapEdit
             });
             Quick(ZooIcon.Star,0,OpenSets);
             Quick(ZooIcon.Focus,70,()=>{
-                var best=herd.Data.animals.Where(a=>a.habitatId==PenId).OrderByDescending(ZooPopularity.Score).FirstOrDefault();
+                var best=herd.Data.animals.Where(a=>a.habitatId==PenId).OrderByDescending(a=>ZooPopularity.Score(herd.Data,a)).FirstOrDefault();
                 if(best!=null) SelectAnimal(best);
                 else Primary();
             });
@@ -168,7 +168,7 @@ namespace ProjectZ.MapEdit
             }
             if(!showTasks) tip.gameObject.SetActive(false);
             if(free) SetBadge(inboxCount,herd.Data.animals.Count(a=>a.pending||a.Sheltered));
-            penTools.gameObject.SetActive(page==Page.Pen && !editing && offer==null && !narrow);
+            penTools.gameObject.SetActive(page==Page.Pen && !GuidingCare && !editing && offer==null && !narrow);
         }
 
         void PlaceParkActions(Rect area,float scale)
@@ -222,12 +222,13 @@ namespace ProjectZ.MapEdit
             {
                 hudTitle.text=Word("인기 동물","Visitor favourites");
                 int n=0;
-                foreach(var a in herd.Data.animals.Where(a=>a.Exhibited).OrderByDescending(ZooPopularity.Score).ThenByDescending(guests.Photos).Take(3))
+                foreach(var a in herd.Data.animals.Where(a=>a.Exhibited).OrderByDescending(a=>ZooPopularity.Score(herd.Data,a)).ThenByDescending(guests.Photos).Take(3))
                 {
                     int rank=++n;
                     var name=string.IsNullOrWhiteSpace(a.name)?SpeciesName(a.prefabKey):NameOf(a);
                     string id=a.id.Substring(0,4).ToUpperInvariant();
-                    Row(rank-1,Word($"{rank}위  {name} #{id}   {ZooPopularity.Score(a)}점",$"{rank}. {name} #{id}   {ZooPopularity.Score(a)}"),ZooIcon.Heart,()=>SelectAnimal(a));
+                    int score = ZooPopularity.Score(herd.Data,a);
+                    Row(rank-1,Word($"{rank}위  {name} #{id}   {score}점",$"{rank}. {name} #{id}   {score}"),ZooIcon.Heart,()=>SelectAnimal(a));
                     hudRows[rank-1].transform.parent.GetComponentInChildren<ZooGlyph>(true).enabled=false;
                     favourites[rank-1].gameObject.SetActive(true);
                     DrawPortrait(favourites[rank-1],a);

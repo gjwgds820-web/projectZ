@@ -11,7 +11,7 @@ namespace ProjectZ.MapEdit.Editor
     public static class CurvedWorldSetup
     {
         const string Root = "Assets/ProjectZ/Art/CurvedWorld";
-        [MenuItem("ProjectZ/Rendering/Apply Curved World")]
+        [MenuItem("Tools/Project Z/Rendering/Apply Curved World")]
         public static void Apply()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play before applying Curved World.");

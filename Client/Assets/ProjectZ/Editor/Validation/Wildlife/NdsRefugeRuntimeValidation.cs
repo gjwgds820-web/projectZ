@@ -370,7 +370,7 @@ namespace ProjectZ.MapEdit.Editor
             Require(area.Refuges.Count == count && baseline.SequenceEqual(Read<bool[]>(area, "refugeCells")), "Zone cleanup failed to restore authored mapping.");
         }
 
-        [MenuItem("ProjectZ/Wildlife/Validate Native Refuge Runtime (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Native Refuge Runtime (Play Mode)")]
         public static void ValidatePlay()
         {
             checks = 0; Report.Clear();

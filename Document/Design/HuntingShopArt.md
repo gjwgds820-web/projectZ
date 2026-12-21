@@ -12,7 +12,7 @@
 | 단풍숲 | 2 | 60 G | 숲 15종 | 여우, 라쿤, 멧돼지, 늑대, 순록, 북극여우, 사향소, 흰올빼미, 흰족제비, 까마귀, 독수리, 코뿔새, 올빼미, 뱀, 앵무새 |
 | 노을 호수 | 3 | 120 G | 수변 8종 | 하마, 펭귄, 바다사자, 바다코끼리, 북극곰, 오리, 금붕어, 홍학 |
 
-첫 사냥은 [FirstHunt.json](../../Client/Assets/ProjectZ/Resources/Tables/FirstHunt.json)의 토끼·가젤·얼룩말 중 4~6마리가 등장한다. 이후에는 출발할 때의 주야간 및 계절에 따라 위 목록 중 일부가 등장한다.
+첫 사냥에는 [FirstHunt.json](../../Client/Assets/ProjectZ/Resources/Tables/FirstHunt.json)의 토끼·가젤·얼룩말 중 무작위로 한 종을 골라 두 마리만 등장시킨다. 두 마리 모두 첫 초원에 함께 배치할 수 있다. 이후에는 출발할 때의 주야간 및 계절에 따라 위 목록 중 일부가 등장한다.
 
 [HuntingSpeciesModels.json](../../Client/Assets/ProjectZ/Resources/Tables/HuntingSpeciesModels.json)의 `groundProfiles`는 기존 출현표의 `from`에 해당하는 개체를 같은 난이도의 `to`로 바꾼다. `to`에는 연중 한 가지 ID를 넣거나 봄·여름·가을·겨울 순서로 네 가지 ID를 넣는다. `ground` 값 0, 2, 4는 각각 초원섬, 단풍숲, 노을 호수다. 별도 지정이 없는 항목은 원래 프로필을 쓴다.
 

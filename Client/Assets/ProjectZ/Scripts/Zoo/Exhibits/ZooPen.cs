@@ -20,6 +20,8 @@ namespace ProjectZ.MapEdit
         internal readonly HabitatRegion Template;
         public readonly Transform Gate;
         public readonly ZooCircuit Circuit;
+        public ZooDistrict District { get; internal set; }
+        internal int SharedWindows;
         public readonly Vector3 Centre;
         public readonly List<Vector3> Cells = new List<Vector3>();
         readonly List<(Vector3 a, Vector3 b)> edges = new List<(Vector3, Vector3)>();
@@ -181,7 +183,7 @@ namespace ProjectZ.MapEdit
 
     public sealed class ZooHerd
     {
-        public enum Reject { None, Ownership, Locked, Environment, Capacity, Space, Save, Expired, Species }
+        public enum Reject { None, Ownership, Locked, Environment, Capacity, Space, Save, Species }
         public readonly ZooStore Store;
         public readonly ZooSpecies Catalog;
         public readonly List<ZooPen> Pens;
@@ -252,7 +254,6 @@ namespace ProjectZ.MapEdit
         public Reject Check(ZooAnimal a, ZooPen p, Vector3 point)
         {
             if (a == null || !Data.animals.Contains(a)) return Reject.Ownership;
-            if (a.Expired(Store.Now)) return Reject.Expired;
             if (p == null || !Pens.Contains(p) || !IsOpen(p)) return Reject.Locked;
             if (!a.allowed.Contains(p.Region.environment)) return Reject.Environment;
             if (!AcceptsSpecies(a, p)) return Reject.Species;
@@ -300,22 +301,21 @@ namespace ProjectZ.MapEdit
             var reason = Check(a, p, point);
             if (reason != Reject.None) return reason;
             long now = Store.Now;
-            if (a.Expired(now)) return Reject.Expired;
             long previousTime = Data.settledAt;
             Data.Settle(now);
-            var before = (a.habitatId, a.x, a.z, a.yaw, a.pending, a.shelterSince, a.shelterUsed, a.autoCareFrom);
+            var before = (a.habitatId, a.x, a.z, a.yaw, a.pending, a.shelterSince, a.autoCareFrom, a.lastMealAt);
             if (a.Sheltered)
             {
-                a.shelterUsed = ZooAnimal.StayLimit - a.Remaining(now);
                 a.shelterSince = 0;
             }
             if (a.habitatId != p.Region.habitatId) a.autoCareFrom = now;
+            if (!a.Exhibited && a.lastMealAt == 0) a.lastMealAt = now;
             a.pending = false;
             a.habitatId = p.Region.habitatId;
             a.x = point.x; a.z = point.z; a.yaw = 205;
             if (Store.Save()) return Reject.None;
             Data.settledAt = previousTime;
-            (a.habitatId, a.x, a.z, a.yaw, a.pending, a.shelterSince, a.shelterUsed, a.autoCareFrom) = before;
+            (a.habitatId, a.x, a.z, a.yaw, a.pending, a.shelterSince, a.autoCareFrom, a.lastMealAt) = before;
             return Reject.Save;
         }
     }

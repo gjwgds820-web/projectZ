@@ -58,7 +58,7 @@ namespace ProjectZ.MapEdit.Editor
             WorkbookJson<WildlifeTable.Document>.Publish(json, JsonAssetPath, hasWorkbook ? JsonSourcePath : null);
             return table;
         }
-        [MenuItem("ProjectZ/Tables/Import Wildlife XLSX")]
+        [MenuItem("Tools/Project Z/Tables/Import Wildlife XLSX")]
         public static void Import()
         {
             var table = SyncJson();
@@ -66,7 +66,7 @@ namespace ProjectZ.MapEdit.Editor
                 ", 생성 그룹 " + table.Groups.Count + ", 확률 항목 " + table.Entries.Count);
         }
 
-        [MenuItem("ProjectZ/Wildlife/Use Random Table Spawning")]
+        [MenuItem("Tools/Project Z/Wildlife/Use Random Table Spawning")]
         public static void Install()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play mode first.");

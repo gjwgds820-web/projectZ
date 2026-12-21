@@ -16,7 +16,7 @@ namespace ProjectZ.MapEdit.Editor
         static void Step(HuntingWildlifeAgent a, float seconds) => Tick.Invoke(a, new object[] { seconds });
         static void Require(bool ok, string message) { if (!ok) throw new InvalidOperationException("[Refuge validation] " + message); }
 
-        [MenuItem("ProjectZ/Wildlife/Validate Exterior Sea and Refuges")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Exterior Sea and Refuges")]
         public static void ValidateNavigation()
         {
             var area = UnityEngine.Object.FindFirstObjectByType<HuntingWildlifeArea>();
@@ -78,7 +78,7 @@ namespace ProjectZ.MapEdit.Editor
             Debug.Log($"[Wildlife][Refuge][PASS] {forests.Length} forest approaches have clear entrance and exit segments and nearby trees.");
         }
 
-        [MenuItem("ProjectZ/Wildlife/Validate Hiding and Return (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Hiding and Return (Play Mode)")]
         public static void ValidatePlay()
         {
             Require(EditorApplication.isPlaying, "Enter Play mode first.");

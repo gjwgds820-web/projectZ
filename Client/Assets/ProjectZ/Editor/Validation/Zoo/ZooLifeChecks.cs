@@ -53,6 +53,7 @@ namespace ProjectZ.MapEdit.Editor
                 ZooWalkwayChecks.Run(map);
                 ZooSpeciesChecks.Run(FreshMap(), species, path + ".single");
                 ZooModelChecks.Run();
+                ZooBondChecks.Run();
                 ZooSetChecks.Run(FreshMap(), species, path + ".sets");
                 ZooOpeningChecks.Run(FreshMap, species, path + ".open");
                 ZooExpansionChecks.Run(FreshMap, species, path + ".expansions");
@@ -959,52 +960,54 @@ namespace ProjectZ.MapEdit.Editor
             Check(store.Save(), "save legacy fixture");
             clock += 86400;
             store.Load();
-            Check(store.Data.version == ZooState.CurrentVersion && Catch(0).Sheltered && Catch(0).Remaining(clock) == 43200, "legacy grace period");
-            Check(Catch(1).pending && Catch(1).Remaining(clock) == 43200, "pending is untimed");
+            Check(store.Data.version == ZooState.CurrentVersion && Catch(0).Sheltered, "legacy resident protected");
+            Check(Catch(1).pending && !Catch(1).Sheltered, "arrival still waiting");
             clock += 3600;
             var first = Catch(0);
             var point = herd.Suggest(first, pen);
             long beforePlacement = store.Data.settledAt;
             using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
-                Check(herd.Place(first, pen, point) == Reject.Save && first.Sheltered && first.Remaining(clock) == 39600 &&
-                    store.Data.settledAt == beforePlacement, "rollback paused timer and settlement time");
-            Check(herd.Place(first, pen, point) == Reject.None && !first.Sheltered && first.shelterUsed == 3600, "pause on exhibit");
+                Check(herd.Place(first, pen, point) == Reject.Save && first.Sheltered &&
+                    store.Data.settledAt == beforePlacement, "rollback shelter transfer");
+            Check(herd.Place(first, pen, point) == Reject.None && !first.Sheltered, "placed from shelter");
             clock += 86400;
             store.Load();
-            Check(Catch(0).Remaining(clock) == 39600, "exhibition freezes remaining time");
+            Check(Catch(0).Exhibited, "placement survives restart");
             long before = store.Data.settledAt;
             using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
                 Check(!store.Admit(Catch(1), 5) && Catch(1).pending && store.Data.settledAt == before,
                     "failed admission restores shelter clock");
             Check(store.Admit(Catch(1), 5) && store.Admit(Catch(0), 5) && !store.Admit(Catch(0), 5), "readmission");
-            Check(store.Data.ShelterQueue.First() == Catch(0), "shortest remaining first");
+            Check(store.Data.ShelterQueue.Count() == 2, "both animals held");
             Check(store.Data.Gold == 0 && store.Data.Ticket == 0, "no passive revenue");
             Check(!store.Data.Tend(Catch(0), true, clock) && Catch(0).affection == 0, "shelter has no care or income");
             foreach (int i in new[] { 2, 3, 4 }) Check(store.Admit(Catch(i), 5), "shelter slot");
             Check(!store.Admit(Catch(5), 5) && Catch(5).pending, "full shelter preserves catch");
             long balance = store.Data.goldUnits;
-            clock += 39599;
-            var lateOffer = store.Offer(Catch(0));
-            Check(lateOffer != null && Catch(0).Remaining(clock) == 1 && store.Expire(out var none) && none.Length == 0, "last second");
-            clock++;
-            Check(herd.Place(Catch(0), pen, point) == Reject.Expired && store.Adopt(lateOffer, true) == ZooAdoptionResult.Expired, "expiry wins ties");
-            before = store.Data.settledAt;
-            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
-                Check(!store.Expire(out _) && store.Data.departures.Count == 0 && Catch(0).Sheltered &&
-                    store.Data.settledAt == before, "rollback failed expiry");
-            Check(store.Expire(out var expired) && expired.Length == 1 && expired[0].firstCatch &&
-                store.Data.settledAt == clock, "one exit and clock checkpoint");
-            Check(store.Expire(out none) && none.Length == 0 && store.Data.goldUnits == balance, "no duplicate and no payout");
             Catch(1).locked = true;
             Check(store.Save(), "store lock");
-            clock += 3600;
+            clock += 10 * 86400;
             store.Load();
-            Check(store.ExpiredOnLoad.Length == 4 && store.Data.departures.Count == 5, "offline expiry including locked");
+            Check(store.Data.ShelterQueue.Count() == 5 && store.Data.departures.Count == 0, "no offline escape");
+            var group = store.DepartureGroup();
+            Check(group.Length == 4 && !group.Contains(Catch(1)), "locked resident stays");
+            int payout = group.Sum(store.AdoptionGold);
+            before = store.Data.settledAt;
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Check(!store.AdoptForHunt(group) && store.Data.departures.Count == 0 && Catch(0).Sheltered &&
+                    store.Data.goldUnits == balance && store.Data.settledAt == before, "atomic departure rollback");
+            Check(store.AdoptForHunt(group) && !store.AdoptForHunt(group), "no duplicate group payout");
+            balance += payout * 36000L;
             store.Load();
-            Check(store.ExpiredOnLoad.Length == 0 && store.Data.goldUnits == balance, "offline expiry only once");
-            Check(store.Import(archive, out _) && store.Data.animals.Count == 3, "escaped animals stay gone");
+            Check(Catch(1).Sheltered && store.Data.departures.Count == 4 && store.Data.goldUnits == balance &&
+                store.Data.departures.Sum(d => d.gold) == payout, "per-animal adoption receipts");
+            Catch(1).locked = false;
+            balance += store.AdoptionGold(Catch(1)) * 36000L;
+            Check(store.AdoptForHunt(store.DepartureGroup()), "unlock for later departure");
+            Check(store.Import(archive, out _) && store.Data.animals.Count == 3, "adopted animals stay gone");
             var record = store.Data.RecordFor(8);
-            Check(record.firstDate == hunt.endedUtc && record.caught == 7 && record.escaped == 5 && record.owned == 3, "history after expiry");
+            Check(record.firstDate == hunt.endedUtc && record.caught == 7 && record.escaped == 0 &&
+                record.adopted == 5 && record.owned == 3, "history after adoption");
             var a = Catch(5);
             var offer = store.Offer(a);
             a.locked = true;

@@ -47,7 +47,7 @@
 | 바다사자 | 200 | 1.4 | 1.15 |
 | 바다코끼리 | 320 | 2.4 | 1.30 |
 
-Excel 저장·닫기 → `DataTable/xlcsToJson/Build/JSONConverter.exe`로 변환 → Unity의 `ProjectZ > Tables > Import Wildlife JSON` 순서입니다. Play 직전에도 최신 JSON을 검수합니다. Excel만 수정하고 변환하지 않으면 Play를 차단합니다.
+Excel 저장·닫기 → `DataTable/xlcsToJson/Build/JSONConverter.exe`로 변환 → Unity의 `Tools > Project Z > Tables > Import Wildlife XLSX` 순서입니다. Play 직전에도 최신 JSON을 검수합니다. Excel만 수정하고 변환하지 않으면 Play를 차단합니다.
 
 ```powershell
 & '.\DataTable\xlcsToJson\Build\JSONConverter.exe' --input 'D:\project\projectZ\DataTable\Excel\Wildlife.xlsx' --output 'D:\project\projectZ\DataTable\Json'
@@ -79,7 +79,7 @@ Digi Alpha·저항 유형 1·버티기 없음 기준으로 일반 장력은 292�
 - 변경 후 30/60/120/144 FPS에서 토끼·늑대·코끼리 고정 터치를 검증했습니다. 12개 조합 모두 HP 피해와 자동 당김 없이 줄이 끊어졌습니다.
 - 원작 내구도 적용 후 같은 검증 위치의 60 FPS 결과: 토끼 약 5.633초, 늑대 약 5.183초, 코끼리 약 5.883초에 내구도 소진. HP는 각각 90/230/420 그대로였습니다. 이는 해당 지형·카메라·시드의 재현 결과이며 모든 상황에 동일한 종료 시간을 보장하지 않습니다.
 - 고정 터치와 실제 드래그를 구분하는 이 변경은 사용자 피드백에 따른 **ProjectZ의 조작 규칙**입니다. NDS의 입력 규칙과 완전히 동일하다는 의미가 아닙니다.
-- 추가 검증 메뉴: `ProjectZ > Wildlife > Validate Stationary Rope Hold (Play Mode)`. 결과는 `Document/Validation/HuntingRope_Hold_Validation.txt`, 실제 플레이 프레임의 터치 입력 검증은 `Document/Validation/HuntingRope_Hold_Realtime_Validation.txt`입니다.
+- 추가 검증 메뉴: `Tools > Project Z > Wildlife > Validate Stationary Rope Hold (Play Mode)`. 결과는 `Document/Validation/HuntingRope_Hold_Validation.txt`, 실제 플레이 프레임의 터치 입력 검증은 `Document/Validation/HuntingRope_Hold_Realtime_Validation.txt`입니다.
 
 ## 화면과 Console
 
@@ -103,5 +103,5 @@ Digi Alpha·저항 유형 1·버티기 없음 기준으로 일반 장력은 292�
 - 보존한 NDS 비교 계산은 ARM 결과 1,800건 및 피해 초기화 360건과 일치. 이동 2배 근거는 `Document/Research/HuntingCapture_BalanceAudit.md`와 `Tools/verify_nds_movement.py` 참고.
 - Unity 컴파일 오류 없음. Unity MCP에서 화면까지 확인했습니다. 모바일 실기기 조작감과 장시간 난이도 평가는 아직 하지 않았습니다.
 
-재검증 메뉴: `ProjectZ > Wildlife > Validate Capture Balance`, `Validate Rope Capture (Play Mode)`, `Validate Rope Integration Audit (Play Mode)`.
+재검증 메뉴: `Tools > Project Z > Wildlife > Validate Capture Balance`, `Validate Rope Capture (Play Mode)`, `Validate Rope Integration Audit (Play Mode)`.
 이전 `Document/Validation/HuntingRope_NdsRealtime_Validation.txt` 및 `Tools/validate_rope_realtime.cs`는 변경 전 네이티브 밸런스 기록/검사용이며, 이번 변경의 실시간 검증 결과로 인용하지 않습니다.

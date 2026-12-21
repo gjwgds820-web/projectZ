@@ -19,6 +19,8 @@ namespace ProjectZ.MapEdit.Editor
         static HashSet<int> animated;
         static List<string> errors;
         static double started, nextSample, initialMinutes;
+        static bool firstHunt;
+        static double initialSeconds;
         static int initialFrame, samples;
         static float maximumDelta;
         static string runtimeId, editorId;
@@ -38,6 +40,8 @@ namespace ProjectZ.MapEdit.Editor
             distances = actors.ToDictionary(a => a.GetInstanceID(), a => a.DistanceTravelled);
             animationTimes = new Dictionary<int, float>(); animated = new HashSet<int>(); errors = new List<string>();
             started = nextSample = EditorApplication.timeSinceStartup; initialMinutes = clock.TotalMinutes;
+            firstHunt = session.IsFirstHunt;
+            initialSeconds = session.RemainingSeconds;
             initialFrame = Time.frameCount; samples = 0; maximumDelta = 0;
             runtimeId = typeof(HuntingSession).Assembly.ManifestModule.ModuleVersionId.ToString();
             editorId = typeof(HuntingLiveSmokeValidation).Assembly.ManifestModule.ModuleVersionId.ToString();
@@ -93,13 +97,25 @@ namespace ProjectZ.MapEdit.Editor
             double gameMinutes = clock != null ? clock.TotalMinutes - initialMinutes : 0;
             if (elapsed < 59.5) errors.Add("Observation stopped before 60 seconds.");
             if (Time.frameCount - initialFrame < 60) errors.Add("Too few actual rendered updates.");
-            if (moved == 0) errors.Add("No animal made measurable live movement.");
-            if (gameMinutes <= 0) errors.Add("The production game clock did not advance.");
+            if (firstHunt)
+            {
+                // The pair waits for the player. No movement is expected until
+                // a loop succeeds, and the lesson must never time out while idle.
+                if (gameMinutes != 0 || !session || session.RemainingSeconds != initialSeconds)
+                    errors.Add("The first hunt consumed game time or deadline seconds.");
+                if (actors.Length != 2 || !session || session.Phase != HuntingSessionPhase.Hunting)
+                    errors.Add("Expected an uninterrupted first hunt with one pair.");
+            }
+            else
+            {
+                if (moved == 0) errors.Add("No animal made measurable live movement.");
+                if (gameMinutes <= 0) errors.Add("The production game clock did not advance.");
+            }
             bool passed = errors.Count == 0; Status = passed ? "PASS" : "FAIL";
             Directory.CreateDirectory(Path.GetDirectoryName(PathName));
             File.WriteAllText(PathName, Newtonsoft.Json.JsonConvert.SerializeObject(new {
                 passed, executedUtc = DateTime.UtcNow.ToString("O"), runtimeId, editorId,
-                realSeconds = elapsed, gameMinutes, renderedFrames = Time.frameCount - initialFrame,
+                firstHunt, realSeconds = elapsed, gameMinutes, renderedFrames = Time.frameCount - initialFrame,
                 samples, actorCount = actors.Length, survivingActors = live.Length, movingActors = moved,
                 observedAnimatorProgress = animated.Count, maximumFrameDelta = maximumDelta, errors,
                 scope = "60 seconds of actual Update/LateUpdate/render at timeScale 1. Checks runtime errors, finite positions, hidden visibility/collision, clock and movement. Animation progress is telemetry, not a claim of visual fidelity or human input feel."

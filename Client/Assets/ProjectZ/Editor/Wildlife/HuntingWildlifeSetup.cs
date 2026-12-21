@@ -14,7 +14,7 @@ namespace ProjectZ.MapEdit.Editor
         const string ScenePath = "Assets/ProjectZ/Scenes/HuntingGround.unity";
         const string ControllerFolder = "Assets/ProjectZ/Art/Wildlife/Animations";
 
-        [MenuItem("ProjectZ/Wildlife/Create 7 Land + 3 Sea")]
+        [MenuItem("Tools/Project Z/Wildlife/Create 7 Land + 3 Sea")]
         public static void Create()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play mode before placing wildlife.");
@@ -137,7 +137,7 @@ namespace ProjectZ.MapEdit.Editor
             AssetDatabase.CreateFolder(parent, path.Substring(path.LastIndexOf('/') + 1));
         }
 
-        [MenuItem("ProjectZ/Wildlife/Rebuild Navigation Cache")]
+        [MenuItem("Tools/Project Z/Wildlife/Rebuild Navigation Cache")]
         public static void Rebuild()
         {
             var area = UnityEngine.Object.FindFirstObjectByType<HuntingWildlifeArea>();

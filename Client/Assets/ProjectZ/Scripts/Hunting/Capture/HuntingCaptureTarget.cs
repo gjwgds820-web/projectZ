@@ -177,6 +177,7 @@ namespace ProjectZ.MapEdit
         {
             if (source == null || !source.isActiveAndEnabled || !Application.isPlaying || Time.timeScale <= 0
                 || !IsAvailableForCapture || (IsBound && owner != source)) return false;
+            if (source.Tutorial != null) return source.Tutorial.Enclose(this);
             return Agent.QueueNativeEnclosure(() =>
             {
                 if (source != null && source.isActiveAndEnabled && IsAvailableForCapture && Bind(source))
@@ -254,6 +255,12 @@ namespace ProjectZ.MapEdit
             if (IsAvailableForCapture) NativeReadyFlag = true;
         }
         internal void ExitNativeReadyState() => NativeReadyFlag = false;
+        internal void PrepareGuidedCatch()
+        {
+            Hp = 1;
+            IsExhausted = NativeReadyFlag = false;
+            recoveryElapsed = 0;
+        }
         float ApplyDamage(float damage)
         {
             if (!Application.isPlaying || Time.timeScale <= 0 || !IsAvailableForCapture

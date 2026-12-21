@@ -49,6 +49,10 @@ namespace ProjectZ.MapEdit
         {
             if (searchedKoreanFont) return koreanFont;
             searchedKoreanFont = true;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            koreanFont = Resources.Load<Font>("Fonts/NanumGothic-Regular");
+            if (koreanFont != null && koreanFont.HasCharacter('낮')) return koreanFont;
+#endif
             var installed = Font.GetOSInstalledFontNames();
             foreach (var family in new[] { "Malgun Gothic", "맑은 고딕", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo" })
             {
@@ -111,7 +115,11 @@ namespace ProjectZ.MapEdit
             trackImage.color = new Color32(7, 16, 15, 255); trackImage.raycastTarget = false;
             hp = Meter("HP", track);
             durability = Meter("DurabilityFill", track);
-            if (session != null) BuildSessionControls();
+            if (session != null)
+            {
+                BuildSessionControls();
+                if (session.IsFirstHunt) BuildFirstHuntTools();
+            }
         }
         void OnDestroy() { if (canvas != null) Destroy(canvas.gameObject); }
         void OnDisable()
@@ -137,10 +145,12 @@ namespace ProjectZ.MapEdit
             if (lastWidth != usableWidth)
             {
                 lastWidth = usableWidth;
-                toolDock.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(648, usableWidth));
+                toolDock.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                    Mathf.Min(session && session.IsFirstHunt ? 306 : 648, usableWidth));
                 helpPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(460, usableWidth));
             }
             if (UpdateSessionControls(usableWidth)) return;
+            if (session && session.IsFirstHunt) UpdateFirstHunt();
             var capacity = (capture.UsedCaptureCapacity, capture.CaptureCapacity);
             if (capacity != shownCapacity)
             {
@@ -150,12 +160,11 @@ namespace ProjectZ.MapEdit
             count.color = capture.RemainingCaptureCapacity == 0 ? accent : Color.white;
 
             UpdateEquipmentPicker(usableWidth);
-            var target = DisplayTarget();
-            message.text = FormatHint(target);
+            var target = capture.Tutorial != null ? firstTarget : DisplayTarget();
+            message.text = capture.Tutorial != null ? FirstHuntHint() : FormatHint(target);
             UpdateToolDock();
             UpdateTargetDisplay(target);
         }
-
         string CaptureCount() => korean ? $"포획  {capture.UsedCaptureCapacity} / {capture.CaptureCapacity}마리"
             : $"Caught  {capture.UsedCaptureCapacity} / {capture.CaptureCapacity}";
 
@@ -170,7 +179,8 @@ namespace ProjectZ.MapEdit
         {
             int availableMask = 0;
             for (int i = 0; i < buttons.Count; i++)
-                if (capture.IsToolAvailable((HuntingCaptureTool)i)) availableMask |= 1 << i;
+                if (capture.Tutorial != null ? FirstToolAvailable((HuntingCaptureTool)i)
+                    : capture.IsToolAvailable((HuntingCaptureTool)i)) availableMask |= 1 << i;
             bool Equipped(HuntingCaptureTool tool) => (availableMask & (1 << (int)tool)) != 0;
             int ammo = capture.GunAmmo;
             int tenths = Mathf.CeilToInt(capture.GunCooldownRemaining * 10);
@@ -190,8 +200,11 @@ namespace ProjectZ.MapEdit
                 bool selected = (int)capture.tool == i;
                 bool available = Equipped((HuntingCaptureTool)i);
                 buttons[i].interactable = available;
-                buttons[i].image.color = selected ? accent : Color.Lerp(panelColor, accent, .14f);
-                buttonLabels[i].color = selected ? panelColor : available ? Color.white : new Color32(168, 178, 174, 255);
+                bool next = capture.Tutorial != null && available && !selected;
+                buttons[i].image.color = next ? new Color32(255, 202, 76, 255) : selected && available
+                    ? accent : Color.Lerp(panelColor, accent, .14f);
+                buttonLabels[i].color = next || selected && available ? panelColor :
+                    available ? Color.white : new Color32(168, 178, 174, 255);
             }
         }
 
@@ -201,6 +214,7 @@ namespace ProjectZ.MapEdit
             var animal = target != null ? target.Agent : null;
             bool visible = target != null && target.isActiveAndEnabled && animal != null && !animal.IsHidden
                 && input.TryScreenBounds(animal, out bounds, out _) && bounds.Overlaps(input.targetCamera.pixelRect);
+            if (firstStroke && capture.Tutorial != null) DrawFirstLoop(visible, ref bounds);
             bool snapped = visible && target.RopeSnapped;
             float fraction = visible && target.AttachedRope != null ? target.AttachedRope.DurabilityFraction : snapped ? 0 : 1;
             bool drawingPull = false;
@@ -300,6 +314,7 @@ namespace ProjectZ.MapEdit
 
         void ClearTargetDisplay()
         {
+            if (firstStroke) firstStroke.gameObject.SetActive(false);
             targetPanel.gameObject.SetActive(false);
             ropePoints.Clear();
             rope.SetLine(ropePoints);
@@ -400,7 +415,7 @@ namespace ProjectZ.MapEdit
         {
             var tool = capture.tool;
             if (previousTool != tool) { menuOpen = false; previousTool = tool; }
-            bool available = HasEquipmentPicker(tool);
+            bool available = capture.Tutorial == null && HasEquipmentPicker(tool);
             ShowEquipmentPicker(available);
             if (!available) return;
             int selectedVariant = tool switch
@@ -550,7 +565,8 @@ namespace ProjectZ.MapEdit
             buttons.Add(button);
             button.onClick.AddListener(() =>
             {
-                if (capture.tool == value && HasEquipmentPicker(value))
+                if (capture.Tutorial != null && !FirstToolAvailable(value)) return;
+                if (capture.Tutorial == null && capture.tool == value && HasEquipmentPicker(value))
                     menuOpen = !menuOpen;
                 else capture.SelectTool(value);
             });

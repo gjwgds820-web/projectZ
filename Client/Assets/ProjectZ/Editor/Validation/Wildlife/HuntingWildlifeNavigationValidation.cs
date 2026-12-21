@@ -19,7 +19,7 @@ namespace ProjectZ.MapEdit.Editor
         static void Require(bool ok, string message)
         { if (!ok) throw new InvalidOperationException("[Navigation validation] " + message); }
 
-        [MenuItem("ProjectZ/Wildlife/Validate Animal Avoidance (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Animal Avoidance (Play Mode)")]
         public static void ValidatePlay() => Debug.Log(Validate());
 
         public static string Validate()

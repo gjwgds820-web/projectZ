@@ -38,7 +38,7 @@ namespace ProjectZ.MapEdit.Editor
             Step(animal, 0);
         }
 
-        [MenuItem("ProjectZ/Wildlife/Validate Touch Capture (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Touch Capture (Play Mode)")]
         public static void ValidatePlay()
         {
             Require(EditorApplication.isPlaying, "Enter Play mode.");

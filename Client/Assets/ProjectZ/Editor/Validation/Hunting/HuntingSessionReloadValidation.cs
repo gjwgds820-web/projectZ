@@ -32,7 +32,7 @@ namespace ProjectZ.MapEdit.Editor
         public static string Status => report?.status ?? "IDLE";
         static string ReportPath => Path.GetFullPath(Path.Combine(Application.dataPath, "../../Document/Validation/HuntingSession_Reload_Unity_Validation.json"));
 
-        [MenuItem("ProjectZ/Hunting/Validate Actual Scene Reload and Calendar (Play Mode)")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Actual Scene Reload and Calendar (Play Mode)")]
         public static void Begin()
         {
             if (Status == "RUNNING") throw new InvalidOperationException("Scene reload validation already runs.");

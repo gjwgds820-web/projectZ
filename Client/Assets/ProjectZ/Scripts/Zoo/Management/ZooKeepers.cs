@@ -25,6 +25,16 @@ namespace ProjectZ.MapEdit
             Math.Max(1, CareMinutes(grade) * (specialty == habitat ? 4 : 5) / 5 - reduction);
         public bool CanPet => grade >= 2;
         public bool HasRelief => grade == 3;
+        // Derive stress from the saved work cycle so rest also counts while the app is closed.
+        const long StressLimit = 10 * 3600;
+        public int Stress(long now, long rest)
+        {
+            if (now < shiftOrigin || string.IsNullOrEmpty(habitatId)) return 0;
+            long phase = now - CycleAt(now, rest);
+            return phase < Shift ? (int)Math.Min(100L, phase * 100 / StressLimit) :
+                (int)Math.Min(99L, (Shift + rest - phase) * 100 / rest);
+        }
+        public bool Strained(long now, long rest) => OnDuty(now, rest) && Stress(now, rest) == 100;
         internal long CycleAt(long now, long rest)
         {
             long origin = Math.Max(shiftOrigin, cycleStart);

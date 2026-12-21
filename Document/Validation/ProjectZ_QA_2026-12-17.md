@@ -17,7 +17,7 @@
 | Specialty | 초원, 숲, 수변 |
 | Style | 초상화의 피부·머리·모자를 결정하는 0~9999 정수 |
 
-엑셀을 저장하고 Unity에서 `ProjectZ > Tables > Import Zoo Keepers XLSX`를 실행한다. 플레이와 빌드 직전에도 자동으로 변환한다. 입력에 오류가 있으면 기존 JSON을 유지한다.
+엑셀을 저장하고 Unity에서 `Tools > Project Z > Tables > Import Zoo Keepers XLSX`를 실행한다. 플레이와 빌드 직전에도 자동으로 변환한다. 입력에 오류가 있으면 기존 JSON을 유지한다.
 
 후보 한 자리마다 동물원 레벨에 따른 등급 확률을 적용하고, 해당 등급에 등록된 인물 중에서 뽑는다. 한 번에 같은 사람이 두 번 나오지 않으며 이미 고용된 사람과 새로고침 직전의 세 명도 제외한다. 기존 직원과 이미 모집한 후보는 저장된 인물 정보를 유지한다.
 
@@ -142,8 +142,8 @@ PC의 별도 .NET 테스트로 사냥 기록 5,000회에 한 건을 추가했다
 
 ## 다시 실행하는 방법
 
-1. Unity 편집 모드에서 `Tools/Project Z/Map/Validate Zoo Life`와 `ProjectZ/Hunting/Run All Edit Checks`를 실행한다.
-2. 별도 테스트 계정으로 `HuntingGround` 씬에서 사냥을 시작하고 준비 화면이 사라진 뒤 `ProjectZ/Hunting/Run Integration Checks (Play Mode)`를 실행한다. 결과 파일은 `Document/Validation/Hunting_Unity_Integration.json`이다.
-3. 씬 복원 검사는 `ProjectZ/Hunting/Validate Actual Scene Reload and Calendar (Play Mode)`에서 실행한다.
+1. Unity 편집 모드에서 `Tools/Project Z/Map/Validate Zoo Life`와 `Tools/Project Z/Hunting/Run All Edit Checks`를 실행한다.
+2. 별도 테스트 계정으로 `HuntingGround` 씬에서 사냥을 시작하고 준비 화면이 사라진 뒤 `Tools/Project Z/Hunting/Run Integration Checks (Play Mode)`를 실행한다. 결과 파일은 `Document/Validation/Hunting_Unity_Integration.json`이다.
+3. 씬 복원 검사는 `Tools/Project Z/Hunting/Validate Actual Scene Reload and Calendar (Play Mode)`에서 실행한다.
 
 위 메뉴는 프로젝트에 포함된 검사다. 화면 전환을 잇는 자동 플레이와 부하 측정은 이번 점검용 임시 실행기를 사용했다. Android·iOS 실기기 빌드, 실제 손가락 입력 감각, 장시간 발열과 프레임률은 검증 범위에서 제외했다.

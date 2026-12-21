@@ -10,7 +10,7 @@ namespace ProjectZ.MapEdit
     [Serializable]
     internal sealed class FirstHuntRoster
     {
-        public int minPopulation, maxPopulation;
+        internal const int PairSize = 2;
         public int[] speciesIds;
         HuntingSpeciesTable.Profile[] profiles;
 
@@ -18,9 +18,8 @@ namespace ProjectZ.MapEdit
         {
             var asset = Resources.Load<TextAsset>("Tables/FirstHunt");
             var roster = asset ? JsonUtility.FromJson<FirstHuntRoster>(asset.text) : null;
-            if (roster?.speciesIds == null || roster.speciesIds.Length < 2 ||
-                roster.minPopulation < 4 || roster.maxPopulation < roster.minPopulation || roster.maxPopulation > 12)
-                throw new InvalidDataException("Invalid first hunt population. Two beginner pairs must fit.");
+            if (roster?.speciesIds == null || roster.speciesIds.Length == 0)
+                throw new InvalidDataException("The first hunt needs a beginner meadow species.");
             var species = HuntingSpeciesTable.Load();
             var seen = new HashSet<string>();
             roster.profiles = new HuntingSpeciesTable.Profile[roster.speciesIds.Length];
@@ -39,13 +38,10 @@ namespace ProjectZ.MapEdit
 
         internal IEnumerable<HuntingSpeciesTable.Profile> Draw(System.Random random)
         {
-            int count = random.Next(minPopulation, maxPopulation + 1);
-            int first = random.Next(profiles.Length);
-            int second = (first + random.Next(1, profiles.Length)) % profiles.Length;
-            // A matching pair near the entrance can share the first habitat.
-            // Keep another pair elsewhere so the player has a real choice.
-            for (int i = 0; i < count; ++i)
-                yield return profiles[i < 2 ? first : i < 4 ? second : random.Next(profiles.Length)];
+            // Both animals can live in the single starter habitat. Each still
+            // gets its own stats at spawn and its own grade when collected.
+            var species = profiles[random.Next(profiles.Length)];
+            for (int i = 0; i < PairSize; ++i) yield return species;
         }
     }
 }

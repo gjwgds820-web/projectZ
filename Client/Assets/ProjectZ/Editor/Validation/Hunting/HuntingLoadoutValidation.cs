@@ -33,7 +33,7 @@ namespace ProjectZ.MapEdit.Editor
             var items = Items(capture); items.Clear(); items.AddRange(entries);
         }
 
-        [MenuItem("ProjectZ/Hunting/Validate Native Loadout Families (Play Mode)")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Native Loadout Families (Play Mode)")]
         public static void ValidatePlay()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter Play mode first.");

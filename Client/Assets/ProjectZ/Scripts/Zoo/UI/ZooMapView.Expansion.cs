@@ -210,12 +210,17 @@ namespace ProjectZ.MapEdit
                 !ready ? Word($"현재 동물원 Lv.{data.zooLevel}",$"Current zoo Lv.{data.zooLevel}") :
                 data.Gold<price ? Word($"보유 골드  {data.Gold:N0} G",$"Balance  {data.Gold:N0} G") :
                 Word($"해금 후 잔액  {data.Gold-price:N0} G",$"Remaining  {data.Gold-price:N0} G");
+            int areas = data.expansions.Count + (open ? 0 : 1);
+            int grassLimit = ZooStore.LandAtExpansion(HabitatEnvironment.Grassland, areas);
+            int forestLimit = ZooStore.LandAtExpansion(HabitatEnvironment.Forest, areas);
+            int shoreLimit = ZooStore.LandAtExpansion(HabitatEnvironment.Waterside, areas);
+            string limits = open ? Word("한도", "Limit") : Word("확장 후", "New limit");
             Summary(Word("지도 확장","LAND EXPANSION")+$"   {data.expansions.Count} / {ZooExpansion.Count}",
                 ZooExpansion.Name(id,ko),splitAreas[id] ? Word($"두 구역 · 총 {count}칸",$"2 plots · {count} hexes") :
                     Word($"육각 타일 {count}칸",$"{count} hexes"),
                 open ? Word("해금 완료","Unlocked") : $"Lv.{level}   ·   {price:N0} G",
-                condition,splitAreas[id] ? Word("사이의 땅은 이미 열려 있어요","The land between them is already open") :
-                    Word("길과 사육장, 건물을 놓을 수 있어요","Space for paths, habitats and buildings"),
+                condition,limits+Word($"  초원 {grassLimit}  숲 {forestLimit}  수변 {shoreLimit}",
+                    $"  Grass {grassLimit}  Forest {forestLimit}  Water {shoreLimit}"),
                 open ? ZooIcon.Check : ready ? ZooIcon.Map : ZooIcon.Lock);
             Change(firstAction,Word("전체 지도","All areas"),ZooIcon.Map,Mist,Forest);
             Change(secondAction,Word("다음 구역","Next area"),ZooIcon.Arrow,Mist,Forest);

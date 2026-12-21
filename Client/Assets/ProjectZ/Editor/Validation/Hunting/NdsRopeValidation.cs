@@ -23,7 +23,7 @@ namespace ProjectZ.MapEdit.Editor
             public int maximum, capacity, remaining, state, dx, dy, resistanceType, bracing, damageRate, damageCarry;
             public int expectedRemaining, expectedCapacity, expectedCarry, expectedDamage, expectedState;
         }
-        [MenuItem("ProjectZ/Wildlife/Validate NDS Rope Arithmetic")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate NDS Rope Arithmetic")]
         public static void ValidateArithmetic() => ValidateArithmetic("../Document/Research/HuntingRope_NdsOracle.json");
 
         public static void ValidateArithmetic(string oraclePath)

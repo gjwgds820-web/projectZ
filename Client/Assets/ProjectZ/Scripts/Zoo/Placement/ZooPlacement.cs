@@ -144,14 +144,24 @@ namespace ProjectZ.MapEdit
                     if (number < 2) continue;
                     string id = ZooStore.LandId(h.habitatId, number);
                     if (!ids.Add(id)) continue;
-                    var copy = UnityEngine.Object.Instantiate(h, h.transform.parent, false);
-                    copy.gameObject.SetActive(false);
-                    copy.name = h.name + " " + number;
+                    // Unpurchased land needs only a stable ID, shape and gate. Keep
+                    // the authored trees, rocks and hidden lagoon on the template.
+                    var slot = new GameObject(h.name + " " + number);
+                    slot.SetActive(false);
+                    slot.transform.SetParent(h.transform.parent, false);
+                    slot.transform.SetLocalPositionAndRotation(h.transform.localPosition, h.transform.localRotation);
+                    slot.transform.localScale = h.transform.localScale;
+                    var copy = slot.AddComponent<HabitatRegion>();
                     copy.habitatId = id;
+                    copy.displayName = h.displayName;
+                    copy.capacity = h.capacity;
+                    copy.environment = h.environment;
+                    copy.editorColor = h.editorColor;
+                    copy.expansionId = h.expansionId;
                     copy.initiallyUnlocked = false;
                     copy.gates = new List<HabitatGate>(h.gates);
-                    var gate = copy.transform.Find(h.habitatId + "_Gate");
-                    if (gate) gate.name = id + "_Gate";
+                    var gate = UnityEngine.Object.Instantiate(h.transform.Find("Gate"), slot.transform, false);
+                    gate.name = "Gate";
                     ZooPen.CopyShape(h, copy);
                 }
             }
@@ -536,7 +546,7 @@ namespace ProjectZ.MapEdit
             if (!tiles.TryGetValue(cell, out var tile) || tile.level != 0) return Problem.Outside;
             Vector3 p = map.CellPosition(cell);
             if (store != null && store.Data.NeedsLand &&
-                (store.Data.FirstHunt || moving == null || !moving.habitat || !store.Data.IsLandPurchased(moving.habitat))) return Problem.Locked;
+                (moving == null || !moving.habitat || !store.Data.IsLandPurchased(moving.habitat))) return Problem.Locked;
             if (p.z <= -22 && Mathf.Abs(p.x) < 5.6f && (HasAuthoredRoads || cell != EntryCell)) return Problem.Fixed;
             if (!HasAuthoredRoads && moving != null && !approach && cell == EntryCell && !IsRoad(cell)) return Problem.Fixed;
             if (tile.habitat && store != null && !store.Data.IsOpen(tile.habitat)) return Problem.Locked;
@@ -872,6 +882,8 @@ namespace ProjectZ.MapEdit
             // validated against the map occupancy at each step of replay.
             if (replaying || store == null) return false;
             var delta = plan.position - plan.item.Position;
+            // Preview has already required a clear hex between fences. Two
+            // exhibits may now share its paving, with seats cleared on commit.
             foreach (var point in moving.Circuit.Points)
             {
                 var world = plan.position + plan.rotation*point;
@@ -879,9 +891,6 @@ namespace ProjectZ.MapEdit
                 var local = map.transform.InverseTransformPoint(world);
                 if (local.z < -21 && Mathf.Abs(local.x) < 7) return true;
                 if (tile.kind == MapTileKind.Reserved && plan.position != plan.item.home) return true;
-                foreach (var other in circuits)
-                    if (moving.Region != other.Region && other.Circuit.Overlaps(other.Region.transform.InverseTransformPoint(world), ZooCircuit.HalfWidth))
-                        return true;
             }
             if (store != null)
                 foreach (var shop in store.Data.visits.kiosks)
@@ -1152,6 +1161,7 @@ namespace ProjectZ.MapEdit
             IndexOccupants();
             kioskRoads = null;
             if (replaying) return;
+            RefreshDistricts();
             foreach (var (renderer, cell, centre, radius) in decorations)
             {
                 var obj = renderer.gameObject;

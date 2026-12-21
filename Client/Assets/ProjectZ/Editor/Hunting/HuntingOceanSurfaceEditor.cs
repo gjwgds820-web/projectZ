@@ -20,9 +20,9 @@ namespace ProjectZ.MapEdit.Editor
             if (GUILayout.Button("수면 다시 만들기 (맵/재질 변경 후)")) ocean.Rebuild();
         }
 
-        [MenuItem("ProjectZ/Rendering/Water/1. Hexagonal")]
+        [MenuItem("Tools/Project Z/Rendering/Water/1. Hexagonal")]
         static void Hexagonal() { ChooseInScene(WaterPresentation.Hexagonal); }
-        [MenuItem("ProjectZ/Rendering/Water/2. Continuous (Current)")]
+        [MenuItem("Tools/Project Z/Rendering/Water/2. Continuous (Current)")]
         static void Continuous() { ChooseInScene(WaterPresentation.Continuous); }
 
         static void ChooseInScene(WaterPresentation value)

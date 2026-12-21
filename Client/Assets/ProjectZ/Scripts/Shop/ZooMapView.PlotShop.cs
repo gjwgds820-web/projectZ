@@ -14,7 +14,7 @@ namespace ProjectZ.MapEdit
             var environment = pen.Region.environment;
             string occupant = newPlot ? null : herd.SpeciesKey(pen);
             return herd.Data.animals.Where(a => a.allowed.Contains(environment) &&
-                (occupant == null || a.prefabKey == occupant) && !a.Expired(now)).ToArray();
+                (occupant == null || a.prefabKey == occupant)).ToArray();
         }
 
         sealed partial class Storefront
@@ -23,6 +23,35 @@ namespace ProjectZ.MapEdit
             Text plotTitle, deduction;
             ScrollRect matches;
             long debit;
+            RectTransform plotGuide;
+
+            static bool StarterPlot(Product item) => item?.Environment == HabitatEnvironment.Grassland;
+            bool ExplainingPlot => plotGuide && plotGuide.gameObject.activeSelf;
+
+            void IntroduceHabitats()
+            {
+                if (!park.herd.Data.NeedsFirstPurchase)
+                {
+                    // A paid receipt can outlive the shop scene. Reopen the
+                    // placement action directly and never charge for it twice.
+                    Detail(Catalogue.First(StarterPlot));
+                    return;
+                }
+                plotGuide = ZooGuide.Show(canvas.transform,park.font,T("사육장 고르기","Choosing a habitat"),
+                    T("사육장은 초원, 숲, 수변 세 종류예요.\n동물이 사는 환경에 맞춰 골라 주세요.\n먼저 초원 사육장을 눌러 볼까요?",
+                        "Choose grassland, forest or waterside\nto match each animal’s natural home.\nTap the grassland habitat to begin."),
+                    T("다음","Next"), () => plotGuide = null);
+            }
+
+            void ExplainGrassland(Product item)
+            {
+                if (!firstOrder || !park.herd.Data.NeedsFirstPurchase) return;
+                int capacity = park.Plot(item).Region.capacity;
+                plotGuide = ZooGuide.Show(canvas.transform,park.font,T("초원 사육장","Grassland habitat"),
+                    T($"토끼나 얼룩말을 키울 수 있는 곳이에요.\n한 사육장엔 같은 종끼리 최대 {capacity}마리까지 살아요.\n{item.Price}골드로 첫 사육장을 사 볼까요?",
+                        $"Rabbits and zebras live on grassland.\nKeep up to {capacity} animals of one species here.\nBuy your first habitat for {item.Price} G."),
+                    T("확인","OK"), () => plotGuide = null);
+            }
 
             internal static void PlotArt(RawImage image, Product item, float size)
             {
@@ -41,6 +70,15 @@ namespace ProjectZ.MapEdit
             void PlotDetail(Product item)
             {
                 var pen = park.Plot(item);
+                if (firstOrder)
+                {
+                    model.rectTransform.anchoredPosition = new Vector2(0,89);
+                    PlotArt(model,item,216);
+                    info.text = T($"초원 동물 한 종류   ·   최대 {pen.Region.capacity}마리",
+                        $"One grassland species   ·   Up to {pen.Region.capacity} animals");
+                    effect.text = T("배치하면 정문까지 길이 자동으로 이어져요","A path to the entrance is included.");
+                    return;
+                }
                 model.rectTransform.anchoredPosition = new Vector2(-118,88);
                 PlotArt(model,item,207);
                 if (!plotList)
@@ -83,7 +121,8 @@ namespace ProjectZ.MapEdit
                 }
                 info.text = T($"정원 {pen.Region.capacity}마리   ·   한 사육장에 한 종류",
                     $"Capacity {pen.Region.capacity}   ·   One species per habitat");
-                effect.text = T("배치할 때 정문까지 길이 자동으로 연결돼요","Placement connects the habitat to the entrance");
+                int max = ZooStore.LandLimit(item.Environment.Value);
+                effect.text = T($"지도 확장으로 최대 {max}개까지 구매할 수 있어요",$"Expand the park to unlock up to {max} habitats");
             }
 
             // Payment is already committed. Interpolate only the displayed balance.

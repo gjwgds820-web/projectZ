@@ -35,7 +35,7 @@
 
 - `validate_hunting_managed.py --suite guns`: 컴파일된 실제 총 코드의 재고·공유 대기시간 검사.
 - `validate_hunting_managed.py --suite field`: 컴파일된 실제 필드 코드의 22종 범위, 플래시 전체 확률 경계, HP100 미만·정수 나눗셈·가족별 피해 검사.
-- Unity 메뉴 `ProjectZ/Wildlife/Validate Native Field States (Play Mode)`: 실제 `ApplyItem` 경로의 폭탄/먹이 상태 12개 검사. 배치·물리·와이어는 별도 배치 검사에 속합니다. 실제 실행 여부는 최신 검증 보고서를 확인해야 합니다.
+- Unity 메뉴 `Tools/Project Z/Wildlife/Validate Native Field States (Play Mode)`: 실제 `ApplyItem` 경로의 폭탄/먹이 상태 12개 검사. 배치·물리·와이어는 별도 배치 검사에 속합니다. 실제 실행 여부는 최신 검증 보고서를 확인해야 합니다.
 - `NativeSpecialEffectsVerified`와 `NativeFieldTableVerified`는 여전히 false입니다. 산탄의 세 번째 이벤트 payload 바이트, 10개 시각 슬롯이 차 있을 때의 제한, 난수 스트림, 음식 재검사 빈도·최근접 선택, 필드 재고/수명/폭발 모양·도화선 일부, 원본 종과 ProjectZ 동물의 반응 매핑은 전체 대응 완료로 판정하지 않습니다.
 - 구속 중인 대상에게 폭탄 후속 효과가 적용되는 원본 상태 분기는 아직 확인하지 못했습니다. 기존 총 후속 상태의 구속/포획 완료 대상 가드는 임의로 제거하지 않았습니다.
 

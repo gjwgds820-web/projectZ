@@ -7,7 +7,7 @@ namespace ProjectZ.MapEdit.Editor
 {
     public static class HuntingParityEditValidation
     {
-        [MenuItem("ProjectZ/Hunting/Run All Edit Checks")]
+        [MenuItem("Tools/Project Z/Hunting/Run All Edit Checks")]
         public static void Run()
         {
             var outcomes = new List<string>();

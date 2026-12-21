@@ -77,6 +77,25 @@ namespace ProjectZ.MapEdit
     [Serializable]
     public sealed class ZooVisits
     {
+        // The offline simulation changes only the itinerary and aggregate counters
+        // on this copy. Service records are posted separately at commit.
+        internal ZooVisits CopyTraffic() => (ZooVisits)MemberwiseClone();
+        internal void RestoreTraffic(ZooVisits v)
+        {
+            playSeconds = v.playSeconds;
+            pendingOpening = v.pendingOpening;
+            sailingWhileAway = v.sailingWhileAway;
+            elapsed = v.elapsed;
+            voyage = v.voyage;
+            ship = v.ship;
+            issued = v.issued;
+            vipSeat = v.vipSeat;
+            emptySeats = v.emptySeats;
+            admissions = v.admissions;
+            vipAdmissions = v.vipAdmissions;
+            ticketRevenue = v.ticketRevenue;
+            setRevenue = v.setRevenue;
+        }
         // The park calendar is independent of the scaled ferry path and the UTC care timers.
         // The first day starts at 09:00. Both scenes share the same active-play clock.
         public const int Opens = 9 * 60, Closes = 20 * 60, MinutesPerDay = 24 * 60;
@@ -262,7 +281,7 @@ namespace ProjectZ.MapEdit
             if (!Data.visits.OpenNow || target == null || !target.Exhibited || target.habitatId != habitatId ||
                 !Data.animals.Contains(target) || !habitats.TryGetValue(habitatId, out var region) ||
                 !Data.IsOpen(region) || Data.Management(Now).FeedLimit == 0) return false;
-            long cost = (long)species.Rule(target.speciesId).FeedPrice * (pass?.Multiplier ?? 1);
+            long cost = (long)target.feedPrice * (pass?.Multiplier ?? 1);
             if (cost <= 0 || cost > int.MaxValue || Data.FeedRevenue > long.MaxValue - cost) return false;
             int price = (int)cost;
             int before = Data.care.Count;

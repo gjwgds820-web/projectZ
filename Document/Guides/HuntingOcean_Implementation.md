@@ -11,7 +11,7 @@ Hierarchy에서 HuntingOcean 선택 → Inspector 상단 버튼을 누릅니다.
 | 1. 육각 수면 | 기존 ZooMap의 육각 크기·방향·위치에 맞춘 경계와 얇은 안쪽 하이라이트. 물색과 잔물결은 연결됩니다. |
 | 2. 현재 상태 유지 | 육각 경계를 표시하지 않는 기존 연속 수면. 저장된 기본값입니다. |
 
-상단 메뉴 ProjectZ → Rendering → Water에서도 선택할 수 있습니다.
+상단 메뉴 Tools → Project Z → Rendering → Water에서도 선택할 수 있습니다.
 편집 모드에서 변경 후 씬을 저장하면 다음 실행에도 유지됩니다. 플레이 중 변경은 종료하면 원래 값으로 돌아갑니다.
 Hex Edge Width는 경계 두께, Hex Edge Strength는 경계 진하기입니다.
 맵이나 원본 물 재질을 변경한 뒤에는 Inspector의 '수면 다시 만들기' 버튼을 누릅니다.
@@ -44,7 +44,7 @@ Unity 6000.3.11f1 / URP 17.3 / ProjectZ Editor에서 MCP로 검증했습니다.
 - 저장 후 기본값 Continuous, 편집 모드, 씬 변경사항 없음 상태를 확인했습니다.
 - 모바일 기기 성능 측정은 수행하지 않았습니다.
 
-재검증 메뉴: ProjectZ → Rendering → Water → Validate Both Versions.
+재검증 메뉴: Tools → Project Z → Rendering → Water → Validate Both Versions.
 
 ## 실제 비교 이미지
 

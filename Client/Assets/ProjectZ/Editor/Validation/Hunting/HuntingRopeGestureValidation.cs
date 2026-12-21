@@ -19,7 +19,7 @@ namespace ProjectZ.MapEdit.Editor
             }
             return result;
         }
-        [MenuItem("ProjectZ/Wildlife/Validate Native Rope Shapes")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Native Rope Shapes")]
         public static void Validate()
         {
             var report = new List<string>();

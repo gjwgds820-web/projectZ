@@ -22,6 +22,7 @@ namespace ProjectZ.MapEdit
         internal const int Samples = 8;
         public readonly V[] Points;
         public readonly int[] Stops;
+        readonly Bounds extent;
         const float Offset = 2f;
         internal const float HalfWidth = .85f;
 
@@ -118,6 +119,17 @@ namespace ProjectZ.MapEdit
                     Points[i] += first.normal * ((2.23f-depth)*weight);
                 }
             }
+            // With 45 enclosures a placement update can compare thousands of
+            // distant props and seats. Reject them before sampling each curve.
+            var bounds = new Bounds(Points[0], V.zero);
+            foreach (var point in Points) bounds.Encapsulate(point);
+            foreach (var bay in Bays) bounds.Encapsulate(bay.Centre);
+            for (int i = 0; i < Stops.Length; ++i)
+            {
+                bounds.Encapsulate(View(i));
+                bounds.Encapsulate(Points[Stops[i]] + Normal(Stops[i])*1.1f);
+            }
+            extent = bounds;
         }
 
         internal V Normal(int i)
@@ -158,6 +170,8 @@ namespace ProjectZ.MapEdit
         internal bool Overlaps(V centre, float radius)
         {
             centre.y = 0;
+            float reach = radius + Mathf.Max(HalfWidth,1.28f);
+            if (extent.SqrDistance(centre) > reach*reach) return false;
             float limit = radius+HalfWidth;
             foreach (var p in Points)
                 if ((p-centre).sqrMagnitude < limit*limit) return true;

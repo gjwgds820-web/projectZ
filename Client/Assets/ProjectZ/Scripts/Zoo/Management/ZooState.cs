@@ -10,12 +10,21 @@ using UnityEngine;
 namespace ProjectZ.MapEdit
 {
     [Serializable]
-    public sealed class ZooAnimal
+    public sealed partial class ZooAnimal
     {
         public string id, name, prefabKey, habitatId = "";
         public int speciesId, affection;
+        public ZooRarity rarity;
         public bool fed, petted;
         public long careUntil, autoCareFrom;
+        // A meal is a need, while "fed" is a step in a two-action bond round.
+        // Petting, transferring a resident and reloading must not refill this meter.
+        public long lastMealAt;
+        public const int MealSeconds = 3600;
+        public int Fullness(long now) => !Exhibited || lastMealAt <= 0 || now <= lastMealAt ? 100 :
+            100 - (int)(Math.Min(MealSeconds, now - lastMealAt) * 100 / MealSeconds);
+        public bool Hungry(long now) => Fullness(now) <= 33;
+        public bool HasMeal(long now) => fed && !Hungry(now);
         public long CareRemaining(long now) => Math.Max(0, careUntil - now);
         // Rehydrate prices and management points from the catalog on every load.
         [NonSerialized] public int feedPrice, appeal;
@@ -30,11 +39,9 @@ namespace ProjectZ.MapEdit
         public bool IsCatch => IsCatchId(huntId);
         internal static bool IsCatchId(string id) =>
             !string.IsNullOrEmpty(id) && !id.StartsWith("starter-", StringComparison.Ordinal);
-        public const int StayLimit = 12 * 60 * 60;
-        public long shelterSince, shelterUsed;
+        // Shelter residents stay until placed or adopted at the next confirmed departure.
+        public long shelterSince;
         public bool Sheltered => shelterSince > 0;
-        public long Remaining(long now) => Math.Max(0, StayLimit - shelterUsed - (Sheltered ? Math.Max(0, now - shelterSince) : 0));
-        public bool Expired(long now) => Sheltered && Remaining(now) == 0;
         public HabitatEnvironment[] allowed;
         public float x, z, yaw;
         public bool Exhibited => !string.IsNullOrEmpty(habitatId);
@@ -51,7 +58,7 @@ namespace ProjectZ.MapEdit
         public ZooAdoptionRule Rule(int id) => rules[id];
         public bool Contains(int id) => models.ContainsKey(id);
         public string Key(int id) => models[id];
-        // Encounter ids retain difficulty, rarity and individual sale prices.
+        // Encounter ids retain difficulty and individual sale prices.
         // The collection uses one identity for all variants of the same animal.
         static readonly Lazy<Dictionary<int, int>> collectionIds = new(() =>
             HuntingSpeciesTable.Load().Profiles.Values.GroupBy(p => p.VisualPrefabKey)
@@ -100,7 +107,7 @@ namespace ProjectZ.MapEdit
             return new ZooAnimal
             {
                 id = Guid.NewGuid().ToString("N"), speciesId = speciesId, name = name, prefabKey = key,
-                feedPrice = Rule(speciesId).FeedPrice, appeal = Rule(speciesId).Appeal,
+                rarity = Rule(speciesId).Rarity, feedPrice = Rule(speciesId).FeedPrice, appeal = Rule(speciesId).Appeal,
                 allowed = allowed.Length > 0 ? allowed.ToArray() : new[] { EnvironmentFor(key) }
             };
         }
@@ -122,12 +129,22 @@ namespace ProjectZ.MapEdit
             return visuals[models[speciesId]];
         }
 
+        internal void RestoreGrade(ZooAnimal a, ZooRarity grade)
+        {
+            if (grade != ZooRarity.Legacy && !ZooGrades.Valid(grade)) throw new InvalidDataException("Unknown animal grade");
+            var rule = Rule(a.speciesId).ForGrade(grade);
+            a.rarity = rule.Rarity;
+            a.feedPrice = rule.FeedPrice;
+            a.appeal = rule.Appeal;
+        }
+
         public ZooAnimal FromCapture(HuntingCaptureArchive.Hunt hunt, int index)
         {
             var record = hunt.animals[index];
             var visual = CaptureVisual(record.animalId, out int speciesId);
             if (visual == null) return null;
             var a = Create(speciesId, visual.Name);
+            RestoreGrade(a, record.rarity);
             a.huntId = hunt.id;
             a.captureIndex = index;
             a.captureName = record.name;
@@ -181,7 +198,8 @@ namespace ProjectZ.MapEdit
     [Serializable]
     public sealed partial class ZooState
     {
-        public const int CurrentVersion = 11;
+        public const int CurrentVersion = 12;
+        public bool parkOpened;
         public HuntingInventory hunting = HuntingInventory.Starter();
         public int version = CurrentVersion;
         public ZooVisits visits = new ZooVisits();
@@ -194,7 +212,11 @@ namespace ProjectZ.MapEdit
         public bool customPark, firstHuntRewarded, meadowOpen, forestOpen, shoreOpen;
         public const int FirstHuntGold = 240;
         public bool FirstHunt => customPark && !firstHuntRewarded;
-        public bool NeedsFirstPurchase => FirstHunt && landOrders.Count == 0;
+        public bool NeedsFirstPurchase => FirstHunt && NeedsLand && landOrders.Count == 0;
+        // The paid order and its installation edit are the tutorial's source of truth.
+        // Only new arrivals use the care guide. Existing parks keep their progress.
+        public bool welcomed;
+        public string firstCareId;
         public static int StartingGold => ZooStore.LandPrice(HabitatEnvironment.Grassland);
         public bool NeedsLand => customPark && !meadowOpen && !forestOpen && !shoreOpen &&
             !edits.Exists(e => e.install && ZooStore.LandNumber(e.objectId) > 1);
@@ -247,12 +269,12 @@ namespace ProjectZ.MapEdit
         public bool Tend(ZooAnimal animal, bool feed, long now)
         {
             if (animal == null || !animal.Exhibited || !animals.Contains(animal) ||
-                animal.CareRemaining(now) > 0 || (feed ? animal.fed : animal.petted)) return false;
+                animal.CareRemaining(now) > 0 || (feed ? animal.HasMeal(now) : animal.petted)) return false;
             Settle(now);
             animal.autoCareFrom = settledAt;
             animal.careUntil = 0;
-            if (feed) animal.fed = true;
-            else animal.petted = true;
+            if (feed) { animal.fed = true; animal.lastMealAt = settledAt; }
+            else { animal.fed = animal.HasMeal(settledAt); animal.petted = true; }
             if (animal.fed && animal.petted)
             {
                 animal.careUntil = settledAt + ZooCare.Duration;
@@ -291,8 +313,9 @@ namespace ProjectZ.MapEdit
                 throw new InvalidDataException("Invalid legacy park clock.");
             if (s == null || s.version < 1 || !s.starterGranted || s.animals == null || s.care == null || s.edits == null ||
                 (s.version >= 2 && s.departures == null) || (s.version >= 3 && (s.visits == null || !s.visits.Valid())) || (!s.customPark && s.animals.Count == 0 && (s.version == 1 || s.departures.Count == 0)) ||
-                s.diamonds < 0 || (s.FirstHunt && (!s.NeedsLand || s.edits.Count != 0)) ||
+                s.diamonds < 0 || (s.FirstHunt && (s.parkOpened || s.edits.Count > 1)) ||
                 s.goldUnits < 0 || s.settledAt <= 0 || s.shiftOrigin < 0 || s.shiftOrigin > s.settledAt ||
+                s.onlineThrough < 0 || s.onlineThrough > s.settledAt ||
                 (!string.IsNullOrEmpty(s.keeperHabitat) && (!habitats.ContainsKey(s.keeperHabitat) || s.shiftOrigin == 0)))
                 throw new InvalidDataException("Invalid zoo save");
             // Resolve grandfathered plots before validating animals, staff or jobs.
@@ -303,13 +326,17 @@ namespace ProjectZ.MapEdit
             foreach (var a in s.animals)
             {
                 species.Check(a);
+                if (a.lastMealAt < 0 || a.lastMealAt > s.settledAt)
+                    throw new InvalidDataException("Invalid feeding time");
                 if (s.version >= 9 && (a.autoCareFrom < 0 || a.autoCareFrom > s.settledAt ||
                     a.careUntil < 0 || a.careUntil > s.settledAt + ZooCare.Duration ||
                     a.fed && a.petted || a.careUntil > s.settledAt && (a.fed || a.petted)))
                     throw new InvalidDataException("Invalid animal care progress");
-                a.feedPrice = species.Rule(a.speciesId).FeedPrice;
-                a.appeal = species.Rule(a.speciesId).Appeal;
-                if (a.shelterSince < 0 || a.shelterUsed < 0 || a.shelterUsed >= ZooAnimal.StayLimit ||
+                species.RestoreGrade(a, a.rarity);
+                if (a.lastSnackAt < 0 || a.lastSnackAt > s.settledAt || a.lastPlayAt < 0 || a.lastPlayAt > s.settledAt ||
+                    a.namedByPlayer && ZooAnimal.CleanNickname(a.name) != a.name)
+                    throw new InvalidDataException("Invalid animal bond data");
+                if (a.shelterSince < 0 ||
                     a.Sheltered && (a.pending || a.Exhibited) ||
                     s.version >= 2 && !a.Sheltered && !a.pending && !a.Exhibited && !string.IsNullOrEmpty(a.huntId))
                     throw new InvalidDataException("Invalid shelter timer");
@@ -329,11 +356,15 @@ namespace ProjectZ.MapEdit
             if (s.version >= 2)
             {
                 foreach (var d in s.departures)
+                {
                     if (d == null || !Guid.TryParseExact(d.animalId, "N", out _) || !ids.Add(d.animalId) || !species.Contains(d.speciesId) ||
                         d.at <= 0 || !Enum.IsDefined(typeof(ZooExitReason), d.reason) ||
+                        (d.rarity != ZooRarity.Legacy && !ZooGrades.Valid(d.rarity)) ||
                         (d.reason == ZooExitReason.Escaped ? d.gold != 0 : d.gold <= 0) ||
                         (!string.IsNullOrEmpty(d.huntId) && (d.captureIndex < 0 || !sources.Add((d.huntId, d.captureIndex)))))
                         throw new InvalidDataException("Invalid exit record");
+                    if (d.rarity == ZooRarity.Legacy) d.rarity = species.Rule(d.speciesId).Rarity;
+                }
             }
             ids.Clear();
             long feedTotal = 0;
@@ -378,6 +409,7 @@ namespace ProjectZ.MapEdit
         {
             Recovered = false;
             LoadSnapshot();
+            RestoreOfflineClock();
             // An unstarted park saved before the meadow tutorial had no funds.
             if (Data.NeedsFirstPurchase && Data.Gold < ZooState.StartingGold)
                 Data.goldUnits = ZooState.StartingGold * 36000L;
@@ -412,10 +444,13 @@ namespace ProjectZ.MapEdit
         public bool Tend(ZooAnimal animal, bool feed)
         {
             if (animal == null) return false;
-            var previous = (animal.fed, animal.petted, animal.careUntil, animal.affection, animal.autoCareFrom, Data.settledAt);
+            var previous = (animal.fed, animal.petted, animal.careUntil, animal.affection, animal.autoCareFrom, animal.lastMealAt, Data.settledAt);
+            string lesson = Data.firstCareId;
             if (!Data.Tend(animal, feed, Now)) return false;
+            if (animal.id == lesson && animal.careUntil > Data.settledAt) Data.firstCareId = null;
             if (Save()) return true;
-            (animal.fed, animal.petted, animal.careUntil, animal.affection, animal.autoCareFrom, Data.settledAt) = previous;
+            Data.firstCareId = lesson;
+            (animal.fed, animal.petted, animal.careUntil, animal.affection, animal.autoCareFrom, animal.lastMealAt, Data.settledAt) = previous;
             return false;
         }
 
@@ -444,8 +479,10 @@ namespace ProjectZ.MapEdit
         public bool Save()
         {
             int previousLevel = Data.zooLevel;
+            var previousClock = (Data.onlineThrough, Data.settledAt);
             try
             {
+                StampOnlineClock();
                 if (Data.version >= 5) Data.zooLevel = Data.Management(Now).Level;
                 Publish(path, JsonUtility.ToJson(Data), Recovered);
                 Recovered = false;
@@ -455,6 +492,7 @@ namespace ProjectZ.MapEdit
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is NotSupportedException)
             {
                 Data.zooLevel = previousLevel;
+                (Data.onlineThrough, Data.settledAt) = previousClock;
                 Error = e.Message;
                 return false;
             }
@@ -496,6 +534,7 @@ namespace ProjectZ.MapEdit
                 if (archive.hunts[0].animals.Count == 0)
                 {
                     var rabbit = species.Starter();
+                    species.RestoreGrade(rabbit, ZooRarity.Common);
                     rabbit.name = "토끼";
                     rabbit.pending = true;
                     rabbit.huntId = "starter-" + archive.hunts[0].id;
@@ -506,8 +545,13 @@ namespace ProjectZ.MapEdit
                 Data.firstHuntRewarded = true;
                 Data.goldUnits += ZooState.FirstHuntGold * 36000L;
             }
+            string priorGuide = Data.firstCareId;
+            if (award && Data.meadowOpen && incoming.Count > 0 &&
+                incoming.All(a => a.prefabKey == incoming[0].prefabKey && a.allowed.Contains(HabitatEnvironment.Grassland)))
+                Data.firstCareId = incoming[0].id;
             Data.animals.AddRange(incoming);
             if (Save()) return true;
+            Data.firstCareId = priorGuide;
             if (award)
             {
                 Data.firstHuntRewarded = false;

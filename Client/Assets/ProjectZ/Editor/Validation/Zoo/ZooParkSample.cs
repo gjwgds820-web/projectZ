@@ -74,6 +74,7 @@ namespace ProjectZ.MapEdit.Editor
             store.Load();
             var data = store.Data;
             data.firstHuntRewarded = true;
+            data.parkOpened = true;
             data.goldUnits = 3200 * 36000L;
             data.visits.port = 3;
             var herd = new ZooHerd(store, catalog, map);

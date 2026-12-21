@@ -58,7 +58,7 @@ namespace ProjectZ.MapEdit.Editor
         }
 
 
-        [MenuItem("ProjectZ/Wildlife/Validate Native Gun State Dispatch (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Native Gun State Dispatch (Play Mode)")]
         public static void ValidateMenu() => ValidatePlay();
         public static int ValidatePlay()
         {

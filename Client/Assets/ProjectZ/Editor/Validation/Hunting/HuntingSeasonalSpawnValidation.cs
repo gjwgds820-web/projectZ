@@ -57,7 +57,7 @@ namespace ProjectZ.MapEdit.Editor
             public void Dispose() { if (root != null) UnityEngine.Object.DestroyImmediate(root); }
         }
 
-        [MenuItem("ProjectZ/Hunting/Validate Departure Failure Recovery (Play Mode)")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Departure Failure Recovery (Play Mode)")]
         public static void ValidateDepartureFailures()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter HuntingGround Play mode first.");
@@ -174,7 +174,7 @@ namespace ProjectZ.MapEdit.Editor
             Debug.Log("[Hunting][Departure] PASS " + checks.Count + " failure/retry checks.");
         }
 
-        [MenuItem("ProjectZ/Hunting/Validate Seasonal Spawn Plans")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Seasonal Spawn Plans")]
         public static void Validate()
         {
             var source = UnityEngine.Object.FindFirstObjectByType<HuntingWildlifeSpawner>();
@@ -198,19 +198,14 @@ namespace ProjectZ.MapEdit.Editor
             int openingSeeds = source.useNativeSpecies ? 12 : 0;
             if (source.useNativeSpecies)
             {
-                var populations = new HashSet<int>();
                 var firstPairs = new HashSet<int>();
-                var variety = new HashSet<int>();
                 for (int seed = 0; seed < openingSeeds; ++seed)
                 {
                     var first = source.BuildFirstHuntPlan(table, new System.Random(seed));
                     var ids = first.Select(a => a.animal.NativeSpeciesId).ToArray();
-                    Check(first.Count >= 4 && first.Count <= 6 && ids.All(id => id == 8 || id == 12 || id == 13)
-                        && ids[0] == ids[1] && ids[2] == ids[3] && ids[0] != ids[2],
-                        $"First hunt seed {seed} has two distinct pairs and at most two extra animals");
-                    populations.Add(ids.Length);
+                    Check(first.Count == 2 && ids.All(id => id == 8 || id == 12 || id == 13) && ids[0] == ids[1],
+                        $"First hunt seed {seed} has exactly one pair that can share the starter habitat");
                     firstPairs.Add(ids[0]);
-                    variety.Add(ids.Distinct().Count());
                     Check(first.All(a => a.animal.Habitat == WildlifeHabitat.Land && a.animal.CaptureRank == 1 &&
                         a.animal.RopeResistanceType == 1 && a.animal.MaxHp >= 200 && a.animal.MaxHp <= 230 &&
                         a.animal.CaptureStage == NdsCaptureStage.InTraining && !source.area.IsBeyondOriginalMap(a.position)),
@@ -219,14 +214,18 @@ namespace ProjectZ.MapEdit.Editor
                     Check(first.Take(2).All(a => HuntingWildlifeArea.HorizontalDistanceSquared(a.position, start) < 36)
                         && !ReferenceEquals(first[0].animal, first[1].animal),
                         $"First hunt seed {seed} places two separate members of a species near the opening view");
+                    var path = new List<Vector3>();
+                    Check(source.area.TryGetNearestRefuge(first[0].position, WildlifeRefugeKind.Cave, out var cave)
+                        && source.area.TryCreateRefugeRoute(first[0].position, cave, path)
+                        && path.Count > 0 && (path[path.Count - 1] - cave.point).sqrMagnitude < .001f,
+                        $"First hunt seed {seed} has a walkable escape route ending inside the rock cave");
                     if (seed != 0) continue;
                     var replay = source.BuildFirstHuntPlan(table, new System.Random(seed));
                     Check(first.Select(a => (a.animal.Id, a.animal.MaxHp, a.position, a.yaw))
                         .SequenceEqual(replay.Select(a => (a.animal.Id, a.animal.MaxHp, a.position, a.yaw))),
                         "The first hunt session seed reproduces the group, stats and positions");
                 }
-                Check(populations.SetEquals(new[] { 4, 5, 6 }) && firstPairs.SetEquals(new[] { 8, 12, 13 })
-                    && variety.SetEquals(new[] { 2, 3 }), "Both first hunt population and species vary by seed");
+                Check(firstPairs.SetEquals(new[] { 8, 12, 13 }), "The starter species varies across seeds");
                 for (int hp = 200; hp <= 230; hp += 10)
                 {
                     var grade = NdsRopeGrade.DigiAlpha;

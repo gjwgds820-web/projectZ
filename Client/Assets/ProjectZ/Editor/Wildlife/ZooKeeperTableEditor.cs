@@ -56,7 +56,7 @@ namespace ProjectZ.MapEdit.Editor
             return table;
         }
 
-        [MenuItem("ProjectZ/Tables/Import Zoo Keepers XLSX")]
+        [MenuItem("Tools/Project Z/Tables/Import Zoo Keepers XLSX")]
         public static void Import()
         {
             var table = SyncJson();

@@ -103,7 +103,7 @@ namespace ProjectZ.MapEdit.Editor
             var hit=gun.Fire(input,aim,Time.timeAsDouble+10);
             Check(hit.Fired && hit.Target==actor.GetComponent<HuntingCaptureTarget>() && Pending(actor)==46,"actual gun queues46");
         }
-        [MenuItem("ProjectZ/Wildlife/Validate Native Touch Input Boundaries (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Native Touch Input Boundaries (Play Mode)")]
         public static void ValidatePlay()
         {
             checks=0;Check(EditorApplication.isPlaying,"Play mode required");

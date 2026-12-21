@@ -29,7 +29,7 @@ namespace ProjectZ.MapEdit.Editor
             { var p=new Vector2(r.xMin+r.width*x/20f,r.yMin+r.height*y/20f); if(!input.IsOverUI(p)) return p; }
             throw new InvalidOperationException("No unobstructed aim point.");
         }
-        [MenuItem("ProjectZ/Hunting/Validate Bomb Reaction Dispatch (Play Mode)")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Bomb Reaction Dispatch (Play Mode)")]
         public static void ValidatePlay()
         {
             if(!EditorApplication.isPlaying) throw new InvalidOperationException("Play mode required.");

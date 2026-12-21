@@ -27,7 +27,7 @@ ProjectZ의 포획 저항 배율과 힘은 종별 조정값입니다. 로프를 
 | `overview` | 확률 설명과 조회 | 기존 15개 추첨행을 표시합니다. 동물과 그룹은 ID로 찾아 원본 시트를 정렬해도 가중치가 엇갈리지 않습니다. |
 
 - 코끼리는 HP 420, 힘 3, 포획 저항 1.45, 포획 단계 2와 등급 2입니다. 기본 로프의 한 번 당김에 버티도록 등급 2를 선택했습니다. 다른 동물은 단계와 등급 1입니다. 단계 범위는 1~5, 등급 범위는 1~3입니다.
-- 원본 Excel을 저장하면 Unity Play 전과 빌드 전에 자동으로 읽습니다. 수동 적용은 **ProjectZ → Tables → Import Wildlife XLSX**입니다. 유효한 데이터만 변환 JSON과 Unity TextAsset에 동기화합니다. Excel이 없는 환경은 저장소의 변환 JSON을 읽습니다.
+- 원본 Excel을 저장하면 Unity Play 전과 빌드 전에 자동으로 읽습니다. 수동 적용은 **Tools → Project Z → Tables → Import Wildlife XLSX**입니다. 유효한 데이터만 변환 JSON과 Unity TextAsset에 동기화합니다. Excel이 없는 환경은 저장소의 변환 JSON을 읽습니다.
 - 새 종은 `Animal`과 해당 `SpawnEntry`를 추가하고 프리팹·Animator를 Catalog에 등록합니다. 현재 요약 시트는 기존 15개 줄을 보여주므로 항목이 늘면 요약 범위도 확장해야 합니다. 시간대·날씨·계절별 출현과 장비·먹이 인벤토리는 별도 시스템 구현이 필요합니다.
 
 [동물 원본 XLSX](../DataTable/Excel/Wildlife.xlsx) · [Unity 가져오기](../Client/Assets/ProjectZ/MapEdit/Editor/WildlifeTableEditor.cs) · [테이블 검증](../Client/Assets/ProjectZ/MapEdit/Runtime/WildlifeTable.cs)

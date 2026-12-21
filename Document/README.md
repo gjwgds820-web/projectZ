@@ -14,6 +14,8 @@
 
 ## 자주 보는 문서
 
+- [Android 테스트 APK 빌드와 에셋 용량 확인](Guides/AndroidTestBuild.md)
+- [Android 셰이더 경고 처리와 게임 화면 검증](Validation/AndroidShaders_2026-12-21/README.md)
 - [첫 초원 구매부터 개장까지 · 상점, 직원, 방문객, 지도 변경과 검증](Validation/ZooProgression_2026-12-18/README.md)
 - [지도 확장 9개 구역 · 해금 전후와 검증 결과](Validation/ZooExpansion_2026-12-18/README.md)
 - [동물원 꾸미기와 방문객 개선 8종 · 미리보기 사용법과 Unity 화면](Validation/ZooPark_2026-12-18/README.md)

@@ -10,7 +10,7 @@ Unity에서 [Client](../../Client/)를 열고 Project 창의 [Assets](../../Clie
 | 사냥과 포획 | [HuntingGround](../../Client/Assets/ProjectZ/Scenes/HuntingGround.unity) |
 | 상점 화면 편집 | [ZooShop](../../Client/Assets/ProjectZ/Scenes/ZooShop.unity) |
 
-상점 구매와 복귀는 ZooMain에서 상점을 열어 확인한다. 기존 SampleScene은 [Scenes/Samples](../../Client/Assets/ProjectZ/Scenes/Samples/)에 있다. 빌드의 씬 순서는 유지한다.
+상점 구매와 복귀는 ZooMain에서 상점을 열어 확인한다. 기존 SampleScene은 [Scenes/Samples](../../Client/Assets/ProjectZ/Scenes/Samples/)에 있다. [Android 테스트 APK](AndroidTestBuild.md)에는 위 표의 세 씬만 순서대로 포함한다.
 
 ## ProjectZ 안에서 찾기
 

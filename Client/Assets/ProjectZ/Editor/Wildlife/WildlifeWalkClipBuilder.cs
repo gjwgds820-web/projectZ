@@ -88,7 +88,7 @@ namespace ProjectZ.MapEdit.Editor
             return target;
         }
 
-        [MenuItem("ProjectZ/Wildlife/Rebuild Continuous Walk Clips")]
+        [MenuItem("Tools/Project Z/Wildlife/Rebuild Continuous Walk Clips")]
         public static void Rebuild()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play mode first.");

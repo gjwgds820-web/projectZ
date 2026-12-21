@@ -10,7 +10,7 @@ namespace ProjectZ.MapEdit.Editor
     {
         const string Output = "Assets/ProjectZ/Art/Capture";
         const string Props = "Assets/ThirdParty/Low-Poly_Mega_Pack/Sports_equipment-Low_Poly_Big_Pack/Prefabs/URP/";
-        [MenuItem("ProjectZ/Wildlife/Configure Rope Capture")]
+        [MenuItem("Tools/Project Z/Wildlife/Configure Rope Capture")]
         public static void Install()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play before installing.");

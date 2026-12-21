@@ -48,7 +48,8 @@ namespace ProjectZ.MapEdit
         {
             public readonly Mesh solid, panes;
             public readonly Transform root;
-            public int level, site;
+            public int level, site, sharedWindows;
+            public ZooDistrict scenery;
             public bool reinforced, epic;
 
             public Display(Transform parent, ExhibitPaint paint)
@@ -104,11 +105,17 @@ namespace ProjectZ.MapEdit
             {
                 if (a.habitatId != id) continue;
                 reinforced |= a.prefabKey is "Wolf" or "Cheetah" or "Elephant" or "Rhino" or "Hippo";
-                epic |= herd.Catalog.Rule(a.speciesId).Rarity == ZooRarity.Epic;
+                epic |= a.rarity >= ZooRarity.Epic;
             }
             int level = previewLevel > 0 ? previewLevel : herd.Data.Care(id).ExhibitLevel;
             if (!displays.TryGetValue(pen, out var display))
             {
+                if (pen.Template && region.environment == HabitatEnvironment.Waterside &&
+                    !region.transform.Find("AfterClearing"))
+                {
+                    var lagoon = pen.Template.transform.Find("AfterClearing");
+                    if (lagoon) Object.Instantiate(lagoon, region.transform, false).name = "AfterClearing";
+                }
                 display = new Display(region.transform,paint);
                 displays.Add(pen,display);
                 var gate = region.transform.Find(id + "_Gate");
@@ -117,7 +124,9 @@ namespace ProjectZ.MapEdit
                 if (props) foreach (var r in props.GetComponentsInChildren<MeshRenderer>(true)) r.enabled = false;
             }
             var design = new ExhibitDesign(region, herd.Data.edits);
-            if (display.level == level && display.reinforced == reinforced && display.epic == epic &&
+            var scenery = pen.District & (ZooDistrict.Pond | ZooDistrict.Garden);
+            if (display.sharedWindows == pen.SharedWindows && display.scenery == scenery &&
+                display.level == level && display.reinforced == reinforced && display.epic == epic &&
                 display.site == design.seed) return;
             Surround(pen, level, reinforced, epic, design);
             solid.Frame(V.zero,Quaternion.identity);
@@ -128,6 +137,8 @@ namespace ProjectZ.MapEdit
             display.level = level;
             display.reinforced = reinforced;
             display.epic = epic;
+            display.sharedWindows = pen.SharedWindows;
+            display.scenery = scenery;
             display.site = design.seed;
         }
 

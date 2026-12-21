@@ -9,14 +9,14 @@ namespace ProjectZ.MapEdit.Editor
 {
     public static class ProjectZAccountReset
     {
-        const string Menu = "ProjectZ/계정 초기화…";
+        const string Menu = "Project Z/계정 초기화";
         const string Title = "Project Z 계정 초기화";
 
         [MenuItem(Menu, true)]
         static bool CanReset() => !Application.isBatchMode && !EditorApplication.isPlayingOrWillChangePlaymode &&
             !EditorApplication.isCompiling && !EditorApplication.isUpdating && !BuildPipeline.isBuildingPlayer;
 
-        [MenuItem(Menu, false, 2000)]
+        [MenuItem(Menu, false, 1)]
         static void ResetAccount()
         {
             if (!CanReset()) return;

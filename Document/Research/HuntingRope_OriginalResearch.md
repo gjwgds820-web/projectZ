@@ -129,7 +129,7 @@ python Document/Tools/verify_nds_rope_flow.py "사용자 ROM.zip"
 
 별도 패키지 폴더는 `--dependencies 경로`로 지정할 수 있습니다. 다른 버전 ROM은 해시 검사에서 거부됩니다.
 
-Unity 메뉴: `ProjectZ > Wildlife > Validate NDS Rope Arithmetic`, Play 모드에서는 `Validate Rope Capture (Play Mode)`.
+Unity 메뉴: `Tools > Project Z > Wildlife > Validate NDS Rope Arithmetic`, Play 모드에서는 `Validate Rope Capture (Play Mode)`.
 
 결과: `Document/Validation/HuntingRope_NdsNative_Validation.txt`, `Document/Validation/HuntingRope_NdsArithmetic_Validation.txt`, `Document/Validation/HuntingRope_NdsFlow_Validation.txt`, `Document/Validation/HuntingRope_Validation.txt`. 숫자 입출력: `Document/Research/HuntingRope_NdsOracle.json`. 흐름 검증은 원 판정 결과·입력 이벤트를 고정한 상태에서 원본 상태 함수를 실행합니다. 원 그리기 기하 판정 자체와 게임 전체를 실행하는 검증은 아닙니다.
 

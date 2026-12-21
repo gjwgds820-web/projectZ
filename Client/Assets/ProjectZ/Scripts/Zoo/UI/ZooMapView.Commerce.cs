@@ -30,7 +30,8 @@ namespace ProjectZ.MapEdit
 
         static string ParkTime(int minute) => $"{minute / 60:00}:{minute % 60:00}";
         static readonly string ParkHours = ParkTime(ZooVisits.Opens) + "–" + ParkTime(ZooVisits.Closes);
-        string OpeningStatus => !Visits.OpenNow ? Word("폐장", "Closed") :
+        string OpeningStatus => !herd.Data.parkOpened ? Word("개장 전", "Not open") :
+            !Visits.OpenNow ? Word("폐장", "Closed") :
             guests.Operating ? Word("개장 중", "Open") : Word("준비 중", "Pending");
 
         void CreateTradeUI()
@@ -364,13 +365,16 @@ namespace ProjectZ.MapEdit
                     bool chosen = SiteChosen;
                     var kind = siteKiosk?.kind ?? data.pendingKioskKind;
                     int level = siteKiosk?.level ?? 1;
-                    int rate = ZooKiosk.Rate(kind, level), price = ZooKiosk.Price(kind, level);
+                    int rate = chosen ? ZooPlacement.ServiceRate(v.kiosks, shopCell.Value, kind, level, siteKiosk)
+                        : ZooKiosk.Rate(kind, level);
+                    int price = ZooKiosk.Price(kind, level);
                     Summary(movingService ? Word("위치 변경   ·   무료", "MOVE   ·   FREE") :
                         siteKiosk != null ? Word("보관함   ·   재배치", "FROM STORAGE") : Word("구매 완료   ·   배치 대기", "PURCHASED"),
                         movingService ? Word("편의시설 이동", "Move service") : Word("편의시설 배치","Place service"),
                         ZooKiosk.NameOf(kind, ko) + $"  Lv.{level}",
                         kind == ZooKioskKind.Rest ? Word($"이용률 {rate}%   ·   무료", $"{rate}% chance   ·   Free") :
                         Word($"구매율 {rate}%   ·   {price} G", $"{rate}% chance   ·   {price} G"),
+                        rate > ZooKiosk.Rate(kind, level) ? Word("매장과 쉼터 인접  +10%p", "Shop beside shelter  +10%p") :
                         chosen ? Word("확정하면 이 위치에서 영업해요", "Confirm to open at this spot") :
                         Word($"설치 가능한 길   {sites.Count}곳", $"{sites.Count} available sites"),
                         chosen ? Word("잡아서 다른 길로 끌어 옮길 수 있어요", "Drag to another path to move") :
@@ -387,13 +391,15 @@ namespace ProjectZ.MapEdit
                     var k = v.kiosks[shopIndex];
                     int lv = k.level, cost = ZooKiosk.UpgradeCost(lv);
                     bool rest = k.kind == ZooKioskKind.Rest;
-                    int currentRate = ZooKiosk.Rate(k.kind, lv), nextRate = ZooKiosk.Rate(k.kind, lv + 1);
+                    int currentRate = ZooPlacement.ServiceRate(v.kiosks, k.cell, k.kind, lv);
+                    int nextRate = ZooPlacement.ServiceRate(v.kiosks, k.cell, k.kind, lv + 1);
                     int nextPrice = ZooKiosk.Price(k.kind, lv + 1);
                     Summary(page == Page.Service ? Word("편의시설 관리", "MANAGE SERVICE") :
                         Word($"편의 시설   {shopIndex+1} / {v.kiosks.Count}", $"SERVICE   {shopIndex+1} / {v.kiosks.Count}"),
                         ZooKiosk.NameOf(k.kind,ko) + $"  Lv.{lv}",
                         Word(rest ? $"이용률  {currentRate}%" : $"구매율  {currentRate}%", $"Chance  {currentRate}%"),
-                        rest ? Word("무료 이용", "Free access") : Word($"구매당  {k.UnitPrice} G", $"{k.UnitPrice} G per order"),
+                        (rest ? Word("무료 이용", "Free access") : Word($"구매당  {k.UnitPrice} G", $"{k.UnitPrice} G per order")) +
+                        (currentRate > ZooKiosk.Rate(k.kind, lv) ? Word("  인접 +10%p", "  Pair +10%p") : ""),
                         rest ? Word($"누적 이용 {k.orders:N0}명", $"{k.orders:N0} visits") :
                         Word($"판매 {k.orders:N0}건   ·   매출 {k.revenue:N0} G", $"{k.orders:N0} orders   ·   {k.revenue:N0} G"),
                         page == Page.Service ? Word("회수해도 레벨과 판매 기록이 유지돼요", "Storage keeps levels and sales history") :

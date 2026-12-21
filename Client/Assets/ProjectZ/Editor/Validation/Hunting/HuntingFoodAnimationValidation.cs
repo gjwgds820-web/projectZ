@@ -13,7 +13,7 @@ namespace ProjectZ.MapEdit.Editor
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         const BindingFlags All = Private | BindingFlags.Public;
-        [MenuItem("ProjectZ/Wildlife/Validate Native Food Animation (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Native Food Animation (Play Mode)")]
         public static void Run() => Validate();
         public static int Validate()
         {

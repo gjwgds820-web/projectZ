@@ -11,7 +11,7 @@ namespace ProjectZ.MapEdit.Editor
     // Actual input dispatch; animation timers/lifetime arithmetic have separate native validators.
     public static class HuntingDecoyGestureValidation
     {
-        [MenuItem("ProjectZ/Hunting/Validate Decoy Touch Gesture (Play Mode)")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Decoy Touch Gesture (Play Mode)")]
         public static void ValidatePlay()
         {
             if(!EditorApplication.isPlaying)throw new InvalidOperationException("Enter Play mode first.");

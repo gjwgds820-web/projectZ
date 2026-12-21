@@ -11,7 +11,7 @@ namespace ProjectZ.MapEdit.Editor
 {
     public static class HuntingPresentationSetup
     {
-        [MenuItem("ProjectZ/Hunting/Update Animations and Day-Night Slider")]
+        [MenuItem("Tools/Project Z/Hunting/Update Animations and Day-Night Slider")]
         public static void Apply()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play mode first.");

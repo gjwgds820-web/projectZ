@@ -72,6 +72,10 @@ namespace ProjectZ.MapEdit
             scaler.matchWidthOrHeight = .5f;
             safe = new GameObject("Safe Area", typeof(RectTransform)).GetComponent<RectTransform>();
             safe.SetParent(root.transform, false);
+            safe.anchorMin = Vector2.zero;
+            safe.anchorMax = Vector2.one;
+            safe.offsetMin = safe.offsetMax = Vector2.zero;
+            FitSafeArea();
 
             foreach (var facility in map.GetFacilities())
             {
@@ -99,7 +103,6 @@ namespace ProjectZ.MapEdit
             if (map.TryGetComponent<ZooLayout>(out _)) { CreateEditControls(); StartLife(); }
             ShowHome();
             ImportReturns();
-            if (savingEnabled && herd.Store.ExpiredOnLoad.Length > 0) EscapeNotice(herd.Store.ExpiredOnLoad);
         }
 
         static void Anchor(Text text, Vector2 pivot, Vector2 pos)
@@ -264,9 +267,9 @@ namespace ProjectZ.MapEdit
         {
             if (page == Page.Team) return;
             if (hudMenu && hudMenu.gameObject.activeSelf) { HideParkMenu(); return; }
-            if (Shopping || savingEnabled && herd.Data.FirstHunt) return;
+            if (Shopping || parkGuide) return;
             if (editing) { EditTap(point); return; }
-            if (savingEnabled && herd.Data.NeedsLand) return;
+            if (savingEnabled && FirstStepsActive && page != Page.Place) return;
             if (page == Page.ChoosePen) { PickAt(point); return; }
             if (page == Page.Place) { PlacementTap(point); return; }
             if (page == Page.Site) { ChooseShop(point); return; }
@@ -370,12 +373,15 @@ namespace ProjectZ.MapEdit
         }
 
         void OnDestroy() { SaveLife(); guests?.Dispose(); overlay?.Dispose(); exhibits?.Dispose(); paving?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
-        void OnDisable() { RestoreParkLight(); tracking = draggingPlacement = grabbedPlacement = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
+        void OnDisable() { StopOpeningShow(false); CloseBondPanel(); RestoreParkLight(); tracking = draggingPlacement = grabbedPlacement = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
         void OnEnable() { if (canvas && !Shopping) canvas.enabled = true; }
-        void OnApplicationFocus(bool focus) { if (!focus) { tracking = draggingPlacement = grabbedPlacement = false; SaveLife(); } }
+        void OnApplicationFocus(bool focus) { OfflineFocus(focus); if (!focus) { tracking = draggingPlacement = grabbedPlacement = false; SaveLife(); } }
 
         void LateUpdate()
         {
+            FitSafeArea();
+            if (TickOffline()) return;
+            if (OpeningShowActive) { TickOpeningShow(); return; }
             if (switchingScene || Shopping)
             {
                 RestoreParkLight();
@@ -403,12 +409,12 @@ namespace ProjectZ.MapEdit
             UpdateParkLight();
             PlacePins();
             if (savingEnabled) PositionTradeUI();
-            if (HuntReceiptOpen) return;
+            if (parkGuide || HuntReceiptOpen || BondPanelOpen) return;
             if (offer == null && !hiringShade && !storageShade) ReadTap();
             if (editing) ReadBuildKeys();
         }
 
-        void PlacePins()
+        void FitSafeArea()
         {
             Vector2 size = new Vector2(view.pixelWidth, view.pixelHeight);
             if (size.x < 1 || size.y < 1) return;
@@ -421,7 +427,18 @@ namespace ProjectZ.MapEdit
                 safe.offsetMin = safe.offsetMax = Vector2.zero;
                 lastSafeArea = area;
                 lastScreenSize = size;
+                if (welcomeFrame)
+                {
+                    welcomeFrame.anchorMin = safe.anchorMin;
+                    welcomeFrame.anchorMax = safe.anchorMax;
+                }
             }
+        }
+
+        void PlacePins()
+        {
+            if (lastScreenSize.x < 1 || lastScreenSize.y < 1) return;
+            var area = lastSafeArea;
             var scale = canvas.scaleFactor;
             PositionChoices(area, scale);
             bool showMapPins = editing ? tool == BuildTool.Move && selected == null : !savingEnabled || page == Page.Home;

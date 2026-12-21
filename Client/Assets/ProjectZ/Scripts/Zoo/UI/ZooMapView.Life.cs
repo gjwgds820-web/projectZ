@@ -91,7 +91,11 @@ namespace ProjectZ.MapEdit
             checkpoint = Time.unscaledTime + 20;
         }
 
-        void OnApplicationPause(bool paused) { if (paused) SaveLife(); }
+        void OnApplicationPause(bool paused)
+        {
+            OfflinePause(paused);
+            if (paused && !offlineSuspended) SaveLife();
+        }
         void OnApplicationQuit() { SaveLife(); savingEnabled = false; }
 
         void Notify(string message, float seconds = 2.55f)
@@ -169,7 +173,7 @@ namespace ProjectZ.MapEdit
                 Fly(activePen.Region.transform.TransformPoint(activePen.Centre), PenZoom(page == Page.Place));
             if (page == Page.Animal && resident)
             {
-                resident.React();
+                if (!OpeningShowActive) resident.GreetOwner(-view.transform.forward);
                 Respond(ZooIcon.Heart);
                 Fly(resident.transform.position, navigation.minZoom);
                 following = true;
@@ -187,6 +191,7 @@ namespace ProjectZ.MapEdit
         void Dismiss()
         {
             if (!savingEnabled) return;
+            CloseBondPanel();
             EndRenovation();
             ClearShopPreview();
             CancelOffer();
@@ -202,7 +207,6 @@ namespace ProjectZ.MapEdit
         void StartPlacementIn(ZooPen pen)
         {
             if (Current == null) return;
-            if (Current.Expired(herd.Store.Now)) { ProcessExpirations(); return; }
             activePen = pen;
             if (Availability(Current, pen) != ZooHerd.Reject.None)
             {
@@ -265,7 +269,6 @@ namespace ProjectZ.MapEdit
             issue = herd.Place(Current, activePen, spot);
             if (issue != ZooHerd.Reject.None)
             {
-                if (issue == ZooHerd.Reject.Expired) { ProcessExpirations(); return; }
                 if (issue == ZooHerd.Reject.Save) { issue = ZooHerd.Reject.None; Notify(SaveError); }
                 UpdateLifeUI();
                 return;
@@ -285,11 +288,27 @@ namespace ProjectZ.MapEdit
             }
             guests.RefreshExhibits();
             resident.React();
+            if (wasPending && GuidingCare)
+            {
+                if (Pending > 0)
+                {
+                    NextArrival();
+                    Notify(Word("첫 번째 동물을 배치했어요. 한 마리 더 배치해 주세요.", "One placed! Give the second animal a spot."));
+                }
+                else GuideFirstCare();
+                return;
+            }
             if (wasPending && Pending > 0)
             {
                 string placed = AnimalName;
                 NextArrival();
                 Notify(Word($"{placed} 배치 완료    ·    남은 동물 {Pending}마리", $"{placed} placed   ·   {Pending} left"));
+                return;
+            }
+            if (!herd.Data.parkOpened && guests.CanWelcomeGuests)
+            {
+                CloseJournal();
+                Notify(Word("준비 완료! 개장하기를 눌러 첫 손님을 맞아 보세요", "Ready! Open the zoo to welcome your first visitors."), 4);
                 return;
             }
             Visit(Page.Pen);
@@ -307,7 +326,6 @@ namespace ProjectZ.MapEdit
             long second = herd.Store.Now;
             if (second != lastSecond)
             {
-                ProcessExpirations();
                 if (!herd.Store.AutoCare(out _)) Notify(SaveError);
                 if (page == Page.Roster) RefreshCareRows(second);
                 TickRenovation(second);
@@ -333,9 +351,10 @@ namespace ProjectZ.MapEdit
                 return;
             }
             if (HuntReceiptOpen) return;
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (!parkGuide && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (storageShade) CloseStorage();
+                if (BondPanelOpen) BackFromBond();
+                else if (storageShade) CloseStorage();
                 else if (hiringShade) BackFromRecruitment();
                 else if (hudMenu && hudMenu.gameObject.activeSelf) HideParkMenu();
                 else if (offer != null) CancelOffer();

@@ -12,7 +12,7 @@ namespace ProjectZ.MapEdit.Editor
         // The old 18 HP/sec and ten-second refill requirements were superseded
         // by the user's NDS-rules selection. Expected constants here come from
         // YDIK, independently recorded in the ARM oracle checked in the first step.
-        [MenuItem("ProjectZ/Wildlife/Validate Capture Balance")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Capture Balance")]
         public static void Validate()
         {
             Directory.CreateDirectory("../Document/Validation");

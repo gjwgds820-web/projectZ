@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ProjectZ.MapEdit
+{
+    public sealed partial class HuntingCaptureHUD
+    {
+        Button firstEquip;
+        CanvasGroup fieldControls;
+        RectTransform firstDialog;
+        FirstHuntStep? shownLesson;
+        HuntingCaptureTarget firstTarget;
+        HuntingCameraController firstCamera;
+        HuntingRopeGraphic firstStroke;
+        List<Vector2> firstArc;
+        bool explainedGear, explainedDeparture;
+        float firstArcStart;
+
+        void BuildFirstHuntTools()
+        {
+            fieldControls = safe.gameObject.AddComponent<CanvasGroup>();
+            firstCamera = input.targetCamera ? input.targetCamera.GetComponent<HuntingCameraController>() : null;
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                var tool = (HuntingCaptureTool)i;
+                if (tool != HuntingCaptureTool.Hand && tool != HuntingCaptureTool.Rope)
+                {
+                    buttons[i].gameObject.SetActive(false);
+                    continue;
+                }
+                var rect = (RectTransform)buttons[i].transform;
+                int column = tool == HuntingCaptureTool.Hand ? 0 : 1;
+                rect.anchorMin = new Vector2(column * .5f, .5f);
+                rect.anchorMax = new Vector2((column + 1) * .5f, .5f);
+                rect.offsetMin = new Vector2(6, -25);
+                rect.offsetMax = new Vector2(-6, 25);
+                buttonLabels[i].fontStyle = FontStyle.Bold;
+            }
+            var arc = Rect("Practice loop", canvas.transform);
+            Stretch(arc);
+            arc.SetSiblingIndex(0);
+            firstStroke = arc.gameObject.AddComponent<HuntingRopeGraphic>();
+            firstStroke.width = 3f;
+            firstStroke.raycastTarget = false;
+            firstStroke.color = new Color32(255, 221, 111, 255);
+            firstStroke.gameObject.SetActive(false);
+            firstArc = new List<Vector2>(65);
+        }
+
+        // The modal is a sibling of the HUD. Block the underlying buttons as well
+        // as field gestures and shortcuts without pausing the animals or animation.
+        void FirstLesson(string title, string body, Action confirmed = null)
+        {
+            fieldControls.interactable = false;
+            var lesson = capture.Tutorial;
+            // While preparing, the session already blocks all field input.
+            // During the hunt, the same flag gates capture, navigation and shortcuts.
+            if (lesson != null) lesson.InputBlocked = true;
+            if (firstDialog)
+            {
+                firstDialog.gameObject.SetActive(false);
+                Destroy(firstDialog.gameObject);
+            }
+            firstDialog = ZooGuide.Show(canvas.transform, font, title, body, Word("확인", "OK"), () =>
+            {
+                firstDialog = null;
+                fieldControls.interactable = true;
+                if (lesson != null) lesson.InputBlocked = false;
+                firstArcStart = Time.unscaledTime;
+                confirmed?.Invoke();
+            });
+        }
+
+        void ShowFirstPreparation()
+        {
+            if (editingLoadout)
+            {
+                if (explainedGear) return;
+                explainedGear = true;
+                FirstLesson(Word("장비 장착", "Equip gear"),
+                    Word("로프는 여러 번 쓸 수 있어요. 탄약과 유인 장비, 함정, 와이어는 쓸 때마다 하나씩 줄어요.\n오늘은 ‘삼베 로프’를 누르고 설정을 완료하세요.",
+                        "Ropes can be reused. Ammo, lures, traps and wires are consumed on use.\nTap the Hemp Rope, then tap DONE."));
+                return;
+            }
+            bool ready = session.FirstRopeEquipped;
+            firstEquip.image.color = ready ? new Color32(42, 89, 75, 255) : new Color32(255, 202, 76, 255);
+            var label = firstEquip.GetComponentInChildren<Text>();
+            label.color = ready ? Color.white : DayPanel;
+            label.text = ready ? Word("삼베 로프 장착 완료", "Hemp Rope equipped") : Word("장비 장착", "EQUIP GEAR");
+            if (explainedDeparture) return;
+            explainedDeparture = true;
+            FirstLesson(Word("첫 사냥", "First hunt"),
+                Word("초원섬에 도착했어요! 두 마리를 포획할 때까지 시간은 흐르지 않아요.\n먼저 ‘장비 장착’을 눌러 볼까요?",
+                    "Welcome to Grassland Island! The clock will stay still until you catch two animals.\nTap EQUIP GEAR to get started."));
+        }
+
+        bool FirstToolAvailable(HuntingCaptureTool tool)
+        {
+            if (!capture.Tutorial.AllowsInput || !firstTarget) return false;
+            return tool == (firstTarget.IsReadyForCollection ? HuntingCaptureTool.Hand : HuntingCaptureTool.Rope);
+        }
+
+        void UpdateFirstHunt()
+        {
+            var lesson = capture.Tutorial;
+            if (lesson == null) return;
+            var animal = lesson.Target;
+            if (animal && (!firstTarget || firstTarget.Agent != animal))
+                firstTarget = animal.GetComponent<HuntingCaptureTarget>();
+            if (firstCamera && animal && !animal.IsHidden && !input.IsPointerCaptured)
+            {
+                var focus = animal.transform.position + Vector3.up * .6f;
+                float follow = shownLesson.HasValue ? 1 - Mathf.Exp(-10f * Time.unscaledDeltaTime) : 1f;
+                firstCamera.focus = Vector3.Lerp(firstCamera.focus, focus, follow);
+                input.targetCamera.orthographicSize = Mathf.Clamp(6, firstCamera.minZoom, firstCamera.maxZoom);
+                firstCamera.ApplyView();
+            }
+            if (lesson.Phase != shownLesson)
+            {
+                shownLesson = lesson.Phase;
+                switch (lesson.Phase)
+                {
+                    case FirstHuntStep.Aim:
+                        FirstLesson(Word("포획 방법", "How to catch"),
+                            Word("로프를 들었어요. 손가락으로 동물 주위에 원을 한 바퀴 그리고 손을 떼세요.\n노란 선을 따라 그려 보세요.",
+                                "Your rope is ready. Trace a full circle around the animal along the yellow line, then lift your finger."));
+                        break;
+                    case FirstHuntStep.Hidden:
+                        FirstLesson(Word("동굴로 숨었어요", "Into the cave"),
+                            Word("놀란 동물은 숲속이나 바위 동굴로 도망가기도 해요.\n잠깐 기다려 볼까요?",
+                                "Startled animals may hide in forests or rocky caves. Let's wait here a moment."),
+                            () => lesson.ConfirmHidden());
+                        break;
+                    case FirstHuntStep.Retry:
+                        capture.SelectTool(HuntingCaptureTool.Rope);
+                        FirstLesson(Word("다시 나왔어요", "Back in sight"),
+                            Word("숨었던 동물이 이렇게 돌아오기도 해요. 남은 체력은 1이에요!\n다시 원을 그린 뒤 ‘손’을 선택하고 동물을 눌러 포획하세요.",
+                                "Animals can come back out! This one has 1 HP left. Circle it again, select HAND, then tap the animal to collect it."));
+                        break;
+                    case FirstHuntStep.Second:
+                        capture.SelectTool(HuntingCaptureTool.Rope);
+                        FirstLesson(Word("첫 포획 성공!", "First catch!"),
+                            Word("같은 종류의 동물은 한 사육장에서 지낼 수 있어요.\n한 마리 더 포획해 볼까요? 로프로 원을 그리고 ‘손’으로 동물을 눌러 주세요.",
+                                "Animals of the same species can share a habitat. Catch one more! Circle it with the rope and tap it with HAND."));
+                        break;
+                }
+            }
+        }
+
+        void DrawFirstLoop(bool visible, ref Rect bounds)
+        {
+            bool trace = visible && FirstToolAvailable(HuntingCaptureTool.Rope) && capture.tool == HuntingCaptureTool.Rope;
+            firstStroke.gameObject.SetActive(trace);
+            if (!trace) return;
+            // Trace around the same projected body as the capture check. Keep
+            // the example visible under the player's stroke and clear of the HP bar.
+            Vector2 center = bounds.center;
+            float radius = input.targetCamera.pixelHeight * .136f;
+            bounds.yMax = Mathf.Max(bounds.yMax, center.y + radius);
+            int end = input.IsPointerCaptured ? 64 :
+                Mathf.Clamp(Mathf.CeilToInt((Time.unscaledTime - firstArcStart) % 2.5f * 48f), 2, 64);
+            firstArc.Clear();
+            for (int i = 0; i <= end; ++i)
+            {
+                float a = i * (2 * Mathf.PI / 64);
+                firstArc.Add(center + radius * new Vector2(Mathf.Sin(a), Mathf.Cos(a)));
+            }
+            firstStroke.SetLine(firstArc);
+        }
+
+        string FirstHuntHint()
+        {
+            if (shownLesson == FirstHuntStep.Fleeing)
+                return Word("동물이 동굴로 도망가고 있어요.", "The animal is running into a cave.");
+            if (shownLesson == FirstHuntStep.Hidden)
+                return Word("동물이 동굴에 숨었어요.", "The animal is hiding in a cave.");
+            if (shownLesson is FirstHuntStep.Waiting or FirstHuntStep.Returning)
+                return Word("동굴 입구를 잘 살펴보세요.", "Watch the cave entrance.");
+            if (firstTarget && firstTarget.IsReadyForCollection)
+                return capture.tool == HuntingCaptureTool.Hand
+                    ? Word("동물을 눌러 포획하세요.", "Tap the animal to collect it.")
+                    : Word("‘손’을 선택한 뒤 동물을 눌러 포획하세요.", "Select HAND, then tap the animal.");
+            return capture.tool == HuntingCaptureTool.Rope
+                ? Word("동물을 한 바퀴 둘러 그리고 손을 떼세요.", "Draw a full circle around the animal and release.")
+                : Word("‘로프’를 선택하세요.", "Select ROPE.");
+        }
+    }
+}

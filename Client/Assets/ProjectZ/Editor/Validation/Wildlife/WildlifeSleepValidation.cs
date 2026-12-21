@@ -19,7 +19,7 @@ namespace ProjectZ.MapEdit.Editor
         static readonly MethodInfo NativeSleep = typeof(HuntingWildlifeAgent).GetMethod("ApplyNativeGunSleep", PrivateInstance);
         static readonly MethodInfo NativeStun = typeof(HuntingWildlifeAgent).GetMethod("ApplyNativeGunStun", PrivateInstance, null, new[] { typeof(float) }, null);
 
-        [MenuItem("ProjectZ/Wildlife/Validate Natural Rest (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Natural Rest (Play Mode)")]
         public static void Validate()
         {
             Require(EditorApplication.isPlaying, "Enter Play mode first.");

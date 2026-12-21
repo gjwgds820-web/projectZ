@@ -115,7 +115,10 @@ namespace ProjectZ.MapEdit
             p.Prop ? herd.Data.decorations.Exists(d => !d.installed && d.sku == p.Sku) :
             p.Facility.HasValue ? herd.Data.orders.Contains(p.Facility.Value) : herd.Data.HasKioskOrder(p.Kiosk);
 
-        bool PlotLocked(Product p) => p.Land && !herd.Data.hunting.HasHabitat(p.Environment.Value);
+        bool NeedsExpansion(Product p) => p.Land &&
+            herd.Store.LandOwned(p.Environment.Value) >= herd.Store.LandAvailable(p.Environment.Value) &&
+            herd.Store.LandOwned(p.Environment.Value) < ZooStore.LandLimit(p.Environment.Value);
+        bool PlotLocked(Product p) => p.Land && (!herd.Data.hunting.HasHabitat(p.Environment.Value) || NeedsExpansion(p));
         bool Operating(Product p) => p.Land ? !Stored(p) && herd.Store.LandOwned(p.Environment.Value)>=ZooStore.LandLimit(p.Environment.Value) : p.Facility.HasValue && herd.Data.IsInstalled(p.Facility.Value);
         bool BuyProduct(Product p) => p.Land ? BuyPlot(p) : p.Prop ? herd.Store.PurchaseDecoration(p.Sku) :
             p.Facility.HasValue ? herd.Store.PurchaseBuilding(p.Facility.Value) : herd.Store.PurchaseKiosk(p.Kiosk);
@@ -130,7 +133,7 @@ namespace ProjectZ.MapEdit
         void BrowseMarket(string sku)
         {
             if (!savingEnabled || Shopping || switchingScene || editing || offer != null) return;
-            if (herd.Data.FirstHunt && (!herd.Data.NeedsFirstPurchase || sku != null)) return;
+            if (herd.Data.FirstHunt && (!herd.Data.NeedsLand || sku != null)) return;
             requested = Catalogue.FirstOrDefault(p => p.Sku == sku);
             returnAction = ShopReturn.Back;
             if (!ZooShopScene.Open(this))
@@ -147,7 +150,8 @@ namespace ProjectZ.MapEdit
 
         internal void EnterMarket(ZooShopScene scene)
         {
-            if (!savingEnabled || switchingScene || editing || offer != null) { scene.Leave(); return; }
+            if (!savingEnabled || switchingScene || editing || offer != null ||
+                herd.Data.FirstHunt && !herd.Data.NeedsLand) { scene.Leave(); return; }
             if (!Shopping) Close(); // Play directly from the shop scene.
             Shopping = true;
             tracking = false;
@@ -177,7 +181,12 @@ namespace ProjectZ.MapEdit
             if (!savingEnabled) return;
             if (!Mathf.Approximately(view.aspect, framedAspect)) FitScreen();
             UpdateLifeUI();
-            if (action == ShopReturn.Depart && herd.Data.FirstHunt && !herd.Data.NeedsFirstPurchase) { Depart(); return; }
+            if (herd.Data.FirstHunt)
+            {
+                if (action == ShopReturn.Place && item?.Environment == Habitat.Grassland && Stored(item))
+                    PlaceProduct(item);
+                return;
+            }
             if (action == ShopReturn.Storage) { OpenStorage(); return; }
             if (action == ShopReturn.Depart && item?.Hunt?.Ground == true)
             {
@@ -185,7 +194,7 @@ namespace ProjectZ.MapEdit
                 if (switchingScene) ZooTravel.RequestDestination(item.Hunt.Variant);
                 return;
             }
-            if (item == null || action == ShopReturn.Back || item.Hunt != null || herd.Data.FirstHunt) return;
+            if (item == null || action == ShopReturn.Back || item.Hunt != null) return;
             PlaceProduct(item,action);
         }
 

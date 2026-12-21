@@ -379,6 +379,7 @@ namespace ProjectZ.MapEdit
                 Mathf.SmoothStep(.44f,0,Mathf.InverseLerp(4f,16f,Vector3.Distance(entry,p)));
             float extra = Extra(centre);
             bool square = branches.Count >= 3;
+            bool shared = square && model.IsPlaza(HexGrid.Cell(centre, map.hexRadius, map.orientation));
             if (!square && extra == 0 && Vector3.Distance(entry,centre) > 19) return;
             if (model.HasAuthoredRoads && !square) return;
             foreach (var (color, curb, y) in Profile)
@@ -386,7 +387,7 @@ namespace ProjectZ.MapEdit
                 if (guide != 0 && color != Stone && color != Rim) continue;
                 int face = guide != 0 && color == Rim ? guide : color;
                 float height = face == guide && guide != 0 ? .033f : y;
-                float core = (square ? 1.81f : Width + extra) + curb;
+                float core = (shared ? 2.05f : square ? 1.81f : Width + extra) + curb;
                 Disc(face,centre,core,height);
                 foreach (var b in branches)
                 {

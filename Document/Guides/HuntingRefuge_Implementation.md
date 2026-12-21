@@ -55,7 +55,7 @@
 
 `Interior Radius`는 이미 내부에 있는 동물이 HidePoint로 바로 접근할 수 있는 범위입니다. 자동으로 숨게 만드는 트리거 범위나 확률이 아닙니다.
 
-다른 씬에서 기본 은신처를 처음 만들 때는 `ProjectZ > Wildlife > Create Editable Refuge Points`를 사용할 수 있습니다. 이미 연결된 은신처의 편집 위치는 이 메뉴를 다시 실행해도 덮어쓰지 않습니다.
+다른 씬에서 기본 은신처를 처음 만들 때는 `Tools > Project Z > Wildlife > Create Editable Refuge Points`를 사용할 수 있습니다. 이미 연결된 은신처의 편집 위치는 이 메뉴를 다시 실행해도 덮어쓰지 않습니다.
 
 ## 조절 가능한 값
 
@@ -104,9 +104,9 @@ Play 중 몬스터의 `HuntingWildlifeAgent` Inspector에서도 상태와 남은
 
 재검수 메뉴:
 
-- `ProjectZ > Wildlife > Validate Exterior Sea and Refuges`
-- `ProjectZ > Wildlife > Validate Hiding and Return (Play Mode)`
-- `ProjectZ > Wildlife > Validate Touch Capture (Play Mode)`
+- `Tools > Project Z > Wildlife > Validate Exterior Sea and Refuges`
+- `Tools > Project Z > Wildlife > Validate Hiding and Return (Play Mode)`
+- `Tools > Project Z > Wildlife > Validate Touch Capture (Play Mode)`
 
 ## 주요 코드
 

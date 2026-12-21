@@ -15,7 +15,7 @@ namespace ProjectZ.MapEdit.Editor
         // Native 0x69 grip input remains active while the stylus is held.
         // Normal/strong tension damages HP even without additional pointer motion;
         // this deliberately replaces the first prototype's drag-delta-only tests.
-        [MenuItem("ProjectZ/Wildlife/Validate Stationary Rope Hold (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Stationary Rope Hold (Play Mode)")]
         public static void ValidatePlay()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter Play mode first.");

@@ -15,8 +15,11 @@ namespace ProjectZ.MapEdit
         {
             if (level < 2) return;
             var loop = pen.Circuit;
-            foreach (int i in loop.Stops)
+            for (int slot = 0; slot < loop.Stops.Length; slot++)
             {
+                // Do not put back-to-back benches across a common walkway.
+                if ((pen.SharedWindows & (1 << slot)) != 0) continue;
+                int i = loop.Stops[slot];
                 var bay = loop.Bays[i/ZooCircuit.Samples];
                 if (Mathf.Abs(bay.normal.x) < .9f) continue;
                 var n = loop.Normal(i);

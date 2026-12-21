@@ -25,6 +25,14 @@ namespace ProjectZ.MapEdit.Editor
                 catalog.bindings.Select(b => b.controller).Distinct().Count() != animals.Length)
                 throw new InvalidOperationException("Expected 45 distinct animal prefabs and controllers.");
 
+            var shadow = Resources.Load<Material>("ZooGuestShadow");
+            if (!shadow || !shadow.shader || shadow.shader.name != "Universal Render Pipeline/Unlit" ||
+                !shadow.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT") || shadow.GetFloat("_ZWrite") != 0 ||
+                shadow.GetFloat("_Surface") != 1 || shadow.GetColor("_BaseColor").a is <= 0 or >= 1 ||
+                ShaderUtil.ShaderHasError(shadow.shader))
+                throw new InvalidOperationException("Missing or invalid transparent visitor shadow material.");
+
+            int checkedMeshes = 0;
             var scene = EditorSceneManager.NewPreviewScene();
             var baked = new Mesh();
             var failures = new List<string>();
@@ -61,10 +69,18 @@ namespace ProjectZ.MapEdit.Editor
                             if (!eyes.states.Single(s => s.state.name == name).state.motion)
                                 throw new InvalidOperationException("Missing eye animation " + name);
 
-                        var mesh = instance.GetComponentsInChildren<SkinnedMeshRenderer>()
-                            .Where(r => r.sharedMesh && r.enabled).OrderByDescending(r => r.sharedMesh.vertexCount).First();
-                        if (!mesh.sharedMaterial || !mesh.sharedMaterial.shader || mesh.sharedMaterial.shader.name == "Hidden/InternalErrorShader")
-                            throw new InvalidOperationException("Missing material or shader");
+                        var meshes = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                        foreach (var part in meshes)
+                        {
+                            var materials = part.sharedMaterials;
+                            if (!part.sharedMesh || materials.Length == 0 ||
+                                materials.Any(m => !m || !m.shader || m.shader.name == "Hidden/InternalErrorShader" ||
+                                    ShaderUtil.ShaderHasError(m.shader)))
+                                throw new InvalidOperationException("Missing mesh, material or shader at " + part.name);
+                            checkedMeshes++;
+                        }
+                        var mesh = meshes.Where(r => r.enabled && r.gameObject.activeInHierarchy)
+                            .OrderByDescending(r => r.sharedMesh.vertexCount).First();
                         string state = animal.Habitat == WildlifeHabitat.Sea ? "Swim" : "Move";
                         var clip = (AnimationClip)body.states.Single(s => s.state.name == state).state.motion;
                         if (!clip.isLooping || clip.length <= 0)
@@ -98,7 +114,7 @@ namespace ProjectZ.MapEdit.Editor
                 EditorSceneManager.ClosePreviewScene(scene);
             }
             if (failures.Count > 0) throw new InvalidOperationException("Zoo models: " + string.Join(" | ", failures));
-            Debug.Log($"ZL_MODELS PASS | {animals.Length} distinct prefabs, distant meshes, materials, poses and animated skinned meshes");
+            Debug.Log($"ZL_MODELS PASS | {animals.Length} distinct prefabs, {checkedMeshes} skinned meshes across LODs, materials, poses and visitor shadow");
         }
     }
 }

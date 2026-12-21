@@ -28,7 +28,7 @@ namespace ProjectZ.MapEdit.Editor
             }
             throw new InvalidOperationException("No native idle decision seed.");
         }
-        [MenuItem("ProjectZ/Wildlife/Validate Lure Ownership (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Lure Ownership (Play Mode)")]
         public static void Run() => Validate();
         public static int Validate()
         {

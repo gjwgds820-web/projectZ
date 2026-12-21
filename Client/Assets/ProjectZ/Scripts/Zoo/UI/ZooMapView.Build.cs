@@ -64,6 +64,7 @@ namespace ProjectZ.MapEdit
             instruction.resizeTextMaxSize = 21;
             Anchor(instruction, new Vector2(.5f, 0), new Vector2(0, 112));
             Show(instruction, false);
+            CreateDistrictGuide();
         }
 
         static void Show(Text text, bool on)
@@ -83,8 +84,8 @@ namespace ProjectZ.MapEdit
 
         void ToggleEditing()
         {
-            if (!editing && savingEnabled && (herd.Data.FirstHunt ||
-                herd.Data.NeedsLand && herd.Data.landOrders.Count == 0)) return;
+            if (!editing && savingEnabled && (herd.Data.NeedsLand && herd.Data.landOrders.Count == 0 ||
+                !herd.Data.NeedsLand && FirstStepsActive)) return;
             if (placement == null)
             {
                 placement = new ZooPlacement(map);
@@ -98,7 +99,12 @@ namespace ProjectZ.MapEdit
             {
                 lifeUI.gameObject.SetActive(!editing);
                 guests.SetEditing(editing);
-                if (!editing) guests.Rebuild();
+                if (!editing)
+                {
+                    guests.Rebuild();
+                    foreach (var pen in placement.OpenPens) exhibits.Refresh(pen);
+                }
+                else districtVersion = -1;
             }
             tracking = false;
             Show(toggle, !editing);
@@ -138,6 +144,7 @@ namespace ProjectZ.MapEdit
 
         void Toolbar()
         {
+            UpdateDistrictGuide();
             bool pendingPath = editing && routeTarget.HasValue;
             Show(confirmPath, pendingPath);
             Show(cancelPath, pendingPath);
@@ -226,6 +233,7 @@ namespace ProjectZ.MapEdit
                 navigation.focus = proposal.position + proposal.rotation * pen.Centre;
                 view.orthographicSize = Mathf.Min(navigation.maxZoom, Mathf.Max(21, 19 / view.aspect));
                 navigation.ApplyView();
+                if (herd.Data.FirstHunt) ExplainPlotPlacement();
                 return;
             }
             // Prefer the authored site, then the nearest buildable hex if the layout has changed.
@@ -284,7 +292,7 @@ namespace ProjectZ.MapEdit
             string title = selected.IsDecoration ? DecorName(selected.facility.name) :
                 selected.facility ? FacilityName(selected.facility) : RegionName(selected.habitat);
             if (proposal.problem == Problem.NoChange)
-                Say(title + Word("  ·  잡아서 원하는 위치로 끌어주세요", "  ·  Drag to a new location"));
+                Say(title + CurrentDistricts(selected.pen) + Word("  ·  끌어서 이동", "  ·  Drag to move"));
             else if (!proposal.valid) Say(Explain(proposal.problem), true);
             else if (selected.IsDecoration) Say(title + Word("  ·  원하는 곳으로 끌어서 배치하세요", "  ·  Drag to an empty tile"));
             else if (Installing) Say(title + (proposal.connection.Count > 0
@@ -316,6 +324,11 @@ namespace ProjectZ.MapEdit
                 placement.SetExhibits(herd);
                 overlay.Rebuild();
                 ToggleEditing();
+                if (herd.Data.FirstHunt)
+                {
+                    ExplainHunt();
+                    return;
+                }
                 ShowPen(pen);
                 Notify(Word("사육장 배치 완료  ·  정문까지 길을 연결했어요", "Habitat placed and connected to the entrance"));
                 return;
@@ -332,8 +345,10 @@ namespace ProjectZ.MapEdit
                     : FacilityName(facility) + Word(" 배치 완료  ·  운영을 시작했어요", " placed and open"));
                 return;
             }
+            var benefits = CurrentDistricts(selected.pen);
             SetTool(BuildTool.Move);
-            Say(Word("이동했습니다. 다른 시설을 선택할 수 있습니다", "Moved. Select another facility"));
+            Say(benefits.Length > 0 ? Word("이동 완료","Moved") + benefits :
+                Word("이동했습니다. 다른 시설을 선택할 수 있습니다", "Moved. Select another facility"));
         }
 
         void UndoMove()

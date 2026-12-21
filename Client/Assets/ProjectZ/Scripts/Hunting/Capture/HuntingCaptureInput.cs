@@ -21,6 +21,7 @@ namespace ProjectZ.MapEdit
         HuntingRopeCapture ropeCapture;
         HuntingRopeCapture Rope => ropeCapture != null ? ropeCapture : ropeCapture = GetComponent<HuntingRopeCapture>();
         internal bool AcceptsPlayerInput => !modalInputBlocked
+            && (Rope == null || Rope.Tutorial == null || Rope.Tutorial.AllowsInput)
             && (session == null || !session.isActiveAndEnabled || session.Phase == HuntingSessionPhase.Hunting);
         public bool IsPointerCaptured => pointerAction is PointerAction.ImmediateTool or PointerAction.WireTap
             || (Rope != null && Rope.OwnsPointer)
@@ -171,7 +172,7 @@ namespace ProjectZ.MapEdit
             var capture = Rope;
             if (!AcceptsPlayerInput || Time.timeScale <= 0 || capture == null || capture.tool != HuntingCaptureTool.Hand
                 || targetCamera == null || !targetCamera.pixelRect.Contains(position) || OverUI(position)) return;
-            var animal = FindTarget(position, false);
+            var animal = capture.Tutorial == null ? FindTarget(position, false) : capture.Tutorial.PickForHand(position);
             if (animal == null) return;
             // READY22 collects. NonREADY33 is presentation-only: the selected HUD
             // target is a3D visual adapter and must never manufacture flee8/READY11.

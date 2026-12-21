@@ -23,7 +23,22 @@ namespace ProjectZ.MapEdit.Editor
             var caught = new ZooStore(path + ".catch", catalog, map.GetHabitats());
             caught.Load();
             var firstHerd = new ZooHerd(caught,catalog,map);
-            Require(firstHerd.PurchaseLand(firstHerd.Pens.Single(p=>p.Region.initiallyUnlocked)), "first plot before a successful hunt");
+            var firstPen = firstHerd.Pens.Single(p => p.Region.initiallyUnlocked);
+            var firstLayout = new ZooPlacement(map);
+            firstLayout.Restore(caught);
+            Require(firstHerd.PurchaseLand(firstPen), "first plot before a successful hunt");
+            var firstItem = firstLayout.Items.Single(i => i.habitat == firstPen.Region);
+            var origin = Vector2Int.zero;
+            Require(firstLayout.Preview(firstItem,origin,0).valid, "first plot preview");
+            using (File.Open(path + ".catch.tmp",FileMode.Create,FileAccess.Write,FileShare.None))
+                Require(firstLayout.Install(firstItem,origin,0) == Problem.Storage && !caught.Data.meadowOpen &&
+                    caught.Data.landOrders.Count == 1 && caught.Data.FirstHunt, "failed first installation");
+            Require(firstLayout.Install(firstItem,origin,0) == Problem.None && firstLayout.Roads.Count > 0,
+                "meadow and road before hunt");
+            caught.Load();
+            Require(!caught.Recovered && caught.Data.meadowOpen && caught.Data.FirstHunt &&
+                !caught.Data.NeedsFirstPurchase && caught.Data.Gold == 0 && !firstHerd.PurchaseLand(firstPen),
+                "restart between meadow placement and first departure");
             var trips = new HuntingCaptureArchive.Document { version = 1, hunts = new()
             {
                 new HuntingCaptureArchive.Hunt { id = "caught", animals = new()
@@ -35,6 +50,9 @@ namespace ProjectZ.MapEdit.Editor
             caught.Load();
             Require(caught.Import(trips, out _) && caught.Data.animals.Count == 1 && caught.Data.Gold == ZooState.FirstHuntGold,
                 "returning empty later grants no extra animals or gold");
+
+            map = newMap();
+            ZooPlacement.PrepareLand(map);
 
             long clock = ZooState.Now;
             var store = new ZooStore(path, catalog, map.GetHabitats(), () => clock);
@@ -59,7 +77,7 @@ namespace ProjectZ.MapEdit.Editor
             using (File.Open(path + ".tmp",FileMode.Create,FileAccess.Write,FileShare.None))
                 Require(!herd.PurchaseLand(starter) && state.NeedsFirstPurchase && state.Gold==ZooState.StartingGold,"initial payment rollback");
             Require(herd.PurchaseLand(starter) && !herd.PurchaseLand(starter) && state.Gold==0 &&
-                !state.NeedsFirstPurchase && state.FirstHunt && plan.Install(starterItem,Vector2Int.zero,0)==Problem.Locked,"buy before hunt, install after");
+                !state.NeedsFirstPurchase && state.FirstHunt && plan.SuggestLand(starterItem,Vector3.zero,out _),"buy and preview before hunt");
             store.Load();
             state=store.Data;
             Require(!store.Recovered && state.FirstHunt && state.Gold==0 && state.landOrders.Count==1,"no repeat startup cash");
@@ -107,7 +125,8 @@ namespace ProjectZ.MapEdit.Editor
                 {
                     int owned = grass.IndexOf(pen) + 1;
                     Require(store.LandOwned(HabitatEnvironment.Grassland) == owned &&
-                        store.CanBuyLand(HabitatEnvironment.Grassland) == (owned < limit), "table limit includes stored copies");
+                        store.CanBuyLand(HabitatEnvironment.Grassland) == (owned < store.LandAvailable(HabitatEnvironment.Grassland)),
+                        "current land limit includes stored copies");
                 }
                 if (pen == grass[1])
                 {
@@ -187,7 +206,7 @@ namespace ProjectZ.MapEdit.Editor
             var item = plan.Items.Single(i => i.habitat == pen.Region);
             var counter = new Vector2Int(0, -1);
             var moved = new Vector2Int(-5, 3);
-            Require(store.Data.IsLandPurchased(pen.Region) && plan.Install(item, Vector2Int.zero, 0) == Problem.None &&
+            Require(store.Data.IsLandPurchased(pen.Region) && item.Installed && plan.ItemAt(Vector2Int.zero) == item &&
                 plan.Road(counter, false) == Problem.None && plan.Move(item, moved, 0) == Problem.None &&
                 plan.CanUndo, "move away from a road beside the old circuit");
             var roads = new ZooWalkways(map, plan);

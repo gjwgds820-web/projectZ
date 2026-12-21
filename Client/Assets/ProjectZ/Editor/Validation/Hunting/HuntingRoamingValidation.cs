@@ -16,7 +16,7 @@ namespace ProjectZ.MapEdit.Editor
         static object Call(object instance, string name, params object[] arguments) => instance.GetType().GetMethod(name, Private).Invoke(instance, arguments);
         static void Property(object instance, string name, object value) => instance.GetType().GetProperty(name).SetValue(instance, value);
         static void Step(HuntingWildlifeAgent actor, float seconds) => Call(actor, "Tick", seconds);
-        [MenuItem("ProjectZ/Wildlife/Validate Native Roaming (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Native Roaming (Play Mode)")]
         public static void ValidatePlay()
         {
             Check(EditorApplication.isPlaying, "Play mode required"); checks = 0;

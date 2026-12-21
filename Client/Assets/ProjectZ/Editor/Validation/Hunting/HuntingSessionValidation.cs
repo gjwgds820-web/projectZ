@@ -14,7 +14,7 @@ namespace ProjectZ.MapEdit.Editor
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
-        [MenuItem("ProjectZ/Hunting/Validate Session Clock and Saves")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Session Clock and Saves")]
         public static void Validate()
         {
             var checks = new List<string>();
@@ -239,7 +239,7 @@ namespace ProjectZ.MapEdit.Editor
             Debug.Log("ZL_CAPTURE_LIMIT PASS | two starting slots, levels 2–4, gold, rollback, persistence, five returns");
         }
 
-        [MenuItem("ProjectZ/Hunting/Validate Session Integration (Play Mode)")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Session Integration (Play Mode)")]
         public static void ValidatePlay()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter HuntingGround Play mode before this check.");

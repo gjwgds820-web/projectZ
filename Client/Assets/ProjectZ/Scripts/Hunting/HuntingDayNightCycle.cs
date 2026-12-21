@@ -70,6 +70,7 @@ namespace ProjectZ.MapEdit
         }
         public void Advance(float seconds)
         {
+            if (Session && Session.isActiveAndEnabled && Session.IsFirstHunt) return;
             if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds <= 0) return;
             if (Mathf.Abs((float)Calendar.Hour - Mathf.Repeat(hour, 24)) > .0001f)
                 Calendar.SelectDepartureHour(Mathf.Repeat(hour, 24));

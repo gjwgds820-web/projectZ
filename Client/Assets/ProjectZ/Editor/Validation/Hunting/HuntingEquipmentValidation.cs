@@ -30,7 +30,7 @@ namespace ProjectZ.MapEdit.Editor
                 : "Gun validation requires an unobstructed point inside the hunting view.");
         }
 
-        [MenuItem("ProjectZ/Wildlife/Validate Gun Inventory and Cadence")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Gun Inventory and Cadence")]
         public static void ValidateGunContractsMenu() => ValidateGunContracts();
 
         public static int ValidateGunContracts()
@@ -94,7 +94,7 @@ namespace ProjectZ.MapEdit.Editor
             return checks;
         }
 
-        [MenuItem("ProjectZ/Wildlife/Validate Gun Effects (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Gun Effects (Play Mode)")]
         public static void ValidateGunPlayMenu() => ValidateGunPlay();
 
         public static int ValidateGunPlay()
@@ -232,7 +232,7 @@ namespace ProjectZ.MapEdit.Editor
             }
         }
 
-        [MenuItem("ProjectZ/Wildlife/Validate Field Placement (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Field Placement (Play Mode)")]
         public static void ValidateFieldPlacementMenu() => ValidateFieldPlacement();
 
         public static int ValidateFieldPlacement()

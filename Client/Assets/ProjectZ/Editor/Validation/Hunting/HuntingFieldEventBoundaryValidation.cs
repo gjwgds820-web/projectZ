@@ -17,7 +17,7 @@ namespace ProjectZ.MapEdit.Editor
             => subject.GetType().GetMethods(Private).Single(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(subject, args);
         static T Get<T>(object subject, string field) => (T)subject.GetType().GetField(field, Private).GetValue(subject);
         static void Put(object subject, string field, object value) => subject.GetType().GetField(field, Private).SetValue(subject, value);
-        [MenuItem("ProjectZ/Wildlife/Validate Field Event Boundaries (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Field Event Boundaries (Play Mode)")]
         public static void Run() => Validate();
         public static int Validate()
         {

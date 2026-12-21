@@ -39,7 +39,7 @@ namespace ProjectZ.MapEdit.Editor
             EditorUtility.SetDirty(machine);
         }
 
-        [MenuItem("ProjectZ/Wildlife/Configure Night Sleep (21-07)")]
+        [MenuItem("Tools/Project Z/Wildlife/Configure Night Sleep (21-07)")]
         public static void Install()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play mode first.");

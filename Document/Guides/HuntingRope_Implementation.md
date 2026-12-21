@@ -59,10 +59,10 @@
 ## 검증과 재현
 
 - `Document/Tools/verify_nds_rope.py`: 사용자 ROM의 실제 ARM 함수 실행. ROM 해시 확인 후 12종 초기값과 1,800개 입력의 산술/분기, 360개 피해율 초기화를 검사합니다. 원본 바이너리는 저장소에 포함하지 않습니다.
-- `ProjectZ > Wildlife > Validate NDS Rope Arithmetic`: C# 결과와 ARM 출력 1,800건 및 피해율 360건 대조, 지속 거리 경계 검사.
+- `Tools > Project Z > Wildlife > Validate NDS Rope Arithmetic`: C# 결과와 ARM 출력 1,800건 및 피해율 360건 대조, 지속 거리 경계 검사.
 - `Document/Tools/verify_nds_rope_flow.py`: 원본의 원 놓기·재터치·재잡기, 대기/느슨함 3,600틱 유지, 강한 당김 이동 명령·속도 실행 검사.
-- `ProjectZ > Wildlife > Validate Rope Capture (Play Mode)`: 44개 검사. 마우스·터치의 두 단계 입력, 실제 몹 이동, 버티기, 도주 재개, 선 추적, 회복, 거리 초과·소진, FPS 독립성, HP 0·손 회수, 은신·바다 포획.
-- `ProjectZ > Wildlife > Validate Freehand Rope Shapes`: 느슨한 원·타원 11종 판정.
-- `ProjectZ > Wildlife > Validate Rope Integration Audit (Play Mode)`: 31개 검사. 복수 표시·선택·도구 전환, 빠른 거리 초과 후 해제, 30/60/120/144 FPS 소수 이동, 애니메이션 독립 판정점, HP 0 이동·소모, 손 누르기 회수. 결과는 `Document/Validation/HuntingRope_IntegrationAudit_Validation.txt`.
+- `Tools > Project Z > Wildlife > Validate Rope Capture (Play Mode)`: 44개 검사. 마우스·터치의 두 단계 입력, 실제 몹 이동, 버티기, 도주 재개, 선 추적, 회복, 거리 초과·소진, FPS 독립성, HP 0·손 회수, 은신·바다 포획.
+- `Tools > Project Z > Wildlife > Validate Native Rope Shapes`: 느슨한 원·타원 11종 판정.
+- `Tools > Project Z > Wildlife > Validate Rope Integration Audit (Play Mode)`: 31개 검사. 복수 표시·선택·도구 전환, 빠른 거리 초과 후 해제, 30/60/120/144 FPS 소수 이동, 애니메이션 독립 판정점, HP 0 이동·소모, 손 누르기 회수. 결과는 `Document/Validation/HuntingRope_IntegrationAudit_Validation.txt`.
 
 최신 결과는 `Document/Validation/HuntingRope_NdsNative_Validation.txt`, `Document/Validation/HuntingRope_NdsArithmetic_Validation.txt`, `Document/Validation/HuntingRope_NdsFlow_Validation.txt`, `Document/Validation/HuntingRope_Validation.txt`를 참고하십시오. 실제 프레임 입력 검사는 `Document/Tools/validate_rope_realtime.cs`로 실행하며 원 그리기부터 실제 끌림·회복·재잡기·빠른 거리 초과 해제·다시 둘러싸기·회수까지 11개 검사를 통과했습니다. 결과는 `Document/Validation/HuntingRope_NdsRealtime_Validation.txt`입니다. 최신 화면은 `HuntingRope_NdsMarked.png`, `HuntingRope_NdsDragging.png`, `HuntingRope_NdsRecovered.png`, `HuntingRope_NdsBroken.png`입니다. `HuntingRope_NdsTaut.png`와 다른 이전 스크린샷·Hold 보고서는 수정 전 기록입니다. 모바일 실기기 검증은 수행하지 않았습니다.

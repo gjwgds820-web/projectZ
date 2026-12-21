@@ -15,7 +15,8 @@ namespace ProjectZ.MapEdit
             for (int i = careRows.Count - 1; i >= 0; i--)
             {
                 var row = careRows[i];
-                row.status.text = row.animal.CareRemaining(now) > 0
+                row.status.text = row.animal.Hungry(now) ? Word("배고픔  ·  먹이 필요","Hungry  ·  Feed now") :
+                    row.animal.CareRemaining(now) > 0
                     ? Word("배치 중  ·  돌봄 완료", "Here  ·  Care complete")
                     : Word("배치 중  ·  돌보기", "Here  ·  Care");
             }
@@ -82,7 +83,7 @@ namespace ProjectZ.MapEdit
                 {
                     var a = matches[i];
                     DrawPortrait(icon, a);
-                    line = NameOf(a) + "   #" + a.id.Substring(0, 6).ToUpperInvariant();
+                    line = Grade(a.rarity) + "  " + NameOf(a) + "   #" + a.id.Substring(0, 6).ToUpperInvariant();
                     status = a.habitatId == PenId ? (a.CareRemaining(now) > 0
                         ? Word("배치 중  ·  돌봄 완료", "Here  ·  Care complete")
                         : Word("배치 중  ·  돌보기", "Here  ·  Care")) :
@@ -100,7 +101,7 @@ namespace ProjectZ.MapEdit
                     status = Word($"동물 {herd.Count(pen)} / {pen.Region.capacity}마리", $"Animals  {herd.Count(pen)} / {pen.Region.capacity}");
                     Action(row, () => ShowPen(pen));
                 }
-                Copy(row, line, 16, 14, 207, 32, 20, Ink);
+                Copy(row, line, 16, 14, 207, 32, 20, Ink).resizeTextMinSize = 12;
                 var statusLabel = Copy(row, status, 16, -14, 207, 30, 17, Forest);
                 if (animals && matches[i].habitatId == PenId)
                     careRows.Add((matches[i], statusLabel));
@@ -127,7 +128,7 @@ namespace ProjectZ.MapEdit
         void PickResident(ZooAnimal animal)
         {
             var pen = activePen;
-            if (!herd.Data.animals.Contains(animal) || animal.Expired(herd.Store.Now)) { ProcessExpirations(); return; }
+            if (!herd.Data.animals.Contains(animal)) { CloseJournal(); return; }
             if (animal.habitatId != PenId && Availability(animal, pen) != ZooHerd.Reject.None)
             {
                 Notify(!herd.AcceptsSpecies(animal, pen) ? SpeciesConflict(pen) :

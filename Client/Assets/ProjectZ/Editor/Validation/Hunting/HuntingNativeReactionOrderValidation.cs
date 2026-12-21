@@ -16,7 +16,7 @@ namespace ProjectZ.MapEdit.Editor
         static T Get<T>(object o,string name) => (T)o.GetType().GetField(name,Private).GetValue(o);
         static void Put(object o,string name,object value) => o.GetType().GetField(name,Private).SetValue(o,value);
         static int State(HuntingWildlifeAgent a) => (int)typeof(HuntingWildlifeAgent).GetProperty("NativeInteractionState",Private).GetValue(a);
-        [MenuItem("ProjectZ/Wildlife/Validate Native Reaction Common Order (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Native Reaction Common Order (Play Mode)")]
         public static int ValidatePlay()
         {
             if(!EditorApplication.isPlaying)throw new InvalidOperationException("Play mode required");

@@ -52,7 +52,7 @@ namespace ProjectZ.MapEdit
 
             void Detail(Product item)
             {
-                if (returning || dialog.gameObject.activeSelf) return;
+                if (returning || dialog.gameObject.activeSelf || ExplainingPlot || firstOrder && !StarterPlot(item)) return;
                 selected = item;
                 purchased = false;
                 if (plotList) plotList.gameObject.SetActive(false);
@@ -83,6 +83,7 @@ namespace ProjectZ.MapEdit
                     PlotDetail(item);
                     dialog.gameObject.SetActive(true);
                     RefreshDetail();
+                    ExplainGrassland(item);
                     return;
                 }
                 if (item.Special)
@@ -111,7 +112,7 @@ namespace ProjectZ.MapEdit
                 {
                     Kind.StaffOffice => T("가구를 놓으면 돌봄과 휴식 시간이 단축돼요","Furnish the room to shorten care and rest times"),
                     Kind.Transport => T("기본 사냥터  ·  배치 후 바로 출발 가능","Starter area  ·  Available once placed"),
-                    Kind.Shelter => T($"정원 {park.shelterLimit}마리  ·  한 마리당 누적 12시간",$"{park.shelterLimit} spaces  ·  12 h total per animal"),
+                    Kind.Shelter => T($"정원 {park.shelterLimit}마리  ·  다음 사냥 시작 시 분양금 지급", $"{park.shelterLimit} spaces  ·  Adoption payout on departure"),
                     _ => item.Prop ? T($"개당 첫 배치 시 동물원 경험치 +{ZooDecoration.FirstPlacementXp}  ·  회수해도 유지",
                         $"+{ZooDecoration.FirstPlacementXp} zoo XP per copy on first placement. Keep XP after storage.") :
                         item.Kiosk == ZooKioskKind.Rest ?
@@ -158,18 +159,28 @@ namespace ProjectZ.MapEdit
                 if (item.Land)
                 {
                     var type = item.Environment.Value;
-                    int owned = park.herd.Store.LandOwned(type), limit = ZooStore.LandLimit(type);
+                    int owned = park.herd.Store.LandOwned(type), limit = park.herd.Store.LandAvailable(type);
                     int stock = park.PlotStock(item);
                     warning.text = T($"보유 {owned} / {limit}개   ·   배치 {owned-stock}개   ·   보관 {stock}개",
                         $"Owned {owned} / {limit}   ·   Placed {owned-stock}   ·   Stored {stock}");
-                    if (locked)
+                    if (locked && park.herd.Data.hunting.HasHabitat(type))
+                    {
+                        int next = park.herd.Store.NextLandExpansion(type);
+                        int raised = ZooStore.LandAtExpansion(type,next);
+                        warning.text=T($"지도 확장 {next}회 달성 시 {raised}개까지 구매 가능",
+                            $"Open {next} areas to raise the limit to {raised}");
+                        warning.color=Danger;
+                    }
+                    else if (locked)
                     {
                         var area=HuntingShop.GroundName(HuntingShop.GroundFor(type),park.ko);
                         warning.text=T($"사냥터 ‘{area}’ 해금 후 구매 가능",$"Unlock {area} to buy this habitat");
                         warning.color=Danger;
                     }
-                    else if (park.herd.Data.FirstHunt)
-                        warning.text=T("첫 사냥을 마치고 돌아오면 초원을 배치해요","Place this habitat after your first hunt");
+                    else if (firstOrder)
+                        warning.text = stored
+                            ? T("구매한 초원 사육장을 지도에 배치해 보세요","Place your grassland habitat on the map.")
+                            : T("구매를 확정하면 지도에서 자리를 고를 수 있어요","Confirm the purchase to choose a spot on the map.");
                 }
                 if(item.Prop)
                 {
@@ -183,15 +194,16 @@ namespace ProjectZ.MapEdit
                 string label = live ? T("위치 보기","Locate") : stored ? T("바로 배치","Place now") :
                     shortfall ? T("골드 부족","Not enough gold") : item.Price==0 ? T("무료 구매","Get for free") : T("구매하기","Buy");
                 if (live && item.Land) label = T("사육장 목록","Habitats");
-                if (locked) label=T("사냥터 해금 필요","Ground locked");
+                if (locked) label=park.herd.Data.hunting.HasHabitat(item.Environment.Value)
+                    ? T("지도 확장 필요","Expand park") : T("사냥터 해금 필요","Ground locked");
                 if (capped) label=T("구매 한도 도달","Limit reached");
                 if(stored && item.Prop && !purchased) label=T("보관함 보기","View storage");
-                if (stored && item.Land && park.herd.Data.FirstHunt)
+                if (firstOrder && StarterPlot(item))
                 {
-                    label=T("첫 사냥 가기","First hunt");
-                    Change(secondary,T("닫기","Close"),ZooIcon.Cross,Mist,Forest);
+                    if (allowed) label = stored ? T("배치하기","Place habitat") : T("구매 확정","Confirm purchase");
+                    Change(secondary,stored ? T("닫기","Close") : T("취소","Cancel"),ZooIcon.Cross,Mist,Forest);
                 }
-                Change(confirm,label,!allowed?ZooIcon.Lock:live?ZooIcon.Focus:stored && park.herd.Data.FirstHunt ? ZooIcon.Arrow :
+                Change(confirm,label,!allowed?ZooIcon.Lock:live?ZooIcon.Focus:
                     stored && item.Prop && !purchased ? ZooIcon.Storage : stored?ZooIcon.Move:ZooIcon.Shop,
                     allowed?Emerald:Mist,allowed?Color.white:Faded,allowed);
             }
@@ -199,7 +211,8 @@ namespace ProjectZ.MapEdit
             void Confirm()
             {
                 // A double tap on Buy must not also press the new Place button.
-                if (returning || !dialog.gameObject.activeSelf || purchased && Time.unscaledTime-lastPurchase<.28f) return;
+                if (returning || !dialog.gameObject.activeSelf || ExplainingPlot ||
+                    firstOrder && !StarterPlot(selected) || purchased && Time.unscaledTime-lastPurchase<.28f) return;
                 if (selected.Special) { BuySpecial(); return; }
                 if (selected.Hunt != null)
                 {
@@ -211,7 +224,6 @@ namespace ProjectZ.MapEdit
                 if (FromStorage(selected))
                 {
                     if(selected.Prop && !purchased) { Return(ShopReturn.Storage); return; }
-                    if (selected.Land && park.herd.Data.FirstHunt) { Return(ShopReturn.Depart); return; }
                     if (space) Return(ShopReturn.Place);
                     return;
                 }
@@ -250,6 +262,12 @@ namespace ProjectZ.MapEdit
 
             void Back()
             {
+                if (ExplainingPlot)
+                {
+                    plotGuide.gameObject.SetActive(false);
+                    Object.Destroy(plotGuide.gameObject);
+                    plotGuide = null;
+                }
                 if (dialog.gameObject.activeSelf) dialog.gameObject.SetActive(false);
                 else Return(ShopReturn.Back);
             }

@@ -15,7 +15,7 @@ namespace ProjectZ.MapEdit.Editor
             public WildlifeHabitat habitat;
         }
 
-        [MenuItem("ProjectZ/Rendering/Water/Validate Both Versions")]
+        [MenuItem("Tools/Project Z/Rendering/Water/Validate Both Versions")]
         public static void Validate()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Validate in Edit mode.");

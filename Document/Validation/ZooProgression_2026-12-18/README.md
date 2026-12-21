@@ -27,7 +27,7 @@
 ## 검증
 
 - Unity에서 **Tools → Project Z → Map → Validate Zoo Life**를 실행한다. 장식 5개를 산 뒤 2개를 배치하고 회수해 저장했다. 다시 불러와 같은 2개를 배치할 때 추가 경험치가 0점인지, 남은 3개를 처음 놓으면 총 5회 지급되는지 검사했다.
-- **HuntingGround** 씬에서 **ProjectZ → Hunting → Validate Seasonal Spawn Plans**를 실행한다. 48개 계절별 조합과 첫 사냥 난수 12개에 걸쳐 861개 검사를 통과했다.
+- **HuntingGround** 씬에서 **Tools → Project Z → Hunting → Validate Seasonal Spawn Plans**를 실행한다. 48개 계절별 조합과 첫 사냥 난수 12개에 걸쳐 861개 검사를 통과했다.
 - 플레이 모드 검사는 구매 버튼, 실제 사냥터 씬 진입과 귀환, 배치 입력과 경로 연결을 확인했다. Android 기기에서의 터치 감도와 성능은 별도 확인이 필요하다.
 - VIP 입장 장면을 재현할 때만 임시 프로젝트에서 한 항차의 등장 확률을 100%로 설정했다. 기본 설정은 배 한 척당 25% 확률로 한 명이다.
 

@@ -22,7 +22,7 @@ ProjectZ - Curved World 적용 안내
 5. Preview In Scene View를 켜면 Scene 화면에도 곡률이 표시됩니다.
    - 기본값은 꺼짐입니다. Game 화면에는 곡률이 적용됩니다.
 6. 새 장식을 배치한 뒤에는 컴포넌트 메뉴의 Refresh Scene Renderers를 실행합니다.
-   - 새로운 재질을 추가했다면 ProjectZ > Rendering > Apply Curved World로 재질 연결을 갱신합니다.
+   - 새로운 재질을 추가했다면 Tools > Project Z > Rendering > Apply Curved World로 재질 연결을 갱신합니다.
    - 현재 자동 변환 대상은 URP Lit과 Quirky SoftSurfaceGraph입니다.
    - 이 메뉴를 다시 실행하면 곡률은 기본값 0.004로 설정됩니다.
 

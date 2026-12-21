@@ -37,8 +37,8 @@
 - 이번 읽기 전용 명령 확인: `0x0211DAF0`가 `0x0207B0CC`의 계절 값을 받고 `0x0211DAF4`가 `map * 4 + season`을 계산합니다. clock 상수는 `0x020C7F6C`부터 `[4,8,24,60,400]`입니다.
 - `validate_hunting_calendar_spawn.py`: 실제 프로덕션 순수 클래스 366개 검사 통과. 계절/연도 경계, 30/60/120/144 FPS, 반복 미리보기, 재입장, 소수분 저장 복원과 원본 정수분 마감 일치, 같은 종 추가와 정해진 난수 사례를 포함합니다.
 - `HuntingArchiveStandaloneValidation.cs`: 기존 실제 파일 검증에 빈 포획 시간 저장·재읽기·계절 이월·잘못된 시간 거부·백업 복원·이전 저장 호환 검사를 추가했습니다. 최종 통합 DLL에서 실행 결과를 별도 확인해야 합니다.
-- `ProjectZ > Hunting > Validate Seasonal Spawn Plans`: 실제 씬의 `BuildPlan` 4계절 × 12개 seed 검증 메뉴입니다. 아직 실행 결과 없이 통과로 간주하면 안 됩니다.
+- `Tools > Project Z > Hunting > Validate Seasonal Spawn Plans`: 실제 씬의 `BuildPlan` 4계절 × 12개 seed 검증 메뉴입니다. 아직 실행 결과 없이 통과로 간주하면 안 됩니다.
 - 기존 바다/은신 검증의 고정 7+3 기대값은 새 계절 수와 동일종 추가 조건으로 교체했습니다.
-- `ProjectZ > Hunting > Validate Departure Failure Recovery (Play Mode)`: 실제 플레이어 세션을 종료하거나 저장하지 않는 폐기 가능한 fixture입니다. 잘못된 JSON, 세 번째 생성 실패, 부분 정리, 정상 재시도, 비활성 세션의 자유 플레이, 이전 모드 검사의 분리를 확인합니다. 연결 전에는 실행 통과로 간주하지 않습니다.
+- `Tools > Project Z > Hunting > Validate Departure Failure Recovery (Play Mode)`: 실제 플레이어 세션을 종료하거나 저장하지 않는 폐기 가능한 fixture입니다. 잘못된 JSON, 세 번째 생성 실패, 부분 정리, 정상 재시도, 비활성 세션의 자유 플레이, 이전 모드 검사의 분리를 확인합니다. 연결 전에는 실행 통과로 간주하지 않습니다.
 
 하루 600초는 현재 도움말 기준을 유지합니다. raw clock interval 400의 하드웨어 시간 환산, 원본 지역별 종·생태 가중치의 일반 동물 매핑, 3D 배치/동작의 실제 플레이 동일성은 별도 검증 항목입니다. 계절 달력 연결 성공이 원작 전체 대응 95점/100점을 뜻하지 않습니다.

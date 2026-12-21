@@ -28,7 +28,7 @@ namespace ProjectZ.MapEdit.Editor
             }
             throw new InvalidOperationException("No reachable native stream state for percentile " + percentile);
         }
-        [MenuItem("ProjectZ/Wildlife/Validate Native Field States (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Native Field States (Play Mode)")]
         public static void Run() => Validate();
         public static int Validate()
         {

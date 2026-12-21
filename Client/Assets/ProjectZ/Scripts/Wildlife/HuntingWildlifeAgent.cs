@@ -53,6 +53,8 @@ namespace ProjectZ.MapEdit
         public int RestTicksRemaining => fatigue != null ? fatigue.RestTicksRemaining : 0;
         public bool IsLightLured => nativeLightAttached;
         public bool IsHidden { get; private set; }
+        internal FirstHuntGuide Guide { get; set; }
+        Vector3 meadowStart;
         public Vector3 LastHideEntryPoint { get; private set; }
         public bool IsCaptureAttemptActive { get; private set; }
         public int CaptureAttemptCount { get; private set; }
@@ -318,6 +320,7 @@ namespace ProjectZ.MapEdit
         {
             if (random == null) return;
             float elapsed = Mathf.Max(0, deltaTime);
+            if (Guide != null) { TickMeadow(elapsed); return; }
             if (IsHidden)
             {
                 UpdateSleepState(false);
@@ -1722,6 +1725,19 @@ namespace ProjectZ.MapEdit
             if (IsNativeBombReacting) return false;
             if (captureTarget != null && !captureTarget.CanReceiveFieldEffects) return false;
             if (!Application.isPlaying || random == null || !isActiveAndEnabled || IsHidden || area == null || IsCaptureAttemptActive) return false;
+            if (Guide != null)
+            {
+                if (Guide.Target != this || !Guide.AllowsInput) return false;
+                CaptureAttemptCount++;
+                if (Guide.Phase != FirstHuntStep.Aim) return true;
+                meadowStart = surfacePoint;
+                currentRefuge = Guide.Cave;
+                IsCaptureAttemptActive = seekingRefuge = true;
+                route.Clear();
+                route.AddRange(Guide.Escape);
+                waypoint = 0;
+                return true;
+            }
             nativeEating = false;
             ClearFieldLure();
             roamingCompanion = null; hasRoamingDestination = false;
@@ -1760,6 +1776,67 @@ namespace ProjectZ.MapEdit
         }
         bool AtRefuge() => HuntingWildlifeArea.HorizontalDistanceSquared(surfacePoint, currentRefuge.point) <= .15f * .15f;
 
+        // The tutorial pair stays within reach. Only the highlighted animal moves,
+        // along a route checked against the terrain and its stationary companion.
+        void TickMeadow(float dt)
+        {
+            if (Guide.Target != this) return;
+            if (Guide.Phase == FirstHuntStep.Waiting)
+            {
+                TickHidden(dt);
+                if (IsHidden) return;
+                captureTarget.PrepareGuidedCatch();
+                // Retrace the same clear path to the first aiming spot.
+                for (int i = Guide.Escape.Count - 2; i >= 0; --i) route.Add(Guide.Escape[i]);
+                route.Add(meadowStart);
+                Guide.Returning();
+                return;
+            }
+            bool fleeing = Guide.Phase == FirstHuntStep.Fleeing;
+            if (!fleeing && Guide.Phase != FirstHuntStep.Returning)
+            {
+                if (!IsHidden && captureTarget.IsReadyForCollection) SetAnimation(false);
+                return;
+            }
+            tripSpeed = fleeing ? 5.5f : 4.2f;
+            currentSpeed = Mathf.MoveTowards(currentSpeed, tripSpeed, dt * 24f);
+            float budget = currentSpeed * dt;
+            while (waypoint < route.Count && budget > 0)
+            {
+                var destination = route[waypoint];
+                var direction = destination - surfacePoint;
+                direction.y = 0;
+                float distance = direction.magnitude;
+                if (distance <= .001f) { ++waypoint; continue; }
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction), dt * 620);
+                float step = Mathf.Min(distance, budget);
+                var next = Vector3.Lerp(surfacePoint, destination, step / distance);
+                if (area.TrySampleSurface(next, out var ground, out var habitatAtPoint))
+                {
+                    next = ground;
+                    CurrentHabitat = habitatAtPoint;
+                }
+                surfacePoint = next;
+                DistanceTravelled += step;
+                budget -= step;
+                if (step >= distance) ++waypoint;
+            }
+            ApplyPosition(dt);
+            IsMoving = waypoint < route.Count;
+            SetAnimation(IsMoving);
+            if (IsMoving) return;
+            if (fleeing)
+            {
+                EnterHidden();
+                Guide.Hidden();
+            }
+            else
+            {
+                ResetRoute();
+                Guide.Returned();
+            }
+        }
+
         void EnterHidden()
         {
             LastHideEntryPoint = surfacePoint;
@@ -1773,7 +1850,8 @@ namespace ProjectZ.MapEdit
             fatigue?.InterruptRest();
             hiddenEntryPoint = surfacePoint; hiddenHabitat = CurrentHabitat;
             var stage = captureTarget != null ? captureTarget.captureStage : NdsCaptureStage.InTraining;
-            hiddenReturnTimeLeft = WildlifeRefuge.ReturnDelaySeconds(stage); HiddenCheckCount = 0;
+            hiddenReturnTimeLeft = Guide == null ? WildlifeRefuge.ReturnDelaySeconds(stage) : FirstHuntGuide.HideSeconds;
+            HiddenCheckCount = 0;
             IsHidden = true; IsMoving = false; seekingRefuge = false;
             IsYielding = false; blockingAnimal = null;
             currentSpeed = 0; route.Clear(); waypoint = 0;
@@ -1789,7 +1867,7 @@ namespace ProjectZ.MapEdit
             { colliderEnabled[i] = hiddenColliders[i].enabled; hiddenColliders[i].enabled = false; }
             // Native selects the next hidden cell before the hidden interval. Disable every visual
             // and collider first so the 3D adaptation cannot expose the relocation for one frame.
-            if (area.TryChooseHiddenRelocation(surfacePoint, RollNativeRaw(179), RollNativeRaw(179), out var relocated, out var relocatedHabitat))
+            if (Guide == null && area.TryChooseHiddenRelocation(surfacePoint, RollNativeRaw(179), RollNativeRaw(179), out var relocated, out var relocatedHabitat))
             { hiddenEntryPoint = relocated; hiddenHabitat = relocatedHabitat; }
             surfacePoint = hiddenEntryPoint; CurrentHabitat = hiddenHabitat;
             displayedHeight = TargetHeight(); ApplyPosition(0);

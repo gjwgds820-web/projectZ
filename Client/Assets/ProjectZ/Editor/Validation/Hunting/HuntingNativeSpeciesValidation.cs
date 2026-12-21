@@ -9,7 +9,7 @@ namespace ProjectZ.MapEdit.Editor
 {
     public static class HuntingNativeSpeciesValidation
     {
-        [MenuItem("ProjectZ/Hunting/Validate Native Species Profiles")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Native Species Profiles")]
         public static void Validate()
         {
             var source = UnityEngine.Object.FindFirstObjectByType<HuntingWildlifeSpawner>();

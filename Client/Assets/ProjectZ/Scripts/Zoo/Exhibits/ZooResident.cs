@@ -21,6 +21,8 @@ namespace ProjectZ.MapEdit
         AnimationClip actionSlot, eat, greet;
         System.Random rng;
         Vector3 target;
+        float greetingYaw = 201;
+        bool greetingWalk;
         float timer, gait, speed;
         int cycle;
         static readonly int BodySpeed = Animator.StringToHash("BodySpeed");
@@ -87,6 +89,7 @@ namespace ProjectZ.MapEdit
 
         void Play(Activity activity, float duration)
         {
+            greetingWalk = false;
             feedingYaw = null;
             Current = activity;
             timer = duration;
@@ -114,6 +117,35 @@ namespace ProjectZ.MapEdit
             Play(food ? Activity.Eat : Activity.Greet, food ? 3.1f : 1.3f);
         }
 
+        // Move on the same local ground plane and collision grid as ordinary walks.
+        // If the fence or another resident is in front, turn and greet in place.
+        public Vector3 GreetOwner(Vector3 towardCamera, bool chaseBall = false)
+        {
+            var direction = Pen.Region.transform.InverseTransformDirection(towardCamera);
+            direction.y = 0;
+            direction.Normalize();
+            greetingYaw = Animal.affection >= ZooAnimal.LookAtBond || chaseBall
+                ? Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg : 201;
+            var start = Animal.Offset;
+            target = start;
+            if (Animal.affection >= ZooAnimal.ApproachBond || chaseBall)
+            {
+                for (int i = 1; i <= (chaseBall ? 21 : 13); i++)
+                {
+                    Vector3 step = start + direction * (.1f * i);
+                    if (!herd.Free(Animal, Pen, step)) break;
+                    target = step;
+                }
+            }
+            if ((target - start).sqrMagnitude > .04f)
+            {
+                Play(Activity.Walk, 5);
+                greetingWalk = true;
+            }
+            else React();
+            return target;
+        }
+
         internal void AcceptFeed(Vector3 window)
         {
             var direction = Pen.Region.transform.InverseTransformPoint(window) - Animal.Offset;
@@ -128,7 +160,8 @@ namespace ProjectZ.MapEdit
             if (timer <= 0)
             {
                 int step = cycle++ % 6;
-                if (step == 1) Play(Activity.Eat, 2.4f);
+                if (greetingWalk) React();
+                else if (step == 1) Play(Activity.Eat, 2.4f);
                 else if (step == 3) Play(Activity.Rest, 2.2f);
                 else if (step == 5) Play(Activity.Sleep, 4);
                 else ChooseWalk();
@@ -158,14 +191,19 @@ namespace ProjectZ.MapEdit
             }
             else if (Current == Activity.Greet)
             {
-                Animal.yaw = Mathf.MoveTowardsAngle(Animal.yaw, 201, 290 * dt);
-                hop = .17f * Mathf.Sin(Mathf.Clamp01((1.1f - timer) * 2.6f) * Mathf.PI);
+                Animal.yaw = Mathf.MoveTowardsAngle(Animal.yaw, greetingYaw, 290 * dt);
+                float phase = Mathf.Clamp01((1.1f - timer) * 2.6f);
+                bool delighted = Animal.affection >= ZooAnimal.HappyBond;
+                if (delighted && timer < .69f) phase = Mathf.Clamp01((.66f - timer) * 2.6f);
+                hop = Mathf.Min(.17f, .12f / Mathf.Max(.5f, herd.Radius(Animal))) * Mathf.Sin(phase * Mathf.PI);
             }
             transform.SetLocalPositionAndRotation(Animal.Offset + Vector3.up * hop, Quaternion.Euler(0, Animal.yaw, 0));
             // Models without a dedicated eating clip turn to the donor and dip
             // their muzzle twice. Keep the navigation footprint on the ground.
             float bite = !actions && feedingYaw.HasValue ? Mathf.Pow(Mathf.Sin(Mathf.Clamp01((2.45f - timer) / 2) * 2 * Mathf.PI), 2) : 0;
-            model.localRotation = Quaternion.Euler(9 * bite, 0, 0);
+            float tilt = Current == Activity.Greet && Animal.affection >= ZooAnimal.HappyBond
+                ? 8 * Mathf.Sin(timer * 9.666f) * Mathf.Sin(timer * Mathf.PI / 1.3f) : 0;
+            model.localRotation = Quaternion.Euler(9 * bite, 0, tilt);
         }
 
         void ChooseWalk()

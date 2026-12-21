@@ -24,16 +24,37 @@ namespace ProjectZ.MapEdit.Editor
         bool disposed;
         static readonly PropertyInfo LockProperty = typeof(HuntingRopeCapture).GetProperty(nameof(HuntingRopeCapture.IsLoadoutLocked));
         static readonly PropertyInfo InventoryProperty = typeof(HuntingRopeCapture).GetProperty("Inventory", BindingFlags.Instance | BindingFlags.NonPublic);
+        static readonly PropertyInfo TutorialProperty = typeof(HuntingRopeCapture).GetProperty("Tutorial", BindingFlags.Instance | BindingFlags.NonPublic);
+        readonly object previousTutorial;
+        readonly GameObject guide;
+        readonly CanvasGroup guideControls;
         readonly object previousInventory;
 
         public HuntingLoadoutValidationScope(HuntingRopeCapture capture, bool clear = false)
         {
             var session = UnityEngine.Object.FindFirstObjectByType<HuntingSession>();
+            if (session != null && session.Phase == HuntingSessionPhase.Preparing && session.IsFirstHunt && capture.EquippedItemCount == 0)
+                capture.TryToggleEquipment(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha);
             if (session != null && session.Phase == HuntingSessionPhase.Preparing && !session.StartHunt())
                 throw new InvalidOperationException("The validation could not explicitly start the prepared hunt.");
             if (session != null && session.Phase != HuntingSessionPhase.Hunting)
                 throw new InvalidOperationException("A finished hunt must be restarted before validating field input.");
             this.capture = capture;
+            // These fixtures replace the pair with native equipment targets.
+            previousTutorial = TutorialProperty.GetValue(capture);
+            TutorialProperty.SetValue(capture, null);
+            // The tutorial shade covers the field and consumes every raycast.
+            // Suspend it without clicking through or advancing the player's lesson.
+            if (previousTutorial != null)
+            {
+                guide = GameObject.Find("Capture_HUD/Guide");
+                if (guide)
+                {
+                    guideControls = guide.transform.parent.Find("SafeArea")?.GetComponent<CanvasGroup>();
+                    if (guideControls) guideControls.interactable = true;
+                    guide.SetActive(false);
+                }
+            }
             originalGunIntent = GunIntentField.GetValue(capture);
             GunIntentField.SetValue(capture, null);
             var input = capture.GetComponent<HuntingCaptureInput>();
@@ -70,6 +91,12 @@ namespace ProjectZ.MapEdit.Editor
             if (handPresses != null) { handPresses.Clear(); foreach (var point in originalHandPresses) handPresses.Enqueue(point); }
             items.Clear(); items.AddRange(previous);
             InventoryProperty.SetValue(capture, previousInventory);
+            TutorialProperty.SetValue(capture, previousTutorial);
+            if (guide)
+            {
+                if (guideControls) guideControls.interactable = false;
+                guide.SetActive(true);
+            }
             LockProperty.SetValue(capture, wasLocked);
             if (originalGear != null)
             {
@@ -82,7 +109,7 @@ namespace ProjectZ.MapEdit.Editor
     public static class NdsRopeIntegrationValidation
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-        [MenuItem("ProjectZ/Wildlife/Validate Equipment Input (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Equipment Input (Play Mode)")]
         public static void ValidateEquipmentInput()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter Play first.");
@@ -304,7 +331,7 @@ namespace ProjectZ.MapEdit.Editor
             }
         }
 
-        [MenuItem("ProjectZ/Wildlife/Validate Rope Integration Audit (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Rope Integration Audit (Play Mode)")]
         public static void ValidatePlay()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter Play first.");
@@ -365,8 +392,8 @@ namespace ProjectZ.MapEdit.Editor
                     "The distance limit equals three adjacent hex-center intervals");
                 bool firstHunt = clock.GetComponent<HuntingSession>()?.IsFirstHunt == true;
                 if (firstHunt)
-                    Check(spawner.BasePopulation >= 4 && spawner.BasePopulation <= 6 && spawner.AdditionalPopulation == 0
-                        && spawner.Spawned.Count == spawner.BasePopulation, "The first meadow contains four to six animals");
+                    Check(spawner.BasePopulation == 2 && spawner.AdditionalPopulation == 0 && spawner.Spawned.Count == 2
+                        && spawner.Spawned[0].animalId == spawner.Spawned[1].animalId, "The first meadow contains one matching pair");
                 else
                 {
                     int expectedBase = HuntingEncounterTable.Load().GetRow(spawner.nativeMapVariant,

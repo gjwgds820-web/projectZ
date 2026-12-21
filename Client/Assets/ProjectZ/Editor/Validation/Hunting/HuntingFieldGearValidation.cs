@@ -7,7 +7,7 @@ namespace ProjectZ.MapEdit.Editor
 {
     public static class HuntingFieldGearValidation
     {
-        [MenuItem("ProjectZ/Wildlife/Validate Bait and Wires (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Bait and Wires (Play Mode)")]
         public static void Run() => Validate();
 
         public static int Validate()

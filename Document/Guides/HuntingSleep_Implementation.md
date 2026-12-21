@@ -29,7 +29,7 @@ Console: [Wildlife][Sleep] 동물 ID | Sleeping 또는 Awake | Hour | Position
 - 실제 플레이 루프에서 21:00 수면 10/10, 07:00 수면 0/10 및 이동 10/10 확인.
 - 육지/바다 수면 및 07:00 기상 화면 캡처 확인.
 
-반복 검사: Play 실행 후 ProjectZ → Wildlife → Validate Night Sleep (Play Mode).
-컨트롤러 재연결: 편집 모드에서 ProjectZ → Wildlife → Configure Night Sleep (21-07).
+반복 검사: Play 실행 후 Tools → Project Z → Wildlife → Validate Natural Rest (Play Mode).
+컨트롤러 재연결: 편집 모드에서 Tools → Project Z → Wildlife → Configure Night Sleep (21-07).
 
 기존 편집 중인 씬을 저장하거나 교체하지 않았습니다. 커밋은 하지 않았습니다.

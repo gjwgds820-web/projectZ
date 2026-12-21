@@ -15,7 +15,7 @@ namespace ProjectZ.MapEdit.Editor
     public static class HuntingRopeReleaseRecoveryValidation
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-        [MenuItem("ProjectZ/Hunting/Validate Rope Release Recovery (Play Mode)")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Rope Release Recovery (Play Mode)")]
         public static void ValidatePlay()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter Play mode first.");

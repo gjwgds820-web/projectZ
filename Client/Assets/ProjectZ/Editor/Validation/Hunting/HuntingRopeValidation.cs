@@ -121,10 +121,10 @@ namespace ProjectZ.MapEdit.Editor
             }
             return points;
         }
-        [MenuItem("ProjectZ/Wildlife/Validate Rope Capture (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Rope Capture (Play Mode)")]
         public static void ValidatePlay() => NdsRopeValidation.ValidatePlay();
 
-        [MenuItem("ProjectZ/Wildlife/Validate Field Effects (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Field Effects (Play Mode)")]
         static void ValidateFieldEffectsMenu() => ValidateFieldEffects();
 
         public static int ValidateFieldEffects()

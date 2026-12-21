@@ -103,8 +103,10 @@ namespace ProjectZ.MapEdit
                     Word(pen + " 배정 대기", "For " + pen),
                 $"{employee.name} ({KeeperGender(employee)})  ·  {grade}",
                 Word($"{field} 전문  ·  관리 +{employee.Points}점", $"{field}  ·  +{employee.Points} pts"),
-                status + "  " + ClockText(remaining),
-                KeeperTasks(employee.grade) + Word($"  ·  {minutes}분", $"  ·  {minutes} min") + match, ZooIcon.Keeper);
+                status + "  " + ClockText(remaining) + Word($"  ·  스트레스 {employee.Stress(now, data.RestSeconds)}%", $"  ·  Stress {employee.Stress(now, data.RestSeconds)}%"),
+                employee.Strained(now, data.RestSeconds) && data.parkOpened
+                    ? Word("스트레스 한계  ·  돌봄 지연 및 인기 감소", "High stress  ·  Slower care, lower appeal")
+                    : KeeperTasks(employee.grade) + Word($"  ·  {minutes}분", $"  ·  {minutes} min") + match, ZooIcon.Keeper);
             portraitIcon.gameObject.SetActive(false);
             if (!staffPortrait) staffPortrait = At(portraitBox,"Keeper face",Mid,0,0,90,90).gameObject.AddComponent<ZooKeeperPortrait>();
             staffPortrait.gameObject.SetActive(true);

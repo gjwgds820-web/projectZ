@@ -21,7 +21,7 @@ namespace ProjectZ.MapEdit.Editor
         static readonly HuntingFieldItemKind[] Kinds = { HuntingFieldItemKind.BlastTrap,
             HuntingFieldItemKind.SleepTrap, HuntingFieldItemKind.StunTrap, HuntingFieldItemKind.FlashBomb };
 
-        [MenuItem("ProjectZ/Hunting/Validate Bomb Native Timeline (Play Mode)")]
+        [MenuItem("Tools/Project Z/Hunting/Validate Bomb Native Timeline (Play Mode)")]
         public static void ValidatePlay()
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Enter Play mode first.");

@@ -24,7 +24,9 @@ namespace ProjectZ.MapEdit
             static readonly Shelf[] huntShelves = { Shelf.All, Shelf.Grounds, Shelf.Rope, Shelf.Ammo, Shelf.Lures,
                 Shelf.Traps, Shelf.Wire, Shelf.Shelter, Shelf.Upgrade };
             static readonly Shelf[] paidShelves = { Shelf.Diamonds };
-            Shelf[] Shelves => park.herd.Data.NeedsLand ? openingShelves : department == Department.Zoo ? zooShelves : department == Department.Premium ? paidShelves : huntShelves;
+            readonly bool firstOrder;
+            bool LandOnly => firstOrder || park.herd.Data.NeedsLand;
+            Shelf[] Shelves => LandOnly ? openingShelves : department == Department.Zoo ? zooShelves : department == Department.Premium ? paidShelves : huntShelves;
             readonly Text[] filters = new Text[huntShelves.Length];
             readonly RawImage[] shelfIcons = new RawImage[huntShelves.Length];
             readonly List<Tile> cards = new();
@@ -56,6 +58,10 @@ namespace ProjectZ.MapEdit
             {
                 park = owner;
                 scene = host;
+                // Keep the introductory shelf locked through payment and the
+                // receipt. NeedsFirstPurchase itself changes while it is open.
+                firstOrder = park.herd.Data.FirstHunt && park.herd.Data.NeedsLand;
+                if (firstOrder) focus = null;
                 var surface = new GameObject("Shop canvas", typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
                 surface.transform.SetParent(host.transform, false);
                 canvas = surface.GetComponent<Canvas>();
@@ -129,11 +135,10 @@ namespace ProjectZ.MapEdit
                 department = focus?.Shop ?? Department.Zoo;
                 Canvas.ForceUpdateCanvases();
                 Resize();
-                field.transform.parent.GetComponent<Button>().interactable = !park.herd.Data.NeedsLand;
-                premium.transform.parent.GetComponent<Button>().interactable = !park.herd.Data.NeedsLand;
                 RefreshBalance();
-                Choose(focus == null ? park.landShelf ? Shelf.Land : Shelves[0] : focus.Section);
-                if (focus != null) Detail(focus);
+                Choose(focus?.Section ?? (park.landShelf ? Shelf.Land : Shelves[0]));
+                if (firstOrder) IntroduceHabitats();
+                else if (focus != null) Detail(focus);
             }
 
             RectTransform Arrow(int direction)
@@ -177,6 +182,7 @@ namespace ProjectZ.MapEdit
 
             void Switch(Department tab)
             {
+                if (firstOrder || LandOnly && tab != Department.Zoo) return;
                 department = tab;
                 width = -1;
                 Resize();
@@ -185,24 +191,26 @@ namespace ProjectZ.MapEdit
 
             void Choose(Shelf filter)
             {
+                if (firstOrder && filter != Shelf.Land) return;
                 section = filter;
-                Change(zoo,zoo.text,ZooIcon.Paw,department==Department.Zoo?Honey:Forest,department==Department.Zoo?Ink:Cream);
-                Change(field,field.text,ZooIcon.Map,department==Department.Hunting?Honey:Forest,department==Department.Hunting?Ink:Cream);
-                Change(premium,premium.text,ZooIcon.Diamond,department==Department.Premium?Honey:Forest,department==Department.Premium?Ink:Cream);
+                Change(zoo,zoo.text,ZooIcon.Paw,department==Department.Zoo?Honey:Forest,department==Department.Zoo?Ink:Cream,!firstOrder);
+                Change(field,field.text,ZooIcon.Map,department==Department.Hunting?Honey:Forest,department==Department.Hunting?Ink:Cream,!LandOnly);
+                Change(premium,premium.text,ZooIcon.Diamond,department==Department.Premium?Honey:Forest,department==Department.Premium?Ink:Cream,!LandOnly);
                 for (int i=0;i<Shelves.Length;i++)
                 {
                     var s = Shelves[i];
                     Change(filters[i],Name(s),Symbol(s),
-                        s==section ? Emerald : Milk,s==section ? Color.white : Forest);
+                        s==section ? Emerald : Milk,s==section ? Color.white : Forest,!firstOrder);
                 }
                 if (!cards.Any(c=>c.Item.Shop==department))
-                    foreach (var item in Catalogue.Where(p=>p.Shop==department)) cards.Add(CreateTile(item));
+                    foreach (var item in Catalogue.Where(p=>p.Shop==department && (!firstOrder || p.Land)))
+                        cards.Add(CreateTile(item));
                 shown.Clear();
                 foreach (var tile in cards)
                 {
                     var item = tile.Item;
                     bool show = (!item.Land || ZooStore.LandLimit(item.Environment.Value) > 0 || park.Stored(item)) &&
-                        (!park.herd.Data.NeedsLand || item.Land) && item.Shop == department &&
+                        (!LandOnly || item.Land) && item.Shop == department &&
                         (section == Shelf.All || section == item.Section);
                     tile.Box.gameObject.SetActive(show);
                     if (!show) continue;
@@ -269,6 +277,15 @@ namespace ProjectZ.MapEdit
                 else if (item.Special) RewardArt(picture,ArtIndex(item),160);
                 else if (!item.HasParkModel) picture.texture = ProductArt(item);
                 picture.raycastTarget = false;
+                if (firstOrder && item.Land)
+                {
+                    if (StarterPlot(item))
+                    {
+                        var badgeBox = Panel(sky,"Starter habitat",Mid,-61,54,104,32,Forest,16,true);
+                        park.Copy(badgeBox,T("첫 사육장","Start here"),0,0,96,27,17,Milk,TextAnchor.MiddleCenter);
+                    }
+                    else box.GetComponent<Button>().interactable = false;
+                }
                 park.Copy(art,park.ProductName(item),0,-58,246,40,25,Ink,TextAnchor.MiddleCenter);
                 bool wide=item.Special || item.Land || item.Prop;
                 var label = Panel(art,"Price",Mid,0,-103,wide ? 189 : 153,41,Lime,20,true);
@@ -292,14 +309,21 @@ namespace ProjectZ.MapEdit
                     var type = tile.Item.Environment.Value;
                     if (stored) tile.State.text += "  ×" + park.PlotStock(tile.Item);
                     else if (live) tile.State.text = T("구매 한도", "Limit reached");
-                    else tile.State.text += $"  ·  {park.herd.Store.LandOwned(type)}/{ZooStore.LandLimit(type)}";
+                    else tile.State.text += $"  ·  {park.herd.Store.LandOwned(type)}/{park.herd.Store.LandAvailable(type)}";
                 }
                 if (tile.Item.Prop && !stored)
                 {
                     int count=park.herd.Data.DecorationCount(tile.Item.Sku);
                     tile.State.text=count>=ZooDecoration.Limit ? T("구매 한도","Limit reached") : Cost(tile.Item)+$"  ·  {count}/{ZooDecoration.Limit}";
                 }
-                if (locked) tile.State.text=HuntingShop.GroundName(HuntingShop.GroundFor(tile.Item.Environment.Value),park.ko);
+                if (locked)
+                {
+                    var type = tile.Item.Environment.Value;
+                    int next = park.herd.Store.NextLandExpansion(type);
+                    tile.State.text = !park.herd.Data.hunting.HasHabitat(type)
+                        ? HuntingShop.GroundName(HuntingShop.GroundFor(type),park.ko)
+                        : T($"지도 확장 {next}회",$"Expand ×{next}");
+                }
                 tile.State.color = locked ? Faded : live ? Color.white : Ink;
                 tile.Symbol.icon = locked ? ZooIcon.Lock : stored ? ZooIcon.Storage : live ? ZooIcon.Check : ZooIcon.Coin;
                 tile.Symbol.color = live ? Mint : Forest;

@@ -37,6 +37,15 @@ namespace ProjectZ.MapEdit
         {
             if (landOrders == null || FirstHunt && landOrders.Count > 1 ||
                 legacyLayoutCount < 0 || legacyLayoutCount > edits.Count || customPark && legacyLayoutCount != 0) return false;
+            if (FirstHunt)
+            {
+                if (forestOpen || shoreOpen || edits.Count != (meadowOpen ? 1 : 0)) return false;
+                if (meadowOpen && (landOrders.Count > 0 || !edits[0].install ||
+                    string.IsNullOrEmpty(edits[0].objectId) ||
+                    !habitats.TryGetValue(edits[0].objectId, out var meadow) ||
+                    meadow.environment != HabitatEnvironment.Grassland || ZooStore.LandNumber(meadow.habitatId) != 1))
+                    return false;
+            }
             var owned = new HashSet<string>();
             foreach (string id in landOrders)
                 if (string.IsNullOrEmpty(id) || !habitats.TryGetValue(id, out var h) || IsOpen(h) || !owned.Add(id) ||
@@ -63,7 +72,8 @@ namespace ProjectZ.MapEdit
         [Serializable] sealed class LandRow
         {
             public string environment = "";
-            public int price = 0, limit = -1;
+            public int price = 0, initial = 0;
+            [NonSerialized] public int limit;
         }
         [Serializable] sealed class LandSheet { public LandRow[] entries = null; }
         static Dictionary<HabitatEnvironment, LandRow> landRules;
@@ -79,11 +89,15 @@ namespace ProjectZ.MapEdit
             var result = new Dictionary<HabitatEnvironment, LandRow>();
             foreach (var row in rows)
             {
-                if (row == null || row.price <= 0 || row.limit < 0 ||
+                if (row == null || row.price <= 0 || row.initial < 1 ||
                     !Enum.TryParse(row.environment, out HabitatEnvironment type) ||
                     type is not (HabitatEnvironment.Grassland or HabitatEnvironment.Forest or HabitatEnvironment.Waterside) ||
                     !result.TryAdd(type, row)) throw new InvalidDataException("Invalid zoo land rule");
             }
+            // Several encounters can share one species. Match the collection and
+            // the same-species enclosure rule, independent of rarity or season.
+            foreach (string species in HuntingSpeciesTable.Load().Profiles.Values.Select(p => p.VisualPrefabKey).Distinct())
+                ++result[ZooSpecies.EnvironmentFor(species)].limit;
             return result;
         }
 
@@ -92,12 +106,27 @@ namespace ProjectZ.MapEdit
 
         public static int LandPrice(HabitatEnvironment type) => LandRule(type)?.price ?? 0;
         public static int LandLimit(HabitatEnvironment type) => LandRule(type)?.limit ?? 0;
+        public static int LandAtExpansion(HabitatEnvironment type, int opened)
+        {
+            var row = LandRule(type);
+            if (row == null) return 0;
+            int first = Math.Min(row.initial, row.limit);
+            return first + (row.limit - first) * Math.Clamp(opened, 0, ZooExpansion.Count) / ZooExpansion.Count;
+        }
+        public int LandAvailable(HabitatEnvironment type) => LandAtExpansion(type, Data.expansions.Count);
+        public int NextLandExpansion(HabitatEnvironment type)
+        {
+            int owned = LandOwned(type);
+            for (int n = Data.expansions.Count + 1; n <= ZooExpansion.Count; n++)
+                if (LandAtExpansion(type, n) > owned) return n;
+            return 0;
+        }
         public static int LandSlots(HabitatEnvironment type) => Math.Max(1, LandLimit(type));
         public int LandOwned(HabitatEnvironment type) =>
             habitats.Values.Count(h => h.environment == type && Data.IsLandPurchased(h));
         public bool CanBuyLand(HabitatEnvironment type) =>
             (!Data.FirstHunt || Data.NeedsFirstPurchase && type == HabitatEnvironment.Grassland) &&
-            Data.hunting.HasHabitat(type) && LandOwned(type) < LandLimit(type);
+            Data.hunting.HasHabitat(type) && LandOwned(type) < LandAvailable(type);
 
         public static string LandId(string originalId, int number) =>
             number <= 1 ? originalId : originalId + "#" + number.ToString(CultureInfo.InvariantCulture);
@@ -156,7 +185,8 @@ namespace ProjectZ.MapEdit
         internal bool InstallLand(HabitatRegion region, ZooEdit edit)
         {
             int index = Data.landOrders.IndexOf(region.habitatId);
-            if (Data.FirstHunt || index < 0 || !edit.install || edit.erase || edit.roadCount != 0 || edit.turns != 0 ||
+            if (index < 0 || Data.FirstHunt && (!Data.NeedsLand ||
+                region.environment != HabitatEnvironment.Grassland || LandNumber(region.habitatId) != 1) || !edit.install || edit.erase || edit.roadCount != 0 || edit.turns != 0 ||
                 edit.objectId != region.habitatId || Data.IsOpen(region)) return false;
             Data.landOrders.RemoveAt(index);
             Data.SetLandOpen(region, true);

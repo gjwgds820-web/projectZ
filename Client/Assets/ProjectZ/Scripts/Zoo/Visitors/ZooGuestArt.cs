@@ -28,6 +28,7 @@ namespace ProjectZ.MapEdit
         readonly Material paint, shadow;
         readonly Mesh footprint, portion;
         Mesh vipStar;
+        Mesh playBall;
         readonly Builder builder = new();
 
         public ZooGuestArt()
@@ -39,16 +40,8 @@ namespace ProjectZ.MapEdit
             paint.SetTexture("_BaseMap", builder.Palette);
             paint.SetFloat("_Smoothness", .06f);
 
-            shadow = new Material(Shader.Find("Universal Render Pipeline/Unlit"))
-            {
-                name = "Contact shadow", enableInstancing = true, renderQueue = (int)RenderQueue.Transparent
-            };
-            shadow.SetColor("_BaseColor", new Color(.075f, .055f, .105f, .28f));
-            shadow.SetFloat("_Surface", 1);
-            shadow.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            shadow.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
-            shadow.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
-            shadow.SetInt("_ZWrite", 0);
+            // A shared material keeps URP's transparent Unlit variant in the player build.
+            shadow = Resources.Load<Material>("ZooGuestShadow");
             builder.Disc(new V(0, .014f, 0), .19f, .145f, 0, Snow, 10);
             footprint = builder.Bake("Footprint");
 
@@ -68,9 +61,9 @@ namespace ProjectZ.MapEdit
             UnityEngine.Object.Destroy(footprint);
             UnityEngine.Object.Destroy(portion);
             if (vipStar) UnityEngine.Object.Destroy(vipStar);
+            if (playBall) UnityEngine.Object.Destroy(playBall);
             foreach (var mesh in props) UnityEngine.Object.Destroy(mesh);
             UnityEngine.Object.Destroy(paint);
-            UnityEngine.Object.Destroy(shadow);
             UnityEngine.Object.Destroy(builder.Palette);
         }
 
@@ -91,6 +84,19 @@ namespace ProjectZ.MapEdit
             renderer.shadowCastingMode = contact ? ShadowCastingMode.Off : ShadowCastingMode.On;
             renderer.receiveShadows = !contact;
             return t;
+        }
+
+        internal Transform BondProp(Transform parent, bool treat)
+        {
+            if (treat) return Part(parent, portion, V.zero);
+            if (!playBall)
+            {
+                builder.Orb(V.zero, .21f, .21f, .21f, Red);
+                builder.Orb(V.zero, .225f, .14f, .225f, Cream);
+                builder.Orb(V.zero, .229f, .07f, .229f, Aqua);
+                playBall = builder.Bake("Play ball");
+            }
+            return Part(parent, playBall, V.zero);
         }
 
         public Transform Guest(Transform parent, ZooAge age, int seed, bool vip = false)

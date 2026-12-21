@@ -25,7 +25,7 @@ namespace ProjectZ.MapEdit.Editor
             Check(target.IsBracingAgainstRope==frame.after,label+" native brace flag");
             Check(target.RopeFleeSpeedMultiplier==(frame.half ? .5f : 1f),label+" native event19 speed flag");
         }
-        [MenuItem("ProjectZ/Wildlife/Validate Native Brace RNG and Wear (Play Mode)")]
+        [MenuItem("Tools/Project Z/Wildlife/Validate Native Brace RNG and Wear (Play Mode)")]
         public static void ValidatePlay()
         {
             checks=0;Check(EditorApplication.isPlaying,"Play mode required");

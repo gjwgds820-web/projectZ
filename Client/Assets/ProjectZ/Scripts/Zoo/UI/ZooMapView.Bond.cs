@@ -1,0 +1,201 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ProjectZ.MapEdit
+{
+    public sealed partial class ZooMapView
+    {
+        RectTransform bondShade, bondBox, bondRename;
+        Text bondName, bondLevel, bondPerk, bondTreat, bondBall, bondFollow, renameHint;
+        InputField bondInput;
+        ZooAnimal bonded;
+        bool BondPanelOpen => bondShade != null;
+
+        void OpenBondPanel()
+        {
+            if (OpeningShowActive || BondPanelOpen || page != Page.Animal || !resident || !Current.Exhibited) return;
+            tracking = false;
+            bonded = Current;
+            bondShade = Panel(lifeUI, "Animal interaction", Mid, 0, 0, 0, 0, new Color(.03f, .12f, .10f, .16f), 0, true);
+            bondShade.anchorMin = BL;
+            bondShade.anchorMax = TR;
+            bondShade.GetComponent<Image>().raycastTarget = true;
+            Action(bondShade, BackFromBond);
+            bondBox = Panel(bondShade, "Time together", Right, -215, 0, 386, 508, Cream, 32);
+            Action(bondBox, () => { });
+            var close = Panel(bondBox, "Close", Mid, 152, 212, 46, 46, Mist, 22);
+            Glyph(close, ZooIcon.Cross, 0, 0, 23, Forest);
+            Action(close, BackFromBond);
+            Glyph(bondBox, ZooIcon.Heart, -147, 208, 34, Danger);
+            bondName = Copy(bondBox, AnimalName, -1, 210, 239, 45, 29, Ink);
+            var overview = Panel(bondBox, "Affinity", Mid, 0, 129, 338, 86, Mist, 21, true);
+            bondLevel = Copy(overview, "", 0, 15, 312, 32, 20, Forest, TextAnchor.MiddleCenter);
+            bondPerk = Copy(overview, "", 0, -17, 312, 28, 16, Emerald, TextAnchor.MiddleCenter);
+            bondTreat = ButtonAt(bondBox, "Snack", "", ZooIcon.Carrot, -87, 41, 164, 58, Honey, Ink,
+                () => PersonalCare(ZooBondAction.Snack), 19);
+            bondBall = ButtonAt(bondBox, "Ball", "", ZooIcon.Star, 87, 41, 164, 58, Honey, Ink,
+                () => PersonalCare(ZooBondAction.Ball), 19);
+            Copy(bondBox, Word("포만감 회복  ·  친밀도 +2", "Full meal  ·  Bond +2"), -87, -7, 169, 29, 15, Faded, TextAnchor.MiddleCenter);
+            Copy(bondBox, Word("공을 쫓아요  ·  친밀도 +1", "Chase  ·  Bond +1"), 87, -7, 169, 29, 15, Faded, TextAnchor.MiddleCenter);
+            ButtonAt(bondBox, "Rename", Word("이름 변경","Rename"), ZooIcon.Edit, -87, -67, 164, 53, Mist, Forest, BeginRename, 19);
+            bondFollow = ButtonAt(bondBox, "Follow", "", ZooIcon.Focus, 87, -67, 164, 53, Mist, Forest, ToggleFollow, 19);
+            ButtonAt(bondBox, "Snapshot", Word("사진 촬영","Take photo"), ZooIcon.Focus, -87, -139, 164, 58, Emerald, Color.white, StartBondPhoto, 19);
+            ButtonAt(bondBox, "Album", Word("사진첩","Album"), ZooIcon.Grid, 87, -139, 164, 58, Mist, Forest, OpenBondAlbum, 19);
+            Copy(bondBox, Word("사진은 이 기기의 게임 안에 보관돼요", "Photos stay in the game on this device."),
+                0, -206, 324, 36, 16, Faded, TextAnchor.MiddleCenter, false);
+            card.gameObject.SetActive(false);
+            RefreshBondPanel(herd.Store.Now);
+        }
+
+        void RefreshBondPanel(long now)
+        {
+            if (Current != bonded || !resident || !bonded.Exhibited || page != Page.Animal || OpeningShowActive)
+            {
+                CloseBondPanel();
+                return;
+            }
+            float scale = Mathf.Min(1, (safe.rect.height - 30) / 508, (safe.rect.width - 26) / 386);
+            bondBox.localScale = Vector3.one * scale;
+            bondBox.anchoredPosition = new Vector2(-193 * scale - 16, 0);
+            if (bondRename) bondRename.localScale = Vector3.one * scale;
+            if (photoViewer) FitBondPhoto();
+            int bond = bonded.affection;
+            bondName.text = AnimalName;
+            bondLevel.text = Word($"친밀도 {bond} / 100    포만감 {bonded.Fullness(now)}%",
+                $"Bond {bond} / 100    Fullness {bonded.Fullness(now)}%");
+            bondLevel.color = bonded.Hungry(now) ? Danger : Forest;
+            bondPerk.text = bond >= ZooAnimal.HappyBond ? Word("애교를 부리며 두 번 뛰어요", "Greets you with two happy hops") :
+                bond >= ZooAnimal.ApproachBond ? Word("다가와요   ·   친밀도 60에 애교", "Comes closer   ·   Happy hops at 60") :
+                bond >= ZooAnimal.LookAtBond ? Word("눈을 맞춰요   ·   친밀도 30에 다가오기", "Faces you   ·   Comes closer at 30") :
+                Word("친밀도 10에 눈 맞추기 해금", "Eye contact unlocks at bond 10");
+            long treat = bonded.BondRemaining(ZooBondAction.Snack, now);
+            long play = bonded.BondRemaining(ZooBondAction.Ball, now);
+            Change(bondTreat, treat > 0 ? ClockText(treat) : Word("특별 간식", "Treat"),
+                treat > 0 ? ZooIcon.Clock : ZooIcon.Carrot, treat > 0 ? Mist : Honey, Ink, treat == 0);
+            Change(bondBall, play > 0 ? ClockText(play) : Word("공놀이", "Play ball"),
+                play > 0 ? ZooIcon.Clock : ZooIcon.Star, play > 0 ? Mist : Honey, Ink, play == 0);
+            Change(bondFollow, following ? Word("추적 끄기","Unfollow") : Word("따라가기","Follow"), ZooIcon.Focus, Mist, Forest);
+        }
+
+        void ToggleFollow()
+        {
+            following = !following;
+            if (following) Fly(resident.transform.position, navigation.minZoom);
+            else flying = false;
+            BackFromBond();
+        }
+
+        void BackFromBond()
+        {
+            if (photoViewer) { CloseBondAlbum(); return; }
+            if (bondRename)
+            {
+                bondRename.gameObject.SetActive(false);
+                Destroy(bondRename.gameObject);
+                bondRename = null;
+                bondBox.gameObject.SetActive(true);
+                return;
+            }
+            CloseBondPanel();
+            UpdateLifeUI();
+        }
+
+        void CloseBondPanel()
+        {
+            if (!bondShade) return;
+            CloseBondAlbum();
+            bondShade.gameObject.SetActive(false);
+            Destroy(bondShade.gameObject);
+            bonded = null;
+            bondShade = bondRename = null;
+            tracking = false;
+        }
+
+        void BeginRename()
+        {
+            bondBox.gameObject.SetActive(false);
+            bondRename = Panel(bondShade, "Name editor", Mid, 0, 79, 402, 284, Cream, 29);
+            Action(bondRename, () => { });
+            Copy(bondRename, Word("이름 변경", "Rename"), 0, 97, 350, 43, 26, Ink, TextAnchor.MiddleCenter);
+            var input = Panel(bondRename, "New name", Mid, 0, 28, 348, 60, Mist, 15);
+            var label = Copy(input, "", 0, 0, 319, 55, 24, Ink, TextAnchor.MiddleCenter);
+            label.resizeTextForBestFit = false;
+            label.supportRichText = false;
+            bondInput = input.gameObject.AddComponent<InputField>();
+            bondInput.targetGraphic = input.GetComponent<Image>();
+            bondInput.textComponent = label;
+            bondInput.characterLimit = ZooAnimal.NicknameLength;
+            bondInput.text = AnimalName;
+            renameHint = Copy(bondRename, Word("한글, 영문, 숫자를 포함해 12자까지", "Use up to 12 characters including a letter or number"),
+                0, -26, 357, 32, 16, Faded, TextAnchor.MiddleCenter, false);
+            ButtonAt(bondRename, "Cancel", Word("취소", "Cancel"), ZooIcon.Cross, -91, -86, 164, 54, Mist, Forest, BackFromBond);
+            ButtonAt(bondRename, "Save", Word("저장", "Save"), ZooIcon.Check, 91, -86, 164, 54, Emerald, Color.white, SaveNickname);
+            RefreshBondPanel(herd.Store.Now);
+            bondInput.Select();
+            bondInput.ActivateInputField();
+        }
+
+        void SaveNickname()
+        {
+            var name = ZooAnimal.CleanNickname(bondInput.text);
+            if (name == null || !herd.Store.RenameAnimal(bonded, name))
+            {
+                renameHint.color = Danger;
+                renameHint.text = name == null ? Word("글자나 숫자가 들어간 이름을 입력해 주세요", "Include a letter or number") : SaveError;
+                return;
+            }
+            resident.gameObject.name = name;
+            BackFromBond();
+            UpdateLifeUI();
+        }
+
+        void PersonalCare(ZooBondAction action)
+        {
+            if (Current != bonded || !resident || bonded.BondRemaining(action, herd.Store.Now) > 0) return;
+            int previous = bonded.affection;
+            if (!herd.Store.BondWith(bonded, action)) { BackFromBond(); Notify(SaveError); return; }
+            int delta = bonded.affection - previous;
+            bool snack = action == ZooBondAction.Snack;
+            var actor = resident;
+            BackFromBond();
+            following = true;
+            Fly(actor.transform.position, navigation.minZoom);
+            StartCoroutine(AnimatePersonalCare(actor, snack));
+            Respond(snack ? ZooIcon.Carrot : ZooIcon.Heart);
+            string effect = snack ? Word("포만감 회복", "Full again") : Word("공놀이", "Play time");
+            Notify(effect + Word("   ·   친밀도 ", "   ·   Bond ") + (delta > 0 ? "+" + delta : "MAX"));
+        }
+
+        IEnumerator AnimatePersonalCare(ZooResident actor, bool snack)
+        {
+            var pen = actor.Pen.Region.transform;
+            var direction = -view.transform.forward;
+            var local = pen.InverseTransformDirection(direction);
+            local.y = 0;
+            local.Normalize();
+            var start = actor.Animal.Offset;
+            var destination = snack ? start : actor.GreetOwner(direction, true);
+            float size = Mathf.Clamp(herd.Radius(actor.Animal) * .85f, .32f, .88f);
+            if (snack) actor.AcceptFeed(pen.TransformPoint(start + local * size));
+            var prop = guests.BondProp(pen, snack);
+            float life = snack ? 2.35f : 3.35f;
+            try
+            {
+                for (float t = 0; t < life && actor && actor.Pen.Region.transform == pen && prop; t += Time.deltaTime)
+                {
+                    float travel = Mathf.Clamp01(t / .85f);
+                    float fade = Mathf.Clamp01((life - t) / .42f);
+                    float radius = snack ? .08f : .215f;
+                    float bounce = .55f * Mathf.Abs(Mathf.Sin(t * 8)) * Mathf.Exp(-1.1f * t);
+                    var at = Vector3.Lerp(start, destination, 1 - (1 - travel) * (1 - travel)) + local * size;
+                    prop.localPosition = at + Vector3.up * (radius + bounce);
+                    prop.localRotation = Quaternion.Euler(0, 24, 285 * travel);
+                    prop.localScale = Vector3.one * (snack ? 2 : 1) * fade;
+                    yield return null;
+                }
+            }
+            finally { if (prop) Destroy(prop.gameObject); }
+        }
+    }
+}
