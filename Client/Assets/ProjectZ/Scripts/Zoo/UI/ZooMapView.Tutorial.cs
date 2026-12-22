@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using ProjectZ.MapAuthoring;
 using UnityEngine;
 
 namespace ProjectZ.MapEdit
@@ -11,18 +12,20 @@ namespace ProjectZ.MapEdit
             herd.Data.animals.Exists(a => a.id == herd.Data.firstCareId && (a.pending || a.Exhibited));
         bool FirstStepsActive => herd.Data.FirstHunt || herd.Data.NeedsLand || GuidingCare;
 
-        void ExplainStep(string caption, string message, string action, Action complete = null)
+        void ExplainStep(string caption, string message, string action, Action complete = null, Action later = null)
         {
             if (parkGuide || switchingScene || Shopping) return;
             bool controls = navigation.enabled;
             navigation.enabled = false;
             tracking = grabbedPlacement = draggingPlacement = false;
-            parkGuide = ZooGuide.Show(canvas.transform, font, caption, message, action, () =>
+            void Finish(Action next)
             {
                 parkGuide = null;
                 navigation.enabled = controls;
-                complete?.Invoke();
-            });
+                next?.Invoke();
+            }
+            parkGuide = ZooGuide.Show(canvas.transform, font, caption, message, action, () => Finish(complete),
+                Word("나중에", "Later"), later == null ? null : () => Finish(later));
         }
 
         string NextGuide => Word("다음", "Next");
@@ -92,6 +95,43 @@ namespace ProjectZ.MapEdit
                 : Word("동물 배치하기", "Place your animals");
             ExplainStep(title, Word("사육장 안을 눌러 자리를 고르고\n배치하기를 눌러 주세요.\n같은 종은 한 사육장에 함께 살 수 있어요.",
                 "Tap a spot inside the fence, then tap Place here. Animals of the same species can live together."), OkayGuide);
+        }
+
+        void PrepareShelter()
+        {
+            if (herd.Data.IsPurchased(MapFacilityKind.Shelter))
+            {
+                if (!ShelterOpen) BeginInstall(Building(MapFacilityKind.Shelter));
+                else OpenShelter();
+            }
+            else OpenProduct(MapFacilityKind.Shelter);
+        }
+
+        void OfferShelterGuide()
+        {
+            var data = herd.Data;
+            if (data.shelterGuideSeen || FirstStepsActive || importFailed || HuntReceiptOpen || ShelterOpen ||
+                (Pending == 0 && (!data.welcomed || data.parkOpened))) return;
+            bool owned = data.IsPurchased(MapFacilityKind.Shelter);
+            void Answer(bool build)
+            {
+                data.shelterGuideSeen = true;
+                if (!herd.Store.Save())
+                {
+                    data.shelterGuideSeen = false;
+                    Notify(SaveError);
+                    return;
+                }
+                if (build) PrepareShelter();
+            }
+            var hint = owned
+                ? Word("보관함에 있는 보호소를 배치해 보세요.", "Place your shelter from storage.")
+                : Word("상점에서 보호소를 지어 보세요.", "Get a shelter in Shop > Zoo > Buildings.");
+            ExplainStep(Word("동물들의 보금자리", "A home for your animals"),
+                hint + "\n" + Word("입소할 때와 이후 실제 24시간마다\n등급에 따라 보호비를 내요. 언제든 직접\n사육장에 배치하거나 분양할 수 있어요.",
+                    "Pay by grade on entry and every 24 real hours. You can place or rehome animals at any time."),
+                owned ? Word("보호소 배치", "Place shelter") : Word("보호소 짓기", "Build shelter"),
+                () => Answer(true), () => Answer(false));
         }
 
         void GuideFirstCare()

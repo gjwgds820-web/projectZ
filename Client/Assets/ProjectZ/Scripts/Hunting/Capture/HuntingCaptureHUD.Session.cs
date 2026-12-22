@@ -117,7 +117,7 @@ namespace ProjectZ.MapEdit
                 new Vector2(204, 44), () =>
                 {
                     if (editingLoadout) editingLoadout = false;
-                    else if (session.Phase == HuntingSessionPhase.Preparing) ConfirmShelterDeparture();
+                    else if (session.Phase == HuntingSessionPhase.Preparing) session.StartHunt();
                     else if (session.ReturnToZoo()) sessionAction.interactable = false;
                     else
                     {
@@ -126,48 +126,6 @@ namespace ProjectZ.MapEdit
                             resultText.text += "\n" + Word("동물원을 열 수 없습니다. 다시 시도해 주세요.", "Cannot open zoo. Please retry.");
                     }
                 });
-        }
-
-        void ConfirmShelterDeparture()
-        {
-            var store = session.DepartureStore;
-            var group = store?.DepartureGroup();
-            if (group == null || group.Length == 0) { session.StartHunt(); return; }
-            var shade = Rect("Adoption confirmation", sessionBackdrop);
-            Stretch(shade);
-            shade.gameObject.AddComponent<Image>().color = new Color(0, .09f, .07f, .78f);
-            var panel = Rect("Adopt at departure", shade);
-            panel.sizeDelta = new Vector2(436, 352);
-            panel.localScale = Vector3.one * Mathf.Min(1, (safe.rect.width - 16)/436, (safe.rect.height - 16)/352);
-            var plate = panel.gameObject.AddComponent<ZooPlate>();
-            plate.radius = 28;
-            plate.color = new Color32(22, 62, 54, 255);
-            var title = SessionLabel(panel, "Title", Word("보호소 동물을 분양할까요?", "Adopt out sheltered animals?"), 22, -32, 36);
-            title.fontStyle = FontStyle.Bold;
-            SessionLabel(panel, "Note", Word("잠근 동물은 남고 분양한 동물은 돌아오지 않아요", "Locked animals stay. Adoption is permanent."), 15, -64, 24);
-            int total = 0;
-            for (int i = 0; i < group.Length; ++i)
-            {
-                var animal = group[i];
-                int gold = store.AdoptionGold(animal);
-                total += gold;
-                var line = SessionLabel(panel, "Resident", $"{ZooGrades.Label(animal.rarity, korean)}  {animal.name}   #{animal.id.Substring(0,6)}     +{gold:N0} G", 17, -96 - i*25, 24);
-                if (animal.rarity >= ZooRarity.Epic) line.color = new Color32(255,205,92,255);
-                line.resizeTextForBestFit = true;
-                line.resizeTextMinSize = 12;
-                line.resizeTextMaxSize = 17;
-                line.supportRichText = false;
-            }
-            var summary = SessionLabel(panel, "Payout", Word($"총 {group.Length}마리    +{total:N0} G", $"{group.Length} animals    +{total:N0} G"), 21, -237, 36);
-            summary.color = new Color32(255, 217, 125, 255);
-            var bottom = new Vector2(.5f, 0);
-            SessionButton(panel, "Cancel", Word("취소", "Cancel"), bottom, new Vector2(-100, 50), new Vector2(144, 52), () => Destroy(shade.gameObject));
-            var confirm = SessionButton(panel, "Continue", Word("분양하고 사냥 시작", "Adopt and start"), bottom, new Vector2(80, 50), new Vector2(196,52), () =>
-            {
-                if (session.StartWithAdoptions(group)) Destroy(shade.gameObject);
-                else summary.text = Word("출발하지 못했어요. 분양은 취소됐어요.", "Departure failed. Animals kept.");
-            });
-            confirm.image.color = new Color32(16, 135, 96, 255);
         }
 
         void BuildCaptureLimit()
@@ -617,7 +575,7 @@ namespace ProjectZ.MapEdit
             resultCount.text = CaptureCount();
             resultText.text = failed ? Word("저장하지 못했어요. 다시 시도해 주세요.", "Save failed. Please retry.") :
                 session.IsFirstHunt ? Word("첫 사냥 성공! 동물원으로 돌아가 두 마리를 맞이해요.", "First hunt complete! Bring both animals back to the zoo.") :
-                count > 0 ? Word("동물원에서 자리를 고르거나 보호소에 맡길 수 있어요", "Place your animals or leave them in the shelter.") :
+                count > 0 ? Word("동물원에서 한 마리씩 배치, 분양, 보호소 입소를 선택하세요.", "At the zoo, choose a habitat, adoption or shelter for each animal.") :
                 Word("동물원으로 돌아가서 다음 사냥을 준비하세요", "Return to your zoo to plan the next trip.");
         }
 
@@ -647,14 +605,8 @@ namespace ProjectZ.MapEdit
                 box.anchoredPosition = new Vector2((i - (cards-1)*.5f) * stride, 0);
                 var plate = box.gameObject.AddComponent<ZooPlate>();
                 var entry = capture.Collected[i];
-                plate.color = entry.rarity switch
-                {
-                    ZooRarity.Legendary => new Color32(255,221,140,255),
-                    ZooRarity.Epic => new Color32(234,211,255,255),
-                    ZooRarity.Rare => new Color32(196,232,255,255),
-                    ZooRarity.Uncommon => new Color32(196,241,211,255),
-                    _ => new Color32(239,242,229,255)
-                };
+                plate.color = entry.rarity <= ZooRarity.Common ? new Color32(239,242,229,255)
+                    : Color.Lerp(Color.white, ZooGrades.ColorFor(entry.rarity), .45f);
                 plate.flat = true;
                 var caption = Label(box,"Name",15);
                 caption.color = new Color32(13,75,54,255);

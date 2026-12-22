@@ -32,7 +32,12 @@ namespace ProjectZ.MapEdit.Editor
                 ShaderUtil.ShaderHasError(shadow.shader))
                 throw new InvalidOperationException("Missing or invalid transparent visitor shadow material.");
 
-            int checkedMeshes = 0;
+            var sheen = Resources.Load<Material>("ZooGradeSheen");
+            if (!sheen || !sheen.shader || !sheen.shader.isSupported || !sheen.HasProperty("_ZooGradeTint") ||
+                ShaderUtil.ShaderHasError(sheen.shader))
+                throw new InvalidOperationException("Missing or invalid animal grade shader.");
+            var properties = new MaterialPropertyBlock();
+            int checkedMeshes = 0, checkedGrades = 0;
             var scene = EditorSceneManager.NewPreviewScene();
             var baked = new Mesh();
             var failures = new List<string>();
@@ -70,6 +75,14 @@ namespace ProjectZ.MapEdit.Editor
                                 throw new InvalidOperationException("Missing eye animation " + name);
 
                         var meshes = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                        ZooGradeVisual.Apply(instance, ZooRarity.Common);
+                        if (instance.transform.localScale != Vector3.one * animal.Scale ||
+                            meshes.Any(m => m.sharedMaterials.Contains(sheen)))
+                            throw new InvalidOperationException("Common grade changed the original model");
+                        var grade = (ZooRarity)((int)ZooRarity.Uncommon + checkedGrades++ % 4);
+                        ZooGradeVisual.Apply(instance, grade);
+                        if (instance.transform.localScale != Vector3.one * animal.Scale * ZooGrades.SizeMultiplier(grade))
+                            throw new InvalidOperationException("Incorrect grade scale");
                         foreach (var part in meshes)
                         {
                             var materials = part.sharedMaterials;
@@ -77,6 +90,13 @@ namespace ProjectZ.MapEdit.Editor
                                 materials.Any(m => !m || !m.shader || m.shader.name == "Hidden/InternalErrorShader" ||
                                     ShaderUtil.ShaderHasError(m.shader)))
                                 throw new InvalidOperationException("Missing mesh, material or shader at " + part.name);
+                            if (part.sharedMesh.subMeshCount != 1 || materials.Length != 2 ||
+                                materials[0] == sheen || materials[1] != sheen)
+                                throw new InvalidOperationException("Grade overlay must preserve every skin at " + part.name);
+                            part.GetPropertyBlock(properties, 1);
+                            var tint = properties.GetColor("_ZooGradeTint");
+                            if (tint.a <= 0 || tint.maxColorComponent <= 0)
+                                throw new InvalidOperationException("Missing grade color at " + part.name);
                             checkedMeshes++;
                         }
                         var mesh = meshes.Where(r => r.enabled && r.gameObject.activeInHierarchy)
@@ -114,7 +134,7 @@ namespace ProjectZ.MapEdit.Editor
                 EditorSceneManager.ClosePreviewScene(scene);
             }
             if (failures.Count > 0) throw new InvalidOperationException("Zoo models: " + string.Join(" | ", failures));
-            Debug.Log($"ZL_MODELS PASS | {animals.Length} distinct prefabs, {checkedMeshes} skinned meshes across LODs, materials, poses and visitor shadow");
+            Debug.Log($"ZL_MODELS PASS | {animals.Length} distinct prefabs, {checkedMeshes} skinned meshes across LODs, grade scale and sheen, poses and visitor shadow");
         }
     }
 }

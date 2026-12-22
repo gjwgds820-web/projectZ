@@ -795,7 +795,7 @@ namespace ProjectZ.MapEdit
                 return true;
             }
             if (level < 2) return false;
-            int chance = p.Vip ? 100 : herd.Data.SetsAt(region.habitatId).FeedChance;
+            var sets = herd.Data.SetsAt(region.habitatId);
             while (++p.customer < p.Count)
             {
                 var pass = p.passes[p.customer];
@@ -808,6 +808,7 @@ namespace ProjectZ.MapEdit
                     if (random.Next(++available) == 0) animal = a;
                 }
                 if (animal == null) return false;
+                int chance = ZooFeedPass.ChanceFor(animal.rarity, sets, p.Vip);
                 if (!pass.TryBuy(region.habitatId, level, random.Next(100), chance)) continue;
                 if (!herd.Store.SellFeed(region.habitatId, animal, out int paid, p.setPass))
                 {

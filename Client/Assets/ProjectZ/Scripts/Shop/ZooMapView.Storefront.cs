@@ -3,7 +3,6 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
-using Kind = ProjectZ.MapAuthoring.MapFacilityKind;
 
 namespace ProjectZ.MapEdit
 {
@@ -22,7 +21,7 @@ namespace ProjectZ.MapEdit
             static readonly Shelf[] zooShelves = { Shelf.All, Shelf.Land, Shelf.Buildings, Shelf.Decor, Shelf.Garden };
             static readonly Shelf[] openingShelves = { Shelf.Land };
             static readonly Shelf[] huntShelves = { Shelf.All, Shelf.Grounds, Shelf.Rope, Shelf.Ammo, Shelf.Lures,
-                Shelf.Traps, Shelf.Wire, Shelf.Shelter, Shelf.Upgrade };
+                Shelf.Traps, Shelf.Wire, Shelf.Upgrade };
             static readonly Shelf[] paidShelves = { Shelf.Diamonds };
             readonly bool firstOrder;
             bool LandOnly => firstOrder || park.herd.Data.NeedsLand;
@@ -164,7 +163,6 @@ namespace ProjectZ.MapEdit
                 Shelf.Buildings => T("건물","Buildings"),
                 Shelf.Decor => T("꾸미기","Decor"),
                 Shelf.Garden => T("조경","Garden"),
-                Shelf.Shelter => T("보호소","Shelter"),
                 _ => T("전체","All")
             };
 
@@ -176,7 +174,6 @@ namespace ProjectZ.MapEdit
                 Shelf.Buildings => ZooIcon.Home,
                 Shelf.Decor => ZooIcon.Star,
                 Shelf.Garden => ZooIcon.Leaf,
-                Shelf.Shelter => ZooIcon.Heart,
                 _ => ZooIcon.Grid
             };
 
@@ -246,7 +243,7 @@ namespace ProjectZ.MapEdit
                 "Kiosk" or "FlowerBed_03" => Apricot,
                 "StaffOffice" or "StreetLight" or "FlowerBed_09" => Sea,
                 "RestRoom" or "FlowerBed_01" or "Shelter" => Lime,
-                "FlowerBed_02" or "Transport" => Lavender,
+                "FlowerBed_02" => Lavender,
                 _ => Blush
             };
 
@@ -265,7 +262,7 @@ namespace ProjectZ.MapEdit
                 float y = lamp ? -62 : -51;
                 Panel(sky,"Shade",Mid,0,y,lamp?54:158,19,new Color32(65,105,72,37),10,true);
                 Panel(sky,"Light",Mid,0,y+2,lamp?35:131,13,new Color32(65,105,72,32),7,true);
-                var picture = At(sky, "Model", Mid,0,low || item.Facility==Kind.Transport?-9:1,198,148.5f).gameObject.AddComponent<RawImage>();
+                var picture = At(sky, "Model", Mid,0,low?-9:1,198,148.5f).gameObject.AddComponent<RawImage>();
                 Text badge = null;
                 if (item.Hunt != null)
                 {

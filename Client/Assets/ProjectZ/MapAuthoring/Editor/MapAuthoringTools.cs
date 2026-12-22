@@ -42,6 +42,8 @@ namespace ProjectZ.MapAuthoring.Editor
 
         public static MapFacility AddFacility(ZooMap map, MapFacilityKind kind)
         {
+            if (kind == MapFacilityKind.Transport)
+                throw new InvalidOperationException("이전 지도 복원 전용 시설입니다.");
             var ids = new HashSet<string>();
             foreach (var f in map.GetFacilities()) ids.Add(f.facilityId);
             int index = 1;

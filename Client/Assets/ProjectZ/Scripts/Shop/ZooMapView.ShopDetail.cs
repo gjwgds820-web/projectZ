@@ -68,7 +68,7 @@ namespace ProjectZ.MapEdit
                 heading.text = park.ProductName(item);
                 model.rectTransform.sizeDelta = new Vector2(271,203);
                 model.uvRect = new Rect(0,0,1,1);
-                model.rectTransform.anchoredPosition = new Vector2(0,item.Facility==Kind.Transport ? 76 : 92);
+                model.rectTransform.anchoredPosition = new Vector2(0,92);
                 if (item.Hunt != null)
                 {
                     orderCount = 1;
@@ -97,8 +97,8 @@ namespace ProjectZ.MapEdit
                 info.text = item.Facility switch
                 {
                     Kind.StaffOffice => T("사육사를 채용하고 근무와 휴식을 관리해요","Hire keepers and manage work and rest"),
-                    Kind.Transport => T("동물원에서 사냥터로 출발할 수 있어요","Travel from the zoo to the hunting ground"),
-                    Kind.Shelter => T("귀환한 동물을 임시로 보호해요","Provide temporary care for returning animals"),
+                    Kind.Shelter => T($"최대 {park.shelterLimit}마리 보호  ·  등급별 보호비 별도",
+                        $"Up to {park.shelterLimit} animals  ·  Admission fees vary by grade"),
                     _ => item.Prop ? T("빈 땅에 배치해 동물원을 꾸며요","Decorate a free patch of grass") :
                         item.Kiosk switch
                         {
@@ -111,8 +111,8 @@ namespace ProjectZ.MapEdit
                 effect.text = item.Facility switch
                 {
                     Kind.StaffOffice => T("가구를 놓으면 돌봄과 휴식 시간이 단축돼요","Furnish the room to shorten care and rest times"),
-                    Kind.Transport => T("기본 사냥터  ·  배치 후 바로 출발 가능","Starter area  ·  Available once placed"),
-                    Kind.Shelter => T($"정원 {park.shelterLimit}마리  ·  다음 사냥 시작 시 분양금 지급", $"{park.shelterLimit} spaces  ·  Adoption payout on departure"),
+                    Kind.Shelter => T("기간 제한 없이 보호해요. 입소 시와 이후 24시간마다 등급별 보호비가 들어요.",
+                        "Keep animals indefinitely. Pay by grade on entry and every 24 hours."),
                     _ => item.Prop ? T($"개당 첫 배치 시 동물원 경험치 +{ZooDecoration.FirstPlacementXp}  ·  회수해도 유지",
                         $"+{ZooDecoration.FirstPlacementXp} zoo XP per copy on first placement. Keep XP after storage.") :
                         item.Kiosk == ZooKioskKind.Rest ?

@@ -174,8 +174,8 @@ namespace ProjectZ.MapEdit
             }
             foreach (var item in placement.Items)
             {
-                if (item.IsDecoration || !placement.Changed(item) || !placement.IsRoad(placement.DoorCell(item))) continue;
-                var door = item.facility ? item.facility.accessPoint : item.root.Find("Gate");
+                if (!item.habitat || !placement.Changed(item) || !placement.IsRoad(placement.DoorCell(item))) continue;
+                var door = item.root.Find("Gate");
                 if (!door) continue;
                 var point = placement.RoadPoint(placement.DoorCell(item));
                 int join = Nearest(point);
@@ -205,6 +205,24 @@ namespace ProjectZ.MapEdit
                 int deck = Node(approach);
                 Link(join, deck);
                 approaches.Add(pen, deck);
+            }
+            // Add the short entrance branches last so a nearby pen can never
+            // use a facility's front steps as its connection to the road.
+            foreach (var item in placement.Items)
+            {
+                if (!item.Installed || !item.facility || item.IsDecoration) continue;
+                var access = placement.DoorCell(item);
+                bool original = placement.HasAuthoredRoads && !placement.Changed(item);
+                if (!original && !placement.IsRoad(access)) continue;
+                var walk = placement.Entrance(item, access, item.Position, item.root.rotation);
+                if ((walk.road - walk.door).sqrMagnitude < .01f) continue;
+                int node = Nearest(walk.road, original || !placement.IsAdded(access) ? authored : points.Count);
+                for (int i = ZooPlacement.EntranceWalk.Steps; i >= 0; i--)
+                {
+                    int next = Node(Raise(walk.Point(i), .085f));
+                    Link(node, next);
+                    node = next;
+                }
             }
         }
 

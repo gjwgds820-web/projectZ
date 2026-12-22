@@ -329,7 +329,9 @@ namespace ProjectZ.MapEdit
                     ExplainHunt();
                     return;
                 }
-                ShowPen(pen);
+                if (Current?.pending == true && Current.allowed.Contains(pen.Region.environment)) BrowseArrivals(false);
+                else if (Current?.Sheltered == true && Current.allowed.Contains(pen.Region.environment)) BrowseArrivals(true);
+                else ShowPen(pen);
                 Notify(Word("사육장 배치 완료  ·  정문까지 길을 연결했어요", "Habitat placed and connected to the entrance"));
                 return;
             }
@@ -339,6 +341,12 @@ namespace ProjectZ.MapEdit
                 var facility = selected.facility;
                 ToggleEditing();
                 Fly(facility.transform.position, 7.5f, false);
+                if (facility.kind == MapFacilityKind.Shelter && Pending > 0)
+                {
+                    BrowseArrivals(false);
+                    Notify(Word("보호소를 지었어요. 맡길 동물을 선택해 주세요", "Shelter ready. Choose an arrival."));
+                    return;
+                }
                 Notify(facility.kind == MapFacilityKind.Decoration
                     ? DecorName(facility.name) + Word(" 배치 완료", " placed") +
                       (herd.Data.DecorationXp>previousXp ? Word($"  ·  경험치 +{ZooDecoration.FirstPlacementXp}",$"  ·  +{ZooDecoration.FirstPlacementXp} XP") : "")

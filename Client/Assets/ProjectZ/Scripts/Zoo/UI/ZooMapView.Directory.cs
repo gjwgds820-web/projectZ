@@ -88,7 +88,8 @@ namespace ProjectZ.MapEdit
                         ? Word("배치 중  ·  돌봄 완료", "Here  ·  Care complete")
                         : Word("배치 중  ·  돌보기", "Here  ·  Care")) :
                         a.Exhibited ? RegionName(Destination(a).Region) + Word("에서 이동", "  ·  Transfer") :
-                        a.Sheltered ? Word("보호소  ·  배치하기", "Shelter  ·  Place") : Word("배치하기", "Place here");
+                        a.Sheltered ? Word("보호소  ·  배치하기", "Shelter  ·  Place") :
+                        NeedsShelterPayment(a) ? Word("보호비 납부 후 배치", "Pay shelter fees first") : Word("배치하기", "Place here");
                     Action(row, () => PickResident(a));
                 }
                 else
@@ -129,6 +130,7 @@ namespace ProjectZ.MapEdit
         {
             var pen = activePen;
             if (!herd.Data.animals.Contains(animal)) { CloseJournal(); return; }
+            if (NeedsShelterPayment(animal)) { OpenShelterBill(); return; }
             if (animal.habitatId != PenId && Availability(animal, pen) != ZooHerd.Reject.None)
             {
                 Notify(!herd.AcceptsSpecies(animal, pen) ? SpeciesConflict(pen) :
@@ -143,6 +145,7 @@ namespace ProjectZ.MapEdit
         void ChooseDestination()
         {
             if (Current == null) return;
+            if (NeedsShelterPayment(Current)) { OpenShelterBill(); return; }
             Overview();
             Visit(Page.ChoosePen);
         }
@@ -176,7 +179,7 @@ namespace ProjectZ.MapEdit
             ButtonAt(choiceBar, "Plots", Word("땅 상점", "Plots"), ZooIcon.Shop, 124, 0, 125, 57, Honey, Ink,
                 () => BrowseMarket(PlotSku(Destination(Current))), 18);
             ButtonAt(choiceBar, "Cancel", Word("취소", "Cancel"), ZooIcon.Cross, 241, 0, 96, 57, Mist, Ink,
-                () => SelectAnimal(Current), 18);
+                CancelAnimalPlacement, 18);
         }
 
         void PositionChoices(Rect area, float scale)
@@ -232,6 +235,7 @@ namespace ProjectZ.MapEdit
         void PickPen(ZooPen pen)
         {
             if (page != Page.ChoosePen || Current == null) return;
+            if (NeedsShelterPayment(Current)) { OpenShelterBill(); return; }
             var status = Availability(Current, pen);
             if (status != ZooHerd.Reject.None)
             {

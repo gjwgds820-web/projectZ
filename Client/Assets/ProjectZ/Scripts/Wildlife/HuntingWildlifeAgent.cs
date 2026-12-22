@@ -1672,7 +1672,7 @@ namespace ProjectZ.MapEdit
                 {
                     int poisonHits = poison.Advance(1d / 60d, RollPoisonDuration);
                     if (poisonHits > 0)
-                        captureTarget.ApplyNativePoisonDamage(poisonHits * 3 * Mathf.Floor(captureTarget.maxHp / 100));
+                        captureTarget.ApplyNativePoisonDamage(poisonHits * 3 * Mathf.Floor(captureTarget.DamageBasis / 100));
                     // Original 0x0211097C: poison activation/damage/expiry precedes
                     // this tick's361-counter HP recovery, even within a30FPS frame.
                     captureTarget.Recover(1f / 60f);

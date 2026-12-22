@@ -7,36 +7,13 @@ using UnityEngine;
 
 namespace ProjectZ.MapEdit
 {
-    // Missing on legacy saves. Never assign a new roll while loading an old animal.
-    public enum ZooRarity { Legacy, Common, Uncommon, Rare, Epic, Legendary }
-
-    public static class ZooGrades
-    {
-        public static bool Valid(ZooRarity value) => value >= ZooRarity.Common && value <= ZooRarity.Legendary;
-        public static ZooRarity At(int roll)
-        {
-            if ((uint)roll >= 100) throw new ArgumentOutOfRangeException(nameof(roll));
-            if (roll < 80) return ZooRarity.Common;
-            if (roll < 90) return ZooRarity.Uncommon;
-            if (roll < 95) return ZooRarity.Rare;
-            return roll < 99 ? ZooRarity.Epic : ZooRarity.Legendary;
-        }
-        public static string Label(ZooRarity value, bool ko) => value switch
-        {
-            ZooRarity.Legendary => ko ? "레전더리" : "Legendary",
-            ZooRarity.Epic => ko ? "에픽" : "Epic",
-            ZooRarity.Rare => ko ? "희귀" : "Rare",
-            ZooRarity.Uncommon => ko ? "고급" : "Uncommon",
-            ZooRarity.Common => ko ? "일반" : "Common",
-            _ => "—"
-        };
-    }
     public enum ZooExitReason { Escaped, Adopted }
     public enum ZooAdoptionResult { Completed, NotOwned, Locked, NeedsConfirmation, SaveFailed }
 
     public readonly struct ZooAdoptionRule
     {
-        public readonly int Gold, FeedPrice;
+        public readonly int BaseGold, FeedPrice;
+        public int Gold => ZooGrades.AdoptionPrice(BaseGold, Rarity);
         public int Appeal => Rarity switch
         {
             ZooRarity.Legendary => 40, ZooRarity.Epic => 30, ZooRarity.Rare => 20,
@@ -45,13 +22,13 @@ namespace ProjectZ.MapEdit
         public readonly ZooRarity Rarity;
         public ZooAdoptionRule(int gold, int feed, ZooRarity rarity)
         {
-            Gold = gold;
+            BaseGold = gold;
             FeedPrice = feed + FeedBonus(rarity);
             Rarity = rarity;
         }
         static int FeedBonus(ZooRarity grade) => grade == ZooRarity.Legendary ? 3 : grade == ZooRarity.Epic ? 2 : 0;
         public ZooAdoptionRule ForGrade(ZooRarity grade) => grade == ZooRarity.Legacy || grade == Rarity
-            ? this : new ZooAdoptionRule(Gold, FeedPrice - FeedBonus(Rarity), grade);
+            ? this : new ZooAdoptionRule(BaseGold, FeedPrice - FeedBonus(Rarity), grade);
     }
 
     // Base prices and the fallback grade for animals captured before per-animal rolls.
@@ -59,13 +36,22 @@ namespace ProjectZ.MapEdit
     {
         // The legacy table's ticket column is now the base price of a species' feed.
         [Serializable] sealed class Row { public int speciesId = 0, gold = 0, ticket = 0; public string rarity = ""; }
-        [Serializable] sealed class Sheet { public Row[] entries = null; }
+        [Serializable] sealed class Fees
+        {
+            public int Common = 0, Uncommon = 0, Rare = 0, Epic = 0, Legendary = 0;
+        }
+        [Serializable] sealed class Sheet { public Row[] entries = null; public Fees shelterFees = null; }
 
-        public static Dictionary<int, ZooAdoptionRule> Read()
+        public static Dictionary<int, ZooAdoptionRule> Read(out int[] fees)
         {
             var file = Resources.Load<TextAsset>("Tables/ZooAdoption");
-            var rows = file ? JsonUtility.FromJson<Sheet>(file.text)?.entries : null;
-            if (rows == null) throw new InvalidDataException("Missing zoo adoption rules");
+            var sheet = file ? JsonUtility.FromJson<Sheet>(file.text) : null;
+            var rows = sheet?.entries;
+            var prices = sheet?.shelterFees;
+            if (rows == null || prices == null) throw new InvalidDataException("Missing adoption rules or shelter fees");
+            fees = new[] { 0, prices.Common, prices.Uncommon, prices.Rare, prices.Epic, prices.Legendary };
+            for (int i = 1; i < fees.Length; i++)
+                if (fees[i] <= fees[i-1]) throw new InvalidDataException("Shelter fees must increase by grade");
             var result = new Dictionary<int, ZooAdoptionRule>();
             foreach (var row in rows)
             {
@@ -259,26 +245,49 @@ namespace ProjectZ.MapEdit
                 Data.parkOpened = !Data.customPark || Data.visits.voyage >= 0 ||
                     Data.visits.admissions > 0 || Data.animals.Any(a => a.Exhibited);
                 Data.version = 12;
+            }
+            if (Data.version == 12)
+            {
+                // Existing residents receive a full day of protection without back charges.
+                long start = Now;
+                Data.Settle(start);
+                foreach (var animal in Data.animals)
+                    if (animal.Sheltered) animal.shelterBilledAt = start;
+                Data.version = 13;
                 if (!Save()) throw new IOException(Error);
             }
             Data.MergeStaffBuildings();
+            Data.RetireTransport();
             Data.RepairGiftRecord();
         }
+
+        public bool SetAdoptionLock(ZooAnimal animal, bool locked)
+        {
+            if (animal == null || !Data.animals.Contains(animal)) return false;
+            if (animal.locked == locked) return true;
+            bool previous = animal.locked;
+            animal.locked = locked;
+            if (Save()) return true;
+            animal.locked = previous;
+            return false;
+        }
+
+        public int ShelterFee(ZooAnimal animal) => species.ShelterFee(animal);
 
         public bool Admit(ZooAnimal animal, int capacity)
         {
             if (!Data.IsInstalled(MapFacilityKind.Shelter) || animal == null || !Data.animals.Contains(animal) || animal.Sheltered ||
-                Data.animals.Count(a => a.Sheltered) >= capacity) return false;
-            long now = Now, previousTime = Data.settledAt;
-            Data.Settle(now);
-            var previous = (animal.habitatId, animal.pending, animal.shelterSince);
-            animal.pending = false;
-            animal.habitatId = "";
-            animal.shelterSince = now;
-            if (Save()) return true;
-            Data.settledAt = previousTime;
-            (animal.habitatId, animal.pending, animal.shelterSince) = previous;
-            return false;
+                Data.animals.Count(a => a.Sheltered) >= capacity || !SettleShelterFees() || Data.shelterDebt > 0) return false;
+            long now = Now;
+            var previous = (animal.habitatId, animal.pending, animal.shelterSince, animal.shelterBilledAt);
+            // The fee and the change of residence must reach disk in the same snapshot.
+            return Trade(-ShelterFee(animal), () =>
+            {
+                animal.pending = false;
+                animal.habitatId = "";
+                animal.shelterSince = animal.shelterBilledAt = now;
+                nextShelterCharge = 0;
+            }, () => (animal.habitatId, animal.pending, animal.shelterSince, animal.shelterBilledAt) = previous);
         }
 
         public ZooAdoptionOffer Offer(ZooAnimal animal)
@@ -295,48 +304,28 @@ namespace ProjectZ.MapEdit
             if (!offer.Matches(a)) return ZooAdoptionResult.NotOwned;
             if (a.locked) return ZooAdoptionResult.Locked;
             if (offer.ExtraCheck && !extraConfirmed) return ZooAdoptionResult.NeedsConfirmation;
-            return Remove(new[] { a }, offer.Rule.Gold, now)
-                ? ZooAdoptionResult.Completed : ZooAdoptionResult.SaveFailed;
-        }
-
-        public ZooAnimal[] DepartureGroup() => Data.ShelterQueue.Where(a => !a.locked).ToArray();
-
-        public int AdoptionGold(ZooAnimal animal) => species.Rule(animal.speciesId).ForGrade(animal.rarity).Gold;
-
-        // Recheck the exact residents shown at confirmation. A failed write restores
-        // both the roster and all receipts, so a retry cannot sell the group twice.
-        public bool AdoptForHunt(ZooAnimal[] approved)
-        {
-            if (approved == null || !DepartureGroup().SequenceEqual(approved)) return false;
-            return approved.Length == 0 || Remove(approved, approved.Sum(AdoptionGold), Now);
-        }
-
-        bool Remove(ZooAnimal[] leaving, int gold, long now)
-        {
-            long credit = gold * 36000L;
-            if (Data.goldUnits > long.MaxValue - credit) return false;
+            if (!SettleShelterFees()) return ZooAdoptionResult.SaveFailed;
+            long credit = offer.Rule.Gold * 36000L;
+            if (Data.goldUnits > long.MaxValue - credit) return ZooAdoptionResult.SaveFailed;
+            int index = Data.animals.IndexOf(a);
             long previousTime = Data.settledAt;
             Data.Settle(now);
-            var before = Data.animals.ToArray();
-            int history = Data.departures.Count;
-            foreach (var animal in leaving)
+            Data.animals.RemoveAt(index);
+            Data.departures.Add(new ZooDeparture
             {
-                Data.animals.Remove(animal);
-                Data.departures.Add(new ZooDeparture
-                {
-                    animalId = animal.id, name = animal.name, speciesId = animal.speciesId, huntId = animal.huntId,
-                    captureIndex = animal.captureIndex, capturedUtc = animal.capturedUtc, firstCatch = animal.firstCatch,
-                    reason = ZooExitReason.Adopted, at = now, gold = AdoptionGold(animal), rarity = animal.rarity
-                });
-            }
+                animalId = a.id, name = a.name, speciesId = a.speciesId, huntId = a.huntId,
+                captureIndex = a.captureIndex, capturedUtc = a.capturedUtc, firstCatch = a.firstCatch,
+                reason = ZooExitReason.Adopted, at = now, gold = offer.Rule.Gold, rarity = a.rarity
+            });
             Data.goldUnits += credit;
-            if (Save()) return true;
+            if (Save()) return ZooAdoptionResult.Completed;
             Data.settledAt = previousTime;
             Data.goldUnits -= credit;
-            Data.departures.RemoveRange(history, leaving.Length);
-            Data.animals.Clear();
-            Data.animals.AddRange(before);
-            return false;
+            Data.departures.RemoveAt(Data.departures.Count - 1);
+            Data.animals.Insert(index, a);
+            return ZooAdoptionResult.SaveFailed;
         }
+
+        public int AdoptionGold(ZooAnimal animal) => species.Rule(animal.speciesId).ForGrade(animal.rarity).Gold;
     }
 }

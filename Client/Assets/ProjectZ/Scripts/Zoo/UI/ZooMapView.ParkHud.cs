@@ -70,6 +70,9 @@ namespace ProjectZ.MapEdit
             Shortcut("Star residents",ZooIcon.Star,0,2);
             inboxCount=HudBadge(Shortcut("Park inbox",ZooIcon.Mail,74,1),24,21);
             Shortcut("View settings",ZooIcon.Options,148,3);
+            shelterFeesButton = ButtonAt(parkTools, "Shelter fees", "", ZooIcon.Coin, 74, -70,
+                210, 49, Cream, Forest, OpenShelterBill, 18);
+            Show(shelterFeesButton, false);
             void MapButton(Text label,int x)
             {
                 IconTile(label,62,62,32,false);
@@ -137,16 +140,17 @@ namespace ProjectZ.MapEdit
             storage.localScale=wallet.localScale;
             float rowY=-52-70*storage.localScale.x;
             Anchor(storageButton,TL,new Vector2(20+444*storage.localScale.x,rowY));
-            // Keep feedback clear of the storage counter even on a narrow landscape screen.
-            float start=storage.anchoredPosition.x+(storage.sizeDelta.x*.5f+24)*storage.localScale.x;
-            note.localScale=wallet.localScale;
-            float width=note.sizeDelta.x*note.localScale.x;
-            note.anchoredPosition=start+width<=w-20
-                ? new Vector2(Mathf.Max(0,start+(width-w)*.5f),rowY)
-                : new Vector2(0,rowY-65*note.localScale.y);
             float scale=Mathf.Min(1f,(w-36)/1000f);
             parkTools.localScale=Vector3.one*scale;
             parkTools.anchoredPosition=new Vector2(-20-185*scale,-52);
+            // Reserve space on both sides, including for the renovation timer on the third row.
+            float start=storage.anchoredPosition.x+(storage.sizeDelta.x*.5f+24)*storage.localScale.x;
+            float end=w-20-(shelterFeesButton.transform.parent.gameObject.activeSelf ? 234*scale : 0);
+            note.localScale=wallet.localScale;
+            float width=note.sizeDelta.x*note.localScale.x;
+            note.anchoredPosition=start+width<=end
+                ? new Vector2(Mathf.Clamp(0,start+(width-w)*.5f,end-(width+w)*.5f),rowY)
+                : new Vector2((w-width)*.5f-20,rowY-70*note.localScale.y);
             dock.localScale=Vector3.one*Mathf.Clamp((w-298)/390f,.66f,1);
             dock.anchoredPosition=new Vector2(20+195*dock.localScale.x,66);
             Anchor(transport,BR,new Vector2(-76,72));
@@ -160,6 +164,7 @@ namespace ProjectZ.MapEdit
             Show(storageButton,free);
             Show(toggle,false);
             parkTools.gameObject.SetActive(free);
+            if (free) RefreshShelterShortcut();
             if (!free) HideParkMenu();
             if(!editing)
             {

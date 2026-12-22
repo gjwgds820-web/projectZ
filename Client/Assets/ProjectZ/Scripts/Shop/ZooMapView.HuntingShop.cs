@@ -1,7 +1,5 @@
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
-using Kind = ProjectZ.MapAuthoring.MapFacilityKind;
 
 namespace ProjectZ.MapEdit
 {
@@ -75,7 +73,6 @@ namespace ProjectZ.MapEdit
             void HuntDetail(HuntingOffer offer)
             {
                 bool owned = Owned(offer), locked = Locked(offer), bought = purchased || owned;
-                bool transport = park.herd.Data.IsInstalled(Kind.Transport);
                 int count = Bag.Count(offer), price = orderCount*offer.Price;
                 long left = balance - price;
                 bool shortfall = !bought && !locked && left < 0;
@@ -91,7 +88,6 @@ namespace ProjectZ.MapEdit
                     effect.text = T("한 번 개방하면 입장료 없이 다시 방문할 수 있어요","Open once and return free of charge");
                     string previous = HuntingShop.GroundName(offer.Variant-2,park.ko);
                     warning.text = locked ? T($"{previous}을 먼저 개방해 주세요","Open "+previous+" first") :
-                        !transport ? T("사냥터에 가려면 수송소를 배치해 주세요","Place the transport station to travel") :
                         T("사냥 준비 화면에서 지역을 다시 선택할 수 있어요","Switch islands before departure");
                 }
                 else if (offer.Consumable)
@@ -122,7 +118,7 @@ namespace ProjectZ.MapEdit
                 total.color = shortfall ? Danger : Forest;
                 Change(secondary,T("닫기","Close"),ZooIcon.Cross,Mist,Forest);
                 bool enabled = !locked && !shortfall;
-                string label = owned && offer.Ground ? (transport ? T("출발 준비","Prepare") : T("수송소 보기","View transit")) :
+                string label = owned && offer.Ground ? T("출발 준비","Prepare") :
                     bought ? T("확인","OK") : needsLevel ? T($"동물원 Lv.{offer.RequiredLevel} 필요",$"Requires zoo Lv.{offer.RequiredLevel}") : locked ? T("이전 지역 필요","Locked") :
                     shortfall ? T("골드 부족","Not enough gold") : offer.Ground ? T("사냥터 구매","Buy island") :
                     offer.Shelf == HuntingShelf.Ammo ? T($"{amount.text} 구매",$"Buy {amount.text}") : T("구매하기","Buy");
@@ -134,12 +130,8 @@ namespace ProjectZ.MapEdit
             {
                 if (purchased || Owned(offer))
                 {
-                    if (offer.Ground && park.herd.Data.IsInstalled(Kind.Transport)) Return(ShopReturn.Depart);
-                    else
-                    {
-                        Back();
-                        if (offer.Ground) { Switch(Department.Zoo); Choose(Shelf.Buildings); Detail(Catalogue.First(p=>p.Facility==Kind.Transport)); }
-                    }
+                    if (offer.Ground) Return(ShopReturn.Depart);
+                    else Back();
                     return false;
                 }
                 if (Locked(offer) || park.herd.Data.Gold < orderCount * offer.Price) { RefreshDetail(); return false; }

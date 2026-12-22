@@ -196,11 +196,9 @@ namespace ProjectZ.MapEdit
             foreach (var item in model.Items)
             {
                 if (item == moving?.item || !item.Installed || !item.facility || item.IsDecoration) continue;
-                if (model.HasAuthoredRoads && !model.Changed(item)) continue;
                 var access = model.DoorCell(item);
-                if (!Paved(access)) continue;
-                var door = item.facility.accessPoint;
-                if (door) Approach(access, door.position, proposed.Contains(access) ? guide : 0);
+                if (!Paved(access) && !(model.HasAuthoredRoads && !model.Changed(item))) continue;
+                Approach(model.Entrance(item, access, item.Position, item.root.rotation), proposed.Contains(access) ? guide : 0);
             }
         }
 
@@ -295,27 +293,7 @@ namespace ProjectZ.MapEdit
                     inner.Add(centre-side);
                     outer.Add(outside);
                 }
-                // Walk both verges with paving on the right, as on the original
-                // park paths. Round the exposed wedge where a player's path forks.
-                outer.Reverse();
-                innerIndex.Build(inner);
-                outerIndex.Build(outer);
-                System.Action<Vector3, Vector3, Vector3> round = (p, a, b) => Fillet(p, a, b, color);
-                foreach (var (start, end) in spans)
-                {
-                    if (!bounds.Contains((start+end)*.5f)) continue;
-                    var side = Vector3.Cross(Vector3.up, (end-start).normalized) * lane;
-                    var lift = Vector3.up*y;
-                    Join(start-side+lift, end-side+lift);
-                    Join(end+side+lift, start+side+lift);
-                }
-                void Join(Vector3 a, Vector3 b)
-                {
-                    verge[0] = a;
-                    verge[1] = b;
-                    ZooParkPaving.Join(inner, verge, round, innerIndex);
-                    ZooParkPaving.Join(outer, verge, round, outerIndex);
-                }
+                RoundJunctions(bounds, color, lane, y);
 
                 foreach (int stop in loop.Stops)
                 {
@@ -328,6 +306,31 @@ namespace ProjectZ.MapEdit
                     Disc(color, apron, half, y);
                     Stripe(color, apron, Vector3.MoveTowards(far, apron, .24f), Mathf.Min(half, width), y);
                 }
+            }
+        }
+
+        // Walk both verges with paving on the right, as on the original
+        // park paths. Round the exposed wedge where a player's path forks.
+        void RoundJunctions(Bounds bounds, int color, float lane, float y)
+        {
+            outer.Reverse();
+            innerIndex.Build(inner);
+            outerIndex.Build(outer);
+            System.Action<Vector3, Vector3, Vector3> round = (p, a, b) => Fillet(p, a, b, color);
+            foreach (var (start, end) in spans)
+            {
+                if (!bounds.Contains((start+end)*.5f)) continue;
+                var side = Vector3.Cross(Vector3.up, (end-start).normalized) * lane;
+                var lift = Vector3.up*y;
+                Join(start-side+lift, end-side+lift);
+                Join(end+side+lift, start+side+lift);
+            }
+            void Join(Vector3 a, Vector3 b)
+            {
+                verge[0] = a;
+                verge[1] = b;
+                ZooParkPaving.Join(inner, verge, round, innerIndex);
+                ZooParkPaving.Join(outer, verge, round, outerIndex);
             }
         }
 
@@ -436,17 +439,45 @@ namespace ProjectZ.MapEdit
             f.Add(n + (area > 0 ? 2 : 1));
         }
 
-        void Approach(Cell access, Vector3 door, int guide) =>
-            Approach(Local(model.RoadPoint(access)), Local(door), guide);
-
-        void Approach(Vector3 start, Vector3 end, int guide)
+        void Approach(ZooPlacement.EntranceWalk walk, int guide)
         {
-            end.y = start.y = 0;
-            if ((start - end).sqrMagnitude < .01f) return;
-            branches.Clear();
-            // A flat termination keeps the paving outside the gate and under the deck.
-            branches.Add(end);
-            Paint(start, guide);
+            if ((walk.road - walk.door).sqrMagnitude < .01f) return;
+            // Start under the sill and flare out to the full street width.
+            const int steps = ZooPlacement.EntranceWalk.Steps;
+            var bounds = new Bounds(Local(walk.door), Vector3.zero);
+            // On a spur shorter than its own width, keep the cross-sections
+            // closer to the sill's orientation so the inside curb cannot fold.
+            float turn = Mathf.Clamp01(Vector3.Distance(walk.road, walk.door) / (2 * Edge));
+            sections.Clear();
+            for (int i = 0; i <= steps; i++)
+            {
+                var point = Local(walk.Point(i));
+                var tangent = i == 0 ? walk.outward : walk.Point(Mathf.Min(steps, i + 1)) - walk.Point(i - 1);
+                tangent = Vector3.Lerp(walk.outward, tangent.normalized, turn);
+                var normal = Vector3.Cross(Vector3.up, map.transform.InverseTransformVector(tangent)).normalized;
+                sections.Add((point, normal, Mathf.SmoothStep(0, 1, i / (float)steps)));
+                bounds.Encapsulate(point);
+            }
+            bounds.Expand(2 * (map.hexRadius + 2 * Edge));
+            foreach (var (color, curb, y) in Profile)
+            {
+                if (guide != 0 && color != Rim && color != Stone) continue;
+                int layer = guide != 0 && color == Rim ? guide : color;
+                float height = layer == guide && guide != 0 ? .033f : y;
+                inner.Clear();
+                outer.Clear();
+                foreach (var (point, normal, flare) in sections)
+                {
+                    var centre = point;
+                    centre.y = height;
+                    var side = normal * (Mathf.Lerp(.68f, Width, flare) + curb);
+                    if (inner.Count > 0) Quad(layer, inner[^1], centre-side, centre+side, outer[^1]);
+                    inner.Add(centre-side);
+                    outer.Add(centre+side);
+                }
+                Disc(layer, sections[^1].centre, Width + curb, height);
+                RoundJunctions(bounds, layer, Width + curb, height);
+            }
         }
 
         void Paint(Vector3 start, int guide, bool anchored = false)
@@ -645,16 +676,8 @@ namespace ProjectZ.MapEdit
                 if (entry.facility)
                     foreach (var cell in plan.cells)
                         if (!entry.initialCells.Contains(cell)) model.MaskPaving(cell);
-                // Returning home restores the original entrance without a spur.
-                bool moved = !model.HasAuthoredRoads || plan.position != entry.home || plan.turns != 0;
-                if (moved && entry.facility)
-                {
-                    // Short entrances are extended into the neighbouring tile on a move.
-                    var door = plan.position + plan.rotation * entry.door;
-                    if (model.CellAt(door) != plan.access)
-                        door = plan.position + plan.rotation * entry.door.normalized * (map.hexRadius * 1.73f);
-                    Approach(plan.access, door, Gold);
-                }
+                if (entry.facility)
+                    Approach(model.Entrance(entry, plan.access, plan.position, plan.rotation), Gold);
             }
             Flush(hint);
 

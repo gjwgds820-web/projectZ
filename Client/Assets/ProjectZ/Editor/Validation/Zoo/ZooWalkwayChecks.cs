@@ -72,7 +72,11 @@ namespace ProjectZ.MapEdit.Editor
             }
             Debug.Log("ZL_CIRCUITS PASS | closed paths, enclosure clearance and 12 viewing stations");
             foreach (var item in placement.Items.Where(i => i.facility))
+            {
                 RoundTrip(paths, item.facility.accessPoint.position, item.facility.accessPoint.position);
+                Require(item.facility.threshold, "missing threshold on " + item.root.name);
+                RoundTrip(paths, item.facility.threshold.position, item.facility.threshold.position);
+            }
 
             void CheckSite(ZooWalkways graph, Cell cell, bool extension)
             {

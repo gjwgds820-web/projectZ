@@ -85,6 +85,11 @@ namespace ProjectZ.MapEdit
         public bool IsBeingDragged { get; private set; }
         public float RopeFleeSpeedMultiplier { get; private set; } = 1;
         public float Hp { get; private set; }
+        public ZooRarity Rarity { get; private set; } = ZooRarity.Common;
+        // Ropes, field gear and poison normally scale with HP. Derive their rates
+        // from the original profile so they cannot cancel out the extra capture HP.
+        float profileHp;
+        internal float DamageBasis => Rarity == ZooRarity.Common ? maxHp : profileHp;
         // HP depletion and the native +0x4F8 collection flag are independent.
         // IsExhausted retains the depletion/recovery diagnostic; it is not a READY gate.
         public bool IsExhausted { get; private set; }
@@ -116,9 +121,15 @@ namespace ProjectZ.MapEdit
             Hp = maxHp;
         }
 
-        public void Configure(WildlifeTable.Animal data)
+        internal static int InitialHp(float baseHp, ZooRarity grade)
+            => Mathf.Max(1, Mathf.RoundToInt(baseHp * ZooGrades.CaptureMultiplier(grade)));
+
+        public void Configure(WildlifeTable.Animal data, ZooRarity rarity = ZooRarity.Common)
         {
-            maxHp = data.MaxHp;
+            if (!ZooGrades.Valid(rarity)) throw new ArgumentOutOfRangeException(nameof(rarity));
+            Rarity = rarity;
+            profileHp = data.MaxHp;
+            maxHp = InitialHp(profileHp, rarity);
             NativeSpeciesId = data.NativeSpeciesId;
             NativeAttribute = data.NativeAttribute;
             FoodFirstFrameTicks = data.FoodFirstFrameTicks;
@@ -156,7 +167,7 @@ namespace ProjectZ.MapEdit
             if (!IsBound) return null;
             if (AttachedRope == null)
             {
-                int rate = NdsRopeRules.DamageRate(attachedGrade, captureStage, captureRank, Mathf.RoundToInt(maxHp));
+                int rate = NdsRopeRules.DamageRate(attachedGrade, captureStage, captureRank, Mathf.RoundToInt(DamageBasis));
                 AttachedRope = new NdsRopeState(attachedGrade, rate);
             }
             AttachedRope.BeginGrip();
@@ -280,7 +291,7 @@ namespace ProjectZ.MapEdit
             if (Hp >= maxHp || Agent.IsFieldPoisoned) return;
 
             // Preserve native integer division, including zero recovery below 100 HP.
-            float increment = 5f * Mathf.Floor(maxHp / 100);
+            float increment = 5f * Mathf.Floor(DamageBasis / 100);
             float wakeAt = 5f * Mathf.Floor(maxHp / 10);
             Hp = (float)Math.Min(maxHp, Hp + increment * recoveries);
             if (Hp + .00001f >= wakeAt) IsExhausted = false;

@@ -280,6 +280,14 @@ namespace ProjectZ.MapEdit.Editor
                         trip.session.EndReason == HuntingEndReason.CapacityFull && !trip.session.Restart() &&
                         !trip.session.EndHunt(), "Final capture immediately requires a zoo return");
                 }
+                using (var trip = new HuntingSeasonalSpawnValidation.DepartureFixture(spawner))
+                {
+                    Check(trip.session.StartHunt(), "A new hunt allows an early return");
+                    var records = trip.capture.Collected;
+                    VerifyCaptureGrades(trip, Check);
+                    Check(trip.session.EndHunt() && trip.session.EndReason == HuntingEndReason.Returned &&
+                        !trip.session.Restart() && records.Count == 1, "An early return with a catch requires the zoo arrival flow");
+                }
                 var cycle = fixture.AddComponent<HuntingDayNightCycle>(); cycle.hour = 23.5f;
                 var session = fixture.AddComponent<HuntingSession>();
                 var input = fixture.AddComponent<HuntingCaptureInput>();
@@ -342,6 +350,51 @@ namespace ProjectZ.MapEdit.Editor
                 RenderSettings.ambientLight = previousAmbientLight;
             }
             Write("HuntingSession_Play_Validation.txt", checks, "Isolated scene-component integration; the player's active hunt was not ended.\n");
+        }
+
+        static void VerifyCaptureGrades(HuntingSeasonalSpawnValidation.DepartureFixture trip, Action<bool,string> check)
+        {
+            var spawner = trip.spawner;
+            var table = WildlifeTable.Parse(spawner.tableJson.text);
+            var plan = spawner.BuildPlan(table, new System.Random(spawner.SessionSeed), (long)trip.clock.TotalMinutes);
+            check(spawner.Spawned.Count == plan.Count && plan.Zip(spawner.Spawned, (slot, actor) =>
+            {
+                var target = actor.GetComponent<HuntingCaptureTarget>();
+                float scale = ZooGrades.SizeMultiplier(slot.rarity);
+                return target.Rarity == slot.rarity && actor.animalId == slot.animal.Id &&
+                    Mathf.Approximately(actor.transform.localScale.x, slot.animal.Scale * scale) &&
+                    Mathf.Approximately(actor.bodyRadius, slot.animal.Radius * scale) &&
+                    Mathf.Approximately(actor.surfaceOffset, slot.animal.SurfaceOffset * scale) &&
+                    target.Hp == Mathf.RoundToInt(slot.animal.MaxHp * ZooGrades.CaptureMultiplier(slot.rarity));
+            }).All(match => match), "Session seed reproduces the spawned grades, scaled bodies and actual HP");
+
+            // The disposable scene's actors have not had a frame to run Start.
+            var animal = spawner.Spawned[0];
+            typeof(HuntingWildlifeAgent).GetMethod("Start", Private).Invoke(animal, null);
+            var target = animal.GetComponent<HuntingCaptureTarget>();
+            var profile = new WildlifeTable.Animal { MaxHp = 200, CaptureRank = 1, CaptureStage = NdsCaptureStage.InTraining };
+            trip.capture.ropeGrade = NdsRopeGrade.DigiGamma;
+            int previous = 0;
+            foreach (var grade in new[] { ZooRarity.Common, ZooRarity.Uncommon, ZooRarity.Rare, ZooRarity.Epic, ZooRarity.Legendary })
+            {
+                target.Configure(profile, grade);
+                check(target.Bind(trip.capture), "Bind the same target with " + grade + " stats");
+                var rope = target.GetOrCreateRope();
+                int ticks = 0;
+                while (target.Hp > 0 && !rope.IsBroken)
+                {
+                    target.Pull(trip.capture, rope.Step(60 * 4096, 0, 1, false));
+                    ++ticks;
+                }
+                check(!rope.IsBroken && target.IsExhausted && ticks > previous,
+                    grade + " requires more pull time at constant tension (" + ticks + " ticks)");
+                previous = ticks;
+                target.Release();
+            }
+            typeof(HuntingCaptureTarget).GetMethod("EnterNativeReadyState", Private).Invoke(target, null);
+            trip.capture.SelectTool(HuntingCaptureTool.Hand);
+            check(trip.capture.TryCollect(animal) && trip.capture.Collected.Single().rarity == ZooRarity.Legendary,
+                "Hand collection keeps the exact grade without a second roll");
         }
 
         static bool AcceptsInput(HuntingCaptureInput input)

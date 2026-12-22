@@ -162,7 +162,6 @@ namespace ProjectZ.MapEdit.Editor
 
             Building(Kind.StaffOffice, -26, -11);
             Building(Kind.Shelter, 26, -11);
-            Building(Kind.Transport, 30, 5);
 
             var roads = new ZooWalkways(map, plan);
             void Counter(ZooKioskKind kind, float x, float z)

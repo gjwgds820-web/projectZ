@@ -40,7 +40,8 @@ namespace ProjectZ.MapEdit.Editor
             var original = tiles.ToDictionary(t => t.coordinate, t => (t.kind, t.habitat));
             var entry = layout.entrance.position;
             var pier = layout.harbor.Find("Pier").position;
-            Require(model.Items.Count == 5 && model.Items.All(i => i.root != layout.entrance), "movable objects");
+            Require(model.Items.Count == 4 && model.Items.All(i => i.root != layout.entrance &&
+                (!i.facility || i.facility.kind != MapFacilityKind.Transport)), "movable objects");
             Require(model.Road(model.CellAt(entry), false) == Problem.Fixed, "fixed entry");
             Require(model.Road(model.CellAt(pier), false) != Problem.None, "pier");
             Require(model.Road(new Cell(100, 100), false) == Problem.Outside, "sea");
@@ -86,6 +87,14 @@ namespace ProjectZ.MapEdit.Editor
                     {
                         Require(Quaternion.Angle(item.root.rotation, Quaternion.AngleAxis(turn * 60, Vector3.up) * rot) < .1f, "rotation");
                         Require(model.CellAt(item.facility.accessPoint.position) == dest.access, "door alignment");
+                        var threshold = item.facility.threshold;
+                        Require(threshold && threshold.IsChildOf(item.root.Find("Model")), "door follows the visible model");
+                        var graph = new ZooWalkways(map, model);
+                        var route = graph.Route(graph.Gate, threshold.position);
+                        Require(route.Count > 1 && Vector3.ProjectOnPlane(route.Last() - threshold.position, Vector3.up).magnitude < .02f,
+                            "road ends at the rotated door " + item.root.name + " " + turn);
+                        var approach = Vector3.ProjectOnPlane(route[^2] - threshold.position, Vector3.up).normalized;
+                        Require(Vector3.Dot(approach, threshold.forward) > .90f, "approach door from outside");
                         rotations++;
                     }
                     Require(map.ValidateMap().Count == 0, "map after move");

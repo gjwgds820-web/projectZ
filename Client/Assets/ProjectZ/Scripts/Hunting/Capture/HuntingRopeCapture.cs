@@ -18,8 +18,6 @@ namespace ProjectZ.MapEdit
             public int capacityCost;
             public ZooRarity rarity;
         }
-        // Use an independent stream so catching an animal never alters a spawn sequence.
-        readonly System.Random rarityRolls = new System.Random();
         public HuntingCaptureTool tool = HuntingCaptureTool.Rope;
         public NdsRopeGrade ropeGrade = NdsRopeGrade.DigiAlpha;
         public Sprite ropeIcon, handIcon;
@@ -892,11 +890,11 @@ namespace ProjectZ.MapEdit
                 animalId = animal.animalId,
                 name = string.IsNullOrWhiteSpace(target.CaptureDisplayName) ? animal.name : target.CaptureDisplayName,
                 habitat = animal.habitat,
+                rarity = target.Rarity,
                 // Keep the legacy archive field readable. Each animal now takes one slot.
                 capacityCost = 1
             };
             if (!target.Collect()) return false;
-            record.rarity = ZooGrades.At(rarityRolls.Next(100));
             collected.Add(record); SelectedTarget = null;
             Tutorial?.Collected(animal);
             LastCollectionResult = HuntingCollectionResult.Collected;

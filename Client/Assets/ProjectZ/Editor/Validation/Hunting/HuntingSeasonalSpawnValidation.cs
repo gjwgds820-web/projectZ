@@ -221,8 +221,8 @@ namespace ProjectZ.MapEdit.Editor
                         $"First hunt seed {seed} has a walkable escape route ending inside the rock cave");
                     if (seed != 0) continue;
                     var replay = source.BuildFirstHuntPlan(table, new System.Random(seed));
-                    Check(first.Select(a => (a.animal.Id, a.animal.MaxHp, a.position, a.yaw))
-                        .SequenceEqual(replay.Select(a => (a.animal.Id, a.animal.MaxHp, a.position, a.yaw))),
+                    Check(first.Select(a => (a.animal.Id, a.animal.MaxHp, a.rarity, a.position, a.yaw))
+                        .SequenceEqual(replay.Select(a => (a.animal.Id, a.animal.MaxHp, a.rarity, a.position, a.yaw))),
                         "The first hunt session seed reproduces the group, stats and positions");
                 }
                 Check(firstPairs.SetEquals(new[] { 8, 12, 13 }), "The starter species varies across seeds");
@@ -263,7 +263,8 @@ namespace ProjectZ.MapEdit.Editor
                         && plan.Count >= expectedBase && plan.Count <= expectedBase * 2 - 1,
                         $"Season {season} seed {seed}: native base plus bounded extras");
                     Check(plan.Count == repeat.Count && plan.Zip(repeat, (a, b) =>
-                        a.animal.Id == b.animal.Id && a.position == b.position && a.seed == b.seed && a.yaw == b.yaw).All(x => x),
+                        a.animal.Id == b.animal.Id && ZooGrades.Valid(a.rarity) && a.rarity == b.rarity &&
+                        a.position == b.position && a.seed == b.seed && a.yaw == b.yaw).All(x => x),
                         $"Season {season} seed {seed}: complete plan reproduces from seed");
                     for (int i = 0; i < plan.Count; i++)
                     {
@@ -280,7 +281,7 @@ namespace ProjectZ.MapEdit.Editor
                         for (int j = 0; j < i; j++)
                         {
                             float gap = Mathf.Max(choice.group.MinSpacing, plan[j].group.MinSpacing,
-                                choice.animal.Radius + plan[j].animal.Radius + .2f);
+                                choice.BodyRadius + plan[j].BodyRadius + .2f);
                             if (HuntingWildlifeArea.HorizontalDistanceSquared(choice.position, plan[j].position) < gap * gap)
                                 throw new InvalidOperationException("Seasonal plan contains overlapping initial animals.");
                         }

@@ -219,7 +219,6 @@ namespace ProjectZ.MapEdit
             MapFacilityKind.Entrance => Word("정문", "Entrance"),
             MapFacilityKind.StaffOffice or MapFacilityKind.RestRoom => Word("직원", "Staff"),
             MapFacilityKind.Shelter => Word("보호소", "Shelter"),
-            MapFacilityKind.Transport => Word("수송소", "Transport"),
             MapFacilityKind.Decoration => DecorName(f.name),
             _ => f.name
         };
@@ -238,13 +237,11 @@ namespace ProjectZ.MapEdit
             if (editing) { SelectObject(f.transform); return; }
             if (savingEnabled && f.kind is MapFacilityKind.StaffOffice or MapFacilityKind.RestRoom) { Visit(Page.Team); return; }
             if (savingEnabled && f.kind == MapFacilityKind.Shelter) { OpenShelter(); return; }
-            if (savingEnabled && f.kind == MapFacilityKind.Transport) { Depart(); return; }
             var description = f.kind switch
             {
                 MapFacilityKind.Entrance => Word("중앙 광장과 관람로 입구", "Central plaza and visitor path"),
                 MapFacilityKind.StaffOffice or MapFacilityKind.RestRoom => Word("사육사 관리와 꾸미기", "Manage keepers and furnish the room"),
-                MapFacilityKind.Shelter => Word($"임시 보호 정원 {f.capacity}마리", $"Temporary capacity {f.capacity}"),
-                MapFacilityKind.Transport => Word("사냥터 출발과 귀환 지점", "Departure and return point"),
+                MapFacilityKind.Shelter => Word($"보호소 정원 {f.capacity}마리", $"Shelter capacity {f.capacity}"),
                 MapFacilityKind.Decoration => Word("배치 편집에서 위치와 방향을 바꿀 수 있어요","Move or rotate in Edit park"),
                 _ => ""
             };
@@ -265,7 +262,7 @@ namespace ProjectZ.MapEdit
 
         public void SelectAt(Vector2 point)
         {
-            if (page == Page.Team) return;
+            if (page == Page.Team || ShelterBillOpen) return;
             if (hudMenu && hudMenu.gameObject.activeSelf) { HideParkMenu(); return; }
             if (Shopping || parkGuide) return;
             if (editing) { EditTap(point); return; }
@@ -409,7 +406,8 @@ namespace ProjectZ.MapEdit
             UpdateParkLight();
             PlacePins();
             if (savingEnabled) PositionTradeUI();
-            if (parkGuide || HuntReceiptOpen || BondPanelOpen) return;
+            if (savingEnabled) TickShelterBill();
+            if (parkGuide || HuntReceiptOpen || BondPanelOpen || ShelterBillOpen) return;
             if (offer == null && !hiringShade && !storageShade) ReadTap();
             if (editing) ReadBuildKeys();
         }
@@ -443,6 +441,7 @@ namespace ProjectZ.MapEdit
             PositionChoices(area, scale);
             bool showMapPins = editing ? tool == BuildTool.Move && selected == null : !savingEnabled || page == Page.Home;
             bool showDetails = details.transform.parent.gameObject.activeSelf;
+            bool feesVisible = shelterFeesButton && shelterFeesButton.gameObject.activeInHierarchy;
             float controlsHeight = !savingEnabled ? 85 : !transitExtraVisible ? 160 : transitBothVisible ? 298 : 228;
             foreach (var pin in pins)
             {
@@ -470,6 +469,8 @@ namespace ProjectZ.MapEdit
                     Mathf.Abs(screen.x - area.center.x) < 310 * scale + margin.x) visible = false;
                 if (!editing && savingEnabled && page == Page.Home && screen.y + margin.y > area.yMax - 157 * scale &&
                     screen.x - margin.x < area.xMin + 390 * scale) visible = false;
+                if (feesVisible && screen.y + margin.y > area.yMax - 157 * scale &&
+                    screen.x + margin.x > area.xMax - 245 * scale) visible = false;
                 if (pin.label.gameObject.activeSelf != visible) pin.label.gameObject.SetActive(visible);
                 if (visible) SetMapPin(pin.label, screen);
             }

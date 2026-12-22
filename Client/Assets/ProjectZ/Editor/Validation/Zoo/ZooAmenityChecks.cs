@@ -134,6 +134,23 @@ namespace ProjectZ.MapEdit.Editor
                 store.Load();
                 Check(!store.Recovered && store.SettleHunt(out var duplicate) && duplicate.Equals(default(ZooHuntProceeds)) &&
                     store.Data.goldUnits == settled && store.Data.visits.ShopRevenue == sales, "no duplicate settlement or sales");
+                store.Data.goldUnits = before;
+                store.Data.pendingHunt = due;
+                store.Data.shelterDebt = 10;
+                Check(store.Save(), "save revenue with unpaid fees");
+                using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                    Check(!store.SettleHunt(out _) && store.Data.goldUnits == before && store.Data.shelterDebt == 10 &&
+                        !store.Data.shelterHalfGold && store.Data.pendingHunt.Equals(due), "withholding rollback");
+                Check(store.SettleHunt(out var net) && net.ShelterPayment == 2 && store.Data.shelterDebt == 8 &&
+                    store.Data.shelterHalfGold && store.Data.goldUnits == before + 3 * 36000L, "split the deferred sale once");
+                store.Load();
+                Check(store.SettleHunt(out net) && net.Total == 0 && net.ShelterPayment == 0 &&
+                    store.Data.shelterDebt == 8 && store.Data.shelterHalfGold, "no repeated deduction on reload");
+                store.Data.shelterDebt = 1;
+                store.Data.pendingHunt = due;
+                store.Data.goldUnits = before;
+                Check(store.SettleHunt(out net) && net.ShelterPayment == 1 && store.Data.shelterDebt == 0 &&
+                    !store.Data.shelterHalfGold && store.Data.goldUnits == before + 4 * 36000L, "cap at actual outstanding fees");
                 Debug.Log("ZL_HUNT_SETTLEMENT PASS | write failure, reload, retry, fractional balance and single payout");
             }
             finally

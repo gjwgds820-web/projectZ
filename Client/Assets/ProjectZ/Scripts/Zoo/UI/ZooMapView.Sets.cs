@@ -59,11 +59,20 @@ namespace ProjectZ.MapEdit
             }
             Row(true, effect.Group, 80);
             Row(false, effect.Diversity, -29);
+            int lowest = 100, highest = 0;
+            foreach (var a in herd.Data.animals)
+            {
+                if (a.habitatId != PenId) continue;
+                int chance = ZooFeedPass.ChanceFor(a.rarity, effect);
+                lowest = Mathf.Min(lowest, chance);
+                highest = Mathf.Max(highest, chance);
+            }
+            string range = lowest == highest ? $"{highest}%" : $"{lowest}~{highest}%";
             string detail = effect.Group == 0 ? Word("동물을 배치하면 관람을 시작해요", "Place an animal to open this exhibit") :
                 herd.Data.Management(herd.Store.Now).FeedLimit == 0 ?
                     Word("먹이 구매는 동물원 Lv.2부터 시작해요", "Feed sales unlock at zoo Lv.2") :
-                    Word($"입장료 +{effect.ExtraTicketPercent}%  ·  먹이 구매 확률 {effect.FeedChance}%",
-                        $"Entry +{effect.ExtraTicketPercent}%  ·  Feed chance {effect.FeedChance}%");
+                    Word($"입장료 +{effect.ExtraTicketPercent}%  ·  먹이 구매 확률 {range}",
+                        $"Entry +{effect.ExtraTicketPercent}%  ·  Feed chance {range}");
             Copy(directory, detail, 0, -95, 334, 24, 17, Forest, TextAnchor.MiddleCenter);
             Copy(directory, Word("관람 시 손님마다 세트별로 한 번씩 추가 정산", "One ticket bonus per guest per set on viewing"),
                 0, -118, 334, 22, 15, Forest, TextAnchor.MiddleCenter);

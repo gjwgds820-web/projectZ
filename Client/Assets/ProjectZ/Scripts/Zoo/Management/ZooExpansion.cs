@@ -86,7 +86,7 @@ namespace ProjectZ.MapEdit
     {
         public List<ZooExpansionReceipt> expansions = new();
 
-        internal int ExpansionUndoFloor => Math.Max(retiredRoomBoundary - 1,
+        internal int ExpansionUndoFloor => Math.Max(Math.Max(retiredRoomBoundary, retiredTransportBoundary) - 1,
             expansions.Count == 0 ? 0 : expansions[expansions.Count - 1].editCount);
 
         public bool AreaOpen(int id)

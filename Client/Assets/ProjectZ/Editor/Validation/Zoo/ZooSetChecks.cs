@@ -28,7 +28,6 @@ namespace ProjectZ.MapEdit.Editor
                 store.Load();
                 var park = store.Data;
                 park.customPark = false;
-                park.goldUnits = 0;
                 park.forestOpen = park.shoreOpen = true;
                 park.installed.Add(MapFacilityKind.Shelter);
                 foreach (string id in new[] { spare, woods, coast })
@@ -56,7 +55,8 @@ namespace ProjectZ.MapEdit.Editor
                 waiting.pending = true;
                 waiting.huntId = "set-test-return";
                 var held = Add(lagoon[0], "");
-                Check(store.Admit(held, 5), "hold a third species in the shelter");
+                park.goldUnits = store.ShelterFee(held) * 36000L;
+                Check(store.Admit(held, 5) && park.goldUnits == 0, "hold a third species in the shelter");
                 var sales = park.visits;
                 sales.Arrive(1, 1);
                 Check(park.SetsAt(grass).Diversity == 1 && park.SetsAt(grass).Group == 2 &&
@@ -113,10 +113,11 @@ namespace ProjectZ.MapEdit.Editor
                 Check(total == 2 * oneSet + paid && sales.ticketRevenue == fare + nextFare + total &&
                     park.Gold == sales.ticketRevenue, "set income is included exactly once in ticket sales");
 
+                long balance = park.Gold + store.AdoptionGold(first);
+                park.goldUnits += store.ShelterFee(fifth) * 36000L;
                 Check(store.Adopt(store.Offer(first), true) == ZooAdoptionResult.Completed &&
-                    store.Admit(fifth, 5) && park.SetsAt(grass).FeedChance == 40 &&
+                    store.Admit(fifth, 5) && park.Gold == balance && park.SetsAt(grass).FeedChance == 40 &&
                     park.SetsAt(grass).ExtraTicketPercent == 10, "adoption and shelter immediately remove the fifth members");
-                long balance = park.Gold;
                 store.Load();
                 park = store.Data;
                 Check(!store.Recovered && park.visits.setRevenue == total &&

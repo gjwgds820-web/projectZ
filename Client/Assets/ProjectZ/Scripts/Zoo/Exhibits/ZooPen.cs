@@ -183,7 +183,7 @@ namespace ProjectZ.MapEdit
 
     public sealed class ZooHerd
     {
-        public enum Reject { None, Ownership, Locked, Environment, Capacity, Space, Save, Species }
+        public enum Reject { None, Ownership, Locked, Environment, Capacity, Space, Save, Species, ShelterDebt }
         public readonly ZooStore Store;
         public readonly ZooSpecies Catalog;
         public readonly List<ZooPen> Pens;
@@ -300,14 +300,13 @@ namespace ProjectZ.MapEdit
         {
             var reason = Check(a, p, point);
             if (reason != Reject.None) return reason;
+            if (!Store.SettleShelterFees()) return Reject.Save;
+            if (a.pending && Data.shelterDebt > 0) return Reject.ShelterDebt;
             long now = Store.Now;
             long previousTime = Data.settledAt;
             Data.Settle(now);
-            var before = (a.habitatId, a.x, a.z, a.yaw, a.pending, a.shelterSince, a.autoCareFrom, a.lastMealAt);
-            if (a.Sheltered)
-            {
-                a.shelterSince = 0;
-            }
+            var before = (a.habitatId, a.x, a.z, a.yaw, a.pending, a.shelterSince, a.shelterBilledAt, a.autoCareFrom, a.lastMealAt);
+            a.shelterSince = a.shelterBilledAt = 0;
             if (a.habitatId != p.Region.habitatId) a.autoCareFrom = now;
             if (!a.Exhibited && a.lastMealAt == 0) a.lastMealAt = now;
             a.pending = false;
@@ -315,7 +314,7 @@ namespace ProjectZ.MapEdit
             a.x = point.x; a.z = point.z; a.yaw = 205;
             if (Store.Save()) return Reject.None;
             Data.settledAt = previousTime;
-            (a.habitatId, a.x, a.z, a.yaw, a.pending, a.shelterSince, a.autoCareFrom, a.lastMealAt) = before;
+            (a.habitatId, a.x, a.z, a.yaw, a.pending, a.shelterSince, a.shelterBilledAt, a.autoCareFrom, a.lastMealAt) = before;
             return Reject.Save;
         }
     }

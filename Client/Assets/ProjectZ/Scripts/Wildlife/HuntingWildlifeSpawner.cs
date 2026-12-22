@@ -45,6 +45,8 @@ namespace ProjectZ.MapEdit
         public sealed class SpawnChoice
         {
             public WildlifeTable.Animal animal;
+            public ZooRarity rarity;
+            public float BodyRadius => animal.Radius * ZooGrades.SizeMultiplier(rarity);
             internal NdsHuntingRandom nativeRandom;
             public WildlifeTable.Group group;
             public Vector3 position;
@@ -156,7 +158,9 @@ namespace ProjectZ.MapEdit
             {
                 var group = selection.Value.group;
                 var animal = selection.Value.draw.Animal;
-                if (animal.Habitat == WildlifeHabitat.Land && animal.Radius + .3f > area.obstacleClearance)
+                var rarity = ZooGrades.At(random.Next(100));
+                float radius = animal.Radius * ZooGrades.SizeMultiplier(rarity);
+                if (animal.Habitat == WildlifeHabitat.Land && radius + .3f > area.obstacleClearance)
                     throw new InvalidOperationException(animal.Id + ": body radius exceeds area obstacle clearance.");
                 var points = pointsByGroup[group.Id];
                 int chosen = -1;
@@ -165,14 +169,14 @@ namespace ProjectZ.MapEdit
                     bool separated = true;
                     foreach (var prior in plan)
                     {
-                        float gap = Mathf.Max(group.MinSpacing, prior.group.MinSpacing, animal.Radius + prior.animal.Radius + .2f);
+                        float gap = Mathf.Max(group.MinSpacing, prior.group.MinSpacing, radius + prior.BodyRadius + .2f);
                         if (HuntingWildlifeArea.HorizontalDistanceSquared(points[i], prior.position) < gap * gap)
                         { separated = false; break; }
                     }
                     if (separated) { chosen = i; break; }
                 }
                 if (chosen < 0) throw new InvalidOperationException(group.Id + ": not enough safe spawn space; adjust SpawnRadius/MinSpacing.");
-                plan.Add(new SpawnChoice { animal = animal, group = group, position = points[chosen], draw = selection.Value.draw,
+                plan.Add(new SpawnChoice { animal = animal, rarity = rarity, group = group, position = points[chosen], draw = selection.Value.draw,
                     habitatProbability = selection.Value.habitatProbability, isAdditional = selection.IsAdditional,
                     duplicateRoll = selection.DuplicateRoll, baseSlot = selection.BaseSlot,
                     populationTarget = selected.Count, slot = plan.Count + 1,
@@ -224,7 +228,11 @@ namespace ProjectZ.MapEdit
                 var animal = selection.Value;
                 var group = groups.FirstOrDefault(g => g.Habitat == animal.Habitat)
                     ?? throw new InvalidOperationException("No safe presentation area for " + animal.PrefabKey);
-                if (animal.Habitat == WildlifeHabitat.Land && animal.Radius + .3f > area.obstacleClearance)
+                // Roll each individual after species selection, including duplicate spawns.
+                // Keep the shared wildlife and equipment random stream untouched.
+                var rarity = ZooGrades.At(positions.Next(100));
+                float radius = animal.Radius * ZooGrades.SizeMultiplier(rarity);
+                if (animal.Habitat == WildlifeHabitat.Land && radius + .3f > area.obstacleClearance)
                     throw new InvalidOperationException(animal.Id + ": visual body radius exceeds obstacle clearance.");
                 var candidates = points[group.Id]; int chosen = -1;
                 // Keep a pair near the entry view without bypassing spacing or terrain checks.
@@ -238,7 +246,7 @@ namespace ProjectZ.MapEdit
                     bool clear = true;
                     foreach (var prior in plan)
                     {
-                        float gap = Mathf.Max(group.MinSpacing,prior.group.MinSpacing,animal.Radius+prior.animal.Radius+.2f);
+                        float gap = Mathf.Max(group.MinSpacing, prior.group.MinSpacing, radius + prior.BodyRadius + .2f);
                         if (HuntingWildlifeArea.HorizontalDistanceSquared(candidates[i],prior.position)<gap*gap) { clear=false;break; }
                     }
                     if (clear)
@@ -262,7 +270,7 @@ namespace ProjectZ.MapEdit
                     draw.EntryId = "first_hunt_" + animal.NativeSpeciesId;
                     draw.TotalWeight = draw.Weight = 1;
                 }
-                plan.Add(new SpawnChoice { animal=animal,nativeRandom=nativeRandom,group=group,position=candidates[chosen],
+                plan.Add(new SpawnChoice { animal=animal,rarity=rarity,nativeRandom=nativeRandom,group=group,position=candidates[chosen],
                     yaw=(float)positions.NextDouble()*360, seed=positions.Next(1,int.MaxValue), slot=plan.Count+1,
                     isAdditional=selection.IsAdditional,duplicateRoll=selection.DuplicateRoll,baseSlot=selection.BaseSlot,populationTarget=selected.Count,
                     nativeTicket=selection.Ticket,nativeRaw=selection.RawRoll,nativeAttempt=selection.Attempt,
@@ -274,8 +282,9 @@ namespace ProjectZ.MapEdit
 
         public static string FormatDrawLog(SpawnChoice choice, int seed)
         {
+            string stats = $"grade={choice.rarity} | profileHP={choice.animal.MaxHp} | HP={HuntingCaptureTarget.InitialHp(choice.animal.MaxHp, choice.rarity)}";
             if (choice.animal.NativeSpeciesId >= 0 && choice.nativeTicket < 0)
-                return $"[Wildlife][FirstHunt] Seed={seed} | {choice.slot}/{choice.populationTarget} | {choice.animal.PrefabKey} | {choice.animal.Id} | HP={choice.animal.MaxHp}";
+                return $"[Wildlife][FirstHunt] Seed={seed} | {choice.slot}/{choice.populationTarget} | {choice.animal.PrefabKey} | {choice.animal.Id} | {stats}";
             if (choice.animal.NativeSpeciesId >= 0)
                 return "[Wildlife][NativeDraw] Seed=" + seed + " | " + choice.slot + "/" + choice.populationTarget
                     + " | " + choice.animal.Name + " | visual only=" + choice.animal.PrefabKey
@@ -283,7 +292,7 @@ namespace ProjectZ.MapEdit
                     + " | ticketShare=" + choice.draw.Weight + "/" + choice.draw.TotalWeight + " (ticket counts; selection uses raw modulo, retries and species19 gate)"
                     + (choice.isAdditional ? " | branch=same-species extra; extraRaw178=" + choice.duplicateRoll + " | sourceRaw180=" : " | branch=base draw; drawRaw180=")
                     + choice.nativeRaw + " sourceTicket=" + choice.nativeTicket + " attempt=" + choice.nativeAttempt
-                    + " | HP=" + choice.animal.MaxHp + " trait=" + choice.animal.NativeTrait + " speedQ12=" + choice.animal.NativeVelocityQ12
+                    + " | " + stats + " trait=" + choice.animal.NativeTrait + " speedQ12=" + choice.animal.NativeVelocityQ12
                     + " memory=" + choice.animal.CapacityCost;
             var d = choice.draw;
             var culture = System.Globalization.CultureInfo.InvariantCulture;
@@ -295,7 +304,7 @@ namespace ProjectZ.MapEdit
                     + "% | ticket=" + d.Roll.ToString("R", culture) + " [" + d.RangeStart + ", " + d.RangeEnd + ")";
             return "[Wildlife][Draw] Seed=" + seed + " | " + choice.slot + "/" + choice.populationTarget
                 + " | base slot=" + choice.baseSlot + " | " + choice.group.Id + " | " + choice.animal.Name
-                + " (" + choice.animal.Id + ") | " + selection + " | ProjectZ authored probabilities | position="
+                + " (" + choice.animal.Id + ") | " + stats + " | " + selection + " | ProjectZ authored probabilities | position="
                 + choice.position.ToString("F2");
         }
 
@@ -350,7 +359,8 @@ namespace ProjectZ.MapEdit
                     var binding = catalog.Find(data.PrefabKey);
                     var go = binding.CreateModel(parent, SpawnFactory);
                     go.name = data.Id + "_" + (candidates.Count + 1).ToString("00");
-                    go.transform.SetPositionAndRotation(choice.position + Vector3.up * data.SurfaceOffset, Quaternion.Euler(0, choice.yaw, 0));
+                    float offset = data.SurfaceOffset * ZooGrades.SizeMultiplier(choice.rarity);
+                    go.transform.SetPositionAndRotation(choice.position + Vector3.up * offset, Quaternion.Euler(0, choice.yaw, 0));
                     go.transform.localScale = Vector3.one * data.Scale;
                     var agent = go.GetComponent<HuntingWildlifeAgent>();
                     if (agent == null) agent = go.AddComponent<HuntingWildlifeAgent>();
@@ -359,12 +369,13 @@ namespace ProjectZ.MapEdit
                     if (agent.animator == null) throw new InvalidOperationException("Animal animator is missing: " + data.Id);
                     agent.animator.runtimeAnimatorController = binding.controller;
                     agent.animator.applyRootMotion = false;
-                    agent.moveSpeed = data.Speed; agent.turnSpeed = data.TurnSpeed; agent.bodyRadius = data.Radius;
+                    agent.moveSpeed = data.Speed; agent.turnSpeed = data.TurnSpeed; agent.bodyRadius = choice.BodyRadius;
                     agent.restSeconds = new Vector2(data.RestMin, data.RestMax);
-                    agent.surfaceOffset = data.SurfaceOffset; agent.randomSeed = choice.seed;
+                    agent.surfaceOffset = offset; agent.randomSeed = choice.seed;
                     var target = go.GetComponent<HuntingCaptureTarget>();
                     if (target == null) target = go.AddComponent<HuntingCaptureTarget>();
-                    target.Configure(data);
+                    target.Configure(data, choice.rarity);
+                    ZooGradeVisual.Apply(go, target.Rarity);
                     if (useNativeSpecies) agent.SetNativeRandom(choice.nativeRandom);
                     candidates.Add(agent);
                 }

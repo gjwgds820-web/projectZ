@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using ProjectZ.MapAuthoring;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -30,9 +31,14 @@ namespace ProjectZ.MapEdit.Editor
                 EditorApplication.update += Tick;
         }
 
-        public static void Run()
+        const string WithShelter = Key + ".Shelter";
+        public static void Run() => Start(false);
+        public static void RunWithShelter() => Start(true);
+
+        static void Start(bool withShelter)
         {
             Check(Application.isBatchMode, "Requires an isolated batch editor");
+            SessionState.SetBool(WithShelter, withShelter);
             SessionState.SetString(Preview, Path.Combine(Application.temporaryCachePath,"ZooPreview",Guid.NewGuid().ToString("N")));
             SessionState.SetBool(Key,true);
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(ZooMainChecks.ScenePath);
@@ -99,6 +105,7 @@ namespace ProjectZ.MapEdit.Editor
         {
             EditorApplication.update -= Tick;
             SessionState.EraseBool(Key);
+            SessionState.EraseBool(WithShelter);
             EditorApplication.Exit(result);
         }
 
@@ -236,6 +243,37 @@ namespace ProjectZ.MapEdit.Editor
                 string.IsNullOrEmpty(saved.firstCareId) && !saved.FirstHunt && !saved.parkOpened &&
                 Field<Text>(park,"launchPark").isActiveAndEnabled,"guide complete and manual opening ready");
             Debug.Log("ZL_TUTORIAL PASS | welcome, shop, plot, travel, rope, cave, two captures, housing, pet and feed");
+            Check(!saved.shelterGuideSeen && !saved.IsPurchased(MapFacilityKind.Shelter), "shelter not granted");
+            if (!SessionState.GetBool(WithShelter, false))
+            {
+                yield return "Welcome/Later";
+                Check(Snapshot().shelterGuideSeen && !data.IsPurchased(MapFacilityKind.Shelter) &&
+                    Field<Text>(park,"launchPark").isActiveAndEnabled, "defer shelter and proceed to opening");
+                Check(!data.IsPurchased(MapFacilityKind.Transport), "no transport required after tutorial");
+                Press(Field<Text>(park, "transport").transform.parent.GetComponent<Button>());
+                yield return Next;
+                var nextHunt = Find<HuntingSession>();
+                Check(nextHunt && !nextHunt.IsFirstHunt && nextHunt.Phase == HuntingSessionPhase.Hunting,
+                    "ordinary hunt without a shelter or transport");
+                Debug.Log("ZL_SHELTER_LATER PASS | optional construction, guide dismissed, second hunt without buildings");
+                yield break;
+            }
+            yield return Guide;
+            yield return "Product details/Confirm";
+            while (!data.IsPurchased(MapFacilityKind.Shelter)) yield return null;
+            Check(data.shelterGuideSeen && !data.IsInstalled(MapFacilityKind.Shelter) &&
+                data.Gold == ZooState.FirstHuntGold - ZooStore.BuildingPrice(MapFacilityKind.Shelter), "shelter order");
+            readyToPlace = Time.unscaledTime + .35f;
+            while (Time.unscaledTime < readyToPlace) yield return null;
+            yield return "Product details/Confirm";
+            while (!accept.isActiveAndEnabled || !accept.IsInteractable()) yield return null;
+            Press(accept);
+            saved = Snapshot();
+            Check(saved.IsInstalled(MapFacilityKind.Shelter) && !saved.IsPurchased(MapFacilityKind.Transport) &&
+                !saved.parkOpened && saved.shelterGuideSeen, "build shelter without depot");
+            Debug.Log("ZL_SHELTER_BUILD PASS | first-day guide, purchase, construction and save");
+            var shelterRoute = HuntingShelterChecks.AfterFirstDay(park);
+            while (shelterRoute.MoveNext()) yield return shelterRoute.Current;
         }
     }
 }

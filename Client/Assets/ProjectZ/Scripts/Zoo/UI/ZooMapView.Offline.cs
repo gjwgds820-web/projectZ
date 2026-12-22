@@ -24,6 +24,7 @@ namespace ProjectZ.MapEdit
 
         void OnAvailabilityChanged()
         {
+            if (offlineSuspended) SuspendShelterBill();
             if (!savingEnabled || !herd.Data.parkOpened) return;
             if (offlineSuspended)
             {
@@ -60,6 +61,7 @@ namespace ProjectZ.MapEdit
             awayReceipt.tickets += receipt.tickets;
             awayReceipt.shops += receipt.shops;
             awayReceipt.feed += receipt.feed;
+            awayReceipt.shelterPayment += receipt.shelterPayment;
             awayReceipt.cared += receipt.cared;
             awayReceipt.hungry = receipt.hungry;
             awayReceipt.stressed = receipt.stressed;
@@ -137,8 +139,10 @@ namespace ProjectZ.MapEdit
             Row(2, ZooIcon.Carrot, Word("먹이 판매", "Feed sales"), r.feed);
             var total = Panel(awayBox, "Paid", Mid, 0, -44, 514, 62, Honey, 18, true);
             Glyph(total, ZooIcon.Coin, -224, 0, 35, Color.white);
-            Copy(total, Word("지급 완료", "Paid"), -113, 0, 152, 46, 22, Ink);
-            Copy(total, $"+{r.Total:N0} G", 94, 0, 275, 46, 26, Ink, TextAnchor.MiddleRight);
+            bool repaid = r.shelterPayment > 0;
+            Copy(total, repaid ? Word($"보호비  −{r.shelterPayment:N0} G", $"Shelter  −{r.shelterPayment:N0} G")
+                : Word("지급 완료", "Paid"), -81, 0, 218, 46, repaid ? 19 : 22, Ink);
+            Copy(total, $"+{r.Total - r.shelterPayment:N0} G", 128, 0, 208, 46, 26, Ink, TextAnchor.MiddleRight);
             bool warning = r.hungry > 0 || r.stressed > 0;
             Copy(awayBox, Word($"자동 돌봄 {r.cared}마리   ·   배고픔 {r.hungry}마리   ·   스트레스 한계 {r.stressed}명",
                 $"Cared for {r.cared}   ·   Hungry {r.hungry}   ·   Stressed {r.stressed}"), 0, -108, 525, 35, 19,

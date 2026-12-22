@@ -76,7 +76,6 @@ namespace ProjectZ.MapAuthoring.Editor
                 AddFacility(map, MapFacilityKind.RestRoom, new Vector2Int(2, -4));
                 AddFacility(map, MapFacilityKind.Shelter, new Vector2Int(4, -4));
                 AddFacility(map, MapFacilityKind.StaffOffice, new Vector2Int(6, -4));
-                AddFacility(map, MapFacilityKind.Transport, new Vector2Int(8, -4));
                 map.tilePrefab = grassTile;
                 MapAuthoringTools.RebuildFences(map);
                 string output = AssetDatabase.GenerateUniqueAssetPath(Samples + "/ZooMap_Editable.prefab");

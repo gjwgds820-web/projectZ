@@ -8,7 +8,7 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooMapView
     {
         enum Department { Zoo, Hunting, Premium }
-        enum Shelf { All, Land, Buildings, Decor, Garden, Shelter, Grounds, Rope, Ammo, Lures, Traps, Wire, Upgrade, Diamonds }
+        enum Shelf { All, Land, Buildings, Decor, Garden, Grounds, Rope, Ammo, Lures, Traps, Wire, Upgrade, Diamonds }
         enum ShopReturn { Back, Place, Locate, Depart, Storage }
         sealed class Product
         {
@@ -20,7 +20,7 @@ namespace ProjectZ.MapEdit
             internal readonly Shelf Section;
             internal readonly int Gems;
             internal bool Special => Gems > 0 || Section == Shelf.Upgrade;
-            internal Department Shop => Gems > 0 ? Department.Premium : Section == Shelf.Upgrade || Hunt != null || Section == Shelf.Shelter ? Department.Hunting : Department.Zoo;
+            internal Department Shop => Gems > 0 ? Department.Premium : Section == Shelf.Upgrade || Hunt != null ? Department.Hunting : Department.Zoo;
             internal bool Prop => Section is Shelf.Decor or Shelf.Garden;
             internal readonly ZooKioskKind Kiosk;
             internal bool HasParkModel => Prop ? ZooDecoration.DesignOf(Sku).price > 0 : Kiosk != ZooKioskKind.Snack;
@@ -52,12 +52,11 @@ namespace ProjectZ.MapEdit
         {
             new(Habitat.Grassland), new(Habitat.Forest), new(Habitat.Waterside),
             new(ZooKioskKind.Snack), new(Kind.StaffOffice, Shelf.Buildings),
-            new(Kind.Transport, Shelf.Buildings), new(ZooKioskKind.Juice), new(ZooKioskKind.Gift), new(ZooKioskKind.Rest),
+            new(Kind.Shelter, Shelf.Buildings), new(ZooKioskKind.Juice), new(ZooKioskKind.Gift), new(ZooKioskKind.Rest),
             new("Bench"), new("StreetLight"), new("FlowerBed_01"), new("FlowerBed_02"), new("FlowerBed_03"),
             new("FlowerBed_09"), new("FlowerBed_12")
         }.Concat(ZooDecoration.Designs.Select(d=>new Product(d.sku, d.garden ? Shelf.Garden : Shelf.Decor)))
          .Concat(HuntingShop.Offers.Where(h=>h.Ground).Select(h=>new Product(h)))
-         .Append(new Product(Kind.Shelter, Shelf.Shelter))
          .Append(new Product("CaptureLimit", Shelf.Upgrade))
          .Concat(new[] { new Product(30), new Product(100), new Product(300) })
          .Concat(HuntingShop.Offers.Where(h=>!h.Ground).Select(h=>new Product(h))).ToArray();

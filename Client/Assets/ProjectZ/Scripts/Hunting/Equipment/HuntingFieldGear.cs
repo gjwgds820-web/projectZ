@@ -757,7 +757,7 @@ namespace ProjectZ.MapEdit
                     {
                         int resistance = target.GetGearResistanceClass(2);
                         if (animal.BeginNativeBombReaction(position, () => CompleteBombOutcome(animal, item.kind)))
-                            target.ApplyNativeBombDamage(NativeDamage(item.kind, target.maxHp, resistance));
+                            target.ApplyNativeBombDamage(NativeDamage(item.kind, target.DamageBasis, resistance));
                     }
                     else if (eventId == NdsBombController.StatusEvent)
                     {
@@ -910,7 +910,7 @@ namespace ProjectZ.MapEdit
             else if (IsSpark(item.kind))
             {
                 int resistance = target.GetGearResistanceClass(10);
-                target.ApplyFieldDamage(NativeDamage(item.kind, target.maxHp, resistance));
+                target.ApplyFieldDamage(NativeDamage(item.kind, target.DamageBasis, resistance));
                 if (target.Hp > 0)
                 {
                     if (resistance < 3) animal.ApplyNativeSparkShock();
@@ -998,7 +998,7 @@ namespace ProjectZ.MapEdit
                         bool wasNaturallyResting = animal.NativeInteractionState == 4;
                         if (animal.BeginNativeBombReaction(position, () => CompleteBombOutcome(animal, item.kind)))
                         {
-                            target.ApplyNativeBombDamage(NativeDamage(item.kind, target.maxHp, resistance));
+                            target.ApplyNativeBombDamage(NativeDamage(item.kind, target.DamageBasis, resistance));
                             if (wasNaturallyResting) animal.ClampNativeRestReactionFatigue();
                         }
                     }

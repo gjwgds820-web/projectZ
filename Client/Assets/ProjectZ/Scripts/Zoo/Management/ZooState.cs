@@ -39,8 +39,8 @@ namespace ProjectZ.MapEdit
         public bool IsCatch => IsCatchId(huntId);
         internal static bool IsCatchId(string id) =>
             !string.IsNullOrEmpty(id) && !id.StartsWith("starter-", StringComparison.Ordinal);
-        // Shelter residents stay until placed or adopted at the next confirmed departure.
-        public long shelterSince;
+        // Order by admission, but renew each resident from their own last 24-hour boundary.
+        public long shelterSince, shelterBilledAt;
         public bool Sheltered => shelterSince > 0;
         public HabitatEnvironment[] allowed;
         public float x, z, yaw;
@@ -54,7 +54,13 @@ namespace ProjectZ.MapEdit
         readonly Dictionary<int, string> models;
         readonly Dictionary<string, WildlifeTable.Animal> visuals;
         readonly WildlifeCatalog catalog;
-        readonly Dictionary<int, ZooAdoptionRule> rules = ZooAdoptionTable.Read();
+        readonly Dictionary<int, ZooAdoptionRule> rules;
+        readonly int[] shelterFees;
+        internal int ShelterFee(ZooAnimal animal)
+        {
+            var grade = animal.rarity == ZooRarity.Legacy ? Rule(animal.speciesId).Rarity : animal.rarity;
+            return shelterFees[(int)grade];
+        }
         public ZooAdoptionRule Rule(int id) => rules[id];
         public bool Contains(int id) => models.ContainsKey(id);
         public string Key(int id) => models[id];
@@ -76,6 +82,7 @@ namespace ProjectZ.MapEdit
         public ZooSpecies(WildlifeCatalog catalog, TextAsset data)
         {
             this.catalog = catalog;
+            rules = ZooAdoptionTable.Read(out shelterFees);
             var table = WildlifeTable.Parse(data.text);
             catalog.Validate(table);
             visuals = table.Animals.Values.Where(a => a.Enabled).ToDictionary(a => a.PrefabKey);
@@ -198,7 +205,7 @@ namespace ProjectZ.MapEdit
     [Serializable]
     public sealed partial class ZooState
     {
-        public const int CurrentVersion = 12;
+        public const int CurrentVersion = 13;
         public bool parkOpened;
         public HuntingInventory hunting = HuntingInventory.Starter();
         public int version = CurrentVersion;
@@ -215,7 +222,7 @@ namespace ProjectZ.MapEdit
         public bool NeedsFirstPurchase => FirstHunt && NeedsLand && landOrders.Count == 0;
         // The paid order and its installation edit are the tutorial's source of truth.
         // Only new arrivals use the care guide. Existing parks keep their progress.
-        public bool welcomed;
+        public bool welcomed, shelterGuideSeen;
         public string firstCareId;
         public static int StartingGold => ZooStore.LandPrice(HabitatEnvironment.Grassland);
         public bool NeedsLand => customPark && !meadowOpen && !forestOpen && !shoreOpen &&
@@ -314,7 +321,8 @@ namespace ProjectZ.MapEdit
             if (s == null || s.version < 1 || !s.starterGranted || s.animals == null || s.care == null || s.edits == null ||
                 (s.version >= 2 && s.departures == null) || (s.version >= 3 && (s.visits == null || !s.visits.Valid())) || (!s.customPark && s.animals.Count == 0 && (s.version == 1 || s.departures.Count == 0)) ||
                 s.diamonds < 0 || (s.FirstHunt && (s.parkOpened || s.edits.Count > 1)) ||
-                s.goldUnits < 0 || s.settledAt <= 0 || s.shiftOrigin < 0 || s.shiftOrigin > s.settledAt ||
+                s.goldUnits < 0 || s.shelterDebt < 0 || (s.shelterDebt == 0 && s.shelterHalfGold) ||
+                s.settledAt <= 0 || s.shiftOrigin < 0 || s.shiftOrigin > s.settledAt ||
                 s.onlineThrough < 0 || s.onlineThrough > s.settledAt ||
                 (!string.IsNullOrEmpty(s.keeperHabitat) && (!habitats.ContainsKey(s.keeperHabitat) || s.shiftOrigin == 0)))
                 throw new InvalidDataException("Invalid zoo save");
@@ -336,7 +344,9 @@ namespace ProjectZ.MapEdit
                 if (a.lastSnackAt < 0 || a.lastSnackAt > s.settledAt || a.lastPlayAt < 0 || a.lastPlayAt > s.settledAt ||
                     a.namedByPlayer && ZooAnimal.CleanNickname(a.name) != a.name)
                     throw new InvalidDataException("Invalid animal bond data");
-                if (a.shelterSince < 0 ||
+                if (a.shelterSince < 0 || (s.version >= 13 && (a.Sheltered
+                    ? a.shelterBilledAt < a.shelterSince || a.shelterBilledAt > s.settledAt
+                    : a.shelterBilledAt != 0)) ||
                     a.Sheltered && (a.pending || a.Exhibited) ||
                     s.version >= 2 && !a.Sheltered && !a.pending && !a.Exhibited && !string.IsNullOrEmpty(a.huntId))
                     throw new InvalidDataException("Invalid shelter timer");
@@ -414,6 +424,9 @@ namespace ProjectZ.MapEdit
             if (Data.NeedsFirstPurchase && Data.Gold < ZooState.StartingGold)
                 Data.goldUnits = ZooState.StartingGold * 36000L;
             Resume();
+            nextShelterCharge = 0;
+            // A failed write leaves the same periods due. The live clock retries.
+            SettleShelterFees();
             Data.zooLevel = Data.Management(Now).Level;
             // An unavailable writer does not invalidate a readable paid job.
             // On failure leave it due so the live clock can retry the same save.

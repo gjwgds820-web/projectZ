@@ -11,20 +11,23 @@ namespace ProjectZ.MapEdit
         {
             public RectTransform Box;
             public RawImage Portrait;
+            public Image Ring;
             public Text Name, Detail, Time;
             public ZooAnimal Animal;
         }
 
         RectTransform journalBody, roster;
-        Text rosterCount, transferAction, adoptAction;
+        Text rosterTitle, rosterCount, rosterSummary, rosterHint, transferAction, adoptAction;
         ShelterRow[] beds;
         int recordIndex;
 
-        string ShelterStatus(ZooAnimal a) => a.locked ? Word("분양 잠금", "Locked") :
-            Word($"다음 사냥 시 분양  +{herd.Store.AdoptionGold(a)} G", $"Next hunt  +{herd.Store.AdoptionGold(a)} G");
+        string ShelterStatus(ZooAnimal a) =>
+            Word($"보호비 {herd.Store.DailyShelterFee(a):N0} G/일", $"Fee {herd.Store.DailyShelterFee(a):N0} G/day") +
+            (a.locked ? Word(" · 잠금", " · Locked") : "");
 
-        string ProfileHint() => Current.Sheltered ? ShelterStatus(Current) :
-            Word("보호소 동물은 다음 사냥을 시작하면 분양돼요", "Sheltered animals are adopted on your next hunt.");
+        string ProfileHint() => herd.Data.shelterDebt > 0 ? UnpaidShelterFees :
+            Current.Sheltered ? Word("배치나 분양 시 다음 보호비부터 중단돼요", "Daily fees stop when placed or adopted.") :
+            Word("사육장 배치, 분양 또는 보호소 입소를 선택하세요", "Place, adopt out or shelter this animal.");
 
         void CreateShelterUI()
         {
@@ -40,17 +43,20 @@ namespace ProjectZ.MapEdit
             adoptAction = ButtonAt(card, "Adoption", "", ZooIcon.Coin, 85, -202, 158, 52, Honey, Ink, ReviewOffer, 18);
 
             roster = Panel(lifeUI, "Shelter roster", new Vector2(0, .5f), 196, 0, 346, 502, Cream, 30);
-            Glyph(roster, ZooIcon.Home, -129, 208, 36, Emerald);
-            Copy(roster, Word("보호소","Shelter"), -37, 209, 130, 44, 28, Ink);
-            var count = Panel(roster,"Capacity", Mid, 109, 209, 84, 35, Forest, 18, true);
+            var top = new Vector2(.5f, 1);
+            var header = At(roster, "Header", top, 0, -43, 346, 86);
+            Glyph(header, ZooIcon.Paw, -129, 0, 36, Emerald);
+            rosterTitle = Copy(header, "", -24, 1, 156, 44, 28, Ink);
+            var count = Panel(header, "Capacity", Mid, 109, 1, 84, 35, Forest, 18, true);
             rosterCount = Copy(count, "", 0, 0, 73, 31, 18, Cream, TextAnchor.MiddleCenter);
-            Copy(roster, Word("다음 사냥 출발 시 분양 예정", "Adoption on departure"), 0, 166, 288, 29, 17, Faded);
-            beds = new ShelterRow[shelterLimit];
+            rosterSummary = Copy(header, "", 0, -40, 306, 29, 17, Faded, TextAnchor.MiddleCenter);
+            beds = new ShelterRow[Math.Max(shelterLimit, ZooState.MaxCaptureLimit)];
             for (int i = 0; i < beds.Length; i++)
             {
                 var row = beds[i] = new ShelterRow();
-                var box = row.Box = Panel(roster, "Slot " + (i + 1), Mid, 0, 106 - 72 * i, 310, 64, Pale, 19, true);
+                var box = row.Box = Panel(roster, "Slot " + (i + 1), top, 0, -145 - 72 * i, 310, 64, Pale, 19, true);
                 box.GetComponent<Image>().raycastTarget = true;
+                row.Ring = Panel(box, "Grade", Mid, -119, 0, 54, 54, Cream, 27, true).GetComponent<Image>();
                 var circle = Panel(box, "Portrait", Mid, -119, 0, 48, 48, Cream, 24, true);
                 row.Portrait = Picture(circle, 0, 0, 46);
                 row.Name = Copy(box, "", -30, 11, 109, 29, 20, Ink);
@@ -58,12 +64,14 @@ namespace ProjectZ.MapEdit
                 row.Time = Copy(box, "", 84, 0, 108, 43, 21, Forest, TextAnchor.MiddleRight);
                 Action(box, () =>
                 {
-                    if (row.Animal == null || !herd.Data.animals.Contains(row.Animal)) return;
+                    if (offer != null || ShelterBillOpen || row.Animal == null || !herd.Data.animals.Contains(row.Animal)) return;
                     SetCurrent(row.Animal);
                     Visit(Page.Arrivals);
                 });
             }
-            Copy(roster, Word("분양 잠금 중인 동물은 보호소에 남아요", "Locked animals stay here."), 0, -232, 304, 27, 16, Forest, TextAnchor.MiddleCenter);
+            rosterHint = Copy(roster, "", 0, 0, 306, 29, 16, Forest, TextAnchor.MiddleCenter);
+            rosterHint.rectTransform.anchorMin = rosterHint.rectTransform.anchorMax = Bottom;
+            rosterHint.rectTransform.anchoredPosition = Vector2.up * 24;
             CreateAdoptionUI();
         }
 
@@ -77,7 +85,14 @@ namespace ProjectZ.MapEdit
             card.localScale = Vector3.one * Mathf.Clamp((lastHeight - 200) / h, .6f, 1f);
             roster.localScale = card.localScale;
             roster.anchoredPosition = new Vector2(23 + 173 * roster.localScale.x, 0);
-            roster.gameObject.SetActive(page == Page.Arrivals && storedList && !narrow);
+            bool arrivals = page == Page.Arrivals && !storedList;
+            roster.gameObject.SetActive(page == Page.Arrivals && !narrow);
+            // Keep the three choices together, above browsing and animal details.
+            ((RectTransform)primary.transform.parent).anchoredPosition = new Vector2(0, arrivals ? -98 : -164);
+            ((RectTransform)firstAction.transform.parent).anchoredPosition = new Vector2(-85, arrivals ? -235 : -94);
+            ((RectTransform)secondAction.transform.parent).anchoredPosition = arrivals ? new Vector2(-85, -168) : new Vector2(85, -94);
+            ((RectTransform)adoptAction.transform.parent).anchoredPosition = new Vector2(85, arrivals ? -135 : -202);
+            ((RectTransform)transferAction.transform.parent).anchoredPosition = new Vector2(arrivals ? 85 : -85, -202);
             dialog.localScale = Vector3.one * Mathf.Clamp(Mathf.Min((lastHeight - 44) / 486, (lastWidth - 32) / 468), .55f, 1);
         }
 
@@ -93,35 +108,57 @@ namespace ProjectZ.MapEdit
             if (page == Page.Arrivals && !storedList)
                 Change(transferAction, Word("상세 보기","Details"), ZooIcon.Info, Mist, Forest);
             else if (admit)
-                Change(transferAction, Sheltered < shelterLimit ? ShelterAction : Word("보호소 만원","Full"),
-                    ZooIcon.Home, Mist, Forest, Sheltered < shelterLimit);
+                Change(transferAction, herd.Data.shelterDebt > 0 ? PayShelterFees : ShelterAction, ZooIcon.Home, Mist, Forest);
             else if (page == Page.Animal)
                 Change(transferAction, Word("보호 목록","Shelter"), ZooIcon.Home, Mist, Forest);
-            else Change(transferAction, Word("도감 기록", "Records"), ZooIcon.Tag, Mist, Forest);
+            else if (herd.Data.shelterDebt > 0)
+                Change(transferAction, PayShelterFees, ZooIcon.Coin, Mist, Forest);
+            else Change(transferAction, Current.locked ? Word("잠금 해제","Unlock") : Word("분양 잠금","Lock"),
+                Current.locked ? ZooIcon.Lock : ZooIcon.Open, Mist, Forest);
 
             bool locked = Current.locked;
-            int price = herd.Catalog.Rule(Current.speciesId).Gold;
+            int price = herd.Store.AdoptionGold(Current);
             Change(adoptAction, locked ? Word("분양 잠김","Locked") : Word($"분양  {price} G", $"Adopt  {price} G"),
                 locked ? ZooIcon.Lock : ZooIcon.Coin, locked ? Pale : Honey, locked ? Faded : Ink, !locked);
             if (offer != null) RefreshOffer(now);
-            if (!roster.gameObject.activeSelf) return;
-            var queue = herd.Data.ShelterQueue.ToArray();
-            rosterCount.text = $"{queue.Length} / {shelterLimit}";
+        }
+
+        void RefreshRoster(ZooAnimal[] queue)
+        {
+            int visible = storedList ? shelterLimit : Math.Min(queue.Length, beds.Length);
+            int start = Array.IndexOf(queue, Current) / beds.Length * beds.Length;
+            roster.sizeDelta = new Vector2(346, 142 + visible * 72);
+            rosterTitle.text = storedList ? Word("보호소", "Shelter") : Word("귀환 동물", "Arrivals");
+            rosterCount.text = storedList ? $"{queue.Length} / {shelterLimit}" : Word($"{queue.Length}마리", $"{queue.Length}");
+            bool debt = herd.Data.shelterDebt > 0;
+            rosterSummary.text = storedList
+                ? Word($"하루 보호비 합계  {herd.Store.DailyShelterTotal:N0} G", $"Total daily fees  {herd.Store.DailyShelterTotal:N0} G")
+                : Word("원하는 동물부터 선택하세요", "Select an animal in any order");
+            rosterHint.text = debt ? UnpaidShelterFees : storedList
+                ? Word("배치하거나 분양할 때까지 보호해요", "Kept until placed or adopted.")
+                : Word("다음 사냥 전까지 배치·분양·입소해 주세요", "Finish all arrivals before the next hunt.");
+            rosterHint.color = debt ? Danger : Forest;
             for (int i = 0; i < beds.Length; i++)
             {
                 var row = beds[i];
-                var a = row.Animal = i < queue.Length ? queue[i] : null;
+                var a = row.Animal = start + i < queue.Length ? queue[start + i] : null;
+                row.Box.gameObject.SetActive(i < visible);
+                if (i >= visible) continue;
                 bool chosen = a == Current;
                 row.Box.GetComponent<Image>().color = chosen ? Forest : a == null ? Pale : Mist;
                 row.Box.GetComponent<Image>().raycastTarget = a != null;
+                row.Ring.color = a == null ? Cream : ZooGrades.ColorFor(a.rarity);
                 row.Portrait.gameObject.SetActive(a != null);
                 if (a != null) DrawPortrait(row.Portrait, a);
                 row.Name.text = a == null ? Word("빈자리", "Vacant") : NameOf(a);
-                row.Detail.text = a == null ? Word("입소 가능","Available") : Grade(a.rarity) + " #" + a.id.Substring(0, 6).ToUpperInvariant();
+                row.Detail.text = a == null ? debt ? Word("입소 제한", "Fees due") : Word("입소 가능","Available")
+                    : Grade(a.rarity) + " #" + a.id.Substring(0, 6).ToUpperInvariant();
                 row.Detail.resizeTextMinSize = 11;
                 row.Name.color = chosen ? Color.white : a == null ? Faded : Ink;
                 row.Detail.color = chosen ? Mint : Faded;
-                row.Time.text = a == null ? "" : a.locked ? Word("잠금", "Locked") : $"+{herd.Store.AdoptionGold(a)} G";
+                row.Time.text = a == null ? "" : storedList
+                    ? (a.locked ? Word("잠금\n", "Locked\n") : "") + $"{herd.Store.DailyShelterFee(a):N0}" + Word(" G/일", " G/day")
+                    : a.locked ? Word("분양 잠김", "Locked") : Word($"분양 +{herd.Store.AdoptionGold(a)} G", $"Adopt +{herd.Store.AdoptionGold(a)} G");
                 row.Time.color = chosen ? Honey : Forest;
             }
         }
@@ -130,7 +167,9 @@ namespace ProjectZ.MapEdit
         {
             if (page == Page.Arrivals)
             {
-                if (storedList) OpenRecords(); else SelectAnimal(Current);
+                if (!storedList) SelectAnimal(Current);
+                else if (herd.Data.shelterDebt > 0) OpenShelterBill();
+                else ToggleAdoptionLock();
             }
             else if (Current.Sheltered) BrowseArrivals(true);
             else Admit();
@@ -169,6 +208,7 @@ namespace ProjectZ.MapEdit
                 Word($"첫 포획 {first}    분양 {info.adopted}   탈출 {info.escaped}", $"First {first}    Adopted {info.adopted}   Escaped {info.escaped}"), ZooIcon.Tag);
             portraitIcon.gameObject.SetActive(false);
             portrait.gameObject.SetActive(true);
+            portraitRing.color = ZooGrades.ColorFor(best);
             ZooPortraits.Set(portrait, key, rabbitPicture);
             Change(firstAction, Word("이전 종","Previous"), ZooIcon.Map, Mist, Forest, ids.Length > 1);
             Change(secondAction, Word("다음 종","Next"), ZooIcon.Arrow, Mist, Forest, ids.Length > 1);
@@ -178,9 +218,10 @@ namespace ProjectZ.MapEdit
 
         RectTransform shield, dialog;
         RawImage offerImage;
+        Image offerRing;
         Text offerTitle, offerName, offerRef, offerPrice, balanceAfter, impact, warning, caution, acceptButton, cancelButton;
         ZooAdoptionOffer offer;
-        bool reviewed, retry;
+        bool reviewed, retry, admitting;
         float confirmAfter;
 
         string Grade(ZooRarity rarity) => ZooGrades.Label(rarity, ko);
@@ -192,6 +233,7 @@ namespace ProjectZ.MapEdit
             dialog = Panel(shield, "Review", Mid, 0, 0, 468, 486, Cream, 32);
             offerTitle = Copy(dialog, "", 0, 198, 414, 48, 30, Ink, TextAnchor.MiddleCenter);
             var panel = Panel(dialog, "Identity", Mid, 0, 110, 416, 102, Mist, 22, true);
+            offerRing = Panel(panel, "Grade", Mid, -151, 0, 90, 90, Cream, 45, true).GetComponent<Image>();
             var circle = Panel(panel, "Portrait", Mid, -151, 0, 82, 82, Cream, 41, true);
             offerImage = Picture(circle, 0, 1, 79);
             offerName = Copy(panel, "", -28, 17, 145, 41, 25, Ink);
@@ -210,15 +252,63 @@ namespace ProjectZ.MapEdit
             shield.gameObject.SetActive(false);
         }
 
+        void ToggleAdoptionLock()
+        {
+            if (offer != null || Current == null) return;
+            if (!herd.Store.SetAdoptionLock(Current, !Current.locked)) Notify(SaveError);
+            else Notify(Current.locked ? Word("분양되지 않도록 잠갔어요","Protected from adoption") : Word("분양 잠금을 해제했어요","Protection removed"));
+            UpdateLifeUI();
+        }
+
+        void ReviewAdmission(ZooAnimal animal)
+        {
+            if (offer != null || animal != Current) return;
+            // An adoption lock protects against sale only. A locked animal may still move.
+            offer = new ZooAdoptionOffer(animal, herd.Catalog.Rule(animal.speciesId).ForGrade(animal.rarity));
+            admitting = true;
+            ShowOffer();
+        }
+
+        void RefreshAdmission(ZooAnimal animal)
+        {
+            int fee = herd.Store.ShelterFee(animal);
+            long gold = herd.Data.Gold;
+            bool debt = herd.Data.shelterDebt > 0;
+            bool enough = gold >= fee && !debt;
+            offerTitle.text = enough ? Word("보호소에 맡길까요?", "Move to the shelter?") :
+                Word("보호할 수 없습니다", "Cannot admit this animal");
+            offerPrice.text = $"−{fee:N0} G";
+            balanceAfter.text = debt ? UnpaidShelterFees : enough
+                ? Word("보유 골드    ","Balance    ") + $"{gold:N0} G   →   {gold - fee:N0} G"
+                : Word($"보유 {gold:N0} G   ·   {fee - gold:N0} G 부족", $"Balance {gold:N0} G   ·   Need {fee - gold:N0} G more");
+            impact.text = Word($"보호소  {Sheltered} / {shelterLimit}마리   ·   입소 시 첫날 비용 결제",
+                $"Shelter  {Sheltered} / {shelterLimit}   ·   First day paid on admission");
+            int daily = herd.Store.DailyShelterFee(animal);
+            warning.text = Word($"실제 24시간마다 보호비 {daily:N0} G가 들어요.\n직접 배치하거나 분양할 때까지 보호해요.",
+                $"Care costs {daily:N0} G every 24 real hours until you place or adopt out this animal.");
+            caution.text = retry ? SaveError : debt ? Word("미납 보호비를 먼저 납부해 주세요", "Pay outstanding fees before admission.") :
+                Word("사육장에 다시 배치할 때는 무료예요", "Returning to a habitat is free.");
+            caution.color = retry || debt ? Danger : Faded;
+            Change(acceptButton, debt ? PayShelterFees : enough ? Word($"{fee:N0} G로 입소", $"Admit for {fee:N0} G") : Word("골드 부족","Not enough gold"),
+                debt ? ZooIcon.Coin : ZooIcon.Home, enough || debt ? Forest : Pale, enough || debt ? Color.white : Faded, enough || debt);
+        }
+
         void ReviewOffer()
         {
             if (offer != null || Current == null || Current.locked) return;
             offer = herd.Store.Offer(Current);
             if (offer == null) { UpdateLifeUI(); return; }
+            admitting = false;
+            ShowOffer();
+        }
+
+        void ShowOffer()
+        {
             tracking = retry = reviewed = false;
             confirmAfter = 0;
             shield.SetAsLastSibling();
             shield.gameObject.SetActive(true);
+            offerRing.color = ZooGrades.ColorFor(Current.rarity);
             DrawPortrait(offerImage, Current);
             offerName.text = AnimalName;
             offerPrice.text = $"+{offer.Rule.Gold} G";
@@ -229,6 +319,7 @@ namespace ProjectZ.MapEdit
         void RefreshOffer(long now)
         {
             var a = offer.Animal;
+            if (admitting) { RefreshAdmission(a); return; }
             var data = herd.Data;
             bool extra = offer.ExtraCheck && !reviewed;
             offerTitle.text = reviewed ? Word("마지막으로 확인해 주세요", "Final confirmation") : Word("분양할까요?", "Confirm adoption");
@@ -252,6 +343,7 @@ namespace ProjectZ.MapEdit
         void CancelOffer()
         {
             offer = null;
+            admitting = false;
             if (shield) shield.gameObject.SetActive(false);
         }
 
@@ -260,6 +352,7 @@ namespace ProjectZ.MapEdit
             if (offer == null || Time.unscaledTime < confirmAfter) return;
             if (offer.Animal != Current) { CancelOffer(); return; }
             var a = Current;
+            if (admitting) { CommitAdmission(a); return; }
             int payout = offer.Rule.Gold;
             switch (herd.Store.Adopt(offer, reviewed))
             {
@@ -302,9 +395,9 @@ namespace ProjectZ.MapEdit
             CancelOffer();
             SetCurrent(herd.Data.animals.FirstOrDefault());
             CloseJournal();
-            if (a.pending && Pending > 0) BrowseArrivals(false);
+            if ((a.pending || a.Sheltered) && Pending > 0) NextArrival();
             else if (a.Sheltered && Sheltered > 0) OpenShelter();
-            else if (Current == null && previous != Page.Home) OpenRecords();
+            else if (!a.pending && Current == null && previous != Page.Home) OpenRecords();
         }
 
     }

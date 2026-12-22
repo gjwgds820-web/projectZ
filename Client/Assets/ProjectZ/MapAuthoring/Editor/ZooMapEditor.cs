@@ -11,6 +11,9 @@ namespace ProjectZ.MapAuthoring.Editor
         bool painting, settings, legacy, usePalette = true;
         MapTileKind brushKind = MapTileKind.Decoration;
         HabitatRegion brushHabitat;
+        static readonly MapFacilityKind[] facilityKinds = Enum.GetValues(typeof(MapFacilityKind)).Cast<MapFacilityKind>()
+            .Where(kind => kind != MapFacilityKind.Transport).ToArray();
+        static readonly string[] facilityNames = facilityKinds.Select(kind => kind.ToString()).ToArray();
         MapFacilityKind facilityKind = MapFacilityKind.RestRoom;
         Vector2Int manualCoordinate;
         Vector2 paletteScroll;
@@ -64,7 +67,7 @@ namespace ProjectZ.MapAuthoring.Editor
                 {
                     if (GUILayout.Button("좌표와 층에 맞춰 타일 정렬")) Run(() => MapAuthoringTools.SnapTiles(Map));
                     if (GUILayout.Button("외곽 울타리 다시 만들기")) Run(() => MapAuthoringTools.RebuildFences(Map));
-                    facilityKind = (MapFacilityKind)EditorGUILayout.EnumPopup("추가할 시설 종류", facilityKind);
+                    facilityKind = facilityKinds[EditorGUILayout.Popup("추가할 시설 종류", Array.IndexOf(facilityKinds, facilityKind), facilityNames)];
                     if (GUILayout.Button("시설 위치 오브젝트 추가")) Run(() => {
                         Selection.activeGameObject = MapAuthoringTools.AddFacility(Map, facilityKind).gameObject;
                     });

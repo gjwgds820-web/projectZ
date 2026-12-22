@@ -10,6 +10,7 @@ namespace ProjectZ.MapEdit
     public struct ZooHuntProceeds
     {
         public long Admissions, Tickets, Shops, Feed;
+        [NonSerialized] public long ShelterPayment;
         public long Total => Tickets + Shops + Feed;
 
         internal bool Valid(ZooState data, long feedRevenue)
@@ -202,7 +203,7 @@ namespace ProjectZ.MapEdit
 
         bool Sale(ZooHuntProceeds amount, Action apply, Action revert)
         {
-            if (!DeferHuntSales) return Trade((int)amount.Total, apply, revert);
+            if (!DeferHuntSales) return SettleShelterFees() && Trade((int)amount.Total, apply, revert, operatingIncome: true);
             ref var due = ref Data.pendingHunt;
             if (Data.NeedsLand || amount.Total > (long.MaxValue - Data.goldUnits) / 36000 - due.Total)
                 return false;
@@ -221,15 +222,16 @@ namespace ProjectZ.MapEdit
         {
             receipt = default;
             var due = Data.pendingHunt;
-            if (DeferHuntSales || !due.Valid(Data, Data.FeedRevenue)) return false;
+            if (DeferHuntSales || !SettleShelterFees() || !due.Valid(Data, Data.FeedRevenue)) return false;
             if (due.Total == 0) return true;
             long units = due.Total * 36000L;
             Data.goldUnits += units;
             Data.pendingHunt = default;
             // Both changes must be published together, including on recovery after a quit.
-            if (Save())
+            if (SaveOperatingIncome(due.Total, out var payment))
             {
                 receipt = due;
+                receipt.ShelterPayment = payment;
                 return true;
             }
             Data.goldUnits -= units;
@@ -237,7 +239,7 @@ namespace ProjectZ.MapEdit
             return false;
         }
 
-        bool Trade(int delta, Action apply, Action revert)
+        bool Trade(int delta, Action apply, Action revert, bool operatingIncome = false)
         {
             if (Data.NeedsLand) return false;
             long units = delta * 36000L;
@@ -246,7 +248,7 @@ namespace ProjectZ.MapEdit
             Data.goldUnits += units;
             apply();
             Data.Settle(Now);
-            if (Save()) return true;
+            if (operatingIncome ? SaveOperatingIncome(delta, out _) : Save()) return true;
             revert();
             Data.settledAt = previousTime;
             Data.goldUnits -= units;

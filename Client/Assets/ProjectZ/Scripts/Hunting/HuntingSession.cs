@@ -14,7 +14,6 @@ namespace ProjectZ.MapEdit
         [SerializeField] bool saveReturnedAnimals = true;
 
         HuntingSessionTimeline timeline = new HuntingSessionTimeline();
-        internal ZooStore DepartureStore => park ? park.OperatingStore : null;
         HuntingDayNightCycle clock;
         HuntingCaptureInput input;
         HuntingDestinationView destination;
@@ -131,9 +130,7 @@ namespace ProjectZ.MapEdit
             return true;
         }
 
-        public bool StartHunt() => StartWithAdoptions(Array.Empty<ZooAnimal>());
-
-        internal bool StartWithAdoptions(ZooAnimal[] approved)
+        public bool StartHunt()
         {
             if (!CanStart || Time.timeScale <= 0) return false;
             starting = true;
@@ -157,15 +154,8 @@ namespace ProjectZ.MapEdit
                     if (!spawner.TryActivatePrepared(out string error))
                     { StartError = error; return false; }
                 var attempt = new HuntingSessionTimeline();
-                double previousTime = clock.TotalMinutes;
                 if (!clock.StartHunt(attempt))
                 { StartError = "The selected departure time is no longer available."; return false; }
-                if (park && !park.OperatingStore.AdoptForHunt(approved))
-                {
-                    clock.RestoreCalendar(previousTime);
-                    StartError = "Shelter roster changed or could not be saved.";
-                    return false;
-                }
                 timeline = attempt;
                 ready = true;
             }
@@ -299,7 +289,7 @@ namespace ProjectZ.MapEdit
         public bool Restart()
         {
             if (IsFirstHunt || Phase != HuntingSessionPhase.Finished || EndReason != HuntingEndReason.Returned ||
-                restarting || !TrySaveCatch()) return false;
+                restarting || (capture != null && capture.Collected.Count > 0) || !TrySaveCatch()) return false;
             var current = gameObject.scene;
             if (!current.IsValid() || string.IsNullOrEmpty(current.path)) return false;
             if (park)

@@ -32,6 +32,7 @@ namespace ProjectZ.MapEdit
         Text goldText, rateText, tipTitle, tipAction, heading, subheading, title, subtitle, prompt, hint, toast;
         Text firstAction, secondAction, primary, leftNav, centreNav, rightNav;
         ZooGlyph portraitIcon;
+        Image portraitRing;
         RawImage portrait;
         Page page;
         float cardStart, noteUntil;
@@ -164,7 +165,14 @@ namespace ProjectZ.MapEdit
             var badge = Panel(tip, "Next", Mid, 146, 0, 126, 52, Honey, 19, true);
             tipButton = Copy(badge, Word("바로 가기","Start"), -10, 0, 90, 34, 19, Ink, TextAnchor.MiddleCenter);
             Glyph(badge, ZooIcon.Arrow, 39, 0, 19, Ink);
-            Action(tip, () => { if (Current == null) return; if (!Current.Exhibited) ChooseDestination(); else if (NeedsPath(Destination(Current))) GuidePath(Destination(Current)); else ShowPen(Destination(Current)); });
+            Action(tip, () =>
+            {
+                if (Current == null) return;
+                if (Current.pending || Current.Sheltered) BrowseArrivals(Current.Sheltered);
+                else if (!Current.Exhibited) ChooseDestination();
+                else if (NeedsPath(Destination(Current))) GuidePath(Destination(Current));
+                else ShowPen(Destination(Current));
+            });
             card = Panel(lifeUI, "Care journal", Right, -209, 0, 374, 436, Cream, 31);
             heading = Copy(card, "", -30, 169, 260, 46, 31, Ink);
             subheading = Copy(card, "", -28, 199, 262, 21, 15, Emerald);
@@ -172,12 +180,13 @@ namespace ProjectZ.MapEdit
             var close = Panel(card, "Close", Mid, 143, 174, 45, 45, Mist, 22, true);
             close.GetComponent<Image>().raycastTarget = true;
             Glyph(close, ZooIcon.Cross, 0, 0, 23, Forest);
-            Action(close, CloseJournal);
+            Action(close, () => { if (page == Page.Place) CancelAnimalPlacement(); else CloseJournal(); });
             cycleButton = Panel(card, "Next animal", Mid, 80, 174, 47, 45, Mist, 22, true);
             cycleButton.GetComponent<Image>().raycastTarget = true;
             Glyph(cycleButton, ZooIcon.Arrow, 0, 0, 24, Forest);
             Action(cycleButton, () => SelectAnimal(herd.Data.animals[(selectedIndex + 1) % herd.Data.animals.Count]));
             var banner = Panel(card, "Summary", Mid, 0, 81, 334, 112, Mist, 23, true);
+            portraitRing = Panel(banner, "Grade", Mid, -106, 0, 100, 100, Mist, 50, true).GetComponent<Image>();
             portraitBox = Panel(banner, "Tile", Mid, -106, 0, 92, 92, new Color32(255,234,197,255), 46, true);
             portrait = Picture(portraitBox, 0, 1, 85);
             portraitIcon = Glyph(portraitBox, ZooIcon.Leaf, 0, 0, 58, Forest);
@@ -263,6 +272,7 @@ namespace ProjectZ.MapEdit
             hint.color = Faded;
             subtitle.color = Forest;
             bool animal = icon == ZooIcon.Paw;
+            portraitRing.color = animal && Current != null ? ZooGrades.ColorFor(Current.rarity) : Mist;
             if (animal) DrawPortrait(portrait, Current);
             portrait.gameObject.SetActive(animal);
             portraitIcon.gameObject.SetActive(!animal);
@@ -358,10 +368,12 @@ namespace ProjectZ.MapEdit
                 case Page.Arrivals: ArrivalCard(); break;
 
                 case Page.Place:
-                    bool valid = issue == ZooHerd.Reject.None;
+                    bool feesDue = NeedsShelterPayment(Current);
+                    bool valid = issue == ZooHerd.Reject.None && !feesDue;
                     Summary(Current.Sheltered ? Word("보호소  ·  ", "SHELTER  ·  ") + ShelterStatus(Current) : Current.pending ? Word("사냥에서 돌아왔어요", "HUNT ARRIVAL") : Word("동물 배치","PLACEMENT"),
                         Word("자리 고르기","Pick a spot"), name + AppealText(Current), (name == species ? AnimalRef : species) + "   ·   " + PenName,
-                        valid ? Word("이 자리에 놓을 수 있어요","This spot is available") : Word("여기에는 놓을 수 없어요","This spot is blocked"),
+                        feesDue ? UnpaidShelterFees : valid ? Word("이 자리에 놓을 수 있어요","This spot is available") : Word("여기에는 놓을 수 없어요","This spot is blocked"),
+                        feesDue ? Word("보호비를 납부한 뒤 배치해 주세요", "Pay the shelter bill before placing.") :
                         valid ? Word("울타리 안을 눌러 위치를 바꿔 보세요","Tap inside the fence to adjust") :
                             Word("울타리와 장식물에서 조금 떨어져 보세요","Stay clear of fences and objects"), ZooIcon.Paw);
                     prompt.color = valid ? Emerald : Danger;
@@ -369,21 +381,25 @@ namespace ProjectZ.MapEdit
                     SecondLabel(Current.pending ? Word("귀환 목록","Arrivals") : Current.Sheltered ? Word("보호 목록","Shelter") : Word("취소","Cancel"), Current.pending || Current.Sheltered ? ZooIcon.Home : ZooIcon.Cross);
                     if (GuidingCare)
                         SecondLabel(Word("나중에 배치","Later"), ZooIcon.Clock);
-                    PrimaryLabel(Word("배치하기","Place here"), ZooIcon.Check, valid);
+                    if (feesDue) PrimaryLabel(PayShelterFees, ZooIcon.Coin);
+                    else PrimaryLabel(Word("배치하기","Place here"), ZooIcon.Check, valid);
                     break;
                 case Page.Animal:
+                    int feedChance = placed && data.zooLevel >= 2
+                        ? ZooFeedPass.ChanceFor(Current.rarity, data.SetsAt(Current.habitatId)) : 0;
                     Summary(Word("동물 수첩","ANIMALS") + (data.animals.Count > 1 ? $"  {selectedIndex+1}/{data.animals.Count}" : "") + "    " + Grade(Current.rarity) + AppealText(Current), name, name == species ? species + "  ·  " + AnimalRef : species,
                         placed ? PenName + "   ·   " + ActivityText() : Current.pending ? Word("귀환   ·   배치 대기","Awaiting placement") : Current.Sheltered ? ShelterStatus(Current) : Word("첫 친구   ·   배치 대기","First friend   ·   Waiting"),
                         placed ? Word($"친밀도 {Current.affection}  ·  인기 {ZooPopularity.Score(data, Current)}  ·  포만감 {Current.Fullness(now)}%",
                             $"Bond {Current.affection}  ·  Appeal {ZooPopularity.Score(data, Current)}  ·  Full {Current.Fullness(now)}%") :
                             Word($"친밀도  {Current.affection} / 100", $"Bond  {Current.affection} / 100"),
-                        placed ? Word($"관람 {guests.Admirers(Current)}명 · 이번 방문 {guests.Photos(Current)}컷 · 먹이 {Current.feedPrice}G",
-                            $"Watching {guests.Admirers(Current)} · Photos {guests.Photos(Current)} · Feed {Current.feedPrice}G") : ProfileHint(), ZooIcon.Paw);
+                        placed ? Word($"관람 {guests.Admirers(Current)}명 · 사진 {guests.Photos(Current)}컷 · 먹이 {Current.feedPrice}G ({feedChance}%)",
+                            $"Watching {guests.Admirers(Current)} · Photos {guests.Photos(Current)} · Feed {Current.feedPrice}G ({feedChance}%)") : ProfileHint(), ZooIcon.Paw);
                     Progress(Current.affection * .01f, new Color32(244,111,92,255));
                     if (placed) FirstLabel(Word("교감하기","Bond"), ZooIcon.Heart);
-                    else FirstLabel(Word("도감 기록","Records"), ZooIcon.Tag);
+                    else FirstLabel(Word("이름 변경","Rename"), ZooIcon.Tag);
                     SecondLabel(Current.locked ? Word("잠금 해제","Unlock") : Word("분양 잠금","Lock"), Current.locked ? ZooIcon.Lock : ZooIcon.Open);
-                    PrimaryLabel(placed ? Word("사육장 변경하기","Change habitat") : Word("사육장 선택","Choose habitat"), ZooIcon.Move);
+                    if (NeedsShelterPayment(Current)) PrimaryLabel(PayShelterFees, ZooIcon.Coin);
+                    else PrimaryLabel(placed ? Word("사육장 변경하기","Change habitat") : Word("사육장 선택","Choose habitat"), ZooIcon.Move);
                     break;
                 case Page.Renovate: RenovationCard(care); break;
                 case Page.Pen:
@@ -444,7 +460,7 @@ namespace ProjectZ.MapEdit
                     Fly(activePen.Region.transform.TransformPoint(activePen.Centre), PenZoom(true));
                     break;
                 case Page.Animal:
-                    if (!resident) { OpenRecords(); break; }
+                    if (!resident) { OpenAnimalRename(); break; }
                     OpenBondPanel();
                     break;
                 case Page.Records: CycleRecord(-1); break;
@@ -454,7 +470,7 @@ namespace ProjectZ.MapEdit
                     if (!storedList && Pending == 1)
                     {
                         CloseJournal();
-                        Notify(Word("다음 사냥 전까지 배치하거나 보호소에 맡겨 주세요", "Place or shelter this animal before the next hunt."));
+                        Notify(Word("다음 사냥 전까지 배치, 분양 또는 입소해 주세요", "Place, adopt out or shelter before hunting again."));
                     }
                     else BrowseArrivals(storedList, true);
                     break;
@@ -473,14 +489,11 @@ namespace ProjectZ.MapEdit
             switch (page)
             {
                 case Page.Expansion: NextArea(); break;
-                case Page.Place: if (GuidingCare) CloseJournal(); else if (Current.pending || Current.Sheltered) BrowseArrivals(Current.Sheltered); else CloseJournal(); break;
+                case Page.Place: CancelAnimalPlacement(); break;
                 case Page.Records: CycleRecord(1); break;
                 case Page.Arrivals: if (storedList) SelectAnimal(Current); else Admit(); break;
                 case Page.Animal:
-                    Current.locked = !Current.locked;
-                    if (!herd.Store.Save()) { Current.locked = !Current.locked; Notify(SaveError); }
-                    else Notify(Current.locked ? Word("분양되지 않도록 잠갔어요","Protected from adoption") : Word("분양 잠금을 해제했어요","Protection removed"));
-                    UpdateLifeUI();
+                    ToggleAdoptionLock();
                     break;
                 case Page.Pen: Tend(false); break;
                 case Page.Renovate: Visit(Page.Pen); break;
@@ -500,9 +513,10 @@ namespace ProjectZ.MapEdit
             {
                 case Page.Expansion: ConfirmExpansion(); break;
                 case Page.Records: if (Current == null) Depart(); else Visit(Page.Animal); break;
-                case Page.Place: ConfirmAnimal(); break;
+                case Page.Place: if (NeedsShelterPayment(Current)) OpenShelterBill(); else ConfirmAnimal(); break;
                 case Page.Arrivals:
-                    if (herd.IsOpen(activePen)) ChooseDestination();
+                    if (NeedsShelterPayment(Current)) OpenShelterBill();
+                    else if (herd.IsOpen(activePen)) ChooseDestination();
                     else if (herd.Data.IsLandPurchased(activePen.Region))
                     {
                         CloseJournal();
@@ -548,7 +562,7 @@ namespace ProjectZ.MapEdit
                     CloseJournal();
                     ExplainStep(Word("첫 돌봄 완료", "First care complete"),
                         Word("친밀도가 1 올랐어요!\n다른 동물도 한 마리씩 돌봐 주세요.\n이제 개장하기를 눌러 손님을 맞을 수 있어요.",
-                            "Bond increased by 1! Care for the other animals individually. You can open the zoo whenever you're ready."), OkayGuide);
+                            "Bond increased by 1! Care for the other animals individually. You can open the zoo whenever you're ready."), OkayGuide, OfferShelterGuide);
                 }
                 else
                 {

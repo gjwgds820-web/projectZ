@@ -113,6 +113,35 @@ namespace ProjectZ.MapEdit.Editor
                 Require(Settle(out var month) && month.seconds == 30 * 86400L && month.visitors > 0, "whole days");
                 store.Load();
                 Require(!store.Recovered && Settle(out var final) && final.Total == 0, "long gap save can reload once");
+                // The daily invoice and revenue withholding are separate operations. Only
+                // business income is split. A failed publish must preserve the half-gold carry.
+                store.Data.shelterDebt = 1000000;
+                store.Data.visits.playSeconds = 0;
+                store.Data.visits.pendingOpening = true;
+                ZooKiosk Shop() => store.Data.visits.kiosks.Single();
+                Shop().kind = ZooKioskKind.Snack;
+                Shop().level = 1;
+                gold = store.Data.Gold;
+                Require(store.Sell(Shop()) && store.Data.Gold == gold + 1 && store.Data.shelterHalfGold, "first odd sale");
+                store.Load();
+                Require(!store.Recovered && Settle(out _) && store.Data.shelterHalfGold, "carry survives reload");
+                before = JsonUtility.ToJson(store.Data);
+                using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                    Require(!store.Sell(Shop()) && JsonUtility.ToJson(store.Data) == before, "failed shared revenue rollback");
+                Require(store.Sell(Shop()) && store.Data.Gold == gold + 1 && store.Data.shelterDebt == 999999 &&
+                    !store.Data.shelterHalfGold, "two single-gold sales pay one gold");
+                Require(store.BeginAbsence(), "withheld offline settlement");
+                now += 600;
+                gold = store.Data.Gold;
+                long debt = store.Data.shelterDebt;
+                before = JsonUtility.ToJson(store.Data);
+                using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                    Require(!Settle(out _) && JsonUtility.ToJson(store.Data) == before, "net offline income rollback");
+                Require(Settle(out var income) && income.Total > 0 && income.shelterPayment == income.Total / 2 &&
+                    store.Data.Gold == gold + income.Total - income.shelterPayment &&
+                    store.Data.shelterDebt == debt - income.shelterPayment, "withhold half of actual offline sales");
+                Require(Settle(out var repeat) && repeat.Total == 0 && repeat.shelterPayment == 0, "no second withholding");
+                Debug.Log("ZL_SHELTER_INCOME PASS | odd sales, carry reload, offline sales, rollback and retry");
                 Debug.Log("ZL_OFFLINE PASS | opening, empty routes, night, meals, stress, rollback and duplicate protection");
             }
             finally

@@ -40,14 +40,18 @@ namespace ProjectZ.MapEdit
             var binding = herd.Catalog.Model(animal.prefabKey);
             actor.speed = Mathf.Clamp(data.Speed, .75f, 2.3f);
             actor.model = binding.CreateModel(obj.transform).transform;
-            actor.model.localPosition = Vector3.up * data.SurfaceOffset;
+            float size = ZooGrades.SizeMultiplier(animal.rarity);
+            actor.model.localPosition = Vector3.up * (data.SurfaceOffset * size);
             actor.model.localRotation = Quaternion.identity;
             actor.model.localScale = Vector3.one * data.Scale * (animal.prefabKey == "Rabbit" ? .84f : 1);
+            ZooGradeVisual.Apply(actor.model.gameObject, animal.rarity);
             foreach (var col in actor.model.GetComponentsInChildren<Collider>()) col.enabled = false;
             if (!preview)
             {
                 var hit = obj.AddComponent<SphereCollider>();
-                hit.radius = herd.Radius(animal);
+                // Keep the existing path clearances and saved positions valid.
+                // The touch volume follows the visible body independently.
+                hit.radius = herd.Radius(animal) * size;
                 hit.center = Vector3.up * hit.radius * .7f;
             }
             actor.animator = actor.model.GetComponentInChildren<Animator>();

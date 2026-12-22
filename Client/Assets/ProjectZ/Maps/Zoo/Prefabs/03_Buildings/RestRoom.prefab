@@ -51,6 +51,38 @@ MonoBehaviour:
   kind: 1
   capacity: 2
   accessPoint: {fileID: 5961006169633981058}
+  threshold: {fileID: 6739152087943191021}
+--- !u!1 &6739152087943191020
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6739152087943191021}
+  m_Layer: 0
+  m_Name: Threshold
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6739152087943191021
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6739152087943191020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.42261826, z: 0, w: 0.9063078}
+  m_LocalPosition: {x: 1.282585, y: 0, z: 1.831667}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9052727008572576409}
+  m_LocalEulerAnglesHint: {x: 0, y: 50, z: 0}
 --- !u!1 &7891145311485274925
 GameObject:
   m_ObjectHideFlags: 0
@@ -112,6 +144,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3591282677345324834}
+  - {fileID: 6739152087943191021}
   m_Father: {fileID: 6577544080200017120}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8094580855010401175

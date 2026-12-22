@@ -61,6 +61,10 @@ namespace ProjectZ.MapEdit
     public sealed class ZooFeedPass
     {
         public const int Chance = 40;
+
+        // A visitor picks a recipient first. Only that animal's grade affects this purchase.
+        public static int ChanceFor(ZooRarity grade, ZooSetEffects sets, bool vip = false) =>
+            vip ? 100 : Math.Min(100, sets.FeedChance + ZooGrades.FeedPoints(grade));
         readonly HashSet<string> checkedPens = new();
         public int Purchases { get; private set; }
 

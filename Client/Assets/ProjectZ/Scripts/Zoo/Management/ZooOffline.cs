@@ -13,7 +13,7 @@ namespace ProjectZ.MapEdit
 
     public struct ZooAwayReceipt
     {
-        public long seconds, visitors, tickets, shops, feed;
+        public long seconds, visitors, tickets, shops, feed, shelterPayment;
         public int hungry, stressed, cared;
         public long Total => tickets + shops + feed;
     }
@@ -58,6 +58,7 @@ namespace ProjectZ.MapEdit
             Func<string, ZooPen> penFor = null)
         {
             result = default;
+            if (!SettleShelterFees()) return false;
             if (!AwayPending) return true;
             long now = Now, from = awayFrom;
             if (now <= from || !Data.parkOpened) { awayFrom = 0; return true; }
@@ -76,9 +77,10 @@ namespace ProjectZ.MapEdit
             awayFrom = 0;
             try
             {
-                saved = Save();
+                saved = SaveOperatingIncome(trip.report.Total, out long payment);
                 if (!saved) return false;
                 result = trip.report;
+                result.shelterPayment = payment;
                 result.cared = priorCare.Count;
                 result.hungry = Data.animals.Count(a => a.Hungry(now));
                 result.stressed = Data.keepers.Count(k => k.Strained(now, Data.RestSeconds));
@@ -270,9 +272,10 @@ namespace ProjectZ.MapEdit
                         {
                             var (residents, effects, _) = exhibits[stop];
                             earned |= effects.Mask(sets.ticketThreshold);
-                            if (purchases >= management.FeedLimit || !vip && rng.Next(100) >= effects.FeedChance) continue;
-                            ++purchases;
+                            if (purchases >= management.FeedLimit) continue;
                             var animal = residents[rng.Next(residents.Length)];
+                            if (!vip && rng.Next(100) >= ZooFeedPass.ChanceFor(animal.rarity, effects)) continue;
+                            ++purchases;
                             string id = animal.habitatId;
                             feedOrders.TryGetValue(id, out var row);
                             long total = copies * animal.feedPrice * factor;

@@ -12,7 +12,7 @@ namespace ProjectZ.MapEdit
         HuntingDayNightCycle clock;
         Canvas canvas;
         RectTransform safe, targetPanel, toolDock, helpPanel, choicePanel, equipmentMenu, pickerBackdrop, collectionPanel;
-        Text message, count, targetLabel, ropeStatus, gunAmmo, baitStock, wireStock, selectedItem;
+        Text message, count, targetGrade, targetLabel, ropeStatus, gunAmmo, baitStock, wireStock, selectedItem;
         readonly List<int> fieldOptions = new List<int>();
         Image hp, durability;
         HuntingRopeGraphic rope;
@@ -100,9 +100,20 @@ namespace ProjectZ.MapEdit
             count = Label(collectionPanel, "Count", 16);
             count.fontStyle = FontStyle.Bold;
             targetPanel = Panel("TargetHP", safe, new Vector2(.5f, .5f), Vector2.zero, new Vector2(286, 78));
+            targetGrade = Label(targetPanel, "Rarity", 16);
+            targetGrade.fontStyle = FontStyle.Bold;
+            targetGrade.resizeTextForBestFit = true;
+            targetGrade.resizeTextMinSize = 12;
+            targetGrade.resizeTextMaxSize = 16;
+            targetGrade.rectTransform.anchorMin = targetGrade.rectTransform.anchorMax = Vector2.up;
+            targetGrade.rectTransform.offsetMin = new Vector2(8, -33);
+            targetGrade.rectTransform.offsetMax = new Vector2(94, -4);
             targetLabel = Label(targetPanel, "Status", 17);
+            targetLabel.resizeTextForBestFit = true;
+            targetLabel.resizeTextMinSize = 12;
+            targetLabel.resizeTextMaxSize = 17;
             targetLabel.rectTransform.anchorMin = Vector2.up;
-            targetLabel.rectTransform.offsetMin = new Vector2(8, -33);
+            targetLabel.rectTransform.offsetMin = new Vector2(98, -33);
             targetLabel.rectTransform.offsetMax = new Vector2(-8, -4);
             ropeStatus = Label(targetPanel, "Durability", 15);
             ropeStatus.rectTransform.anchorMax = Vector2.right;
@@ -246,9 +257,11 @@ namespace ProjectZ.MapEdit
                 shownHealth = (activity, health, target.maxHp);
                 targetLabel.text = ready ? activity : activity + $"HP {health}/{target.maxHp:0}";
             }
+            targetGrade.text = ZooGrades.Label(target.Rarity, korean);
+            targetGrade.color = Color.Lerp(ZooGrades.ColorFor(target.Rarity), Color.white, .18f);
             targetLabel.color = drawingPull || ready ? accent : Color.white;
             bool showRopeStatus = target.IsBound || snapped;
-            targetPanel.sizeDelta = new Vector2(Mathf.Min(286, safe.rect.width), showRopeStatus ? 78 : 48);
+            targetPanel.sizeDelta = new Vector2(Mathf.Min(326, safe.rect.width), showRopeStatus ? 78 : 48);
             PlaceTargetPanel(bounds);
             ropeStatus.gameObject.SetActive(showRopeStatus);
             ropeStatus.color = snapped ? Warning : accent;

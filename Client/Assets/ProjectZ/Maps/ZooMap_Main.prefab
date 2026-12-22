@@ -176145,6 +176145,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Transport
       objectReference: {fileID: 0}
+    - target: {fileID: 6425299931993403929, guid: 49ba26cd50cd23c4781316b882f6901b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

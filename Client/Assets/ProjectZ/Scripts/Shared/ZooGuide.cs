@@ -34,7 +34,8 @@ namespace ProjectZ.MapEdit
             return plate;
         }
 
-        public static RectTransform Show(Transform parent, Font font, string title, string body, string button, Action onClick)
+        public static RectTransform Show(Transform parent, Font font, string title, string body, string button, Action onClick,
+            string later = null, Action onLater = null)
         {
             var root = Box(parent, "Guide", 0,0,0,0);
             root.anchorMin = Vector2.zero;
@@ -71,7 +72,26 @@ namespace ProjectZ.MapEdit
             }
             Label(Box(card,"Title",96,108,450,55),title,32,true,TextAnchor.MiddleLeft);
             Label(Box(card,"Message",96,17,450,136),body,25,false,TextAnchor.MiddleLeft);
-            var action = Box(card,"Continue",0,-104,318,72);
+            bool choice = onLater != null;
+            void Finish(Action selected)
+            {
+                if (!root || !root.gameObject.activeSelf) return;
+                root.gameObject.SetActive(false);
+                Destroy(root.gameObject);
+                selected?.Invoke();
+            }
+            if (choice)
+            {
+                var other = Box(card,"Later",-170,-104,230,72);
+                var back = Plate(other, new Color32(220,239,225,255),30,true);
+                back.raycastTarget = true;
+                Label(Box(other,"Label",0,0,204,56),later,23,true,TextAnchor.MiddleCenter);
+                var skip = other.gameObject.AddComponent<Button>();
+                skip.targetGraphic = back;
+                skip.navigation = new Navigation { mode = Navigation.Mode.None };
+                skip.onClick.AddListener(() => Finish(onLater));
+            }
+            var action = Box(card,"Continue",choice ? 126 : 0,-104,318,72);
             var fill = Plate(action,Gold,30,true);
             fill.raycastTarget = true;
             Label(Box(action,"Label",-13,0,246,56),button,25,true,TextAnchor.MiddleCenter);
@@ -86,9 +106,7 @@ namespace ProjectZ.MapEdit
             {
                 if (!go || !go.interactable) return;
                 go.interactable = false;
-                root.gameObject.SetActive(false);
-                Destroy(root.gameObject);
-                onClick?.Invoke();
+                Finish(onClick);
             });
             layer.Fit();
             return root;

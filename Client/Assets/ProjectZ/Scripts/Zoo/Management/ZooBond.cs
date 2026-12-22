@@ -12,6 +12,7 @@ namespace ProjectZ.MapEdit
         public long lastSnackAt, lastPlayAt;
         public const int LookAtBond = 10, ApproachBond = 30, HappyBond = 60;
         public const int NicknameLength = 12;
+        public int NamingBonus => namedByPlayer ? 0 : Math.Min(5, 100 - affection);
 
         public long BondRemaining(ZooBondAction action, long now)
         {
@@ -41,15 +42,20 @@ namespace ProjectZ.MapEdit
 
     public sealed partial class ZooStore
     {
+        public const int RenameGems = 10;
+
         public bool RenameAnimal(ZooAnimal animal, string input)
         {
             string name = ZooAnimal.CleanNickname(input);
-            if (name == null || animal == null || !Data.animals.Contains(animal)) return false;
-            var previous = (animal.name, animal.namedByPlayer);
+            if (name == null || animal == null || !Data.animals.Contains(animal) ||
+                name == ZooAnimal.CleanNickname(animal.name) || Data.diamonds < RenameGems) return false;
+            var previous = (animal.name, animal.namedByPlayer, animal.affection, Data.diamonds);
             animal.name = name;
+            animal.affection += animal.NamingBonus;
             animal.namedByPlayer = true;
+            Data.diamonds -= RenameGems;
             if (Save()) return true;
-            (animal.name, animal.namedByPlayer) = previous;
+            (animal.name, animal.namedByPlayer, animal.affection, Data.diamonds) = previous;
             return false;
         }
 

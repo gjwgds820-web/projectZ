@@ -7,14 +7,15 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooMapView
     {
         RectTransform bondShade, bondBox, bondRename;
-        Text bondName, bondLevel, bondPerk, bondTreat, bondBall, bondFollow, renameHint;
+        Text bondName, bondLevel, bondPerk, bondTreat, bondBall, bondFollow;
+        Text renameBonus, renameHint, renameSave;
+        int previewAffection;
         InputField bondInput;
         ZooAnimal bonded;
         bool BondPanelOpen => bondShade != null;
 
-        void OpenBondPanel()
+        void CreateBondShade()
         {
-            if (OpeningShowActive || BondPanelOpen || page != Page.Animal || !resident || !Current.Exhibited) return;
             tracking = false;
             bonded = Current;
             bondShade = Panel(lifeUI, "Animal interaction", Mid, 0, 0, 0, 0, new Color(.03f, .12f, .10f, .16f), 0, true);
@@ -22,6 +23,13 @@ namespace ProjectZ.MapEdit
             bondShade.anchorMax = TR;
             bondShade.GetComponent<Image>().raycastTarget = true;
             Action(bondShade, BackFromBond);
+            card.gameObject.SetActive(false);
+        }
+
+        void OpenBondPanel()
+        {
+            if (OpeningShowActive || BondPanelOpen || page != Page.Animal || !resident || !Current.Exhibited) return;
+            CreateBondShade();
             bondBox = Panel(bondShade, "Time together", Right, -215, 0, 386, 508, Cream, 32);
             Action(bondBox, () => { });
             var close = Panel(bondBox, "Close", Mid, 152, 212, 46, 46, Mist, 22);
@@ -44,21 +52,28 @@ namespace ProjectZ.MapEdit
             ButtonAt(bondBox, "Album", Word("사진첩","Album"), ZooIcon.Grid, 87, -139, 164, 58, Mist, Forest, OpenBondAlbum, 19);
             Copy(bondBox, Word("사진은 이 기기의 게임 안에 보관돼요", "Photos stay in the game on this device."),
                 0, -206, 324, 36, 16, Faded, TextAnchor.MiddleCenter, false);
-            card.gameObject.SetActive(false);
             RefreshBondPanel(herd.Store.Now);
         }
 
         void RefreshBondPanel(long now)
         {
-            if (Current != bonded || !resident || !bonded.Exhibited || page != Page.Animal || OpeningShowActive)
+            if (Current != bonded || OpeningShowActive || (bondBox && (!resident || !bonded.Exhibited || page != Page.Animal)))
             {
                 CloseBondPanel();
+                return;
+            }
+            if (bondRename)
+            {
+                float height = bondRename.rect.height;
+                float fit = Mathf.Min(1, (safe.rect.height - 30) / height, (safe.rect.width - 26) / bondRename.rect.width);
+                bondRename.localScale = Vector3.one * fit;
+                bondRename.anchoredPosition = new Vector2(0, Mathf.Min(79, (safe.rect.height - height * fit) / 2 - 12));
+                if (previewAffection != bonded.affection) RefreshNamingBonus();
                 return;
             }
             float scale = Mathf.Min(1, (safe.rect.height - 30) / 508, (safe.rect.width - 26) / 386);
             bondBox.localScale = Vector3.one * scale;
             bondBox.anchoredPosition = new Vector2(-193 * scale - 16, 0);
-            if (bondRename) bondRename.localScale = Vector3.one * scale;
             if (photoViewer) FitBondPhoto();
             int bond = bonded.affection;
             bondName.text = AnimalName;
@@ -89,12 +104,13 @@ namespace ProjectZ.MapEdit
         void BackFromBond()
         {
             if (photoViewer) { CloseBondAlbum(); return; }
-            if (bondRename)
+            if (bondRename && bondBox)
             {
                 bondRename.gameObject.SetActive(false);
                 Destroy(bondRename.gameObject);
                 bondRename = null;
                 bondBox.gameObject.SetActive(true);
+                UpdateLifeUI();
                 return;
             }
             CloseBondPanel();
@@ -108,18 +124,33 @@ namespace ProjectZ.MapEdit
             bondShade.gameObject.SetActive(false);
             Destroy(bondShade.gameObject);
             bonded = null;
-            bondShade = bondRename = null;
+            bondShade = bondBox = bondRename = null;
             tracking = false;
+        }
+
+        // Shelter and arrival cards can rename their selected animal without a world actor.
+        void OpenAnimalRename()
+        {
+            if (OpeningShowActive || BondPanelOpen || shutter || Current == null || !savingEnabled) return;
+            CreateBondShade();
+            BeginRename();
         }
 
         void BeginRename()
         {
-            bondBox.gameObject.SetActive(false);
-            bondRename = Panel(bondShade, "Name editor", Mid, 0, 79, 402, 284, Cream, 29);
+            if (!bondShade || bondRename || shutter || Current != bonded) return;
+            if (bondBox) bondBox.gameObject.SetActive(false);
+            bondRename = Panel(bondShade, "Name editor", Mid, 0, 79, 440, 358, Cream, 29);
             Action(bondRename, () => { });
-            Copy(bondRename, Word("이름 변경", "Rename"), 0, 97, 350, 43, 26, Ink, TextAnchor.MiddleCenter);
-            var input = Panel(bondRename, "New name", Mid, 0, 28, 348, 60, Mist, 15);
-            var label = Copy(input, "", 0, 0, 319, 55, 24, Ink, TextAnchor.MiddleCenter);
+            Copy(bondRename, Word("이름 변경", "Rename"), -100, 134, 180, 44, 26, Ink);
+            var wallet = Panel(bondRename, "Diamonds", Mid, 101, 134, 178, 40, Forest, 20, true);
+            Glyph(wallet, ZooIcon.Diamond, -64, 0, 25, Mint);
+            Copy(wallet, Word($"보유 {herd.Data.diamonds:N0}개", $"{herd.Data.diamonds:N0} gems"), 15, 0, 130, 32, 18, Cream, TextAnchor.MiddleCenter);
+            string identity = $"{SpeciesName(bonded.prefabKey)}  {AnimalRef}";
+            if (bonded.namedByPlayer) identity += "   ·   " + AnimalName;
+            Copy(bondRename, identity, 0, 87, 382, 32, 18, Forest, TextAnchor.MiddleCenter);
+            var input = Panel(bondRename, "New name", Mid, 0, 35, 380, 60, Mist, 15);
+            var label = Copy(input, "", 0, 0, 352, 55, 24, Ink, TextAnchor.MiddleCenter);
             label.resizeTextForBestFit = false;
             label.supportRichText = false;
             bondInput = input.gameObject.AddComponent<InputField>();
@@ -127,27 +158,62 @@ namespace ProjectZ.MapEdit
             bondInput.textComponent = label;
             bondInput.characterLimit = ZooAnimal.NicknameLength;
             bondInput.text = AnimalName;
-            renameHint = Copy(bondRename, Word("한글, 영문, 숫자를 포함해 12자까지", "Use up to 12 characters including a letter or number"),
-                0, -26, 357, 32, 16, Faded, TextAnchor.MiddleCenter, false);
-            ButtonAt(bondRename, "Cancel", Word("취소", "Cancel"), ZooIcon.Cross, -91, -86, 164, 54, Mist, Forest, BackFromBond);
-            ButtonAt(bondRename, "Save", Word("저장", "Save"), ZooIcon.Check, 91, -86, 164, 54, Emerald, Color.white, SaveNickname);
+            renameBonus = Copy(bondRename, "", 0, -22, 382, 32, 18, Emerald, TextAnchor.MiddleCenter);
+            RefreshNamingBonus();
+            renameHint = Copy(bondRename, "", 0, -57, 389, 34, 17, Faded, TextAnchor.MiddleCenter, false);
+            ButtonAt(bondRename, "Cancel", Word("취소", "Cancel"), ZooIcon.Cross, -119, -120, 142, 56, Mist, Forest, BackFromBond);
+            renameSave = ButtonAt(bondRename, "Save",
+                Word($"다이아 {ZooStore.RenameGems}개로 변경", $"Rename for {ZooStore.RenameGems} gems"),
+                ZooIcon.Diamond, 79, -120, 222, 56, Emerald, Color.white, SaveNickname, 19);
+            bondInput.onValueChanged.AddListener(_ => ValidateNickname());
+            ValidateNickname();
             RefreshBondPanel(herd.Store.Now);
             bondInput.Select();
             bondInput.ActivateInputField();
         }
 
+        void RefreshNamingBonus()
+        {
+            previewAffection = bonded.affection;
+            int gain = bonded.NamingBonus;
+            renameBonus.text = gain > 0
+                ? Word($"첫 이름 보너스   ·   친밀도 +{gain}   ({previewAffection} → {previewAffection + gain})",
+                    $"First name   ·   Bond +{gain}   ({previewAffection} → {previewAffection + gain})")
+                : previewAffection == 100 ? Word("친밀도 최대   ·   100 / 100", "Max bond   ·   100 / 100")
+                : Word("다시 이름을 바꿔도 친밀도는 그대로예요", "Renaming again keeps the same bond");
+        }
+
+        bool ValidateNickname()
+        {
+            if (!bondRename || Current != bonded) return false;
+            string name = ZooAnimal.CleanNickname(bondInput.text);
+            long balance = herd.Data.diamonds;
+            bool same = name == AnimalName || name == ZooAnimal.CleanNickname(bonded.name);
+            bool ready = name != null && !same && balance >= ZooStore.RenameGems;
+            renameHint.color = name == null || balance < ZooStore.RenameGems ? Danger : ready ? Forest : Faded;
+            renameHint.text = name == null ? Word("글자나 숫자가 들어간 이름을 입력해 주세요", "Include a letter or number") :
+                balance < ZooStore.RenameGems ? Word("이름을 바꾸려면 다이아가 더 필요해요", "Not enough gems to rename") :
+                same ? Word($"새 이름을 {ZooAnimal.NicknameLength}자 이내로 입력해 주세요", $"Enter a new name of up to {ZooAnimal.NicknameLength} characters") :
+                Word($"변경 후 다이아 {balance - ZooStore.RenameGems:N0}개", $"{balance - ZooStore.RenameGems:N0} gems left after renaming");
+            Change(renameSave, renameSave.text, ZooIcon.Diamond, ready ? Emerald : Mist, ready ? Color.white : Faded, ready);
+            return ready;
+        }
+
         void SaveNickname()
         {
-            var name = ZooAnimal.CleanNickname(bondInput.text);
-            if (name == null || !herd.Store.RenameAnimal(bonded, name))
+            if (!ValidateNickname()) return;
+            int before = bonded.affection;
+            if (!herd.Store.RenameAnimal(bonded, bondInput.text))
             {
                 renameHint.color = Danger;
-                renameHint.text = name == null ? Word("글자나 숫자가 들어간 이름을 입력해 주세요", "Include a letter or number") : SaveError;
+                renameHint.text = SaveError;
                 return;
             }
-            resident.gameObject.name = name;
+            int gained = bonded.affection - before;
+            if (resident && resident.Animal == bonded) resident.gameObject.name = bonded.name;
             BackFromBond();
-            UpdateLifeUI();
+            Notify(gained > 0 ? Word($"이름을 지었어요   ·   친밀도 +{gained}", $"Name set   ·   Bond +{gained}")
+                : Word("이름을 변경했어요", "Name changed"));
         }
 
         void PersonalCare(ZooBondAction action)

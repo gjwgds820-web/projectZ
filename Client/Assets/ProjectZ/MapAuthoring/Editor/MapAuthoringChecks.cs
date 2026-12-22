@@ -47,7 +47,8 @@ namespace ProjectZ.MapAuthoring.Editor
                 var map = root.GetComponent<ZooMap>();
                 Check(map.ValidateMap().Count == 0, "Sample prefab reload validates");
                 Check(map.GetHabitats().Select(h => h.GetTiles().Count).SequenceEqual(new[] { 4, 7, 9 }), "Habitat sizes 4 / 7 / 9 serialized");
-                Check(map.GetFacilities().Length == 5, "Five facility markers serialized");
+                Check(map.GetFacilities().Length == 4 && !map.GetComponentsInChildren<MapFacility>(true)
+                    .Any(f => f.kind == MapFacilityKind.Transport), "Four facility markers serialized");
                 Check(map.GetHabitats().Count(h => !h.initiallyUnlocked) == 2, "Initial expansion data retained");
                 Check(map.GetTiles().All(t => t.Map == map && (t.habitat == null || t.habitat.Map == map)), "Prefab internal references retained");
                 var firstRegion = map.GetHabitats()[0];

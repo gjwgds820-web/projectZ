@@ -50,6 +50,7 @@ namespace ProjectZ.MapEdit.Editor
             caught.Load();
             Require(caught.Import(trips, out _) && caught.Data.animals.Count == 1 && caught.Data.Gold == ZooState.FirstHuntGold,
                 "returning empty later grants no extra animals or gold");
+            AssertRetiredTransport(newMap, catalog, path + ".catch", caught, firstLayout, map);
 
             map = newMap();
             ZooPlacement.PrepareLand(map);
@@ -214,6 +215,55 @@ namespace ProjectZ.MapEdit.Editor
             int count = store.Data.edits.Count;
             Require(!plan.CanUndo && !plan.Undo() && store.Data.edits.Count == count &&
                 plan.ItemAt(moved) == item && roads.CanVisit(pen), "undo cannot move a loop across a paid counter");
+        }
+
+        static void AssertRetiredTransport(Func<ZooMap> newMap, ZooSpecies catalog, string path,
+            ZooStore store, ZooPlacement original, ZooMap map)
+        {
+            const MapFacilityKind kind = MapFacilityKind.Transport;
+            var template = map.GetComponentsInChildren<MapFacility>(true).Single(f => f.kind == kind);
+            var home = original.CellAt(template.transform.position);
+            var door = original.CellAt(template.accessPoint.position);
+            var before = original.Roads.ToHashSet();
+            long gold = store.Data.goldUnits;
+            Require(!template.gameObject.activeSelf && !map.GetFacilities().Contains(template) &&
+                !original.IsRoad(door) && !store.PurchaseBuilding(kind), "transport hidden in a new park");
+
+            store.Data.orders.Add(kind);
+            Require(store.Save(), "write a legacy transport receipt");
+            store.Load();
+            Require(!store.Recovered && !store.Data.IsPurchased(kind) && store.Data.goldUnits == gold &&
+                store.Data.retiredTransportBoundary == 0, "remove old unplaced transport without charges");
+
+            // Old installs saved just the position. Losing that edit would remove the entire spur.
+            store.Data.installed.Add(kind);
+            store.Data.edits.Add(new ZooEdit { objectId = template.facilityId, q = home.x, r = home.y, install = true });
+            Require(store.Save(), "write old transport installation");
+            int boundary = store.Data.edits.Count + 1;
+            ZooPlacement Reopen()
+            {
+                var fresh = newMap();
+                ZooPlacement.PrepareLand(fresh);
+                store = new ZooStore(path, catalog, fresh.GetHabitats());
+                store.Load();
+                var layout = new ZooPlacement(fresh);
+                layout.Restore(store);
+                Require(!store.Recovered && !store.Data.IsPurchased(kind) && store.Data.goldUnits == gold &&
+                    store.Data.retiredTransportBoundary == boundary &&
+                    !layout.Items.Any(i => i.facility && i.facility.kind == kind) &&
+                    !fresh.GetComponentsInChildren<MapFacility>().Any(f => f.kind == kind),
+                    "retired transport cannot be bought, selected or seen");
+                return layout;
+            }
+            var plan = Reopen();
+            var connected = plan.Roads.ToHashSet();
+            Require(before.IsProperSubsetOf(connected) && plan.IsRoad(door) && HexGrid.IsConnected(connected) &&
+                !plan.CanUndo && plan.ItemAt(home) == null && plan.LayRoute(home) == Problem.None,
+                "old transport road preserved and footprint released");
+            plan = Reopen();
+            Require(plan.IsRoad(home) && plan.Undo() && !plan.CanUndo && connected.SetEquals(plan.Roads),
+                "reuse former transport site and preserve its path on reload and undo");
+            Debug.Log("ZL_TRANSPORT PASS | old order, installation, paving, footprint reuse, reload and undo");
         }
 
         static void AssertLegacyRoads(Func<ZooMap> newMap, ZooSpecies catalog, string path)

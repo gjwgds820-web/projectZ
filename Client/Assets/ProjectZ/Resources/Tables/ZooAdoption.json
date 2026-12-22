@@ -1,4 +1,5 @@
 {
+  "shelterFees": { "Common": 100, "Uncommon": 200, "Rare": 300, "Epic": 500, "Legendary": 1000 },
   "entries": [
     { "speciesId": 8, "gold": 10, "ticket": 1, "rarity": "Common" },
     { "speciesId": 9, "gold": 10, "ticket": 1, "rarity": "Common" },

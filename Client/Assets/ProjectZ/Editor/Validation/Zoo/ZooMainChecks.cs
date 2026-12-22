@@ -66,7 +66,8 @@ namespace ProjectZ.MapEdit.Editor
             Require(layout.pathSurface && layout.pathEdge && layout.allowed && layout.blocked && layout.route && layout.meadow,
                 "배치 미리보기 재질");
             Require(layout.entrance.GetComponent<MapFacility>().kind == MapFacilityKind.Entrance &&
-                layout.buildings.childCount == 4, "고정 정문 및 운영 건물 분리");
+                layout.buildings.GetComponentsInChildren<MapFacility>(true)
+                    .Count(f => f.kind != MapFacilityKind.Transport) == 3, "고정 정문 및 운영 건물 분리");
             Require(layout.paths.Find("MainRoad") && layout.paths.Find("Walkway") && layout.paths.Find("Plaza") &&
                 layout.decorations.Find("Fountain") && layout.terrain.Find("Mountains"), "경로 및 지형 분리");
             var ocean = layout.ocean.Find("WaterTiles");
@@ -132,10 +133,12 @@ namespace ProjectZ.MapEdit.Editor
             var paths = new HashSet<Vector2Int>(tiles.Where(t => t.kind == MapTileKind.Path).Select(t => t.coordinate));
             Require(HexGrid.IsConnected(paths), "관람로 단절");
             var facilities = map.GetFacilities();
-            Require(facilities.Length == 5, "운영 시설 개수");
+            Require(facilities.Length == 4 && !facilities.Any(f => f.kind == MapFacilityKind.Transport) &&
+                !map.GetComponentsInChildren<MapFacility>().Any(f => f.kind == MapFacilityKind.Transport),
+                "수송소는 이전 지도 복원용으로만 보존");
             foreach (var expected in new[] {
                 (MapFacilityKind.Entrance, 0), (MapFacilityKind.StaffOffice, 2), (MapFacilityKind.RestRoom, 2),
-                (MapFacilityKind.Shelter, 5), (MapFacilityKind.Transport, 0) })
+                (MapFacilityKind.Shelter, 5) })
             {
                 var f = facilities.Single(v => v.kind == expected.Item1);
                 Require(f.capacity == expected.Item2 && f.accessPoint, f.facilityId + " 정원 또는 접근점");

@@ -128,7 +128,9 @@ namespace ProjectZ.MapEdit
         bool replaying;
         internal bool Uses(ZooStore source) => store == source;
         static string Key(Item item) => item.facility ? item.facility.facilityId : item.habitat.habitatId;
-        static bool ShopBuilding(Item item) => item.facility && ZooStore.BuildingPrice(item.facility.kind) >= 0;
+        // Retired buildings are only present while replaying the old part of a save.
+        bool ShopBuilding(Item item) => item.facility &&
+            (replaying && item.facility.kind == MapFacilityKind.Transport || ZooStore.BuildingPrice(item.facility.kind) >= 0);
 
         // Build stable, inactive scene slots before constructing the store, so
         // validation can resolve residents, caretakers and edits by habitat ID.
@@ -245,6 +247,7 @@ namespace ProjectZ.MapEdit
         {
             if (store != null || CanUndo) throw new InvalidOperationException("Restore requires a fresh map.");
             replaying = true;
+            Item oldTransport = null;
             try
             {
                 HasAuthoredRoads = !source.Data.customPark;
@@ -283,9 +286,22 @@ namespace ProjectZ.MapEdit
                 // Old parks started with buildings on site. A purchased building only begins
                 // occupying land at its installation step, even when restoring a completed park.
                 var installs = source.Data.edits.Where(e => e.install).Select(e => e.objectId).ToHashSet();
+                if (source.Data.retiredTransportBoundary > 1)
+                {
+                    // The old installation log stores a pose, not the automatically laid route.
+                    // Recreate the same footprint for every edit that depended on its presence.
+                    var template = layout.buildings.GetComponentsInChildren<MapFacility>(true)
+                        .Single(f => f.kind == MapFacilityKind.Transport);
+                    oldTransport = new Item(template);
+                    oldTransport.SetInstalled(true);
+                    MeasureBuilding(oldTransport);
+                    oldTransport.initialCells.UnionWith(Footprint(oldTransport, oldTransport.home, oldTransport.rotation));
+                    items.Add(oldTransport);
+                }
                 foreach (var item in items)
                     if (ShopBuilding(item))
-                        item.SetInstalled(source.Data.installed.Contains(item.facility.kind) && !installs.Contains(Key(item)));
+                        item.SetInstalled((item == oldTransport || source.Data.installed.Contains(item.facility.kind)) &&
+                            !installs.Contains(Key(item)));
 
                 // Legacy building edits recorded a pose, then reconstructed the
                 // path around the fixed forest and lagoon. Keep those footprints
@@ -305,6 +321,15 @@ namespace ProjectZ.MapEdit
                 int expansionIndex = 0;
                 for (int i = 0; i <= source.Data.edits.Count; ++i)
                 {
+                    if (oldTransport != null && source.Data.retiredTransportBoundary == i + 1)
+                    {
+                        // Keep the paths, including any later branches and kiosks using them.
+                        oldTransport.SetInstalled(false);
+                        items.Remove(oldTransport);
+                        oldTransport = null;
+                        undoFloor = history.Count;
+                        IndexOccupants();
+                    }
                     if (source.Data.retiredRoomBoundary == i + 1)
                     {
                         var room = items.Single(item => item.facility && item.facility.kind == MapFacilityKind.RestRoom);
@@ -352,7 +377,8 @@ namespace ProjectZ.MapEdit
                         }
                         if (item == null || edit.erase || (item.habitat
                             ? !source.Data.IsOpen(item.habitat) || edit.turns != 0
-                            : !item.IsDecoration && (!ShopBuilding(item) || !source.Data.IsInstalled(item.facility.kind))))
+                            : !item.IsDecoration && item != oldTransport &&
+                              (!ShopBuilding(item) || !source.Data.IsInstalled(item.facility.kind))))
                             throw new System.IO.InvalidDataException("Invalid installation");
                         result = Install(item, edit.Cell, edit.turns);
                     }
@@ -392,6 +418,11 @@ namespace ProjectZ.MapEdit
             }
             finally
             {
+                if (oldTransport != null)
+                {
+                    oldTransport.SetInstalled(false);
+                    items.Remove(oldTransport);
+                }
                 replaying = false;
                 Refresh();
             }
@@ -702,6 +733,52 @@ namespace ProjectZ.MapEdit
             return item.door;
         }
 
+        // The reserved road hex can be several metres from the visible door.
+        // Preview, final paving and navigation all sample this same centreline.
+        internal readonly struct EntranceWalk
+        {
+            public const int Steps = 10;
+            public readonly Vector3 door, road, outward;
+            readonly Vector3 first, last;
+
+            public EntranceWalk(Vector3 door, Vector3 facing, Vector3 road)
+            {
+                road.y = door.y;
+                this.door = door;
+                this.road = road;
+                outward = facing;
+                var span = road - door;
+                // Circular-arc Bézier handles keep the inside curb smooth on a side entrance.
+                // Cap the sweep if an authored path starts behind the stairs.
+                float cosine = Mathf.Max(-.25f, Vector3.Dot(facing, span.normalized));
+                var handle = facing * (2 * span.magnitude / (3 * (1 + cosine)));
+                first = door + handle;
+                last = road + Vector3.Reflect(handle, span.normalized);
+            }
+
+            public Vector3 Point(int step)
+            {
+                float t = step / (float)Steps, s = 1 - t;
+                return s*s*s*door + 3*s*s*t*first + 3*s*t*t*last + t*t*t*road;
+            }
+        }
+
+        internal EntranceWalk Entrance(Item item, Cell access, Vector3 position, Quaternion rotation)
+        {
+            bool original = HasAuthoredRoads && position == item.home && Quaternion.Angle(rotation, item.rotation) < .01f;
+            var road = original ? position + rotation * item.door : RoadPoint(access);
+            var threshold = item.facility.threshold;
+            if (!threshold)
+            {
+                var door = position + rotation * DoorOffset(item, position, rotation);
+                road.y = door.y;
+                return new EntranceWalk(door, (road - door).normalized, road);
+            }
+            // Use the live model scale, including upgraded shared offices, even on a rotated preview.
+            var turn = rotation * Quaternion.Inverse(item.root.rotation);
+            return new EntranceWalk(position + turn * (threshold.position - item.Position), turn * threshold.forward, road);
+        }
+
         public bool SuggestLand(Item item, Vector3 focus, out Cell cell)
         {
             cell = default;
@@ -868,6 +945,17 @@ namespace ProjectZ.MapEdit
                 }
                 else if (NearBuilding(site, item, position, rotation)) return true;
             }
+            if (item.facility && !item.IsDecoration)
+            {
+                var walk = Entrance(item, access, position, rotation);
+                var prev = walk.door;
+                for (int i = 1; i <= EntranceWalk.Steps; i++)
+                {
+                    var next = walk.Point(i);
+                    if (PavesOverKiosk(prev, next)) return true;
+                    prev = next;
+                }
+            }
             return false;
         }
 
@@ -914,11 +1002,6 @@ namespace ProjectZ.MapEdit
             // Building edits store their pose, not the route. Keep the BFS
             // deterministic for replay and reject a conflicting result rather
             // than silently computing a different path when the shop list changes.
-            if (plan.item.facility)
-            {
-                var door = plan.position + plan.rotation * DoorOffset(plan.item, plan.position, plan.rotation);
-                if (PavesOverKiosk(RoadPoint(plan.access), door)) return false;
-            }
             if (IsRoad(plan.access)) return true;
             if (CheckGround(plan.access, plan.item, true) != Problem.None) return false;
             var queue = new Queue<Cell>();

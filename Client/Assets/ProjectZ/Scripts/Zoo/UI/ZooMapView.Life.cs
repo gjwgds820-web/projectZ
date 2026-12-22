@@ -208,6 +208,7 @@ namespace ProjectZ.MapEdit
         {
             if (Current == null) return;
             activePen = pen;
+            if (NeedsShelterPayment(Current)) { OpenShelterBill(); return; }
             if (Availability(Current, pen) != ZooHerd.Reject.None)
             {
                 if (Current.pending || Current.Sheltered) BrowseArrivals(Current.Sheltered);
@@ -233,6 +234,14 @@ namespace ProjectZ.MapEdit
                 marker.SetPosition(i, new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * (herd.Radius(Current) + .15f) + Vector3.back * .08f);
             }
             PreviewAnimal(Current.habitatId == PenId ? Current.Offset : herd.Suggest(Current, activePen));
+        }
+
+        void CancelAnimalPlacement()
+        {
+            if (Current != null && !GuidingCare && (Current.pending || Current.Sheltered))
+                BrowseArrivals(Current.Sheltered);
+            else if (page == Page.ChoosePen && Current != null) SelectAnimal(Current);
+            else CloseJournal();
         }
 
         void CancelPreview()
@@ -265,10 +274,16 @@ namespace ProjectZ.MapEdit
 
         void ConfirmAnimal()
         {
-            bool moving = Current.Exhibited, wasPending = Current.pending;
+            bool moving = Current.Exhibited, wasPending = Current.pending, wasSheltered = Current.Sheltered;
             issue = herd.Place(Current, activePen, spot);
             if (issue != ZooHerd.Reject.None)
             {
+                if (issue == ZooHerd.Reject.ShelterDebt)
+                {
+                    CancelAnimalPlacement();
+                    OpenShelterBill();
+                    return;
+                }
                 if (issue == ZooHerd.Reject.Save) { issue = ZooHerd.Reject.None; Notify(SaveError); }
                 UpdateLifeUI();
                 return;
@@ -298,7 +313,7 @@ namespace ProjectZ.MapEdit
                 else GuideFirstCare();
                 return;
             }
-            if (wasPending && Pending > 0)
+            if ((wasPending || wasSheltered) && Pending > 0)
             {
                 string placed = AnimalName;
                 NextArrival();
@@ -311,7 +326,8 @@ namespace ProjectZ.MapEdit
                 Notify(Word("준비 완료! 개장하기를 눌러 첫 손님을 맞아 보세요", "Ready! Open the zoo to welcome your first visitors."), 4);
                 return;
             }
-            Visit(Page.Pen);
+            if (wasPending) CloseJournal();
+            else Visit(Page.Pen);
             Respond(ZooIcon.Heart);
             Notify(moving ? Word(PenName + "에 배치했어요", "Placed in " + PenName) : Word(PenName + "에 도착했어요!", "Welcome home!"));
         }
@@ -321,9 +337,10 @@ namespace ProjectZ.MapEdit
             if (!savingEnabled) return;
             LayoutLife();
             AnimateGold();
+            long second = herd.Store.Now;
+            if (second != lastSecond && !herd.Store.SettleShelterFees()) Notify(SaveError);
             if (!editing) guests.Tick(Time.deltaTime);
             float now = Time.unscaledTime;
-            long second = herd.Store.Now;
             if (second != lastSecond)
             {
                 if (!herd.Store.AutoCare(out _)) Notify(SaveError);
@@ -353,11 +370,13 @@ namespace ProjectZ.MapEdit
             if (HuntReceiptOpen) return;
             if (!parkGuide && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (BondPanelOpen) BackFromBond();
+                if (ShelterBillOpen) CloseShelterBill();
+                else if (BondPanelOpen) BackFromBond();
                 else if (storageShade) CloseStorage();
                 else if (hiringShade) BackFromRecruitment();
                 else if (hudMenu && hudMenu.gameObject.activeSelf) HideParkMenu();
                 else if (offer != null) CancelOffer();
+                else if (page is Page.Place or Page.ChoosePen) CancelAnimalPlacement();
                 else if (page != Page.Home) CloseJournal();
                 else Close();
             }

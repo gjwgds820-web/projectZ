@@ -64,7 +64,8 @@ namespace ProjectZ.MapAuthoring
             return removedLayers == null ? tiles : System.Array.FindAll(tiles,t => !removedLayers.Contains(t));
         }
         public HabitatRegion[] GetHabitats() => GetComponentsInChildren<HabitatRegion>(true);
-        public MapFacility[] GetFacilities() => GetComponentsInChildren<MapFacility>(true);
+        public MapFacility[] GetFacilities() => System.Array.FindAll(GetComponentsInChildren<MapFacility>(true),
+            facility => facility.kind != MapFacilityKind.Transport);
 
         public MapTile FindTile(Vector2Int coordinate)
         {

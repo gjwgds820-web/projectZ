@@ -10,6 +10,8 @@ namespace ProjectZ.MapEdit
         public List<MapFacilityKind> orders = new();
         public List<MapFacilityKind> installed = new();
         public bool sharedOfficeLayout;
+        // One-based edit boundary. Historical roads were routed around this building.
+        public int retiredTransportBoundary;
         public bool kioskPending;
         public bool juicePending, giftPending, restPending;
         public ZooKioskKind pendingKioskKind;
@@ -49,20 +51,36 @@ namespace ProjectZ.MapEdit
             pendingKioskKind = ZooKioskKind.Snack;
         }
 
+        internal void RetireTransport()
+        {
+            orders.Remove(MapFacilityKind.Transport);
+            if (installed.Remove(MapFacilityKind.Transport))
+                retiredTransportBoundary = edits.Count + 1;
+        }
+
         internal bool ValidBuildings(Dictionary<string, HabitatRegion> habitats)
         {
             if (orders == null || installed == null || ZooKiosk.Cost(pendingKioskKind) < 0 || !ValidStaffRoom()) return false;
             var owned = new HashSet<MapFacilityKind>();
             foreach (var kind in orders.Concat(installed))
-                if (ZooStore.BuildingPrice(kind) < 0 || !owned.Add(kind)) return false;
+                if ((kind != MapFacilityKind.Transport && ZooStore.BuildingPrice(kind) < 0) || !owned.Add(kind)) return false;
+            if (retiredTransportBoundary < 0 || retiredTransportBoundary > edits.Count + 1 ||
+                retiredTransportBoundary > 0 && owned.Contains(MapFacilityKind.Transport)) return false;
             if (keepers.Count > 0 && !IsInstalled(MapFacilityKind.StaffOffice) ||
                 animals.Any(a => a.Sheltered) && !IsInstalled(MapFacilityKind.Shelter)) return false;
             var recorded = new HashSet<string>();
-            foreach (var edit in edits)
-                if (edit.install && !(version >= 9 && !string.IsNullOrEmpty(edit.objectId) && habitats.ContainsKey(edit.objectId)) &&
-                    !(version >= 7 && ZooDecoration.IsKey(edit.objectId)) &&
-                    (edit.erase || string.IsNullOrEmpty(edit.objectId) ||
-                    !recorded.Add(edit.objectId) || !installed.Any(k => ZooStore.BuildingId(k) == edit.objectId))) return false;
+            for (int i = 0; i < edits.Count; i++)
+            {
+                var edit = edits[i];
+                if (retiredTransportBoundary > 0 && (i < retiredTransportBoundary - 1
+                    ? edit.roadCount > retiredTransportBoundary - 1 - i
+                    : edit.objectId == ZooStore.BuildingId(MapFacilityKind.Transport))) return false;
+                if (!edit.install || version >= 9 && !string.IsNullOrEmpty(edit.objectId) && habitats.ContainsKey(edit.objectId) ||
+                    version >= 7 && ZooDecoration.IsKey(edit.objectId)) continue;
+                if (edit.erase || string.IsNullOrEmpty(edit.objectId) || !recorded.Add(edit.objectId)) return false;
+                if (retiredTransportBoundary > 0 && edit.objectId == ZooStore.BuildingId(MapFacilityKind.Transport)) continue;
+                if (!installed.Any(k => ZooStore.BuildingId(k) == edit.objectId)) return false;
+            }
             return true;
         }
     }
@@ -74,7 +92,6 @@ namespace ProjectZ.MapEdit
             MapFacilityKind.StaffOffice => 20,
             MapFacilityKind.RestRoom => 15,
             MapFacilityKind.Shelter => 25,
-            MapFacilityKind.Transport => 0,
             _ => -1
         };
 
@@ -99,7 +116,7 @@ namespace ProjectZ.MapEdit
         internal bool InstallBuilding(MapFacilityKind kind, ZooEdit install)
         {
             int index = Data.orders.IndexOf(kind);
-            if (kind == MapFacilityKind.RestRoom || index < 0 || !install.install || install.erase || Data.IsInstalled(kind) ||
+            if (kind == MapFacilityKind.RestRoom || BuildingPrice(kind) < 0 || index < 0 || !install.install || install.erase || Data.IsInstalled(kind) ||
                 string.IsNullOrEmpty(install.objectId) || install.objectId != BuildingId(kind)) return false;
             bool previousOfficeLayout=Data.sharedOfficeLayout;
             return Trade(0, () =>
