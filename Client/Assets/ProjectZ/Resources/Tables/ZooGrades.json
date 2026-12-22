@@ -1,0 +1,9 @@
+{
+  "grades": [
+    { "name": "Common",    "chance": 80, "sizePercent": 100, "capturePercent": 100, "adoptionPercent": 100, "feedPoints":  0, "tint": "#FFFFFF" },
+    { "name": "Uncommon",  "chance": 10, "sizePercent": 103, "capturePercent": 110, "adoptionPercent": 150, "feedPoints":  5, "tint": "#2BD394" },
+    { "name": "Rare",      "chance":  5, "sizePercent": 106, "capturePercent": 120, "adoptionPercent": 200, "feedPoints": 10, "tint": "#48B2FF" },
+    { "name": "Epic",      "chance":  4, "sizePercent": 109, "capturePercent": 135, "adoptionPercent": 300, "feedPoints": 15, "tint": "#C380FF" },
+    { "name": "Legendary", "chance":  1, "sizePercent": 112, "capturePercent": 150, "adoptionPercent": 500, "feedPoints": 20, "tint": "#FFBD26" }
+  ]
+}
