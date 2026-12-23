@@ -10,17 +10,17 @@ namespace ProjectZ.MapEdit
         RectTransform directory, choiceBar;
         readonly List<(ZooAnimal animal, Text status)> careRows = new();
 
+        string ResidentStatus(ZooAnimal animal, long now) =>
+            animal.Hungry(now) ? Word("배고픔  ·  먹이 필요", "Hungry  ·  Feed now") :
+            animal.CareRemaining(now) > 0 ? Word("배치 중  ·  돌봄 완료", "Here  ·  Care complete") :
+            Word("배치 중  ·  돌보기", "Here  ·  Care");
+
         void RefreshCareRows(long now)
         {
-            for (int i = careRows.Count - 1; i >= 0; i--)
-            {
-                var row = careRows[i];
-                row.status.text = row.animal.Hungry(now) ? Word("배고픔  ·  먹이 필요","Hungry  ·  Feed now") :
-                    row.animal.CareRemaining(now) > 0
-                    ? Word("배치 중  ·  돌봄 완료", "Here  ·  Care complete")
-                    : Word("배치 중  ·  돌보기", "Here  ·  Care");
-            }
+            foreach (var row in careRows)
+                row.status.text = Grade(row.animal.rarity) + "  ·  " + ResidentStatus(row.animal, now);
         }
+
         readonly List<(ZooPen pen, RectTransform pin, RectTransform stem)> choices = new();
         readonly List<Vector2> choicePositions = new();
 
@@ -83,13 +83,12 @@ namespace ProjectZ.MapEdit
                 {
                     var a = matches[i];
                     DrawPortrait(icon, a);
-                    line = Grade(a.rarity) + "  " + NameOf(a) + "   #" + a.id.Substring(0, 6).ToUpperInvariant();
-                    status = a.habitatId == PenId ? (a.CareRemaining(now) > 0
-                        ? Word("배치 중  ·  돌봄 완료", "Here  ·  Care complete")
-                        : Word("배치 중  ·  돌보기", "Here  ·  Care")) :
+                    line = NameOf(a) + "  #" + a.id.Substring(0, 6).ToUpperInvariant();
+                    status = a.habitatId == PenId ? ResidentStatus(a, now) :
                         a.Exhibited ? RegionName(Destination(a).Region) + Word("에서 이동", "  ·  Transfer") :
                         a.Sheltered ? Word("보호소  ·  배치하기", "Shelter  ·  Place") :
                         NeedsShelterPayment(a) ? Word("보호비 납부 후 배치", "Pay shelter fees first") : Word("배치하기", "Place here");
+                    status = Grade(a.rarity) + "  ·  " + status;
                     Action(row, () => PickResident(a));
                 }
                 else
@@ -102,8 +101,11 @@ namespace ProjectZ.MapEdit
                     status = Word($"동물 {herd.Count(pen)} / {pen.Region.capacity}마리", $"Animals  {herd.Count(pen)} / {pen.Region.capacity}");
                     Action(row, () => ShowPen(pen));
                 }
-                Copy(row, line, 16, 14, 207, 32, 20, Ink).resizeTextMinSize = 12;
+                var rowTitle = Copy(row, line, 16, 14, 207, 32, 20, Ink);
+                rowTitle.resizeTextMinSize = 12;
+                if (animals) ZooPortraits.ShowSex(rowTitle, matches[i].Female);
                 var statusLabel = Copy(row, status, 16, -14, 207, 30, 17, Forest);
+                statusLabel.resizeTextMinSize = 12;
                 if (animals && matches[i].habitatId == PenId)
                     careRows.Add((matches[i], statusLabel));
                 Glyph(row, ZooIcon.Arrow, 134, 0, 21, Emerald);
@@ -153,7 +155,8 @@ namespace ProjectZ.MapEdit
         void BuildChoices()
         {
             choiceBar = Panel(lifeUI, "Select habitat", Bottom, 0, 64, 613, 91, Ink, 29);
-            Copy(choiceBar, AnimalName + "  ·  " + AnimalRef, -106, 18, 340, 32, 18, Mint);
+            var selected = Copy(choiceBar, AnimalName + "  ·  " + AnimalRef, -106, 18, 340, 32, 18, Mint);
+            ZooPortraits.ShowSex(selected, Current.Female);
             bool other = false;
             foreach (var pen in herd.Pens)
             {

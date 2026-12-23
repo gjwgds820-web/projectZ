@@ -14,6 +14,12 @@ namespace ProjectZ.MapEdit
         readonly RectTransform[] candidateTicks = new RectTransform[3];
         bool reviewingRecruitment;
 
+        void RefreshRecruitmentOwner()
+        {
+            if (InOffice) RefreshTeam();
+            else UpdateLifeUI();
+        }
+
         void BeginHire()
         {
             if (hiringShade) return;
@@ -27,7 +33,7 @@ namespace ProjectZ.MapEdit
             }
             var region = KeeperPen.Region;
             int draw = store.NextRecruitDraw;
-            if (draw >= ZooStore.DailyDraws) { UpdateLifeUI(); return; }
+            if (draw >= ZooStore.DailyDraws) { RefreshRecruitmentOwner(); return; }
             void Open()
             {
                 if (store.NextRecruitDraw != draw)
@@ -58,7 +64,7 @@ namespace ProjectZ.MapEdit
             }
             reviewingRecruitment = review;
             tracking = false;
-            hiringShade = At(safe, "Recruitment", Mid, 0, 0, 0, 0);
+            hiringShade = At(InOffice ? officeSafe : safe, "Recruitment", Mid, 0, 0, 0, 0);
             hiringShade.anchorMin = BL;
             hiringShade.anchorMax = TR;
             hiringShade.offsetMin = hiringShade.offsetMax = Vector2.zero;
@@ -72,7 +78,7 @@ namespace ProjectZ.MapEdit
 
         void LayoutRecruitment()
         {
-            var area = safe.rect;
+            var area = hiringShade.rect;
             var size = hiringPanel.sizeDelta;
             hiringPanel.localScale = Vector3.one * Mathf.Clamp(
                 Mathf.Min((area.width-34)/size.x, (area.height-38)/size.y), .25f, 1.12f);
@@ -88,7 +94,7 @@ namespace ProjectZ.MapEdit
             hiringShade = hiringPanel = null;
             chosenKeeper = null;
             shownApplicants = null;
-            UpdateLifeUI();
+            RefreshRecruitmentOwner();
         }
 
         void RecruitmentError()
@@ -133,7 +139,7 @@ namespace ProjectZ.MapEdit
         void ShowCandidates()
         {
             // Publish both wallet displays in the same frame as the new list.
-            UpdateLifeUI();
+            RefreshRecruitmentOwner();
             var data = herd.Data;
             shownApplicants = data.applicants;
             RecruitmentPanel(734,600,false);
@@ -222,15 +228,26 @@ namespace ProjectZ.MapEdit
         {
             var candidate = chosenKeeper;
             if (candidate == null) return;
+            var old = herd.Data.KeeperFor(herd.Data.recruitmentPen);
             void Hire()
             {
                 if (!herd.Store.HireCandidate(candidate)) { RecruitmentError(); return; }
                 waitingIndex = 0;
                 activePen = herd.Pen(candidate.habitatId);
+                var layout = herd.Data.OfficeLayout();
+                if (InOffice)
+                {
+                    savedOffice = layout;
+                    CloseOfficeAssignments();
+                }
                 HideRecruitment();
-                Notify(Word($"{KeeperGrade(candidate.grade)} 사육사 {candidate.name} 고용 완료", $"{candidate.name} hired"));
+                if (old != null)
+                    Notify(Word($"{candidate.name} 사육사가 기존 업무석을 이어받았어요", $"{candidate.name} inherited the previous desk."));
+                else if (layout[layout.Length - 1].placed)
+                    Notify(Word($"{candidate.name} 고용 완료   ·   업무석 자동 배치", $"{candidate.name} hired   ·   Desk placed"));
+                else
+                    Notify(Word($"{candidate.name} 고용 완료   ·   빈 공간이 없어 업무석을 보관했어요", $"{candidate.name} hired   ·   No room, desk stored"));
             }
-            var old = herd.Data.KeeperFor(herd.Data.recruitmentPen);
             if (old == null) { Hire(); return; }
             ConfirmRecruitment(Word("담당 사육사 교체", "Replace keeper"),
                 $"{old.name} ({KeeperGrade(old.grade)}) → {candidate.name} ({KeeperGrade(candidate.grade)})",

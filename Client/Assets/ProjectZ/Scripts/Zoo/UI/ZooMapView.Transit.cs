@@ -127,6 +127,7 @@ namespace ProjectZ.MapEdit
             if (tip.gameObject.activeSelf && Current != null)
             {
                 DrawPortrait(tipAvatar, Current);
+                ZooPortraits.ShowSex(tipTitle, Current.Female);
                 if (Current.pending || Current.Sheltered)
                 {
                     tipTitle.text = AnimalName + "  ·  " + RegionName(Destination(Current).Region);
@@ -367,7 +368,7 @@ namespace ProjectZ.MapEdit
             RetireActor(a);
             if (fromQueue) NextArrival();
             else BrowseArrivals(true);
-            Notify(Word($"{NameOf(a)} 입소   ·   ", $"{NameOf(a)} in shelter   ·   ") + ShelterStatus(a));
+            Notify(Word($"{NameOf(a)} 입소   ·   ", $"{NameOf(a)} in shelter   ·   ") + ShelterStatus(a), animal: a);
         }
 
         ZooHerd.Reject Availability(ZooAnimal a, ZooPen pen)
@@ -434,8 +435,10 @@ namespace ProjectZ.MapEdit
             }
             else if (storedList && herd.Data.shelterDebt > 0)
                 help = UnpaidShelterFees + Word("  ·  배치·분양 가능", "  ·  Can place or adopt");
-            Summary((storedList ? Word("보호소","SHELTER") : Word("사냥에서 돌아왔어요","ARRIVALS")) + pageNo + "   " + Grade(Current.rarity),
-                storedList ? Word("보호 중","Sheltered") : Word("귀환 동물","Arrivals"), AnimalName + AppealText(Current),
+            Summary((storedList ? Word("보호소","SHELTER") : Current.Hatched ? Word("알에서 깨어났어요","HATCHED") :
+                Word("사냥에서 돌아왔어요","ARRIVALS")) + pageNo + "   " + Grade(Current.rarity),
+                storedList ? Word("보호 중","Sheltered") : Current.Hatched ? Word("부화 동물","Hatchling") :
+                    Word("귀환 동물","Arrivals"), AnimalName + AppealText(Current),
                 storedList ? ShelterStatus(Current) : PenName + "   ·   " + AnimalRef, reason, help, ZooIcon.Paw);
             if (!available || paymentRequired) prompt.color = Danger;
             if (storedList && herd.Data.shelterDebt > 0) hint.color = Danger;

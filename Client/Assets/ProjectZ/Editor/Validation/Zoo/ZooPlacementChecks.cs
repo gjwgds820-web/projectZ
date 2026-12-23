@@ -30,6 +30,17 @@ namespace ProjectZ.MapEdit.Editor
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }
 
+        internal static void CheckOfficeFront(ZooPlacement model, ZooPlacement.Plan plan)
+        {
+            var office = plan.item;
+            var steps = office.facility.threshold;
+            var turn = plan.rotation * Quaternion.Inverse(office.root.rotation);
+            var door = plan.position + turn * (steps.position - office.Position);
+            var span = Vector3.ProjectOnPlane(model.Centre(plan.access) - door, Vector3.up);
+            Require(span.magnitude < 2.35f && Vector3.Dot(span.normalized, turn * steps.forward) > .90f,
+                "office must connect in front of the steps, clear of the flag, turn " + plan.turns);
+        }
+
         static void Check(ZooMap map)
         {
             var model = new ZooPlacement(map);
@@ -73,6 +84,8 @@ namespace ProjectZ.MapEdit.Editor
                     var dest = cells.Where(c => c != model.CellAt(pos)).Select(c => model.Preview(item, c, turn))
                         .FirstOrDefault(plan => plan.valid && plan.connection.Count > 0);
                     Require(dest != null, "no destination " + item.root.name + " " + turn);
+                    if (item.facility && item.facility.kind == MapFacilityKind.StaffOffice)
+                        CheckOfficeFront(model, dest);
                     var target = model.CellAt(dest.position);
                     Require(model.Move(item, target, turn) == Problem.None, "move");
                     Require(model.ItemAt(target) == item && model.IsRoad(dest.access), "occupancy and door");

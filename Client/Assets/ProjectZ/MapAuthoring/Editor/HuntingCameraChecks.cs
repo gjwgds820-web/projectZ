@@ -37,11 +37,11 @@ public static class HuntingCameraChecks
                     size=camera.orthographicSize;
                     InputSystem.QueueStateEvent(mouse,new MouseState{position=new Vector2(400,400),scroll=new Vector2(0,120)}); break;
                 case 3:
-                    if(camera.orthographicSize>=size) throw new Exception("Wheel zoom in failed");
+                    if(Mathf.Abs(camera.orthographicSize * controller.wheelZoomFactor - size) > .01f) throw new Exception("One wheel notch should zoom in by the configured factor");
                     size=camera.orthographicSize;
                     InputSystem.QueueStateEvent(mouse,new MouseState{position=new Vector2(400,400),scroll=new Vector2(0,-120)}); break;
                 case 4:
-                    if(camera.orthographicSize<=size) throw new Exception("Wheel zoom out failed");
+                    if(Mathf.Abs(camera.orthographicSize - size * controller.wheelZoomFactor) > .01f) throw new Exception("One wheel notch should reverse the zoom");
                     InputSystem.QueueStateEvent(mouse,new MouseState{position=new Vector2(400,400)});
                     touch=InputSystem.AddDevice<Touchscreen>();
                     Touch(1,UnityEngine.InputSystem.TouchPhase.Began,new Vector2(300,300)); break;

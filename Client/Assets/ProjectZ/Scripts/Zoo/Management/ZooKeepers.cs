@@ -212,6 +212,10 @@ namespace ProjectZ.MapEdit
             int level = Data.recruitmentLevel;
             var old = Data.KeeperFor(id);
             int index = old != null ? Data.keepers.IndexOf(old) : -1;
+            // A replacement inherits the same employee slot, including a moved or stored desk.
+            var previous = Data.officePoses;
+            bool previousSchema = Data.officeStaffLayout;
+            var next = candidate != null && old == null ? Data.WithNewWorkstation() : null;
             long now = Now;
             return Trade(0, () =>
             {
@@ -223,7 +227,12 @@ namespace ProjectZ.MapEdit
                 candidate.shiftOrigin = old?.shiftOrigin ?? now;
                 candidate.cycleStart = old?.cycleStart ?? 0;
                 candidate.careFrom = now;
-                if (old == null) Data.keepers.Add(candidate);
+                if (old == null)
+                {
+                    Data.keepers.Add(candidate);
+                    Data.officePoses = next;
+                    Data.officeStaffLayout = true;
+                }
                 else Data.keepers[index] = candidate;
             }, () =>
             {
@@ -233,7 +242,12 @@ namespace ProjectZ.MapEdit
                 if (candidate == null) return;
                 candidate.habitatId = "";
                 candidate.shiftOrigin = candidate.careFrom = candidate.cycleStart = 0;
-                if (old == null) Data.keepers.Remove(candidate);
+                if (old == null)
+                {
+                    Data.keepers.Remove(candidate);
+                    Data.officePoses = previous;
+                    Data.officeStaffLayout = previousSchema;
+                }
                 else Data.keepers[index] = old;
             });
         }

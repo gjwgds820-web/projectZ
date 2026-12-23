@@ -7,24 +7,33 @@ namespace ProjectZ.MapEdit
 {
     public sealed partial class ZooMapView
     {
-        enum Department { Zoo, Hunting, Premium }
-        enum Shelf { All, Land, Buildings, Decor, Garden, Grounds, Rope, Ammo, Lures, Traps, Wire, Upgrade, Diamonds }
-        enum ShopReturn { Back, Place, Locate, Depart, Storage }
+        enum Department { Zoo, Hunting, Office, Premium }
+        enum Shelf { All, Land, Buildings, Decor, Garden, Grounds, Rope, Ammo, Lures, Traps, Wire, Upgrade, Furniture, Diamonds, OfficeExpansion, Incubators }
+        enum ShopReturn { Back, Place, Locate, Depart, Storage, Office }
         sealed class Product
         {
             internal readonly string Sku;
             internal readonly Kind? Facility;
+            internal readonly StaffFurniture? Furniture;
+            internal readonly int ExpansionStage;
+            internal bool Incubator => Section == Shelf.Incubators;
+            internal bool OfficeItem => Furniture.HasValue || ExpansionStage > 0 || Incubator;
             internal readonly Habitat? Environment;
             internal bool Land => Environment.HasValue;
             internal readonly HuntingOffer Hunt;
             internal readonly Shelf Section;
             internal readonly int Gems;
             internal bool Special => Gems > 0 || Section == Shelf.Upgrade;
-            internal Department Shop => Gems > 0 ? Department.Premium : Section == Shelf.Upgrade || Hunt != null ? Department.Hunting : Department.Zoo;
+            internal Department Shop => OfficeItem ? Department.Office : Gems > 0 ? Department.Premium :
+                Section == Shelf.Upgrade || Hunt != null ? Department.Hunting : Department.Zoo;
             internal bool Prop => Section is Shelf.Decor or Shelf.Garden;
             internal readonly ZooKioskKind Kiosk;
-            internal bool HasParkModel => Prop ? ZooDecoration.DesignOf(Sku).price > 0 : Kiosk != ZooKioskKind.Snack;
-            internal int Price => Land ? ZooStore.LandPrice(Environment.Value) : Hunt != null ? Hunt.Price : Prop ? ZooStore.DecorationPrice(Sku) :
+            internal bool HasParkModel => Prop ? ZooDecoration.DesignOf(Sku).price > 0 : !OfficeItem && Kiosk != ZooKioskKind.Snack;
+            // The catalogue holds the starting price. The hatchery quotes the next unit from the park's inventory.
+            internal int Price => Incubator ? ZooState.IncubatorCost(1) :
+                ExpansionStage > 0 ? ZooState.OfficeExpansionCost(ExpansionStage) :
+                Furniture.HasValue ? ZooState.FurnitureCost(Furniture.Value) :
+                Land ? ZooStore.LandPrice(Environment.Value) : Hunt != null ? Hunt.Price : Prop ? ZooStore.DecorationPrice(Sku) :
                 Facility.HasValue ? ZooStore.BuildingPrice(Facility.Value) : ZooKiosk.Cost(Kiosk);
 
             internal Product(string sku, Shelf section = Shelf.Decor)
@@ -33,6 +42,8 @@ namespace ProjectZ.MapEdit
                 Section = section;
             }
 
+            internal Product(StaffFurniture piece) : this(FurnitureSku(piece), Shelf.Furniture) => Furniture = piece;
+            internal Product(Shelf section, int stage) : this("OfficeExpansion" + stage, section) => ExpansionStage = stage;
             internal Product(Habitat type) : this("Land" + type, Shelf.Land) => Environment = type;
             internal Product(ZooKioskKind type) : this(ZooAmenityArt.Sku(type), Shelf.Buildings) => Kiosk = type;
             internal Product(int gems) : this("Diamonds" + gems, Shelf.Diamonds) => Gems = gems;
@@ -47,6 +58,12 @@ namespace ProjectZ.MapEdit
                 _ => Shelf.Wire
             }) => Hunt = item;
         }
+
+        // Office purchases never enter the park's outdoor storage.
+        static readonly Product[] OfficeCatalogue = new Product[] { new(StaffFurniture.Bed), new(StaffFurniture.Desk),
+            new(StaffFurniture.Sofa), new(StaffFurniture.Plants), new("Incubator", Shelf.Incubators) }
+            .Concat(Enumerable.Range(1, ZooState.MaxOfficeExpansion).Select(stage => new Product(Shelf.OfficeExpansion, stage)))
+            .ToArray();
 
         static readonly Product[] Catalogue = new Product[]
         {
@@ -107,10 +124,13 @@ namespace ProjectZ.MapEdit
         }
         static string PlotSku(ZooPen p) => "Land" + p.Region.environment;
         string ProductName(Product p) => p.Land ? RegionName(Plot(p).Region) + Word(" 사육장"," habitat") : p.Gems > 0 ? Word($"다이아 {p.Gems}개",$"{p.Gems} diamonds") :
+            p.Incubator ? Word("알 부화기", "Egg incubator") :
+            p.ExpansionStage > 0 ? Word($"휴게실 {p.ExpansionStage}차 확장", $"Lounge expansion {p.ExpansionStage}") :
+            p.Furniture.HasValue ? FurnitureTitle(p.Furniture.Value) :
             p.Special ? Word("포획 한도", "Capture limit") : p.Hunt != null ? p.Hunt.Name(ko) : p.Prop ? DecorName(p.Sku) :
             p.Facility.HasValue ? FacilityName(Building(p.Facility.Value).facility) : ZooKiosk.NameOf(p.Kiosk, ko);
 
-        bool Stored(Product p) => p.Land ? InStorage(p) != null : p.Special ? false : p.Hunt != null ? !p.Hunt.Ground && herd.Data.hunting.Count(p.Hunt) > 0 :
+        bool Stored(Product p) => p.Land ? InStorage(p) != null : p.Special || p.OfficeItem ? false : p.Hunt != null ? !p.Hunt.Ground && herd.Data.hunting.Count(p.Hunt) > 0 :
             p.Prop ? herd.Data.decorations.Exists(d => !d.installed && d.sku == p.Sku) :
             p.Facility.HasValue ? herd.Data.orders.Contains(p.Facility.Value) : herd.Data.HasKioskOrder(p.Kiosk);
 
@@ -126,21 +146,34 @@ namespace ProjectZ.MapEdit
             guests.Roads.Sites.Any(c => placement.CanHostKiosk(c,guests.Roads));
 
         void OpenMarket() => BrowseMarket(null);
+        void OpenOfficeShop()
+        {
+            if (page == Page.Team && herd.Data.IsInstalled(Kind.StaffOffice)) BrowseMarket(null, true);
+        }
+        void OpenIncubatorShop() => BrowseMarket("Incubator", true);
+        void OpenOfficeExpansionShop() => BrowseMarket("OfficeExpansion" + Mathf.Min(herd.Data.OfficeLevel, ZooState.MaxOfficeExpansion), true);
+
         void OpenProduct(Kind? kind) => BrowseMarket(kind?.ToString() ?? ZooAmenityArt.Sku(
             page == Page.Shops && shopIndex < Visits.kiosks.Count ? Visits.kiosks[shopIndex].kind : herd.Data.pendingKioskKind));
 
-        void BrowseMarket(string sku)
+        void BrowseMarket(string sku, bool fromOffice = false)
         {
-            if (!savingEnabled || Shopping || switchingScene || editing || offer != null) return;
+            if (!savingEnabled || Shopping || officeTransition || switchingScene || editing || offer != null) return;
             if (herd.Data.FirstHunt && (!herd.Data.NeedsLand || sku != null)) return;
-            requested = Catalogue.FirstOrDefault(p => p.Sku == sku);
-            returnAction = ShopReturn.Back;
+            requested = (fromOffice ? OfficeCatalogue : Catalogue).FirstOrDefault(p => p.Sku == sku);
+            returnAction = fromOffice ? ShopReturn.Office : ShopReturn.Back;
             if (!ZooShopScene.Open(this))
             {
+                returnAction = ShopReturn.Back;
                 Notify(Word("상점을 열 수 없습니다", "Cannot open shop"));
                 return;
             }
-            Close();
+            if (InOffice)
+            {
+                CloseOfficeAssignments();
+                officeCanvas.GetComponent<UnityEngine.UI.GraphicRaycaster>().enabled = false;
+            }
+            else Close();
             Shopping = true;
             tracking = false;
             navigation.enabled = false;
@@ -151,7 +184,12 @@ namespace ProjectZ.MapEdit
         {
             if (!savingEnabled || switchingScene || editing || offer != null ||
                 herd.Data.FirstHunt && !herd.Data.NeedsLand) { scene.Leave(); return; }
-            if (!Shopping) Close(); // Play directly from the shop scene.
+            if (InOffice)
+            {
+                officeScene.View.enabled = false;
+                officeCanvas.gameObject.SetActive(false);
+            }
+            else if (!Shopping) Close(); // Play directly from the shop scene.
             Shopping = true;
             tracking = false;
             navigation.enabled = false;
@@ -162,6 +200,13 @@ namespace ProjectZ.MapEdit
 
         internal void ExitMarket()
         {
+            if (InOffice && returnAction != ShopReturn.Office)
+            {
+                // Placement, storage and travel all need ZooMain to own input again.
+                market = null;
+                LeaveOffice();
+                return;
+            }
             var item = requested;
             var action = returnAction;
             requested = null;
@@ -173,6 +218,12 @@ namespace ProjectZ.MapEdit
             // During editor shutdown the park's canvas can be destroyed before
             // the additive shop receives OnDisable.
             if (!canvas || !view || !navigation) return;
+            if (InOffice)
+            {
+                officeCanvas.GetComponent<UnityEngine.UI.GraphicRaycaster>().enabled = true;
+                ResumeOffice();
+                return;
+            }
             view.enabled = true;
             navigation.enabled = true;
             canvas.enabled = true;
@@ -186,6 +237,7 @@ namespace ProjectZ.MapEdit
                     PlaceProduct(item);
                 return;
             }
+            if (action == ShopReturn.Office) { Visit(Page.Team); return; }
             if (action == ShopReturn.Storage) { OpenStorage(); return; }
             if (action == ShopReturn.Depart && item?.Hunt?.Ground == true)
             {

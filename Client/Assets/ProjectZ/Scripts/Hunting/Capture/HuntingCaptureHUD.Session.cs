@@ -43,8 +43,9 @@ namespace ProjectZ.MapEdit
             timerText.resizeTextMinSize = 12;
             timerText.resizeTextMaxSize = 16;
             timerText.fontStyle = FontStyle.Bold;
-            returnButton = SessionButton(safe, "Return", Word("귀환", "RETURN"),
-                new Vector2(0, 1), new Vector2(208, -37), new Vector2(76, 36), () => SetReturnConfirmation(true));
+            if (!session.IsFirstHunt)
+                returnButton = SessionButton(safe, "Return", Word("귀환", "RETURN"),
+                    new Vector2(0, 1), new Vector2(208, -37), new Vector2(76, 36), () => SetReturnConfirmation(true));
 
             sessionBackdrop = Rect("HuntSession", safe);
             Stretch(sessionBackdrop);
@@ -76,13 +77,13 @@ namespace ProjectZ.MapEdit
                 firstEquip.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
             }
             BuildLoadoutSetup(top);
-            backToZoo = SessionButton(prepareContent, "BackToZoo", Word("동물원", "ZOO"), new Vector2(0,1),
-                new Vector2(55, -32), new Vector2(84, 34), () =>
-                {
-                    if (session.ReturnToZoo()) { backToZoo.interactable = false; sessionAction.interactable = false; }
-                    else departureText.text = Word("동물원을 열 수 없습니다", "Cannot open zoo");
-                });
-            backToZoo.interactable = !session.IsFirstHunt;
+            if (!session.IsFirstHunt)
+                backToZoo = SessionButton(prepareContent, "BackToZoo", Word("동물원", "ZOO"), new Vector2(0,1),
+                    new Vector2(55, -32), new Vector2(84, 34), () =>
+                    {
+                        if (session.ReturnToZoo()) { backToZoo.interactable = false; sessionAction.interactable = false; }
+                        else departureText.text = Word("동물원을 열 수 없습니다", "Cannot open zoo");
+                    });
 
             resultContent = Rect("Results", sessionPanel);
             Stretch(resultContent);
@@ -251,7 +252,7 @@ namespace ProjectZ.MapEdit
                 menuOpen = false;
                 sessionBackdrop.gameObject.SetActive(!fieldVisible);
                 sessionTimer.gameObject.SetActive(hunting);
-                returnButton.gameObject.SetActive(fieldVisible && !session.IsFirstHunt);
+                if (returnButton) returnButton.gameObject.SetActive(fieldVisible);
                 collectionPanel.gameObject.SetActive(fieldVisible);
                 toolDock.gameObject.SetActive(fieldVisible);
                 helpPanel.gameObject.SetActive(fieldVisible);
@@ -307,7 +308,8 @@ namespace ProjectZ.MapEdit
                 if (fieldVisible) return false;
             }
             const float equipmentWidth = 600, equipmentHeight = 468;
-            float width = editingLoadout ? equipmentWidth : 436;
+            float width = editingLoadout ? equipmentWidth :
+                phase == HuntingSessionPhase.Finished ? catchStrip.sizeDelta.x + 36 : 436;
             float height = editingLoadout ? equipmentHeight : preparing ? 300 + DestinationHeight : confirmReturn ? 158 : 334;
             sessionPanel.localScale = Vector3.one * Mathf.Min(1, Mathf.Min(usableWidth / width, Mathf.Max(1, safe.rect.height - 16) / height));
             sessionPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
@@ -597,7 +599,8 @@ namespace ProjectZ.MapEdit
             }
             // Each catch has its own grade, even when the species is identical.
             int cards = capture.Collected.Count;
-            float stride = Mathf.Min(100f, catchStrip.sizeDelta.x / cards);
+            const float stride = 100;
+            catchStrip.sizeDelta = new Vector2(Mathf.Max(400, stride * cards), 112);
             for (int i = 0; i < cards; ++i)
             {
                 var box = Rect("Catch " + i, catchStrip);
@@ -612,17 +615,23 @@ namespace ProjectZ.MapEdit
                 caption.color = new Color32(13,75,54,255);
                 caption.fontStyle = FontStyle.Bold;
                 caption.resizeTextForBestFit = true;
-                caption.resizeTextMinSize = 11;
+                caption.resizeTextMinSize = 10;
                 caption.resizeTextMaxSize = 15;
                 var model = species?.CaptureVisual(entry.animalId, out _);
                 string name = model == null ? entry.name : Word(model.Name, ZooPortraits.English(model.PrefabKey));
-                caption.text = name + "\n" + ZooGrades.Label(entry.rarity, korean);
+                caption.text = name;
+                caption.rectTransform.offsetMin = new Vector2(1, 22);
+                caption.rectTransform.offsetMax = new Vector2(-1, -65);
+                var grade = Label(box, "Grade", 13);
+                grade.color = caption.color;
+                grade.text = ZooGrades.Label(entry.rarity, korean);
+                grade.rectTransform.offsetMin = new Vector2(1, 2);
+                grade.rectTransform.offsetMax = new Vector2(-1, -88);
                 if (model == null) continue;
-                caption.rectTransform.offsetMin = new Vector2(2, 2);
-                caption.rectTransform.offsetMax = new Vector2(-2, -65);
+                ZooPortraits.ShowSex(caption, session.CatchIsFemale(model.PrefabKey, i));
                 var art = Rect("Portrait", box);
-                art.sizeDelta = Vector2.one * Mathf.Min(62, stride - 12);
-                art.anchoredPosition = new Vector2(0,21);
+                art.sizeDelta = Vector2.one * 62;
+                art.anchoredPosition = new Vector2(0, 21);
                 var image = art.gameObject.AddComponent<RawImage>();
                 image.raycastTarget = false;
                 ZooPortraits.Set(image, model.PrefabKey);

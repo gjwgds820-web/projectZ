@@ -98,9 +98,11 @@ namespace ProjectZ.MapEdit
         }
         void OnApplicationQuit() { SaveLife(); savingEnabled = false; }
 
-        void Notify(string message, float seconds = 2.55f)
+        void Notify(string message, float seconds = 2.55f, ZooAnimal animal = null)
         {
+            if (InOffice && !Shopping && officeMessage) { OfficeNote(message); return; }
             toast.text = message;
+            ZooPortraits.ShowSex(toast, animal?.Female);
             noteUntil = Time.unscaledTime + seconds;
             note.gameObject.SetActive(true);
         }
@@ -150,12 +152,13 @@ namespace ProjectZ.MapEdit
         void Visit(Page next)
         {
             if (!savingEnabled || editing || offer != null || Shopping || herd.Data.FirstHunt) return;
-            if (herd.Data.NeedsLand) return;
+            if (herd.Data.NeedsLand || InOffice || officeTransition) return;
             if ((next is Page.Team or Page.Staff) && !herd.Data.IsInstalled(MapFacilityKind.StaffOffice))
             {
                 OpenProduct(MapFacilityKind.StaffOffice);
                 return;
             }
+            if (next == Page.Team) { OpenOffice(); return; }
             if (next == Page.Animal && Current == null) next = Page.Records;
             if (next != Page.Renovate) EndRenovation();
             if (next != Page.Place) CancelPreview();
@@ -315,9 +318,9 @@ namespace ProjectZ.MapEdit
             }
             if ((wasPending || wasSheltered) && Pending > 0)
             {
-                string placed = AnimalName;
+                var placed = Current;
                 NextArrival();
-                Notify(Word($"{placed} 배치 완료    ·    남은 동물 {Pending}마리", $"{placed} placed   ·   {Pending} left"));
+                Notify(Word($"{NameOf(placed)} 배치 완료    ·    남은 동물 {Pending}마리", $"{NameOf(placed)} placed   ·   {Pending} left"), animal: placed);
                 return;
             }
             if (!herd.Data.parkOpened && guests.CanWelcomeGuests)
@@ -376,12 +379,13 @@ namespace ProjectZ.MapEdit
                 else if (hiringShade) BackFromRecruitment();
                 else if (hudMenu && hudMenu.gameObject.activeSelf) HideParkMenu();
                 else if (offer != null) CancelOffer();
+                else if (page == Page.Team) CloseOffice();
                 else if (page is Page.Place or Page.ChoosePen) CancelAnimalPlacement();
                 else if (page != Page.Home) CloseJournal();
                 else Close();
             }
             if (hiringShade) LayoutRecruitment();
-            if (page == Page.Team) LayoutTeam();
+            if (page == Page.Team) { if (!officeTransition) TickOffice(); return; }
             if (note.gameObject.activeSelf && now >= noteUntil) note.gameObject.SetActive(false);
             if (completedExhibit != null && !note.gameObject.activeSelf && offer == null && !switchingScene)
             {

@@ -61,23 +61,47 @@ namespace ProjectZ.MapEdit.Editor
             try
             {
                 TestRoster();
+                TestOfficeFloor();
                 Seed();
                 TestRecruitment(store, id, Block, ref now);
+                Start(2, HabitatEnvironment.Grassland);
+                TestOfficeExpansion(store, Block, now);
 
-                foreach (string art in new[] { "Room", "Bed", "Desk", "Sofa", "Plants" })
-                    Check(Resources.Load<Texture2D>("StaffRoom/" + art), "room art " + art);
                 var member = Start(2, HabitatEnvironment.Grassland);
                 var team = store.Data;
+                var room = team.OfficeLayout();
+                Check(room.Count(p => p.placed) == 4 && team.staffPlaced == 0 && team.StaffSatisfaction(now) == 60,
+                    "included furniture has no satisfaction or care bonus");
+                var bed = OfficeFloor.At(StaffFurniture.Bed, new Vector3(-1.2f, 0, -1.5f), 1);
+                room[0] = bed;
+                Check(!store.SaveOfficeLayout(room), "cannot place an item before purchase");
                 using (Block())
-                    Check(!store.SetFurniture(StaffFurniture.Bed, true) && team.Gold == 500 &&
-                        !team.OwnsFurniture(StaffFurniture.Bed) && team.keepers.Single().cycleStart == 0, "furniture rollback");
-                Check(store.SetFurniture(StaffFurniture.Bed, true) && !store.SetFurniture(StaffFurniture.Bed, true) &&
-                    team.RestSeconds == shift - 300 && team.Gold == 475, "first purchase and five-minute rest bonus");
-                Check(store.SetFurniture(StaffFurniture.Bed, false) && team.RestSeconds == shift &&
-                    store.SetFurniture(StaffFurniture.Bed, true) && team.Gold == 475, "restored from storage at no cost");
-                Check(store.SetFurniture(StaffFurniture.Sofa, true) && store.SetFurniture(StaffFurniture.Desk, true) &&
-                    store.SetFurniture(StaffFurniture.Plants, true) && team.RestSeconds == shift - 480 &&
-                    team.CareMinutesSaved == 3 && team.Gold == 400, "all four furniture bonuses");
+                    Check(!store.PurchaseFurniture(StaffFurniture.Bed) && team.Gold == 500 &&
+                        !team.OwnsFurniture(StaffFurniture.Bed), "purchase rollback");
+                Check(store.PurchaseFurniture(StaffFurniture.Bed) && !store.PurchaseFurniture(StaffFurniture.Bed) &&
+                    team.RestSeconds == shift && team.Gold == 475 && team.staffPlaced == 0, "buy into storage once");
+                using (Block())
+                    Check(!store.SaveOfficeLayout(room) && team.RestSeconds == shift && team.Gold == 475 &&
+                        team.OwnsFurniture(StaffFurniture.Bed) && team.keepers.Single().cycleStart == 0 &&
+                        !team.OfficeLayout()[0].placed, "keep the purchase when placement fails");
+                Check(store.SaveOfficeLayout(room) && team.RestSeconds == shift - 300 &&
+                    team.StaffSatisfaction(now) == 70 && team.Gold == 475, "bed placed only after saving");
+                room[0] = default;
+                Check(team.OfficeLayout()[0].Equals(bed) && store.SaveOfficeLayout(room) && team.RestSeconds == shift,
+                    "editing a draft does not alter the saved room");
+                room[0] = OfficeFloor.At(StaffFurniture.Bed, new Vector3(4.5f, 0, -3.6f), 2);
+                Check(store.SaveOfficeLayout(room) && team.Gold == 475, "place a stored bed again");
+                Check(store.PurchaseFurniture(StaffFurniture.Sofa) && store.PurchaseFurniture(StaffFurniture.Desk) &&
+                    store.PurchaseFurniture(StaffFurniture.Plants) && team.CareMinutesSaved == 0, "other furniture in storage");
+                room[1] = room[0];
+                Check(!store.SaveOfficeLayout(room) && !store.SaveOfficeLayout(null) &&
+                    !store.SaveOfficeLayout(new OfficePose[3]), "invalid or overlapping positions rejected");
+                room[1] = OfficeFloor.At(StaffFurniture.Desk, new Vector3(.1f, 0, 3.5f), 3);
+                room[2] = OfficeFloor.At(StaffFurniture.Sofa, new Vector3(-.4f, 0, -2.1f), 1);
+                room[3] = OfficeFloor.At(StaffFurniture.Plants, new Vector3(4.7f, 0, -.3f), 0);
+                Check(store.SaveOfficeLayout(room) && team.RestSeconds == shift - 480 && team.CareMinutesSaved == 3 &&
+                    team.Gold == 400 && team.StaffSatisfaction(now) == 100, "all four saved bonuses");
+                Check(team.StaffSatisfaction(origin + 36000) == 70, "satisfaction responds to stress");
                 now += 9 * 60 - 1;
                 Check(Tick(0) && member.affection == 0, "accelerated care respects cooldown");
                 now++;
@@ -85,12 +109,21 @@ namespace ProjectZ.MapEdit.Editor
                 now = origin + day - 481;
                 store.Load();
                 Check(!store.Recovered && store.Data.staffPlaced == 15 && store.Data.Gold == 400 &&
-                    !store.Data.OnDuty(id, now) && Tick(1), "offline reduced rest");
+                    store.Data.OfficeLayout().SequenceEqual(room) && !store.Data.OnDuty(id, now) && Tick(1),
+                    "offline reduced rest and saved positions");
                 ++now;
                 Check(store.Data.OnDuty(id, now) && Tick(1) && Tick(0), "work resumes after shorter rest");
-                Check(store.SetFurniture(StaffFurniture.Bed, false) && store.Data.OnDuty(id, now),
+                room[0] = default;
+                Check(store.SaveOfficeLayout(room) && store.Data.OnDuty(id, now),
                     "putting the bed away preserves elapsed shifts");
-                Debug.Log("ZL_STAFF_ROOM PASS | room layers, rollback, storage, stacked effects, offline care and rest");
+                store.Data.officePoses = null;
+                store.Data.officeSlots = new[] { -1, 5, 1, 2 };
+                var legacy = store.Data.OfficeLayout();
+                Check(store.Save(), "write six-slot room");
+                store.Load();
+                Check(!store.Recovered && store.Data.officeSlots == null && store.Data.officePoses.SequenceEqual(legacy)
+                    && store.Data.staffPlaced == 14 && store.Data.Gold == 400, "six-slot room migrated once without cost");
+                Debug.Log("ZL_STAFF_ROOM PASS | storage, free placement, rotation, collision, migration, rollback, satisfaction, offline care and rest");
 
                 foreach (int grade in new[] { 1, 2, 3 })
                 {
@@ -187,8 +220,286 @@ namespace ProjectZ.MapEdit.Editor
                 now += 600;
                 Check(Tick(1) && store.Data.animals.Single().affection == 5, "new schedule survives migration");
                 Debug.Log("ZL_AUTOCARE PASS | intervals, offline shifts, recruitment, cooldowns, rollback and migration");
+
+                Seed();
+                TestHiredWorkstations(store, id, Block, ref now);
             }
             finally { Clear(); }
+        }
+
+        static void TestOfficeFloor()
+        {
+            var room = new OfficePose[ZooState.FurnitureCount];
+            const StaffFurniture bed = StaffFurniture.Bed;
+            bool Allowed(float x, float z, int turns = 0) =>
+                OfficeFloor.CanPlace(bed, OfficeFloor.At(bed, new Vector3(x, 0, z), turns), room);
+            var snapped = OfficeFloor.At(bed, new Vector3(1.24f, 0, -.77f), -1);
+            Check(snapped.placed && snapped.x == 1.2f && snapped.z == -.8f && snapped.turns == 3, "snap and wrap");
+            Check(Allowed(0, 5) && Allowed(0, -5.3f) && Allowed(1, 6.8f) && Allowed(1, -6.8f),
+                "both rug areas are part of the expanded shared lounge");
+            Check(Allowed(6, 4) && !Allowed(-7, -3) && !Allowed(-5, 2.4f) && !Allowed(0, 7.5f)
+                && !Allowed(0, -7.6f) && !Allowed(-7, 0) && !Allowed(OfficeFloor.RightEdge(0), 0),
+                "former computer corner is editable but hatchery and walls stay clear");
+            Check(Allowed(7, 0) && !Allowed(7, 2.5f), "shared aisle joins the lounge without crossing a bedroom wall");
+            Check(!Allowed(-1.2f, 0) && Allowed(-1.1f, 0) && Allowed(-1.2f, 0, 1) &&
+                !OfficeFloor.ClearForKeeper(new Vector3(-1.6f, 0, 0), room) &&
+                OfficeFloor.ClearForKeeper(new Vector3(-1.5f, 0, 0), room), "lounge-side partition clearance");
+            Check(!Allowed(-1f, -4, 1) && Allowed(.5f, -4) &&
+                !OfficeFloor.ClearForKeeper(new Vector3(-1.5f, 0, -4), room), "clear path through the partition");
+            room[0] = snapped;
+            Check(Allowed(1.2f, -.8f, 2), "repositioning ignores current footprint");
+            room[3] = OfficeFloor.At(StaffFurniture.Plants, new Vector3(1.4f, 0, 0), 0);
+            Check(!Allowed(0, 0) && Allowed(0, 0, 1) && !OfficeFloor.ClearForKeeper(room[3].Center, room)
+                && OfficeFloor.ClearForKeeper(new Vector3(4, 0, 0), room), "rotated collision and free space for staff");
+            snapped.turns = 4;
+            Check(!OfficeFloor.CanPlace(bed, snapped, room) && !Allowed(float.NaN, 2) &&
+                !Allowed(0, float.PositiveInfinity), "reject non-finite positions and unnormalized orientation");
+            var maskOnly = new ZooState { staffPlaced = 9 }.OfficeLayout();
+            Check(maskOnly[0].placed && maskOnly[3].placed && !maskOnly[1].placed && !maskOnly[2].placed,
+                "bitmask-only room preserves stored items");
+        }
+
+        static void TestOfficeExpansion(ZooStore store, Func<FileStream> block, long now)
+        {
+            const StaffFurniture bed = StaffFurniture.Bed, desk = StaffFurniture.Desk;
+            const StaffFurniture sofa = StaffFurniture.Sofa, plant = StaffFurniture.Plants;
+            const StaffFurniture pc = StaffFurniture.Workstation;
+            int second = ZooState.WorkstationIndex(1);
+            const StaffFurniture table = StaffFurniture.MeetingTable, chair = StaffFurniture.LoungeChair, chair2 = StaffFurniture.LoungeChair2;
+            var team = store.Data;
+            Check(team.OfficeLevel == 1 && team.Bedrooms == 2 && team.RoomOwner(1) == team.keepers.Single() &&
+                team.RoomOwner(2) == null, "first pair of rooms follows the hiring order");
+            var first = team.RoomLayout(1);
+            Check(first[(int)bed].placed && first[(int)desk].placed && first.Count(p => p.placed) == 2 &&
+                team.CanUseFurniture(bed, 1) && team.CanUseFurniture(desk, 1) && team.staffFurnishings == 0 &&
+                team.staffPlaced == 0 && team.Gold == 500, "free bedroom furniture is separate from purchases");
+            var common = team.RoomLayout(0);
+            Check(common.Count(p => p.placed) == 4 && !team.CanUseFurniture(sofa, 0) &&
+                common.Length == second && !team.CanUseFurniture(second, 0), "one computer for one employee");
+            foreach (var item in new[] { pc, table, chair, chair2 })
+                Check(common[(int)item].placed && team.CanUseFurniture(item, 0) && !team.CanUseFurniture(item, 1) &&
+                    !store.PurchaseFurniture(item) && OfficeFloor.CanPlace(item, common[(int)item], common),
+                    "included, editable common furniture " + item);
+            var extra = common.Append(OfficeFloor.At(pc, new Vector3(6, 0, 4), 0)).ToArray();
+            Check(!store.SaveRoomLayout(0, extra), "cannot add an extra computer without hiring");
+            common[(int)chair] = OfficeFloor.At(chair, common[(int)pc].Center, 1);
+            Check(!store.SaveRoomLayout(0, common), "chair cannot overlap the computer");
+            common[(int)chair] = OfficeFloor.At(chair, new Vector3(5, 0, -3), 1);
+            common[(int)table] = OfficeFloor.At(table, new Vector3(4.8f, 0, -5), 3);
+            common[(int)chair2] = common[(int)pc] = default;
+            Check(store.SaveRoomLayout(0, common), "rotate the table and one chair, store the other chair and computer");
+            store.Load();
+            team = store.Data;
+            Check(!store.Recovered && team.RoomLayout(0).SequenceEqual(common) && team.CanUseFurniture(pc, 0) &&
+                team.CanUseFurniture(chair2, 0), "stored defaults stay in inventory across reloads");
+            common[(int)pc] = OfficeFloor.At(pc, new Vector3(6, 0, 4), 1);
+            Check(store.SaveRoomLayout(0, common) && team.staffFurnishings == 0 && team.staffPlaced == 0,
+                "move and rotate the free computer in the former reserved space");
+            common[(int)bed] = OfficeFloor.At(bed, Vector3.zero, 0);
+            Check(!store.SaveRoomLayout(0, common) && !store.SaveRoomLayout(3, OfficeFloor.InitialBedroom(3)) &&
+                !store.ExpandOffice(2), "no free lounge bed, locked bedroom or skipped expansion");
+            var original = team.RoomLayout(1);
+            first[(int)bed] = OfficeFloor.At(bed, new Vector3(9.4f, 0, 4.6f), 1);
+            using (block())
+                Check(!store.SaveRoomLayout(1, first) && team.RoomLayout(1).SequenceEqual(original),
+                    "failed bedroom write restores the previous layout");
+            Check(store.SaveRoomLayout(1, first) && team.Gold == 500 && team.StaffSatisfaction(now) == 60,
+                "move a free bed without changing the common room");
+            first[(int)sofa] = OfficeFloor.At(sofa, new Vector3(12.4f, 0, 5), 0);
+            Check(!store.SaveRoomLayout(1, first) && !team.RoomLayout(1)[(int)sofa].placed,
+                "unowned furniture cannot be added to the free set");
+            Check(store.PurchaseFurniture(sofa) && store.PurchaseFurniture(plant) && store.SaveRoomLayout(1, first)
+                && team.staffPlaced == 0 && team.RestMinutesSaved == 0 && team.CareMinutesSaved == 0,
+                "bedroom can mix purchases with defaults without activating bonuses");
+            common[(int)bed] = default;
+            common[(int)sofa] = OfficeFloor.At(sofa, Vector3.zero, 0);
+            Check(store.SaveRoomLayout(0, common) && team.Gold == 465 && team.RestMinutesSaved == 3,
+                "shared bonus applies once even with the same sofa in a bedroom");
+            using (block())
+                Check(!store.ExpandOffice(1) && team.OfficeLevel == 1 && team.Bedrooms == 2 && team.Gold == 465 &&
+                    !team.CanUseFurniture(second, 0) && team.RoomLayout(0).SequenceEqual(common),
+                    "failed expansion rolls back rooms, computer and gold");
+            Check(store.ExpandOffice(1) && team.OfficeLevel == 2 && team.Bedrooms == 4 && team.Gold == 165 &&
+                !team.CanUseFurniture(second, 0) && team.RoomLayout(0).SequenceEqual(common) &&
+                !store.ExpandOffice(1) && !store.ExpandOffice(2), "first expansion costs 300 and the second needs funds");
+            team.goldUnits = 600 * 36000L;
+            Check(store.ExpandOffice(2) && team.Gold == 0 && team.OfficeLevel == 3 && team.Bedrooms == 6 &&
+                !team.CanUseFurniture(second, 0) && !store.ExpandOffice(3) && !store.SaveRoomLayout(7, first) &&
+                !store.SaveRoomLayout(2, first), "second expansion costs 600, capped at three pairs of rooms");
+            Check(team.RoomLayout(0).SequenceEqual(common), "more bedrooms never grant desks or reset furniture");
+            for (int number = 1; number <= team.Bedrooms; ++number)
+            {
+                var room = team.RoomLayout(number);
+                float x = OfficeFloor.Bedroom(number).center.x;
+                int side = number % 2 == 1 ? 1 : -1;
+                if (side < 0) Check(x == OfficeFloor.Bedroom(number - 1).center.x, "opposite doors align " + number);
+                Check(room[(int)bed].placed && room[(int)desk].placed &&
+                    OfficeFloor.CanPlace(bed, room[(int)bed], room, number, team.officeExpansion) &&
+                    OfficeFloor.CanPlace(desk, room[(int)desk], room, number, team.officeExpansion),
+                    "usable default bedroom furniture " + number);
+                room[(int)plant] = OfficeFloor.At(plant, new Vector3(x, 0, side * 3.8f), 0);
+                Check(!store.SaveRoomLayout(number, room), "clear bedroom door " + number);
+                room[(int)plant] = OfficeFloor.At(plant, new Vector3(x, 0, 0), 0);
+                Check(!store.SaveRoomLayout(number, room), "bedroom cannot spill into aisle " + number);
+                var blocked = team.RoomLayout(0);
+                blocked[(int)plant] = OfficeFloor.At(plant, new Vector3(x, 0, side * 1.65f), 0);
+                Check(!store.SaveRoomLayout(0, blocked), "clear aisle approach " + number);
+                blocked[(int)plant] = OfficeFloor.At(plant, new Vector3(x, 0, side * 5), 0);
+                Check(!store.SaveRoomLayout(0, blocked), "common furniture cannot enter a bedroom " + number);
+            }
+            var sixth = team.RoomLayout(6);
+            sixth[(int)plant] = OfficeFloor.At(plant, new Vector3(OfficeFloor.Bedroom(6).center.x, 0, -5), 1);
+            Check(store.SaveRoomLayout(6, sixth), "decorate the last front bedroom");
+            store.Load();
+            team = store.Data;
+            Check(!store.Recovered && team.Bedrooms == 6 && team.Gold == 0 && team.RoomOwner(6) == null &&
+                team.RoomLayout(0).SequenceEqual(common) && team.RoomLayout(1).SequenceEqual(first) &&
+                team.RoomLayout(6).SequenceEqual(sixth) && team.RestMinutesSaved == 3 && team.CareMinutesSaved == 0 &&
+                team.StaffSatisfaction(now) == 70, "reload independent layouts and common bonuses");
+            TestOldBedrooms(store);
+            TestLevelDesks(store);
+            Debug.Log("ZL_OFFICE_EXPANSION PASS | 2/4/6 bedrooms, independent staffing, rollback, saved layouts and migration");
+        }
+
+        static void TestOldBedrooms(ZooStore store)
+        {
+            // In the five-room plan the fixed company desks occupied the first front bay.
+            // Front bedrooms 2 and 4 were one bay farther right, with four poses per room.
+            var team = store.Data;
+            var lounge = team.RoomLayout(0).Take(4).ToArray();
+            team.officePoses = lounge;
+            team.officeStaffLayout = false;
+            var expected = Enumerable.Range(1, 5).Select(team.RoomLayout).ToArray();
+            foreach (int number in new[] { 2, 4 })
+            {
+                var poses = expected[number - 1];
+                poses[(int)StaffFurniture.Plants] = OfficeFloor.At(StaffFurniture.Plants,
+                    new Vector3(OfficeFloor.Bedroom(number).center.x + .3f, 0, -5), number / 2);
+            }
+            team.officeBedrooms = expected.Select((room, index) =>
+            {
+                var old = room.Take(4).ToArray();
+                if (index % 2 == 1)
+                    for (int i = 0; i < old.Length; ++i)
+                        if (old[i].placed) old[i] = OfficeFloor.At((StaffFurniture)i,
+                            old[i].Center + Vector3.right * OfficeFloor.Bay, old[i].turns);
+                return new StaffBedroom { furniture = old };
+            }).ToArray();
+            for (int pass = 0; pass < 2; ++pass)
+            {
+                Check(store.Save(), "save five-room migration fixture");
+                store.Load();
+                team = store.Data;
+                var common = team.RoomLayout(0);
+                Check(!store.Recovered && team.Gold == 0 && team.Bedrooms == 6 && common.Take(4).SequenceEqual(lounge) &&
+                    common.Count(p => p.placed) == 5 && common[ZooState.WorkstationIndex(0)].placed &&
+                    team.RoomLayout(6).SequenceEqual(OfficeFloor.InitialBedroom(6)),
+                    "legacy lounge keeps purchased sofa, gets free equipment and the final bedroom once");
+                for (int i = 0; i < expected.Length; ++i)
+                    Check(team.RoomLayout(i + 1).SequenceEqual(expected[i]), "old bedroom keeps its furniture and local offsets " + (i + 1));
+            }
+        }
+
+        // The previous ten slots were four purchased items, three level desks,
+        // then the table and two chairs. Keep the fixture independent of the new IDs.
+        static OfficePose[] LevelLayout(OfficePose[] current)
+        {
+            var old = new OfficePose[10];
+            Array.Copy(current, old, 4);
+            Array.Copy(current, (int)StaffFurniture.MeetingTable, old, 7, 3);
+            return old;
+        }
+
+        static void TestLevelDesks(ZooStore store)
+        {
+            var team = store.Data;
+            var lounge = team.OfficeLayout();
+            var bedroom = team.RoomLayout(2);
+            int pc = ZooState.WorkstationIndex(0);
+            lounge[pc] = OfficeFloor.At(StaffFurniture.Workstation, new Vector3(6, 0, 4), 1);
+            lounge[(int)StaffFurniture.LoungeChair2] = default;
+            var old = LevelLayout(lounge);
+            old[4] = lounge[pc];
+            old[5] = OfficeFloor.At(StaffFurniture.Workstation, new Vector3(2.9f, 0, 6.3f), 0);
+            old[6] = OfficeFloor.At(StaffFurniture.Workstation, new Vector3(5.4f, 0, 6.3f), 0);
+            team.officePoses = old;
+            team.officeStaffLayout = false;
+            foreach (var room in team.officeBedrooms) Array.Resize(ref room.furniture, 10);
+            Check(store.Save(), "save level-three office with one employee");
+            store.Load();
+            Check(!store.Recovered && store.Data.officeStaffLayout && store.Data.OfficeLayout().SequenceEqual(lounge) &&
+                store.Data.RoomLayout(2).SequenceEqual(bedroom), "remove surplus level desks without moving other furniture");
+        }
+
+        static void TestHiredWorkstations(ZooStore store, string meadow, Func<FileStream> block, ref long now)
+        {
+            // Restore six active enclosures in the isolated park so ordinary recruitment
+            // can exceed the number of bedrooms without buying lounge expansions.
+            for (int n = 2; n <= 6; n++)
+                store.Data.edits.Add(new ZooEdit { objectId = ZooStore.LandId(meadow, n), install = true });
+            Check(store.Save(), "seed six enclosures");
+            store.Load();
+            var team = store.Data;
+            Check(!store.Recovered && store.KeeperSlots == 6 && team.OfficeLevel == 1, "six available hires at level one");
+            const StaffFurniture pc = StaffFurniture.Workstation, plant = StaffFurniture.Plants;
+            int first = ZooState.WorkstationIndex(0);
+            var layout = team.OfficeLayout();
+            layout[(int)plant] = OfficeFloor.At(plant, new Vector3(2.9f, 0, 6.3f), 0);
+            Check(store.PurchaseFurniture(plant) && store.SaveOfficeLayout(layout), "decorate the second desk's preferred position");
+            for (int i = 0; i < 6; i++)
+            {
+                now += 86400;
+                string id = ZooStore.LandId(meadow, i + 1);
+                int slot = ZooState.WorkstationIndex(i);
+                Check(store.OpenRecruitment(id, 0) && team.OfficeLayout().SequenceEqual(layout),
+                    "opening applications does not grant equipment");
+                var candidate = team.applicants[0];
+                if (i == 1)
+                    using (block())
+                        Check(!store.HireCandidate(candidate) && team.keepers.Count == 1 &&
+                            team.OfficeLayout().SequenceEqual(layout), "failed hire rolls back a new desk and preserves custom furniture");
+                Check(store.HireCandidate(candidate) && team.keepers.Count == i + 1 && team.keepers[i] == candidate,
+                    "hire employee " + (i + 1));
+                var updated = team.OfficeLayout();
+                Check(updated.Length == slot + 1 && updated.Take(slot).SequenceEqual(layout) &&
+                    ZooState.FurnitureAt(slot) == pc && team.CanUseFurniture(slot, 0) && !team.CanUseFurniture(slot, 1) &&
+                    updated[slot].placed && OfficeFloor.CanPlace(slot, updated[slot], updated, 0, team.officeExpansion),
+                    "one new clear workstation without replacing existing furniture " + (i + 1));
+                layout = updated;
+                if (i == 0)
+                {
+                    layout[first] = OfficeFloor.At(pc, new Vector3(.4f, 0, .1f), 1);
+                    Check(store.SaveOfficeLayout(layout), "move the first desk before the next hire");
+                }
+                if (i == 2)
+                {
+                    // Three staff use ten slots, just like the previous level-based layout.
+                    store.Load();
+                    team = store.Data;
+                    Check(!store.Recovered && team.officeStaffLayout && team.OfficeLayout().SequenceEqual(layout),
+                        "new ten-slot rooms must not be migrated a second time");
+                }
+            }
+            int last = ZooState.WorkstationIndex(5);
+            layout[last] = OfficeFloor.At(pc, new Vector3(5.4f, 0, -.6f), 1);
+            Check(store.SaveOfficeLayout(layout) && store.AssignKeeper(team.keepers[5], "") &&
+                team.OfficeLayout().SequenceEqual(layout), "sixth desk is editable and survives duty changes");
+            store.Load();
+            team = store.Data;
+            Check(!store.Recovered && team.OfficeLevel == 1 && team.Bedrooms == 2 && team.keepers.Count == 6 &&
+                team.OfficeLayout().SequenceEqual(layout), "six desks saved independently of bedrooms");
+
+            var old = LevelLayout(layout);
+            old[4] = default; // Previously stored by the user.
+            team.officePoses = old;
+            team.officeStaffLayout = false;
+            Check(store.Save(), "save legacy level-one office with six staff");
+            store.Load();
+            var migrated = store.Data.OfficeLayout();
+            Check(!store.Recovered && migrated.Length == layout.Length && !migrated[first].placed &&
+                migrated.Take(first).SequenceEqual(layout.Take(first)) && migrated.Skip(first + 1).All(p => p.placed),
+                "preserve the stored desk and supply five previously missing workstations");
+            Debug.Log("ZL_HIRED_WORKSTATIONS PASS | six hires, editable desks, collision fallback, rollback, slot identity and migration");
         }
 
         static void TestRoster()
@@ -241,6 +552,10 @@ namespace ProjectZ.MapEdit.Editor
         static void TestRecruitment(ZooStore store, string id, Func<FileStream> block, ref long now)
         {
             var data = store.Data;
+            int firstDesk = ZooState.WorkstationIndex(0);
+            var empty = data.OfficeLayout();
+            Check(empty.Length == firstDesk && empty.Count(p => p.placed) == 3 &&
+                !data.CanUseFurniture(StaffFurniture.Workstation, 0), "an empty office has a table, two chairs and no workstations");
             using (block())
                 Check(!store.OpenRecruitment(id, 0) && store.NextRecruitDraw == 0 && data.applicants.Count == 0,
                     "failed first draw leaves free draw available");
@@ -266,25 +581,33 @@ namespace ProjectZ.MapEdit.Editor
                 Check(!store.RefreshRecruitment(batch) && data.applicants == batch && data.diamonds == 50 &&
                     !store.CloseRecruitment(batch) && data.applicants == batch && data.recruitmentPen == id &&
                     !store.HireCandidate(batch[1]) && data.keepers.Count == 0 && data.applicants == batch &&
+                    data.OfficeLayout().SequenceEqual(empty) &&
                     profiles.SequenceEqual(batch.Select(p => JsonUtility.ToJson(p))),
                     "failed refresh, dismissal and hire restore the original candidates");
             Check(store.RefreshRecruitment(batch) && data.diamonds == 0 && store.NextRecruitDraw == 1 &&
                 data.applicants.Count == 3 && data.applicants.All(ZooKeeperTable.Current.Matches) &&
                 !data.applicants.Select(p => p.name).Intersect(batch.Select(p => p.name)).Any() &&
+                data.OfficeLayout().SequenceEqual(empty) &&
                 !store.HireCandidate(batch[0]), "refresh replaces the three candidates but not the draw count");
             var chosen = data.applicants[1];
             chosen.grade = 3;
             Check(store.HireCandidate(chosen) && data.KeeperFor(id) == chosen && !store.HireCandidate(chosen) &&
                 data.Gold == 500 && data.applicants.Count == 0, "the selected person joins once without a second charge");
+            var furnished = data.OfficeLayout();
+            Check(furnished.Length == firstDesk + 1 && furnished[firstDesk].placed, "first hire receives exactly one computer");
+            furnished[firstDesk] = OfficeFloor.At(StaffFurniture.Workstation, new Vector3(5, 0, 2), 1);
+            Check(store.SaveOfficeLayout(furnished), "customize the desk before replacing its owner");
             Check(store.OpenRecruitment(id, 1) && data.Gold == 440 && data.applicants.All(p => p.name != chosen.name) &&
                 !store.AssignKeeper(chosen, ""), "one paid replacement draw locks the incumbent until resolved");
             var lower = data.applicants[0];
             lower.grade = 1;
             using (block())
                 Check(!store.HireCandidate(lower) && data.KeeperFor(id) == chosen && lower.shiftOrigin == 0 &&
-                    data.applicants.Contains(lower) && data.Gold == 440, "failed replacement leaves both people intact");
+                    data.applicants.Contains(lower) && data.Gold == 440 && data.OfficeLayout().SequenceEqual(furnished),
+                    "failed replacement leaves both people and the desk intact");
             Check(store.HireCandidate(lower) && data.keepers.Single() == lower && chosen.grade == 3 &&
-                lower.grade == 1 && lower.shiftOrigin == chosen.shiftOrigin, "explicit selection may replace a higher grade");
+                lower.grade == 1 && lower.shiftOrigin == chosen.shiftOrigin && data.OfficeLayout().SequenceEqual(furnished),
+                "replacement inherits the same customized desk and shift");
             Check(!store.OpenRecruitment(id, 2) && data.diamonds == 0 && store.NextRecruitDraw == 2,
                 "insufficient diamonds cannot consume a draw");
             data.diamonds = 200;
@@ -293,7 +616,8 @@ namespace ProjectZ.MapEdit.Editor
                     "failed paid draw restores diamonds");
             Check(store.OpenRecruitment(id, 2) && data.diamonds == 150 &&
                 store.CloseRecruitment(data.applicants) && data.applicants.Count == 0 &&
-                data.KeeperFor(id) == lower && store.NextRecruitDraw == 3, "dismissal preserves employee and draw cost");
+                data.KeeperFor(id) == lower && store.NextRecruitDraw == 3 && data.OfficeLayout().SequenceEqual(furnished),
+                "dismissal preserves employee, desk and draw cost");
             Check(store.OpenRecruitment(id, 3) && data.diamonds == 100 && store.NextRecruitDraw == 4,
                 "fourth draw costs fifty diamonds");
             batch = data.applicants;
@@ -304,7 +628,8 @@ namespace ProjectZ.MapEdit.Editor
             data = store.Data;
             long midnight = new DateTimeOffset(2030, 3, 19, 0, 0, 0, TimeSpan.FromHours(9)).ToUnixTimeSeconds();
             now = midnight - 1;
-            Check(!store.Recovered && store.NextRecruitDraw == 4 && !store.OpenRecruitment(id, 4) &&
+            Check(!store.Recovered && data.OfficeLayout().SequenceEqual(furnished) &&
+                store.NextRecruitDraw == 4 && !store.OpenRecruitment(id, 4) &&
                 !store.OpenRecruitment(id, 0) && data.diamonds == 50 && data.Gold == 440,
                 "daily cap persists through 23:59:59 Korea time");
             now = midnight;

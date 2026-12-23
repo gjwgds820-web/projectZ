@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace ProjectZ.MapEdit
 {
-    public enum ZooIcon { Paw, Leaf, Coin, Keeper, Carrot, Broom, Lock, Open, Focus, Arrow, Check, Heart, Cross, Move, Sun, Home, Chart, Anchor, Map, Tag, Edit, Info, Star, Clock, Upgrade, Shop, Grid, Storage, Diamond, Options, Mail, Binoculars }
+    public enum ZooIcon { Paw, Leaf, Coin, Keeper, Carrot, Broom, Lock, Open, Focus, Arrow, Check, Heart, Cross, Move, Sun, Home, Chart, Anchor, Map, Tag, Edit, Info, Star, Clock, Upgrade, Shop, Grid, Storage, Diamond, Options, Mail, Binoculars, Egg, Turn, Female, Male }
 
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ZooGlyph : Image
@@ -47,6 +47,39 @@ namespace ProjectZ.MapEdit
             var c = color;
             switch (icon)
             {
+                case ZooIcon.Female:
+                case ZooIcon.Male:
+                {
+                    // Leave the centre open so the same symbol works on any card colour.
+                    bool female = icon == ZooIcon.Female;
+                    float x = female ? 16 : 12, y = female ? 20.75f : 12;
+                    const float stroke = 3.75f;
+                    int start = vh.currentVertCount;
+                    for (int i = 0; i < 24; ++i)
+                    {
+                        float angle = i * Mathf.PI / 12, dx = Mathf.Cos(angle), dy = Mathf.Sin(angle);
+                        vh.AddVert(P(x + dx * 10.25f, y + dy * 10.25f), c, Vector2.zero);
+                        vh.AddVert(P(x + dx * 6.5f, y + dy * 6.5f), c, Vector2.zero);
+                    }
+                    for (int i = 0; i < 24; ++i)
+                    {
+                        int a = start + i * 2, b = start + (i + 1) % 24 * 2;
+                        vh.AddTriangle(a, a + 1, b);
+                        vh.AddTriangle(b, a + 1, b + 1);
+                    }
+                    if (female)
+                    {
+                        Line(16, 12, 16, 2.5f, stroke, c);
+                        Line(10.5f, 7, 21.5f, 7, stroke, c);
+                    }
+                    else
+                    {
+                        Line(18, 18, 29, 29, stroke, c);
+                        Line(19, 29, 29, 29, stroke, c);
+                        Line(29, 29, 29, 19, stroke, c);
+                    }
+                    break;
+                }
                 case ZooIcon.Mail:
                     Shape(c,2,5,30,5,30,26,2,26);
                     Line(2,25,16,13,2.4f,Green); Line(30,25,16,13,2.4f,Green);
@@ -135,6 +168,21 @@ namespace ProjectZ.MapEdit
                     Line(10,16,10,24,3,c);Line(10,24,14,28,3,c);Line(14,28,19,28,3,c);Line(19,28,22,24,3,c);
                     if(icon==ZooIcon.Lock)Line(22,24,22,16,3,c);
                     Shape(c,6,18,26,18,26,4,6,4);Dot(16,12,2.8f,2.8f,Color.white);Line(16,12,16,8,2,Color.white);break;
+                case ZooIcon.Egg:
+                    Dot(16,15,10,12,new Color32(239,156,43,255));
+                    Dot(16,17,9,12,new Color32(255,239,190,255));
+                    Dot(13,21,2.8f,3.5f,Gold); Dot(20,14,2.4f,2.5f,Gold);
+                    Dot(13,10,1.8f,1.8f,Coral);
+                    Line(5,9,9,5,3,Gold); Line(9,5,23,5,3,Gold); Line(23,5,27,9,3,Gold);
+                    break;
+                case ZooIcon.Turn:
+                    for (int i=0;i<17;i++)
+                    {
+                        float a=i*.29f+.66f, b=a+.29f;
+                        Line(16+10*Mathf.Cos(a),16+10*Mathf.Sin(a),16+10*Mathf.Cos(b),16+10*Mathf.Sin(b),3,c);
+                    }
+                    Shape(c,17,21,28,18,28,29);
+                    break;
                 case ZooIcon.Focus:
                     for(int i=0;i<4;i++){int x=i%2==0?1:-1,y=i<2?1:-1;
                         Line(16+x*12,16+y*12,16+x*5,16+y*12,3,c);Line(16+x*12,16+y*12,16+x*12,16+y*5,3,c);}

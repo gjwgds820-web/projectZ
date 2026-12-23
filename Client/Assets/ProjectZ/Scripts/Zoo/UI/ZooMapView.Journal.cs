@@ -161,6 +161,7 @@ namespace ProjectZ.MapEdit
             var face = Panel(tip, "Portrait", Mid, -180, 0, 58, 58, new Color32(255,225,197,255), 29, true);
             tipAvatar = Picture(face, 0, 1, 52);
             tipTitle = Copy(tip, "", -33, 13, 211, 32, 21, Cream);
+            tipTitle.resizeTextMinSize = 12;
             tipAction = Copy(tip, "", -33, -14, 211, 28, 17, Mint);
             var badge = Panel(tip, "Next", Mid, 146, 0, 126, 52, Honey, 19, true);
             tipButton = Copy(badge, Word("바로 가기","Start"), -10, 0, 90, 34, 19, Ink, TextAnchor.MiddleCenter);
@@ -191,6 +192,7 @@ namespace ProjectZ.MapEdit
             portrait = Picture(portraitBox, 0, 1, 85);
             portraitIcon = Glyph(portraitBox, ZooIcon.Leaf, 0, 0, 58, Forest);
             title = Copy(banner, "", 52, 18, 194, 40, 25, Ink);
+            title.resizeTextMinSize = 12;
             subtitle = Copy(banner, "", 52, -20, 194, 36, 18, Forest);
             prompt = Copy(card, "", 0, -3, 312, 38, 20, Ink);
             hint = Copy(card, "", 0, -38, 312, 40, 17, Faded, TextAnchor.MiddleLeft, false);
@@ -274,6 +276,8 @@ namespace ProjectZ.MapEdit
             bool animal = icon == ZooIcon.Paw;
             portraitRing.color = animal && Current != null ? ZooGrades.ColorFor(Current.rarity) : Mist;
             if (animal) DrawPortrait(portrait, Current);
+            ZooPortraits.ShowSex(heading, animal && page == Page.Animal ? Current.Female : null);
+            ZooPortraits.ShowSex(title, animal && page != Page.Animal ? Current.Female : null);
             portrait.gameObject.SetActive(animal);
             portraitIcon.gameObject.SetActive(!animal);
             if (!animal && portraitIcon.icon != icon) { portraitIcon.icon = icon; portraitIcon.SetVerticesDirty(); }
@@ -282,6 +286,7 @@ namespace ProjectZ.MapEdit
         void UpdateLifeUI()
         {
             if (!lifeUI) return;
+            if (page == Page.Team) { RefreshTeam(); return; }
             if (staffPortrait) staffPortrait.gameObject.SetActive(false);
             var data = herd.Data;
             long now = herd.Store.Now;
@@ -312,8 +317,8 @@ namespace ProjectZ.MapEdit
             Show(launchPark, readyToOpen);
             tip.gameObject.SetActive(!readyToOpen && homePage && Current != null && dock.gameObject.activeSelf && !viewingHarbor && !viewingIsland);
             if (BondPanelOpen) RefreshBondPanel(now);
-            card.gameObject.SetActive(!BondPanelOpen && !homePage && page != Page.ChoosePen && page != Page.ExpansionMap && page != Page.Team);
-            if (page is Page.ChoosePen or Page.ExpansionMap or Page.Expansion or Page.Team) dock.gameObject.SetActive(false);
+            card.gameObject.SetActive(!BondPanelOpen && !homePage && page != Page.ChoosePen && page != Page.ExpansionMap);
+            if (page is Page.ChoosePen or Page.ExpansionMap or Page.Expansion) dock.gameObject.SetActive(false);
             if (tip.gameObject.activeSelf)
             {
                 if (placed)
@@ -329,7 +334,7 @@ namespace ProjectZ.MapEdit
                     tipButton.text = Word("바로 가기","Start");
                     if (!Current.pending && !Current.Sheltered)
                     {
-                        tipTitle.text = Word("첫 친구, " + name, "Meet " + name);
+                        tipTitle.text = name + Word("  ·  첫 친구", "  ·  First friend");
                         tipAction.text = Word("사육장에 자리를 골라 주세요","Pick a spot in the habitat");
                     }
                 }
@@ -346,14 +351,18 @@ namespace ProjectZ.MapEdit
             Nav(rightNav, page == Page.Staff);
             UpdateParkHud(homePage && dock.gameObject.activeSelf && !editing);
             RefreshExpansionUI(homePage && dock.gameObject.activeSelf && !editing);
-            RefreshTeam();
-            if (page is Page.ExpansionMap or Page.Team) return;
+            if (page == Page.ExpansionMap) return;
             if (page == Page.Sets) { UpdateSetLedger(); return; }
             if (homePage || page == Page.Roster || page == Page.Regions || page == Page.ChoosePen) return;
             var care = page == Page.Pen || page == Page.Renovate ? data.Care(PenId) : null;
             string species = Current == null || page != Page.Place && page != Page.Animal ? "" :
                 SpeciesName(Current.prefabKey);
-            cycleButton.gameObject.SetActive(page == Page.Animal && data.animals.Count > 1);
+            bool cycle = page == Page.Animal && data.animals.Count > 1;
+            cycleButton.gameObject.SetActive(cycle);
+            // Retain the sex icon's leading inset and fit even a 12-character name before the arrow.
+            var nameRect = heading.rectTransform;
+            nameRect.offsetMax = new Vector2(cycle ? 46 : 100, nameRect.offsetMax.y);
+            heading.resizeTextMinSize = cycle ? 13 : 15;
             Progress(-1, Emerald);
             void PrimaryLabel(string caption, ZooIcon icon, bool active = true) =>
                 Change(primary, caption, icon, active ? Emerald : Mist, active ? Color.white : Faded, active);

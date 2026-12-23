@@ -77,6 +77,7 @@ namespace ProjectZ.MapEdit
             if (photoViewer) FitBondPhoto();
             int bond = bonded.affection;
             bondName.text = AnimalName;
+            ZooPortraits.ShowSex(bondName, bonded.Female);
             bondLevel.text = Word($"친밀도 {bond} / 100    포만감 {bonded.Fullness(now)}%",
                 $"Bond {bond} / 100    Fullness {bonded.Fullness(now)}%");
             bondLevel.color = bonded.Hungry(now) ? Danger : Forest;
@@ -146,9 +147,10 @@ namespace ProjectZ.MapEdit
             var wallet = Panel(bondRename, "Diamonds", Mid, 101, 134, 178, 40, Forest, 20, true);
             Glyph(wallet, ZooIcon.Diamond, -64, 0, 25, Mint);
             Copy(wallet, Word($"보유 {herd.Data.diamonds:N0}개", $"{herd.Data.diamonds:N0} gems"), 15, 0, 130, 32, 18, Cream, TextAnchor.MiddleCenter);
-            string identity = $"{SpeciesName(bonded.prefabKey)}  {AnimalRef}";
-            if (bonded.namedByPlayer) identity += "   ·   " + AnimalName;
-            Copy(bondRename, identity, 0, 87, 382, 32, 18, Forest, TextAnchor.MiddleCenter);
+            string identity = AnimalName + "  " + AnimalRef;
+            if (bonded.namedByPlayer) identity += "   ·   " + SpeciesName(bonded.prefabKey);
+            var currentName = Copy(bondRename, identity, 0, 87, 382, 32, 18, Forest, TextAnchor.MiddleCenter);
+            ZooPortraits.ShowSex(currentName, bonded.Female);
             var input = Panel(bondRename, "New name", Mid, 0, 35, 380, 60, Mist, 15);
             var label = Copy(input, "", 0, 0, 352, 55, 24, Ink, TextAnchor.MiddleCenter);
             label.resizeTextForBestFit = false;

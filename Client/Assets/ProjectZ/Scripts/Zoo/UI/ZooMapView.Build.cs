@@ -341,11 +341,16 @@ namespace ProjectZ.MapEdit
                 var facility = selected.facility;
                 ToggleEditing();
                 Fly(facility.transform.position, 7.5f, false);
-                if (facility.kind == MapFacilityKind.Shelter && Pending > 0)
+                if (facility.kind == MapFacilityKind.Shelter)
                 {
-                    BrowseArrivals(false);
-                    Notify(Word("보호소를 지었어요. 맡길 동물을 선택해 주세요", "Shelter ready. Choose an arrival."));
-                    return;
+                    if (Pending > 0) BrowseArrivals(false);
+                    OfferShelterGuide();
+                    if (parkGuide) return;
+                    if (Pending > 0)
+                    {
+                        Notify(Word("보호소를 지었어요. 맡길 동물을 선택해 주세요", "Shelter ready. Choose an arrival."));
+                        return;
+                    }
                 }
                 Notify(facility.kind == MapFacilityKind.Decoration
                     ? DecorName(facility.name) + Word(" 배치 완료", " placed") +

@@ -34,11 +34,32 @@ namespace ProjectZ.MapEdit
         public int captureIndex;
         public bool pending;
         public bool firstCatch;
-        // A welcome gift has a transfer receipt so it can share the arrivals UI.
-        // That receipt must never consume the species' first real catch.
+
+        // Keep this mapping stable. The source hunt and ordinal survive a failed transfer
+        // even when importing it again generates a different zoo ID. Older residents that
+        // predate hunt receipts already have a permanent ID of their own.
+        public bool Female => FemaleFor(prefabKey, string.IsNullOrEmpty(huntId) ? id : huntId, captureIndex);
+
+        internal static bool FemaleFor(string model, string source, int ordinal)
+        {
+            if (model == "Hen") return true;
+            if (model == "Rooster") return false;
+            // FNV-1a, seeded by catch number. Avoid runtime-specific string hashes
+            // and never consume a random roll used by gameplay or other animals.
+            uint value = 2166136261u ^ (uint)ordinal;
+            foreach (char c in source ?? string.Empty)
+                value = unchecked((value ^ c) * 16777619u);
+            return (value & 0x80000000u) != 0;
+        }
+
+        // Welcome gifts and hatchlings use the same arrivals UI as hunted
+        // animals, without counting towards the species' first wild catch.
+        internal const string HatchPrefix = "hatch-";
+        public bool Hatched => huntId?.StartsWith(HatchPrefix, StringComparison.Ordinal) == true;
         public bool IsCatch => IsCatchId(huntId);
         internal static bool IsCatchId(string id) =>
-            !string.IsNullOrEmpty(id) && !id.StartsWith("starter-", StringComparison.Ordinal);
+            !string.IsNullOrEmpty(id) && !id.StartsWith("starter-", StringComparison.Ordinal) &&
+            !id.StartsWith(HatchPrefix, StringComparison.Ordinal);
         // Order by admission, but renew each resident from their own last 24-hour boundary.
         public long shelterSince, shelterBilledAt;
         public bool Sheltered => shelterSince > 0;
@@ -199,6 +220,8 @@ namespace ProjectZ.MapEdit
         // Only the first cell of an automatically connected segment stores its length.
         public int roadCount;
         public bool erase, install;
+        // Old office moves must replay the same roads used by later edits.
+        public bool frontSteps;
         public Vector2Int Cell => new Vector2Int(q, r);
     }
 
@@ -222,7 +245,7 @@ namespace ProjectZ.MapEdit
         public bool NeedsFirstPurchase => FirstHunt && NeedsLand && landOrders.Count == 0;
         // The paid order and its installation edit are the tutorial's source of truth.
         // Only new arrivals use the care guide. Existing parks keep their progress.
-        public bool welcomed, shelterGuideSeen;
+        public bool welcomed, shelterGuideSeen, shelterIntroSeen;
         public string firstCareId;
         public static int StartingGold => ZooStore.LandPrice(HabitatEnvironment.Grassland);
         public bool NeedsLand => customPark && !meadowOpen && !forestOpen && !shoreOpen &&
@@ -376,6 +399,7 @@ namespace ProjectZ.MapEdit
                     if (d.rarity == ZooRarity.Legacy) d.rarity = species.Rule(d.speciesId).Rarity;
                 }
             }
+            if (!s.ValidIncubation(species, ids)) throw new InvalidDataException("Invalid eggs or incubation state");
             ids.Clear();
             long feedTotal = 0;
             foreach (var c in s.care)
@@ -419,6 +443,7 @@ namespace ProjectZ.MapEdit
         {
             Recovered = false;
             LoadSnapshot();
+            unsavedIncubatorTaps = 0;
             RestoreOfflineClock();
             // An unstarted park saved before the meadow tutorial had no funds.
             if (Data.NeedsFirstPurchase && Data.Gold < ZooState.StartingGold)
@@ -498,6 +523,7 @@ namespace ProjectZ.MapEdit
                 StampOnlineClock();
                 if (Data.version >= 5) Data.zooLevel = Data.Management(Now).Level;
                 Publish(path, JsonUtility.ToJson(Data), Recovered);
+                unsavedIncubatorTaps = 0;
                 Recovered = false;
                 Error = null;
                 return true;

@@ -225,7 +225,7 @@ namespace ProjectZ.MapEdit
             var animal = target != null ? target.Agent : null;
             bool visible = target != null && target.isActiveAndEnabled && animal != null && !animal.IsHidden
                 && input.TryScreenBounds(animal, out bounds, out _) && bounds.Overlaps(input.targetCamera.pixelRect);
-            if (firstStroke && capture.Tutorial != null) DrawFirstLoop(visible, ref bounds);
+            if (firstStroke && capture.Tutorial != null) DrawFirstGesture(visible, ref bounds);
             bool snapped = visible && target.RopeSnapped;
             float fraction = visible && target.AttachedRope != null ? target.AttachedRope.DurabilityFraction : snapped ? 0 : 1;
             bool drawingPull = false;
@@ -265,7 +265,13 @@ namespace ProjectZ.MapEdit
             PlaceTargetPanel(bounds);
             ropeStatus.gameObject.SetActive(showRopeStatus);
             ropeStatus.color = snapped ? Warning : accent;
-            if (snapped)
+            if (shownLesson == FirstHuntStep.Pull)
+            {
+                fraction = 1f - target.Hp / target.maxHp;
+                ropeStatus.text = target.IsExhausted && drawingPull ? Word("당기기 완료  ·  손을 떼세요", "FULL  /  RELEASE")
+                    : capture.IsApplyingPull ? Word("그대로 유지하세요", "HOLD STEADY") : Word("로프 당기기", "PULL THE ROPE");
+            }
+            else if (snapped)
             {
                 ropeStatus.text = target.LastReleaseReason == HuntingRopeReleaseReason.Overstretched
                     ? Word("줄 끊김  ·  거리 ", "ROPE SNAPPED  ·  DIST ") + DistanceLabel(target.LastSnapLength, "0.00")
@@ -278,7 +284,8 @@ namespace ProjectZ.MapEdit
             }
             durability.gameObject.SetActive(showRopeStatus);
             durability.rectTransform.anchorMax = new Vector2(fraction, 1);
-            durability.color = fraction <= .25f ? Warning : accent;
+            durability.color = shownLesson == FirstHuntStep.Pull ? (capture.IsApplyingPull ? accent : new Color32(255, 202, 76, 255))
+                : fraction <= .25f ? Warning : accent;
             hp.gameObject.SetActive(!showRopeStatus);
             hp.rectTransform.anchorMax = new Vector2(target.Hp / Mathf.Max(1, target.maxHp), 1);
             hp.color = accent;

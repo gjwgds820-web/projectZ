@@ -65,12 +65,21 @@ namespace ProjectZ.MapEdit
 
         void Progress(float ratio, Color color)
         {
-            meter.gameObject.SetActive(ratio >= 0);
+            bool visible = ratio >= 0;
+            // Animal status includes a timer and fullness. A side-by-side meter
+            // leaves too little width for both, particularly in landscape.
+            bool stacked = visible && (page == Page.Pen || page == Page.Animal);
+            meter.gameObject.SetActive(visible);
+            meter.anchoredPosition = stacked ? new Vector2(0, -17) : new Vector2(94, -3);
+            meter.sizeDelta = stacked ? new Vector2(312, 8) : new Vector2(115, 11);
             float width = Mathf.Clamp01(ratio) * meter.sizeDelta.x;
             fill.sizeDelta = new Vector2(width == 0 ? 0 : Mathf.Max(width, 6), meter.sizeDelta.y);
             fill.GetComponent<Image>().color = color;
-            prompt.rectTransform.anchoredPosition = new Vector2(ratio >= 0 ? -66 : 0, -3);
-            prompt.rectTransform.sizeDelta = new Vector2(ratio >= 0 ? 180 : 312, 38);
+            bool beside = visible && !stacked;
+            prompt.rectTransform.anchoredPosition = new Vector2(beside ? -66 : 0, stacked ? 4 : -3);
+            prompt.rectTransform.sizeDelta = new Vector2(beside ? 180 : 312, stacked ? 30 : 38);
+            hint.rectTransform.anchoredPosition = new Vector2(0, stacked ? -41 : -38);
+            hint.rectTransform.sizeDelta = new Vector2(312, stacked ? 36 : 40);
         }
 
         void Respond(ZooIcon symbol)

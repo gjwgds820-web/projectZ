@@ -67,6 +67,8 @@ namespace ProjectZ.MapEdit.Editor
                 TestTickets(map, species, path + ".tickets");
                 ZooVisitorChecks.Run(FreshMap(), species, path + ".visitors", MigrateBuiltPark);
                 TestManagement(map, species, path + ".management");
+                TestAnimalSex(species);
+                ZooIncubationChecks.Run(FreshMap(), species, path + ".eggs");
                 TestIndividualCare(map, species, path + ".care");
                 TestKeepers(map, species, path + ".keepers");
                 KeeperAutomationChecks.Run(FreshMap(), species, path + ".auto");
@@ -81,6 +83,7 @@ namespace ProjectZ.MapEdit.Editor
                 Require(Resources.Load<Texture2D>("ZooPortraits"), "animal portraits");
                 Require(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == "Assets/ProjectZ/Scenes/HuntingGround.unity"), "hunting scene");
                 Require(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == ZooShopScene.Path), "shop scene");
+                TestOfficeScene();
                 foreach (string sku in new[] { "Kiosk", "StaffOffice", "Shelter", "Bench",
                     "StreetLight", "FlowerBed_01", "FlowerBed_02", "FlowerBed_03", "FlowerBed_09", "FlowerBed_12" })
                     Require(Resources.Load<Texture2D>("ZooShop/"+sku), "shop art " + sku);
@@ -114,6 +117,31 @@ namespace ProjectZ.MapEdit.Editor
                     File.Delete(path + ".decor" + suffix);
                     File.Delete(path + ".amenities" + suffix);
                 }
+            }
+        }
+
+        static void TestOfficeScene()
+        {
+            const string path = ZooOfficeScene.Path;
+            Require(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == path), "office scene in build");
+            var office = SceneManager.GetSceneByPath(path);
+            bool opened = !office.isLoaded;
+            if (opened) office = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                var roots = office.GetRootGameObjects();
+                var host = roots.Select(r => r.GetComponent<ZooOfficeScene>()).Single(h => h);
+                var camera = roots.SelectMany(r => r.GetComponentsInChildren<Camera>(true)).Single();
+                Require(host.enabled && camera.gameObject == host.gameObject && camera.orthographic &&
+                    camera.cullingMask == 1 << 30 && !camera.targetTexture, "office scene camera");
+                Require(!roots.Any(r => r.GetComponentInChildren<AudioListener>(true) ||
+                    r.GetComponentInChildren<UnityEngine.EventSystems.EventSystem>(true) ||
+                    r.GetComponentInChildren<ZooMapView>(true)), "office shares park input, audio and save");
+                Debug.Log("ZL_OFFICE_SCENE PASS | active build entry, dedicated camera and shared park services");
+            }
+            finally
+            {
+                if (opened) EditorSceneManager.CloseScene(office, true);
             }
         }
 
@@ -247,7 +275,7 @@ namespace ProjectZ.MapEdit.Editor
             long balance = 1000 * unit + 123;
             store.Data.goldUnits = balance;
             Require(store.Save(), "shop fixture balance");
-            Require(!store.PurchaseBuilding(Kind.RestRoom) && !store.SetFurniture(StaffFurniture.Bed, true) &&
+            Require(!store.PurchaseBuilding(Kind.RestRoom) && !store.PurchaseFurniture(StaffFurniture.Bed) &&
                 !Building(Kind.RestRoom).Installed && store.Data.goldUnits == balance, "only a placed staff building permits furnishing");
             using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
                 Require(!store.PurchaseBuilding(Kind.StaffOffice) && !store.Data.IsPurchased(Kind.StaffOffice) &&
@@ -272,12 +300,19 @@ namespace ProjectZ.MapEdit.Editor
                     "resume placement at authored site " + kind);
                 if (kind == Kind.StaffOffice)
                 {
-                    // The last building uses a new entrance and an automatically paved approach.
-                    turns = 1;
-                    cell = map.GetSurfaceTiles().Where(t => t.level == 0 && t.kind == MapTileKind.Decoration)
+                    // The shared office has larger stairs. Check all orientations in preview,
+                    // then actually install a turned office and replay its road from disk below.
+                    var candidates = map.GetSurfaceTiles().Where(t => t.level == 0 && t.kind == MapTileKind.Decoration)
                         .OrderBy(t => t.transform.position.sqrMagnitude).Select(t => t.coordinate)
-                        .First(c => c != layout.CellAt(item.Position) &&
-                            layout.Preview(item, c, turns) is { valid: true } plan && plan.connection.Count > 0);
+                        .Where(c => c != layout.CellAt(item.Position)).ToArray();
+                    turns = 1;
+                    for (int turn = 0; turn < 6; ++turn)
+                    {
+                        var plan = candidates.Select(c => layout.Preview(item, c, turn))
+                            .First(p => p.valid && p.connection.Count > 0);
+                        ZooPlacementChecks.CheckOfficeFront(layout, plan);
+                        if (turn == turns) cell = layout.CellAt(plan.position);
+                    }
                 }
                 int edits = store.Data.edits.Count;
                 Require(layout.Install(item, outside, turns) != Problem.None, "reject invalid site " + kind);
@@ -294,6 +329,7 @@ namespace ProjectZ.MapEdit.Editor
                     "no duplicate placement or refund by undo " + kind);
             }
             var room = Building(Kind.StaffOffice);
+            Require(store.Data.edits.Last().frontSteps, "new staff office uses front steps after reload");
             var at = room.Position;
             var roads = layout.Roads.ToHashSet();
             var road = map.GetSurfaceTiles().First(t => t.kind == MapTileKind.Decoration &&
@@ -876,6 +912,7 @@ namespace ProjectZ.MapEdit.Editor
             store = Read();
             var list = store.Data.animals;
             Require(list.Count == 6 && list.Count(a => a.pending) == 5, "restore arrivals");
+            var sexes = list.Select(a => a.Female).ToArray();
             Require(list[1].id != list[2].id && list[1].speciesId == list[2].speciesId &&
                 list[1].captureIndex == 0 && list[2].captureIndex == 1, "duplicate species in one hunt");
             var herd = new ZooHerd(store, species, map);
@@ -901,6 +938,7 @@ namespace ProjectZ.MapEdit.Editor
             store = Read();
             Require(store.Import(doc, out _) && store.Data.animals.Count == 6 && store.Data.animals.Count(a => a.pending) == 1 &&
                 store.Data.animals[2].Sheltered && store.Data.animals[1].id == list[1].id, "idempotent import after placement and shelter");
+            Require(store.Data.animals.Select(a => a.Female).SequenceEqual(sexes), "sex persists through placement, shelter, reload and replay");
             doc.hunts.Add(new HuntingCaptureArchive.Hunt { id = "second", animals = new() { hunt.animals[0] } });
             Require(store.Import(doc, out _) && Read().Data.animals.Count == 7, "same index on another hunt");
         }
@@ -1216,6 +1254,9 @@ namespace ProjectZ.MapEdit.Editor
                 "migrated staff keep their identities");
             s.version = 4;
             s.keepers.Clear();
+            // v4 had a single keeper record and no furniture slots for the two later hires.
+            s.officePoses = null;
+            s.officeStaffLayout = false;
             s.keeperHabitat = grass;
             s.shiftOrigin = origin;
             File.WriteAllText(path, JsonUtility.ToJson(s));
@@ -1226,8 +1267,10 @@ namespace ProjectZ.MapEdit.Editor
                 s.KeeperFor(grass).shiftOrigin == origin && !s.OnDuty(grass, now) &&
                 s.goldUnits == 60 * unit + 123, "legacy keeper preserves assignment and rest period");
             store.Load();
-            Require(store.Data.keepers.Count == 1 && store.Data.Management(now).Staff == 5,
-                "keeper migration is idempotent");
+            Require(!store.Recovered && store.Data.keepers.Count == 1 && store.Data.Management(now).Staff == 5 &&
+                store.Data.OfficeLayout().Length == ZooState.WorkstationIndex(1) &&
+                store.Data.OfficeLayout()[ZooState.WorkstationIndex(0)].placed,
+                "keeper migration is idempotent with one workstation");
             Debug.Log("ZL_KEEPERS PASS | grade odds, hiring, slots, shifts, rollback, reassignment and migration");
         }
 
@@ -1515,6 +1558,39 @@ namespace ProjectZ.MapEdit.Editor
             store.Load();
             Check(store.Data.version == ZooState.CurrentVersion && store.Data.Gold == finalGold && store.Data.Ticket == 100 && store.Data.visits.port == 1, "v2 preserves wallet, no passive income");
             Debug.Log("ZL_TICKETS PASS " + checks);
+        }
+
+        static void TestAnimalSex(ZooSpecies species)
+        {
+            // Existing saves have no sex field. Pin the mapping of both kinds of identity.
+            const string maleId = "00112233445566778899aabbccddeeff";
+            const string femaleId = "99999999999999999999999999999999";
+            var rabbit = species.Starter();
+            rabbit.id = maleId;
+            Require(!rabbit.Female, "unreceipted resident uses its saved id");
+            rabbit.id = femaleId;
+            Require(rabbit.Female, "residents of one species can differ");
+
+            var hunt = new HuntingCaptureArchive.Hunt { id = maleId, animals = new() };
+            for (int i = 0; i < 2; ++i)
+                hunt.animals.Add(new HuntingCaptureArchive.Animal { animalId = $"nds_{rabbit.speciesId:D3}" });
+            var first = species.FromCapture(hunt, 0);
+            var second = species.FromCapture(hunt, 1);
+            var retry = species.FromCapture(hunt, 1);
+            Require(!first.Female && second.Female && retry.id != second.id && retry.Female == second.Female,
+                "capture order and stable transfer retry");
+            second.name = "Dawn";
+            second.locked = true;
+            second.affection = 40;
+            Require(JsonUtility.FromJson<ZooAnimal>(JsonUtility.ToJson(second)).Female, "renaming, locking and care preserve sex");
+
+            var profiles = HuntingSpeciesTable.Load().Profiles.Values;
+            var hen = species.Create(profiles.First(p => p.VisualPrefabKey == "Hen").SpeciesId, "Hen");
+            var rooster = species.Create(profiles.First(p => p.VisualPrefabKey == "Rooster").SpeciesId, "Rooster");
+            hen.id = maleId;
+            rooster.id = femaleId;
+            Require(hen.Female && !rooster.Female, "sex-specific poultry");
+            Debug.Log("ZL_ANIMAL_SEX PASS | saved identities, transfer retry, capture order and poultry");
         }
 
         static void TestIndividualCare(ZooMap map, ZooSpecies species, string path)

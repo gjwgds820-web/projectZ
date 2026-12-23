@@ -172,7 +172,7 @@ namespace ProjectZ.MapEdit
             var capture = Rope;
             if (!AcceptsPlayerInput || Time.timeScale <= 0 || capture == null || capture.tool != HuntingCaptureTool.Hand
                 || targetCamera == null || !targetCamera.pixelRect.Contains(position) || OverUI(position)) return;
-            var animal = capture.Tutorial == null ? FindTarget(position, false) : capture.Tutorial.PickForHand(position);
+            var animal = capture.Tutorial == null ? FindTarget(position, false) : capture.Tutorial.PickTarget(position);
             if (animal == null) return;
             // READY22 collects. NonREADY33 is presentation-only: the selected HUD
             // target is a3D visual adapter and must never manufacture flee8/READY11.

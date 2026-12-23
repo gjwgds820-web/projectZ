@@ -282,8 +282,10 @@ namespace ProjectZ.MapEdit
 
         public static string FormatDrawLog(SpawnChoice choice, int seed)
         {
-            string stats = $"grade={choice.rarity} | profileHP={choice.animal.MaxHp} | HP={HuntingCaptureTarget.InitialHp(choice.animal.MaxHp, choice.rarity)}";
-            if (choice.animal.NativeSpeciesId >= 0 && choice.nativeTicket < 0)
+            bool first = choice.animal.NativeSpeciesId >= 0 && choice.nativeTicket < 0;
+            float hp = first ? FirstHuntGuide.PracticeHp : HuntingCaptureTarget.InitialHp(choice.animal.MaxHp, choice.rarity);
+            string stats = $"grade={choice.rarity} | profileHP={choice.animal.MaxHp} | HP={hp}";
+            if (first)
                 return $"[Wildlife][FirstHunt] Seed={seed} | {choice.slot}/{choice.populationTarget} | {choice.animal.PrefabKey} | {choice.animal.Id} | {stats}";
             if (choice.animal.NativeSpeciesId >= 0)
                 return "[Wildlife][NativeDraw] Seed=" + seed + " | " + choice.slot + "/" + choice.populationTarget

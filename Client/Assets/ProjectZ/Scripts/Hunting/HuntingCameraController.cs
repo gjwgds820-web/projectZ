@@ -16,7 +16,8 @@ namespace ProjectZ.MapEdit
         public bool allowMapOverview;
         [Tooltip("Optional clearance above terrain at the near edge of a north-facing orthographic view.")]
         public AnimationCurve clearanceByZ;
-        [Min(.0001f)] public float wheelSensitivity = .0015f;
+        [Tooltip("Magnification per mouse wheel notch. Pinch zoom stays proportional to finger distance.")]
+        [Range(1.01f, 2f)] public float wheelZoomFactor = 1.25f;
         [HideInInspector] public Vector3 focus;
         // The zoo may reserve a single-pointer drag that starts on a placement
         // preview. A second finger always hands the gesture back to the camera.
@@ -69,6 +70,18 @@ namespace ProjectZ.MapEdit
             if(hit && GroundPoint(anchor,out var after)) focus+=before-after;
             ApplyView();
         }
+        // Input System normally sends one unit per notch. Native Windows
+        // deltas use 120 units, including synthetic mouse events in the editor.
+        public float WheelMultiplier(float scroll)
+        {
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+            if (InputSystem.settings.scrollDeltaBehavior == InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange ||
+                Mathf.Abs(scroll) >= 120f)
+                scroll /= 120f;
+#endif
+            return Mathf.Pow(wheelZoomFactor, -Mathf.Clamp(scroll, -3f, 3f));
+        }
+
         void LateUpdate()
         {
             if (captureInput != null && !captureInput.AcceptsPlayerInput)
@@ -124,7 +137,7 @@ namespace ProjectZ.MapEdit
                     else if(pressed) { if(!blocked && !placing && !CaptureOwnsPointer) Pan(previous,p); previous=p; }
                     else if(!pressed) ResetGesture();
                     float scroll=mouse.scroll.ReadValue().y;
-                    if(Mathf.Abs(scroll)>.01f && !placing && !OverUI() && !CaptureOwnsPointer) Zoom(Mathf.Exp(-scroll*wheelSensitivity),p);
+                    if(Mathf.Abs(scroll)>.01f && !placing && !OverUI() && !CaptureOwnsPointer) Zoom(WheelMultiplier(scroll),p);
                 }
             }
             ApplyView();

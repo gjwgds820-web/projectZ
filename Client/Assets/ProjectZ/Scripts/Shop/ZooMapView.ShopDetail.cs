@@ -11,6 +11,8 @@ namespace ProjectZ.MapEdit
             RectTransform dialog, popup;
             Text category, heading, info, effect, cost, total, warning, secondary, confirm;
             RawImage model;
+            ZooPlate modelBackground;
+            ZooShopScenery backdrop;
             ZooGlyph paymentSymbol;
             Product selected;
             bool purchased, space;
@@ -32,8 +34,8 @@ namespace ProjectZ.MapEdit
                 Glyph(dismiss,ZooIcon.Cross,0,0,23,Forest);
                 Action(dismiss,Back);
 
-                Panel(popup,"Sky",Mid,0,89,460,218,Sea,23,true);
-                var backdrop = At(popup,"Park",Mid,0,89,460,218).gameObject.AddComponent<ZooShopScenery>();
+                modelBackground = Panel(popup,"Sky",Mid,0,89,460,218,Sea,23,true).GetComponent<ZooPlate>();
+                backdrop = At(popup,"Park",Mid,0,89,460,218).gameObject.AddComponent<ZooShopScenery>();
                 backdrop.raycastTarget = false;
                 model = At(popup,"Model",Mid,0,90,271,203).gameObject.AddComponent<RawImage>();
                 model.raycastTarget = false;
@@ -62,7 +64,10 @@ namespace ProjectZ.MapEdit
                 money.color = Milk;
                 money.rectTransform.localScale = Vector3.one;
                 money.text = $"{balance:N0} G";
-                space = !item.Special && item.Hunt == null && park.CanPlace(item);
+                space = !item.OfficeItem && !item.Special && item.Hunt == null && park.CanPlace(item);
+                modelBackground.color = item.OfficeItem ? Tint(item) : Sea;
+                backdrop.gameObject.SetActive(!item.OfficeItem);
+                if (expansionOverlay) expansionOverlay.gameObject.SetActive(item.ExpansionStage > 0);
                 paymentSymbol.icon = item.Gems > 0 ? ZooIcon.Diamond : ZooIcon.Coin;
                 paymentSymbol.SetVerticesDirty();
                 heading.text = park.ProductName(item);
@@ -78,6 +83,15 @@ namespace ProjectZ.MapEdit
                     return;
                 }
                 SetHuntRows(null);
+                if (item.OfficeItem)
+                {
+                    if (item.Incubator) SetIncubatorArt(model, 192);
+                    else if (item.ExpansionStage > 0) SetExpansionArt(model, item.ExpansionStage, true);
+                    else SetFurnitureArt(model,item.Furniture.Value,365,192);
+                    dialog.gameObject.SetActive(true);
+                    RefreshDetail();
+                    return;
+                }
                 if (item.Land)
                 {
                     PlotDetail(item);
@@ -110,7 +124,7 @@ namespace ProjectZ.MapEdit
                 };
                 effect.text = item.Facility switch
                 {
-                    Kind.StaffOffice => T("가구를 놓으면 돌봄과 휴식 시간이 단축돼요","Furnish the room to shorten care and rest times"),
+                    Kind.StaffOffice => T("가구 배치 후 저장하면 돌봄·휴식이 빨라져요","Save your office layout for faster care and rest."),
                     Kind.Shelter => T("기간 제한 없이 보호해요. 입소 시와 이후 24시간마다 등급별 보호비가 들어요.",
                         "Keep animals indefinitely. Pay by grade on entry and every 24 hours."),
                     _ => item.Prop ? T($"개당 첫 배치 시 동물원 경험치 +{ZooDecoration.FirstPlacementXp}  ·  회수해도 유지",
@@ -133,6 +147,9 @@ namespace ProjectZ.MapEdit
             void RefreshDetail()
             {
                 var item = selected;
+                if (item.Incubator) { IncubatorDetail(); return; }
+                if (item.ExpansionStage > 0) { ExpansionDetail(item); return; }
+                if (item.Furniture.HasValue) { FurnitureDetail(item); return; }
                 if (item.Special) { SpecialDetail(item); return; }
                 if (item.Hunt != null) { HuntDetail(item.Hunt); return; }
                 bool live = park.Operating(item), stored = FromStorage(item);
@@ -213,6 +230,9 @@ namespace ProjectZ.MapEdit
                 // A double tap on Buy must not also press the new Place button.
                 if (returning || !dialog.gameObject.activeSelf || ExplainingPlot ||
                     firstOrder && !StarterPlot(selected) || purchased && Time.unscaledTime-lastPurchase<.28f) return;
+                if (selected.Incubator) { ConfirmIncubatorPurchase(); return; }
+                if (selected.ExpansionStage > 0) { ConfirmExpansion(); return; }
+                if (selected.Furniture.HasValue) { ConfirmFurniture(); return; }
                 if (selected.Special) { BuySpecial(); return; }
                 if (selected.Hunt != null)
                 {
@@ -277,7 +297,10 @@ namespace ProjectZ.MapEdit
                 if (returning) return;
                 returning = true;
                 park.requested = selected;
-                park.returnAction = action;
+                // Keep the launch context through tab changes and purchases. Explicit park
+                // actions such as placing a building still take precedence over Back.
+                if (action != ShopReturn.Back || park.returnAction != ShopReturn.Office)
+                    park.returnAction = action;
                 canvas.GetComponent<GraphicRaycaster>().enabled = false;
                 scene.Leave();
             }

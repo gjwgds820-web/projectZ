@@ -425,7 +425,7 @@ namespace ProjectZ.MapEdit.Editor
                         row=replay[slot].animal;
                         var native=nativeSpecies.Get(profile.NativeSpeciesId);
                         Check(row.NativeSpeciesId==profile.NativeSpeciesId && row.Id==original.animalId
-                            && profile.maxHp==native.HpFromRaw(row.NativeHpRoll)
+                            && row.MaxHp==native.HpFromRaw(row.NativeHpRoll) && replay[slot].rarity==profile.Rarity
                             && row.NativeVelocityQ12==native.VelocityQ12(row.NativeTrait)
                             && Mathf.Abs(original.moveSpeed-row.Speed)<.000001f,
                             original.animalId+" initial HP raw roll, trait velocity and runtime speed match original species");
@@ -438,7 +438,8 @@ namespace ProjectZ.MapEdit.Editor
                         Check(reactions.SequenceEqual(native.Reactions.Skip(2)),original.animalId+" all twelve native equipment reaction classes match JSON");
                     }
                     else row=table.Animals[original.animalId];
-                    Check(profile.maxHp == row.MaxHp && profile.strength == row.Strength
+                    int expectedHp = firstHunt ? 10 : Mathf.RoundToInt(row.MaxHp * ZooGrades.CaptureMultiplier(profile.Rarity));
+                    Check(profile.maxHp == expectedHp && profile.strength == row.Strength
                         && profile.captureResistance == row.CaptureResistance && profile.ropeResistanceType == row.RopeResistanceType
                         && profile.captureStage == row.CaptureStage && profile.captureRank == row.CaptureRank
                         && original.FleeSpeedMultiplier == row.FleeMultiplier, original.animalId + " runtime stats match JSON");

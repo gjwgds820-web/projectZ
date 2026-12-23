@@ -268,7 +268,7 @@ namespace ProjectZ.MapEdit
         internal void ExitNativeReadyState() => NativeReadyFlag = false;
         internal void PrepareGuidedCatch()
         {
-            Hp = 1;
+            Hp = maxHp = FirstHuntGuide.PracticeHp;
             IsExhausted = NativeReadyFlag = false;
             recoveryElapsed = 0;
         }

@@ -18,7 +18,8 @@ namespace ProjectZ.MapEdit.Editor
         {
             ZooMainChecks.ScenePath,
             "Assets/ProjectZ/Scenes/HuntingGround.unity",
-            ZooShopScene.Path
+            ZooShopScene.Path,
+            ZooOfficeScene.Path
         };
 
         internal static string FileStem(string name)

@@ -24,7 +24,11 @@ namespace ProjectZ.MapEdit
 
         void OnAvailabilityChanged()
         {
-            if (offlineSuspended) SuspendShelterBill();
+            if (offlineSuspended)
+            {
+                SuspendOfficeGestures();
+                SuspendShelterBill();
+            }
             if (!savingEnabled || !herd.Data.parkOpened) return;
             if (offlineSuspended)
             {
@@ -78,7 +82,8 @@ namespace ProjectZ.MapEdit
                 CloseAwayPanel(false);
                 UpdateLifeUI();
             }
-            if (Shopping || HuntReceiptOpen) return false;
+            // Present the park receipt after returning to its enabled canvas.
+            if (Shopping || InOffice || HuntReceiptOpen) return false;
             if (!awayWriteFailed && awayReceipt.seconds == 0) return false;
             PlacePins();
             if (!awayShade) ShowAwayReport();

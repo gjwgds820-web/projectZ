@@ -110,8 +110,13 @@ namespace ProjectZ.MapEdit
         void OfferShelterGuide()
         {
             var data = herd.Data;
-            if (data.shelterGuideSeen || FirstStepsActive || importFailed || HuntReceiptOpen || ShelterOpen ||
-                (Pending == 0 && (!data.welcomed || data.parkOpened))) return;
+            if (FirstStepsActive || importFailed || HuntReceiptOpen || parkGuide || editing || Shopping || switchingScene) return;
+            if (ShelterOpen)
+            {
+                if (!data.shelterIntroSeen && data.shelterDebt == 0) ExplainShelterUse();
+                return;
+            }
+            if (data.shelterGuideSeen || (Pending == 0 && (!data.welcomed || data.parkOpened))) return;
             bool owned = data.IsPurchased(MapFacilityKind.Shelter);
             void Answer(bool build)
             {
@@ -132,6 +137,36 @@ namespace ProjectZ.MapEdit
                     "Pay by grade on entry and every 24 real hours. You can place or rehome animals at any time."),
                 owned ? Word("보호소 배치", "Place shelter") : Word("보호소 짓기", "Build shelter"),
                 () => Answer(true), () => Answer(false));
+        }
+
+        void ExplainShelterUse()
+        {
+            var data = herd.Data;
+            bool arrivals = Pending > 0;
+            string title = Word("보호소 이용하기", "Using the shelter");
+            string hint = arrivals
+                ? Word("귀환 동물에서 맡길 동물을 고르고", "Choose an animal in Arrivals")
+                : Word("다음 사냥에서 돌아오면 동물을 고르고", "After your next hunt, choose an animal in Arrivals");
+            ExplainStep(title,
+                hint + Word($"\n입소를 눌러 보호비를 확인하세요.\n사육장에 자리가 날 때까지\n최대 {shelterLimit}마리를 맡길 수 있어요.",
+                    $" and tap Admit to review the fee. You can shelter up to {shelterLimit} animals until you have room."),
+                NextGuide, () =>
+            ExplainStep(Word("보호비와 재배치", "Fees and placement"),
+                Word("입소할 때 낸 금액을 실제 24시간마다\n다시 내요. 보호소를 눌러 동물을\n사육장에 배치하거나 분양하면\n다음 보호비부터 청구되지 않아요.",
+                    "The admission fee repeats every 24 real hours. Open the shelter to place or rehome an animal at any time. Future fees then stop."),
+                arrivals ? Word("귀환 동물 보기", "View arrivals") : OkayGuide, () =>
+                {
+                    data.shelterIntroSeen = true;
+                    if (!herd.Store.Save())
+                    {
+                        data.shelterIntroSeen = false;
+                        Notify(SaveError);
+                        return;
+                    }
+                    if (Pending > 0) BrowseArrivals(false);
+                    else if (!data.parkOpened && guests.CanWelcomeGuests)
+                        Notify(Word("개장하기를 눌러 첫 손님을 맞아 보세요", "Tap Open zoo to welcome your first visitors."), 5);
+                }));
         }
 
         void GuideFirstCare()

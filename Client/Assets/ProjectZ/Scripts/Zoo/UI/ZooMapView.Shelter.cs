@@ -59,9 +59,12 @@ namespace ProjectZ.MapEdit
                 row.Ring = Panel(box, "Grade", Mid, -119, 0, 54, 54, Cream, 27, true).GetComponent<Image>();
                 var circle = Panel(box, "Portrait", Mid, -119, 0, 48, 48, Cream, 24, true);
                 row.Portrait = Picture(circle, 0, 0, 46);
-                row.Name = Copy(box, "", -30, 11, 109, 29, 20, Ink);
-                row.Detail = Copy(box, "", -30, -13, 109, 22, 15, Faded);
-                row.Time = Copy(box, "", 84, 0, 108, 43, 21, Forest, TextAnchor.MiddleRight);
+                row.Name = Copy(box, "", -17, 12, 135, 29, 20, Ink);
+                row.Name.resizeTextMinSize = 11;
+                row.Detail = Copy(box, "", 27, -13, 223, 22, 15, Faded);
+                row.Detail.resizeTextMinSize = 11;
+                row.Time = Copy(box, "", 97, 12, 84, 28, 18, Forest, TextAnchor.MiddleRight);
+                row.Time.resizeTextMinSize = 11;
                 Action(box, () =>
                 {
                     if (offer != null || ShelterBillOpen || row.Animal == null || !herd.Data.animals.Contains(row.Animal)) return;
@@ -87,10 +90,15 @@ namespace ProjectZ.MapEdit
             roster.anchoredPosition = new Vector2(23 + 173 * roster.localScale.x, 0);
             bool arrivals = page == Page.Arrivals && !storedList;
             roster.gameObject.SetActive(page == Page.Arrivals && !narrow);
+            // Reapply the whole layout together on every refresh, including clock ticks
+            // and safe-area changes while the stage selector stays open.
+            bool comparing = page == Page.Renovate;
+            if (stages.gameObject.activeSelf != comparing) stages.gameObject.SetActive(comparing);
+            float stageSpace = comparing ? stages.sizeDelta.y + 14 : 0;
             // Keep the three choices together, above browsing and animal details.
-            ((RectTransform)primary.transform.parent).anchoredPosition = new Vector2(0, arrivals ? -98 : -164);
-            ((RectTransform)firstAction.transform.parent).anchoredPosition = new Vector2(-85, arrivals ? -235 : -94);
-            ((RectTransform)secondAction.transform.parent).anchoredPosition = arrivals ? new Vector2(-85, -168) : new Vector2(85, -94);
+            ((RectTransform)primary.transform.parent).anchoredPosition = new Vector2(0, arrivals ? -98 : -164 - stageSpace);
+            ((RectTransform)firstAction.transform.parent).anchoredPosition = new Vector2(-85, arrivals ? -235 : -94 - stageSpace);
+            ((RectTransform)secondAction.transform.parent).anchoredPosition = arrivals ? new Vector2(-85, -168) : new Vector2(85, -94 - stageSpace);
             ((RectTransform)adoptAction.transform.parent).anchoredPosition = new Vector2(85, arrivals ? -135 : -202);
             ((RectTransform)transferAction.transform.parent).anchoredPosition = new Vector2(arrivals ? 85 : -85, -202);
             dialog.localScale = Vector3.one * Mathf.Clamp(Mathf.Min((lastHeight - 44) / 486, (lastWidth - 32) / 468), .55f, 1);
@@ -128,7 +136,8 @@ namespace ProjectZ.MapEdit
             int visible = storedList ? shelterLimit : Math.Min(queue.Length, beds.Length);
             int start = Array.IndexOf(queue, Current) / beds.Length * beds.Length;
             roster.sizeDelta = new Vector2(346, 142 + visible * 72);
-            rosterTitle.text = storedList ? Word("보호소", "Shelter") : Word("귀환 동물", "Arrivals");
+            rosterTitle.text = storedList ? Word("보호소", "Shelter") : Current.Hatched ?
+                Word("배치 대기", "Waiting") : Word("귀환 동물", "Arrivals");
             rosterCount.text = storedList ? $"{queue.Length} / {shelterLimit}" : Word($"{queue.Length}마리", $"{queue.Length}");
             bool debt = herd.Data.shelterDebt > 0;
             rosterSummary.text = storedList
@@ -152,12 +161,13 @@ namespace ProjectZ.MapEdit
                 if (a != null) DrawPortrait(row.Portrait, a);
                 row.Name.text = a == null ? Word("빈자리", "Vacant") : NameOf(a);
                 row.Detail.text = a == null ? debt ? Word("입소 제한", "Fees due") : Word("입소 가능","Available")
-                    : Grade(a.rarity) + " #" + a.id.Substring(0, 6).ToUpperInvariant();
-                row.Detail.resizeTextMinSize = 11;
+                    : Grade(a.rarity) + "  #" + a.id.Substring(0, 6).ToUpperInvariant()
+                        + (storedList && a.locked ? Word("  ·  잠금", "  ·  Locked") : "");
                 row.Name.color = chosen ? Color.white : a == null ? Faded : Ink;
+                ZooPortraits.ShowSex(row.Name, a?.Female);
                 row.Detail.color = chosen ? Mint : Faded;
                 row.Time.text = a == null ? "" : storedList
-                    ? (a.locked ? Word("잠금\n", "Locked\n") : "") + $"{herd.Store.DailyShelterFee(a):N0}" + Word(" G/일", " G/day")
+                    ? $"{herd.Store.DailyShelterFee(a):N0}" + Word(" G/일", " G/day")
                     : a.locked ? Word("분양 잠김", "Locked") : Word($"분양 +{herd.Store.AdoptionGold(a)} G", $"Adopt +{herd.Store.AdoptionGold(a)} G");
                 row.Time.color = chosen ? Honey : Forest;
             }
@@ -197,6 +207,8 @@ namespace ProjectZ.MapEdit
             int id = ids[recordIndex];
             var info = herd.Data.RecordFor(id);
             string key = herd.Catalog.Key(id);
+            int females = herd.Data.animals.Count(a => a.prefabKey == key && a.Female);
+            int males = info.owned - females;
             string first = DateTimeOffset.TryParse(info.firstDate, out var date) ? date.ToLocalTime().ToString("yyyy.MM.dd") : "—";
             var best = herd.Data.animals.Where(a => a.IsCatch && a.prefabKey == key).Select(a => a.rarity)
                 .Concat(herd.Data.departures.Where(d => d.IsCatch && herd.Catalog.Key(d.speciesId) == key).Select(d => d.rarity))
@@ -204,7 +216,8 @@ namespace ProjectZ.MapEdit
             Summary(Word($"동물 도감   {recordIndex + 1} / {ids.Length}    최고 {Grade(best)}", $"COLLECTION   {recordIndex + 1} / {ids.Length}    Best {Grade(best)}"),
                 Word("포획 기록","History"), SpeciesName(key),
                 $"No. {ZooPortraits.Number(key):D3}  ·  " + Word($"{ids.Length}/{herd.Catalog.SpeciesCount}종 발견", $"{ids.Length}/{herd.Catalog.SpeciesCount} found"),
-                Word($"누적 포획  {info.caught}   ·   현재 보유  {info.owned}", $"Caught  {info.caught}   ·   Owned  {info.owned}"),
+                Word($"누적 포획 {info.caught}  ·  보유 {info.owned} (암컷 {females} · 수컷 {males})",
+                    $"Caught {info.caught}  ·  Own {info.owned} ({females} female, {males} male)"),
                 Word($"첫 포획 {first}    분양 {info.adopted}   탈출 {info.escaped}", $"First {first}    Adopted {info.adopted}   Escaped {info.escaped}"), ZooIcon.Tag);
             portraitIcon.gameObject.SetActive(false);
             portrait.gameObject.SetActive(true);
@@ -237,6 +250,7 @@ namespace ProjectZ.MapEdit
             var circle = Panel(panel, "Portrait", Mid, -151, 0, 82, 82, Cream, 41, true);
             offerImage = Picture(circle, 0, 1, 79);
             offerName = Copy(panel, "", -28, 17, 145, 41, 25, Ink);
+            offerName.resizeTextMinSize = 12;
             offerRef = Copy(panel, "", -2, -18, 195, 31, 17, Forest);
             var badge = Panel(panel, "Payout", Mid, 130, 0, 127, 51, Honey, 23, true);
             Glyph(badge, ZooIcon.Coin, -39, 0, 32, Ink);
@@ -311,6 +325,7 @@ namespace ProjectZ.MapEdit
             offerRing.color = ZooGrades.ColorFor(Current.rarity);
             DrawPortrait(offerImage, Current);
             offerName.text = AnimalName;
+            ZooPortraits.ShowSex(offerName, Current.Female);
             offerPrice.text = $"+{offer.Rule.Gold} G";
             offerRef.text = Grade(offer.Rule.Rarity) + "   ·   " + AnimalRef;
             RefreshOffer(herd.Store.Now);
@@ -329,7 +344,8 @@ namespace ProjectZ.MapEdit
                 a.Sheltered ? Word("보호소  ·  ","Shelter  ·  ") + ShelterStatus(a) : Word("관리 점수 변동 없음","No score change");
             string special = offer.Rule.Rarity >= ZooRarity.Rare ?
                 Grade(offer.Rule.Rarity) + Word(" 동물", " animal") : "";
-            string origin = !a.IsCatch ? Word("기본 지급 개체", "Starter animal") :
+            string origin = a.Hatched ? Word("부화소에서 태어난 동물", "Hatched in the zoo") :
+                !a.IsCatch ? Word("기본 지급 개체", "Starter animal") :
                 a.firstCatch ? Word("이 종의 첫 포획 개체", "First catch of this species") : "";
             string label = string.Join("  ·  ", new[] { special, origin }.Where(s => s.Length > 0));
             warning.text = (label.Length == 0 ? Word("다른 동물원으로 떠나요.", "This animal will leave your zoo.") : label)
@@ -369,7 +385,7 @@ namespace ProjectZ.MapEdit
                     CancelOffer();
                     RetireActor(a);
                     AfterDeparture(a);
-                    Notify(Word($"{NameOf(a)} 분양 완료    +{payout} G", $"{NameOf(a)} adopted    +{payout} G"));
+                    Notify(Word($"{NameOf(a)} 분양 완료    +{payout} G", $"{NameOf(a)} adopted    +{payout} G"), animal: a);
                     return;
                 default:
                     CancelOffer();

@@ -99,7 +99,7 @@ namespace ProjectZ.MapEdit
         bool FirstToolAvailable(HuntingCaptureTool tool)
         {
             if (!capture.Tutorial.AllowsInput || !firstTarget) return false;
-            return tool == (firstTarget.IsReadyForCollection ? HuntingCaptureTool.Hand : HuntingCaptureTool.Rope);
+            return tool == capture.Tutorial.RequiredTool;
         }
 
         void UpdateFirstHunt()
@@ -136,24 +136,47 @@ namespace ProjectZ.MapEdit
                     case FirstHuntStep.Retry:
                         capture.SelectTool(HuntingCaptureTool.Rope);
                         FirstLesson(Word("다시 나왔어요", "Back in sight"),
-                            Word("숨었던 동물이 이렇게 돌아오기도 해요. 남은 체력은 1이에요!\n다시 원을 그린 뒤 ‘손’을 선택하고 동물을 눌러 포획하세요.",
-                                "Animals can come back out! This one has 1 HP left. Circle it again, select HAND, then tap the animal to collect it."));
+                            Word("숨었던 동물이 이렇게 돌아오기도 해요.\n다시 동물 주위에 원을 그려 로프를 걸어 주세요.",
+                                "Animals can come back out! Draw another circle around it to attach the rope."));
+                        break;
+                    case FirstHuntStep.Pull:
+                        firstArcStart = Time.unscaledTime;
+                        if (capture.UsedCaptureCapacity == 0)
+                            FirstLesson(Word("로프 당기기", "Pull the rope"),
+                                Word("동물을 다시 누른 채 화살표 방향으로 끌어 주세요.\n로프를 팽팽하게 유지하다가 동물의 HP가 0이 되면 손을 떼세요.",
+                                    "Press the animal again and drag along the arrow.\nKeep the rope tight until HP reaches zero, then release."));
                         break;
                     case FirstHuntStep.Second:
                         capture.SelectTool(HuntingCaptureTool.Rope);
                         FirstLesson(Word("첫 포획 성공!", "First catch!"),
-                            Word("같은 종류의 동물은 한 사육장에서 지낼 수 있어요.\n한 마리 더 포획해 볼까요? 로프로 원을 그리고 ‘손’으로 동물을 눌러 주세요.",
-                                "Animals of the same species can share a habitat. Catch one more! Circle it with the rope and tap it with HAND."));
+                            Word("같은 종류의 동물은 한 사육장에서 지낼 수 있어요.\n이번에도 원을 그려 로프를 걸고, 당긴 뒤 ‘손’으로 포획해 보세요.",
+                                "Animals of the same species can share a habitat.\nCircle the next one, pull the rope, then tap it with HAND."));
                         break;
                 }
             }
         }
 
-        void DrawFirstLoop(bool visible, ref Rect bounds)
+        void DrawFirstGesture(bool visible, ref Rect bounds)
         {
-            bool trace = visible && FirstToolAvailable(HuntingCaptureTool.Rope) && capture.tool == HuntingCaptureTool.Rope;
+            bool trace = visible && !capture.IsPulling && FirstToolAvailable(HuntingCaptureTool.Rope) && capture.tool == HuntingCaptureTool.Rope;
             firstStroke.gameObject.SetActive(trace);
             if (!trace) return;
+            if (shownLesson == FirstHuntStep.Pull)
+            {
+                // Show the retouch gesture next to the animal. The normal rope
+                // renderer takes over as soon as the player grabs the animal.
+                float h = input.targetCamera.pixelHeight;
+                float t = Mathf.SmoothStep(0, 1, (Time.unscaledTime - firstArcStart) % 1.75f);
+                Vector2 head = bounds.center + Vector2.right * (h * Mathf.Lerp(.10f, .21f, t));
+                firstArc.Clear();
+                firstArc.Add(bounds.center + Vector2.right * (.035f * h));
+                firstArc.Add(head);
+                firstArc.Add(head + new Vector2(-.024f, .018f) * h);
+                firstArc.Add(head);
+                firstArc.Add(head + new Vector2(-.024f, -.018f) * h);
+                firstStroke.SetLine(firstArc);
+                return;
+            }
             // Trace around the same projected body as the capture check. Keep
             // the example visible under the player's stroke and clear of the HP bar.
             Vector2 center = bounds.center;
@@ -178,6 +201,12 @@ namespace ProjectZ.MapEdit
                 return Word("동물이 동굴에 숨었어요.", "The animal is hiding in a cave.");
             if (shownLesson is FirstHuntStep.Waiting or FirstHuntStep.Returning)
                 return Word("동굴 입구를 잘 살펴보세요.", "Watch the cave entrance.");
+            if (shownLesson == FirstHuntStep.Pull)
+                return firstTarget && firstTarget.IsExhausted && capture.IsPulling
+                    ? Word("당기기 성공! 이제 손을 떼세요.", "Great pull! Release now.")
+                    : capture.IsApplyingPull ? Word("그대로 유지하세요. HP가 줄고 있어요!", "Hold there! HP is going down.")
+                    : capture.IsPulling ? Word("바깥쪽으로 조금 더 끌어 주세요.", "Drag a little farther away.")
+                    : Word("동물을 다시 누른 채 화살표 방향으로 끌어 주세요.", "Press the animal again and drag along the arrow.");
             if (firstTarget && firstTarget.IsReadyForCollection)
                 return capture.tool == HuntingCaptureTool.Hand
                     ? Word("동물을 눌러 포획하세요.", "Tap the animal to collect it.")

@@ -202,6 +202,7 @@ namespace ProjectZ.MapEdit
             {
                 Show(hudRows[i],false);
                 favourites[i].gameObject.SetActive(false);
+                ZooPortraits.ShowSex(hudRows[i], null);
                 hudRows[i].transform.parent.GetComponentInChildren<ZooGlyph>(true).enabled=true;
             }
             void Row(int index,string title,ZooIcon icon,UnityAction action)
@@ -233,7 +234,9 @@ namespace ProjectZ.MapEdit
                     var name=string.IsNullOrWhiteSpace(a.name)?SpeciesName(a.prefabKey):NameOf(a);
                     string id=a.id.Substring(0,4).ToUpperInvariant();
                     int score = ZooPopularity.Score(herd.Data,a);
-                    Row(rank-1,Word($"{rank}위  {name} #{id}   {score}점",$"{rank}. {name} #{id}   {score}"),ZooIcon.Heart,()=>SelectAnimal(a));
+                    Row(rank-1,Word($"{name} #{id}   {rank}위 · {score}점",$"{name} #{id}   #{rank} · {score} pts"),ZooIcon.Heart,()=>SelectAnimal(a));
+                    hudRows[rank-1].resizeTextMinSize = 12;
+                    ZooPortraits.ShowSex(hudRows[rank-1], a.Female);
                     hudRows[rank-1].transform.parent.GetComponentInChildren<ZooGlyph>(true).enabled=false;
                     favourites[rank-1].gameObject.SetActive(true);
                     DrawPortrait(favourites[rank-1],a);

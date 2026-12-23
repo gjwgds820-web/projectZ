@@ -481,7 +481,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  wheelSensitivity: 0.0015
+  wheelZoomFactor: 1.25
   focus: {x: 0, y: -0.0000013024192, z: -16.200003}
 --- !u!114 &1954295866
 MonoBehaviour:

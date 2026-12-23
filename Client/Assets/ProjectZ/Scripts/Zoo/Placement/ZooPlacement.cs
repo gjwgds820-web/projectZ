@@ -28,6 +28,8 @@ namespace ProjectZ.MapEdit
             internal readonly Vector3 door;
             internal Material pasture;
             internal int turns;
+            internal bool sideOffice;
+            internal bool Office => facility && facility.kind == MapFacilityKind.StaffOffice && facility.threshold;
             public int Turns => turns;
             public bool CanRotate => facility != null;
             public bool IsDecoration => facility && facility.kind == MapFacilityKind.Decoration;
@@ -122,10 +124,10 @@ namespace ProjectZ.MapEdit
         }
 
         internal bool Changed(Item item) => item.Installed && (item.turns != 0 || item.Position != item.home);
-        internal Cell DoorCell(Item item) => Access(item, item.Position, item.root.rotation);
+        internal Cell DoorCell(Item item) => Access(item, item.Position, item.root.rotation, item.sideOffice);
 
         ZooStore store;
-        bool replaying;
+        bool replaying, replaySideOffice;
         internal bool Uses(ZooStore source) => store == source;
         static string Key(Item item) => item.facility ? item.facility.facilityId : item.habitat.habitatId;
         // Retired buildings are only present while replaying the old part of a save.
@@ -365,6 +367,7 @@ namespace ProjectZ.MapEdit
                         continue;
                     }
                     var item = items.Find(i => Key(i) == edit.objectId);
+                    replaySideOffice = item != null && item.Office && !edit.frontSteps;
                     if (i < legacy && item?.habitat && (edit.install || !item.habitat.initiallyUnlocked))
                         throw new System.IO.InvalidDataException("Invalid legacy habitat edit");
                     Problem result;
@@ -540,7 +543,7 @@ namespace ProjectZ.MapEdit
             }
         }
 
-        HashSet<Cell> Footprint(Item item, Vector3 position, Quaternion rotation)
+        HashSet<Cell> Footprint(Item item, Vector3 position, Quaternion rotation, bool sideOffice = false)
         {
             var origin = CellAt(position);
             var result = new HashSet<Cell>();
@@ -553,7 +556,7 @@ namespace ProjectZ.MapEdit
                 result.Add(origin);
                 foreach (var offset in item.offsets) result.Add(CellAt(position + rotation * offset));
                 // A roof overhang or rotated facade may cover part of its own driveway.
-                var door = Access(item, position, rotation);
+                var door = Access(item, position, rotation, sideOffice);
                 if (door != origin) result.Remove(door);
             }
             return result;
@@ -565,7 +568,7 @@ namespace ProjectZ.MapEdit
             foreach (var item in items)
             {
                 if (!item.Installed) continue;
-                foreach (var cell in Footprint(item, item.Position, item.root.rotation))
+                foreach (var cell in Footprint(item, item.Position, item.root.rotation, item.sideOffice))
                     occupants[cell] = item;
             }
         }
@@ -629,7 +632,7 @@ namespace ProjectZ.MapEdit
                 if (!added.Contains(cell) || SupportsShop(cell)) return Problem.Fixed;
                 if (!HasAuthoredRoads && cell == EntryCell && added.Count > 1) return Problem.Disconnected;
                 if (items.Any(i => i.Installed && !i.IsDecoration && (HasAuthoredRoads || i.facility) &&
-                    Access(i, i.Position, i.root.rotation) == cell)) return Problem.Disconnected;
+                    DoorCell(i) == cell)) return Problem.Disconnected;
                 var remaining = new HashSet<Cell>(originalRoads);
                 remaining.UnionWith(added);
                 remaining.Remove(cell);
@@ -713,7 +716,7 @@ namespace ProjectZ.MapEdit
             tiles[cell].kind = add ? MapTileKind.Path : MapTileKind.Decoration;
         }
 
-        Cell Access(Item item, Vector3 position, Quaternion rotation)
+        Cell Access(Item item, Vector3 position, Quaternion rotation, bool sideOffice = false)
         {
             if (item.IsDecoration) return CellAt(position);
             if (item.habitat)
@@ -721,12 +724,20 @@ namespace ProjectZ.MapEdit
                 var gate = item.habitat.gates[0];
                 return map.NeighbourAcrossEdge(gate.coordinate + CellAt(position) - CellAt(item.Position), gate.edge);
             }
-            return CellAt(position + rotation * DoorOffset(item, position, rotation));
+            return CellAt(position + rotation * DoorOffset(item, position, rotation, sideOffice));
         }
 
-        Vector3 DoorOffset(Item item, Vector3 position, Quaternion rotation)
+        Vector3 DoorOffset(Item item, Vector3 position, Quaternion rotation, bool sideOffice = false)
         {
-            if (position == item.home && Quaternion.Angle(rotation, item.rotation) < .01f) return item.door;
+            bool home = position == item.home && Quaternion.Angle(rotation, item.rotation) < .01f;
+            // The old plaza anchor is beside the flag, almost perpendicular to the
+            // stairs. Reserve the hex in front of the actual scaled model instead.
+            if (item.Office && !sideOffice && !(home && HasAuthoredRoads))
+            {
+                var steps = item.facility.threshold;
+                return item.root.InverseTransformPoint(steps.position + steps.forward * (map.hexRadius * .6f));
+            }
+            if (home) return item.door;
             // Keep short entrances (notably the shelter) outside the occupied hex when snapping.
             if (CellAt(position + rotation * item.door) == CellAt(position))
                 return item.door.normalized * (map.hexRadius * 1.73f);
@@ -801,15 +812,19 @@ namespace ProjectZ.MapEdit
             if (item == null || !items.Contains(item))
                 return new Plan { problem = Problem.Fixed };
             int count = item.CanRotate ? ((turns % 6) + 6) % 6 : 0;
+            bool sideOffice = replaying && replaySideOffice;
+            // The authored office sits off-centre on the old plaza. Keep that
+            // precise pose only when its original path is actually present.
+            bool original = target == CellAt(item.home) && (!item.Office || sideOffice || HasAuthoredRoads && count == 0);
             var plan = new Plan
             {
                 item = item,
-                position = target == CellAt(item.home) ? item.home : Centre(target),
+                position = original ? item.home : Centre(target),
                 rotation = Quaternion.AngleAxis(60 * count, Vector3.up) * item.rotation,
                 turns = count
             };
-            plan.cells.UnionWith(Footprint(item, plan.position, plan.rotation));
-            plan.access = Access(item, plan.position, plan.rotation);
+            plan.cells.UnionWith(Footprint(item, plan.position, plan.rotation, sideOffice));
+            plan.access = Access(item, plan.position, plan.rotation, sideOffice);
             if (item.habitat && store != null && !(item.Installed ? store.Data.IsOpen(item.habitat)
                 : store.Data.IsLandPurchased(item.habitat)))
             {
@@ -834,7 +849,7 @@ namespace ProjectZ.MapEdit
                     return plan;
                 }
             }
-            if (BlocksTour(plan) || BlocksKiosk(item, plan.position, plan.rotation, plan.cells) || BlocksDecoration(plan))
+            if (BlocksTour(plan) || BlocksKiosk(item, plan.position, plan.rotation, plan.cells, sideOffice) || BlocksDecoration(plan))
             {
                 plan.problem = Problem.Occupied;
                 return plan;
@@ -926,11 +941,11 @@ namespace ProjectZ.MapEdit
         ZooWalkways kioskRoads;
         internal void RegisterWalkways(ZooWalkways roads) => kioskRoads = roads;
 
-        bool BlocksKiosk(Item item, Vector3 position, Quaternion rotation, HashSet<Cell> cells = null)
+        bool BlocksKiosk(Item item, Vector3 position, Quaternion rotation, HashSet<Cell> cells = null, bool sideOffice = false)
         {
             if (store == null || store.Data.visits.kiosks.Count == 0) return false;
-            cells ??= Footprint(item, position, rotation);
-            var access = Access(item, position, rotation);
+            cells ??= Footprint(item, position, rotation, sideOffice);
+            var access = Access(item, position, rotation, sideOffice);
             foreach (var kiosk in store.Data.visits.kiosks)
             {
                 if (cells.Contains(kiosk.cell) || access == kiosk.cell) return true;
@@ -997,6 +1012,11 @@ namespace ProjectZ.MapEdit
         }
 
         // Find a shortest walkable spur. The proposed paving is shown before the move is committed.
+        // On a tie, leave the front steps straight ahead or across a 60° turn
+        // before considering a backtrack past the flag. Keep the original BFS
+        // order everywhere else, including replays of older office edits.
+        static readonly int[] FrontOrder = { 0, 1, 5, 2, 4, 3 };
+
         bool Connect(Plan plan)
         {
             // Building edits store their pose, not the route. Keep the BFS
@@ -1006,6 +1026,8 @@ namespace ProjectZ.MapEdit
             if (CheckGround(plan.access, plan.item, true) != Problem.None) return false;
             var queue = new Queue<Cell>();
             var parents = new Dictionary<Cell, Cell> { [plan.access] = plan.access };
+            int front = plan.item.Office && !(replaying && replaySideOffice)
+                ? Array.IndexOf(HexGrid.Directions, plan.access - CellAt(plan.position)) : -1;
             queue.Enqueue(plan.access);
             while (queue.Count > 0)
             {
@@ -1018,9 +1040,10 @@ namespace ProjectZ.MapEdit
                         if (c == plan.access) return !plan.connection.Any(PavesOverKiosk);
                     }
                 }
-                foreach (var d in HexGrid.Directions)
+                for (int i = 0; i < HexGrid.Directions.Length; i++)
                 {
-                    var next = current + d;
+                    int direction = front >= 0 && current == plan.access ? (front + FrontOrder[i]) % 6 : i;
+                    var next = current + HexGrid.Directions[direction];
                     if (parents.ContainsKey(next) || plan.cells.Contains(next)) continue;
                     if (IsRoad(next))
                     {
@@ -1077,7 +1100,8 @@ namespace ProjectZ.MapEdit
             if (!proposal.valid) return proposal.problem;
             if (store != null)
             {
-                var edit = new ZooEdit { objectId = Key(item), q = target.x, r = target.y, turns = proposal.turns, install = install };
+                var edit = new ZooEdit { objectId = Key(item), q = target.x, r = target.y, turns = proposal.turns,
+                    install = install, frontSteps = item.Office };
                 bool saved = !install ? store.SaveEdit(edit, false) : item.habitat ?
                     store.InstallLand(item.habitat, edit) : item.IsDecoration ?
                     store.InstallDecoration(edit.objectId, edit) : store.InstallBuilding(item.facility.kind, edit);
@@ -1086,7 +1110,8 @@ namespace ProjectZ.MapEdit
             var oldPosition = item.Position;
             var oldRotation = item.root.rotation;
             int previous = item.turns;
-            ApplyPose(item, proposal.position, proposal.turns);
+            bool previousSide = item.sideOffice;
+            ApplyPose(item, proposal.position, proposal.turns, sideOffice: replaying && replaySideOffice);
             foreach (var c in proposal.connection) SetRoad(c, true);
             if (install)
             {
@@ -1099,18 +1124,19 @@ namespace ProjectZ.MapEdit
                 // Installation can only be unwound during a failed replay.
                 // Its original plot may now support another purchased pen.
                 if (install && item.habitat) circuits.Remove(item.pen);
-                ApplyPose(item, oldPosition, previous, install);
+                ApplyPose(item, oldPosition, previous, install, previousSide);
                 if (install) item.SetInstalled(false);
-            }, proposal.connection.ToArray(), () => BlocksKiosk(item, oldPosition, oldRotation)));
+            }, proposal.connection.ToArray(), () => BlocksKiosk(item, oldPosition, oldRotation, sideOffice: previousSide)));
             // Later moves can be undone, but never revoke a paid installation or its access.
             if (install) undoFloor = history.Count;
             Refresh();
             return Problem.None;
         }
 
-        void ApplyPose(Item item, Vector3 position, int turns, bool detach = false)
+        void ApplyPose(Item item, Vector3 position, int turns, bool detach = false, bool sideOffice = false)
         {
             item.turns = turns;
+            item.sideOffice = sideOffice;
             Vector3 delta = position - item.Position;
             var rotation = Quaternion.AngleAxis(60 * turns, Vector3.up) * item.rotation;
             if (item.habitat)
@@ -1138,7 +1164,7 @@ namespace ProjectZ.MapEdit
             }
             item.root.SetPositionAndRotation(position, rotation);
             if (item.facility && !item.IsDecoration)
-                item.facility.accessPoint.position = position + rotation * DoorOffset(item, position, rotation);
+                item.facility.accessPoint.position = position + rotation * DoorOffset(item, position, rotation, sideOffice);
         }
 
         public bool Undo()

@@ -203,7 +203,7 @@ namespace ProjectZ.MapEdit
             if (keys.escapeKey.wasPressedThisFrame)
             {
                 input.CancelPointer();
-                ReleaseRope();
+                if (Tutorial == null) ReleaseRope();
                 if (tool == HuntingCaptureTool.Rope) Message = RopeStartMessage;
             }
         }
@@ -248,7 +248,7 @@ namespace ProjectZ.MapEdit
         }
         public void SelectTool(HuntingCaptureTool value)
         {
-            if (Tutorial != null && value != HuntingCaptureTool.Hand && value != HuntingCaptureTool.Rope) return;
+            if (Tutorial != null && value != Tutorial.RequiredTool) return;
             if (IsLoadoutLocked)
             {
                 if (!IsToolAvailable(value)) return;
@@ -582,10 +582,15 @@ namespace ProjectZ.MapEdit
             if (pendingNativeBreakTarget != null) return false;
             if (tool != HuntingCaptureTool.Rope || !CanUseVariant(HuntingCaptureTool.Rope, (int)ropeGrade)
                 || !CanInteract || input.targetCamera == null || !input.targetCamera.pixelRect.Contains(position)) return false;
+            if (Tutorial != null && (Tutorial.RequiredTool != HuntingCaptureTool.Rope ||
+                Tutorial.Phase == FirstHuntStep.Pull && (!BoundTarget || !BoundTarget.IsBound ||
+                    Tutorial.PickTarget(position) != BoundTarget.Agent))) return false;
             OwnsPointer = true; PointerPosition = position;
             if (Tutorial != null)
             {
-                points.Add(position);
+                if (Tutorial.Phase == FirstHuntStep.Pull)
+                    BeginGrip(BoundTarget.Agent, position);
+                else points.Add(position);
                 return true;
             }
             // Enclosure (0x23) and retouch (0x69) are separate native input events.
@@ -603,13 +608,8 @@ namespace ProjectZ.MapEdit
                     // Original grip waiting1 emits16/35 before this frame's actor phase.
                     AlertNearby(press, markedTarget);
                     markedTarget.QueueNativeEnclosure(this);
-                    IsPulling = true;
-                    input.TryScreenBounds(touched, out var body, out _);
-                    anchorOffset = (body.center - input.ProjectCapturePoint(touched.transform.position)) / input.targetCamera.pixelHeight;
-                    pointerProjectionOffset = (press - input.ProjectCapturePoint(touched.SurfacePosition)) / input.targetCamera.pixelHeight;
-                    RopeState = BoundTarget.GetOrCreateRope();
+                    BeginGrip(touched, press);
                     nativeGripWarmup = true; // waiting1->2; entry2/update2 contain no arithmetic.
-                    MeasureRope();
                     Message = "Drag to pull. Move closer to recover rope durability.";
                 });
                 return true;
@@ -617,6 +617,15 @@ namespace ProjectZ.MapEdit
             SampleStroke(position);
             nextStrokeTick = Time.timeAsDouble + 1d / NdsRopeRules.TicksPerSecond;
             return true;
+        }
+        void BeginGrip(HuntingWildlifeAgent touched, Vector2 press)
+        {
+            IsPulling = true;
+            input.TryScreenBounds(touched, out var body, out _);
+            anchorOffset = (body.center - input.ProjectCapturePoint(touched.transform.position)) / input.targetCamera.pixelHeight;
+            pointerProjectionOffset = (press - input.ProjectCapturePoint(touched.SurfacePosition)) / input.targetCamera.pixelHeight;
+            RopeState = BoundTarget.GetOrCreateRope();
+            MeasureRope();
         }
         public void MoveGesture(Vector2 position)
         {
@@ -648,11 +657,20 @@ namespace ProjectZ.MapEdit
             float reach = Mathf.Min(2f, RopeLength / RopeBreakDistance);
             int reachQ12 = Mathf.RoundToInt(reach * (NdsRopeRules.BreakDistance * 4096));
             squaredReachQ12 = NdsRopeRules.SquaredLength(reachQ12, 0);
+            // Practice uses normal grip geometry without durability loss or a snap.
+            if (Tutorial != null)
+                RopeState.phase = squaredReachQ12 >= NdsRopeRules.TautDistanceSquaredQ12
+                    ? NdsRopePhase.Taut : NdsRopePhase.Slack;
             return true;
         }
         public void TickRope(float seconds)
         {
             if (!CanInteract || seconds <= 0 || float.IsNaN(seconds) || float.IsInfinity(seconds)) return;
+            if (Tutorial != null)
+            {
+                Tutorial.TickPull(seconds);
+                return;
+            }
             double left = seconds;
             // The production Area advances the native grip object before actors.
             // Drawing is a separate post-actor object and never runs in this API.
@@ -747,6 +765,13 @@ namespace ProjectZ.MapEdit
             {
                 CancelGesture();
                 return false;
+            }
+            if (Tutorial != null && IsPulling)
+            {
+                PointerPosition = position;
+                bool pulled = MeasureRope() && Tutorial.FinishPull();
+                ClearGesture(false);
+                return pulled;
             }
             if (IsPulling || pendingRetouchTarget != null)
             {
@@ -870,7 +895,7 @@ namespace ProjectZ.MapEdit
         {
             if (tool != HuntingCaptureTool.Hand || !Application.isPlaying || !CanInteract || animal == null)
                 return false;
-            if (Tutorial != null && Tutorial.Target != animal) return false;
+            if (Tutorial != null && (Tutorial.Phase != FirstHuntStep.Collect || Tutorial.Target != animal)) return false;
             LastCollectionResult = HuntingCollectionResult.None;
             Message = HandMessage;
             var target = animal.GetComponent<HuntingCaptureTarget>();

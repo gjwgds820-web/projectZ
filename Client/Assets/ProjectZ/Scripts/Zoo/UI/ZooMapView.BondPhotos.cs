@@ -114,7 +114,8 @@ namespace ProjectZ.MapEdit
             photoViewer = Panel(bondShade, "Photo album", Mid, 0, 0, 484, 566, Cream, 28);
             Action(photoViewer, () => { });
             FitBondPhoto();
-            Copy(photoViewer, AnimalName, -30, 246, 350, 40, 25, Forest, TextAnchor.MiddleCenter);
+            var photoName = Copy(photoViewer, AnimalName, -30, 246, 350, 40, 25, Forest, TextAnchor.MiddleCenter);
+            ZooPortraits.ShowSex(photoName, bonded.Female);
             var close = Panel(photoViewer, "Close album", Mid, 201, 246, 47, 47, Mist, 22);
             Glyph(close, ZooIcon.Cross, 0, 0, 22, Forest);
             Action(close, CloseBondAlbum);

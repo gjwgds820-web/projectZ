@@ -4,13 +4,15 @@ using UnityEngine;
 
 namespace ProjectZ.MapEdit
 {
-    internal enum FirstHuntStep { Aim, Fleeing, Hidden, Waiting, Returning, Retry, Second, Done }
+    internal enum FirstHuntStep { Aim, Fleeing, Hidden, Waiting, Returning, Retry, Second, Pull, Collect, Done }
 
     // Lives on the two real meadow actors for this trip only. The route is checked
     // while the departure can still roll back, before any save is committed.
     internal sealed class FirstHuntGuide
     {
         internal const double HideSeconds = 3;
+        internal const int PracticeHp = 10;
+        const double SecondsPerHp = .08;
         internal FirstHuntStep Phase { get; private set; }
         internal HuntingWildlifeAgent Target { get; private set; }
         internal readonly WildlifeRefuge Cave;
@@ -19,6 +21,7 @@ namespace ProjectZ.MapEdit
         readonly HuntingCaptureInput input;
         readonly HuntingRopeCapture capture;
         bool blocked;
+        double pullTime;
 
         internal FirstHuntGuide(HuntingCaptureInput input, List<HuntingWildlifeAgent> pair)
         {
@@ -46,6 +49,8 @@ namespace ProjectZ.MapEdit
         internal void Start()
         {
             Target.Guide = companion.Guide = this;
+            Target.GetComponent<HuntingCaptureTarget>().PrepareGuidedCatch();
+            companion.GetComponent<HuntingCaptureTarget>().PrepareGuidedCatch();
             capture.StartTutorial(this);
         }
 
@@ -59,8 +64,10 @@ namespace ProjectZ.MapEdit
                 if (blocked) input.CancelPointer();
             }
         }
-        internal bool AllowsInput => !blocked &&
-            (Phase == FirstHuntStep.Aim || Phase == FirstHuntStep.Retry || Phase == FirstHuntStep.Second);
+        bool CanLoop => Phase is FirstHuntStep.Aim or FirstHuntStep.Retry or FirstHuntStep.Second;
+        internal bool AllowsInput => !blocked && (CanLoop || Phase is FirstHuntStep.Pull or FirstHuntStep.Collect);
+        internal HuntingCaptureTool RequiredTool => Phase == FirstHuntStep.Collect
+            ? HuntingCaptureTool.Hand : HuntingCaptureTool.Rope;
 
         internal static void Sample(List<Vector2> points, Vector2 point, float height)
         {
@@ -76,7 +83,7 @@ namespace ProjectZ.MapEdit
         // repeated back-and-forth movement has too little net rotation.
         internal bool TryLoop(List<Vector2> points)
         {
-            if (!AllowsInput || points.Count < 5 || !input.TryScreenBounds(Target, out var body, out _)) return false;
+            if (!CanLoop || !AllowsInput || points.Count < 5 || !input.TryScreenBounds(Target, out var body, out _)) return false;
             float minSpan = input.targetCamera.pixelHeight * .04f;
             Vector2 min = points[0], max = min;
             for (int i = 1; i < points.Count; ++i)
@@ -96,7 +103,7 @@ namespace ProjectZ.MapEdit
             return Mathf.Abs(sweep) >= 250 && Target.GetComponent<HuntingCaptureTarget>().QueueNativeEnclosure(capture);
         }
 
-        internal HuntingWildlifeAgent PickForHand(Vector2 pointer)
+        internal HuntingWildlifeAgent PickTarget(Vector2 pointer)
         {
             if (!AllowsInput || !input.TryScreenBounds(Target, out var rect, out _)) return null;
             float padding = Mathf.Max(input.pickPaddingPixels, input.targetCamera.pixelHeight * .035f);
@@ -106,20 +113,36 @@ namespace ProjectZ.MapEdit
 
         internal bool Enclose(HuntingCaptureTarget target)
         {
-            if (!AllowsInput || !input.AcceptsPlayerInput || target.Agent != Target ||
+            if (!CanLoop || !AllowsInput || !input.AcceptsPlayerInput || target.Agent != Target ||
                 capture.tool != HuntingCaptureTool.Rope || !capture.IsToolAvailable(HuntingCaptureTool.Rope) ||
                 !target.Bind(capture)) return false;
             capture.AcceptNativeEnclosureMark(target);
-            if (Phase == FirstHuntStep.Aim)
-            {
-                Phase = FirstHuntStep.Fleeing;
-                return true;
-            }
-            // Only this lesson guarantees a one-point pull. Keep READY and
-            // hand collection separate so grading, capacity and saving are shared.
-            target.Pull(capture, 1);
+            Phase = Phase == FirstHuntStep.Aim ? FirstHuntStep.Fleeing : FirstHuntStep.Pull;
+            return true;
+        }
+
+        // Both practice animals have ten HP. Charge only for time spent under
+        // tension. Pausing, loosening or lifting early never removes the tag.
+        internal void TickPull(float seconds)
+        {
+            if (Phase != FirstHuntStep.Pull || !capture.IsApplyingPull) return;
+            var target = capture.BoundTarget;
+            if (!target || target.Agent != Target || target.IsExhausted) return;
+            pullTime += seconds;
+            var damage = Math.Floor(pullTime / SecondsPerHp);
+            if (damage < 1) return;
+            target.Pull(capture, (float)damage);
+            pullTime -= damage * SecondsPerHp;
+        }
+
+        internal bool FinishPull()
+        {
+            var target = capture.BoundTarget;
+            if (Phase != FirstHuntStep.Pull || !AllowsInput || !capture.IsPulling ||
+                !target || target.Agent != Target || !target.IsExhausted) return false;
             target.Release();
             target.EnterNativeReadyState();
+            Phase = FirstHuntStep.Collect;
             return true;
         }
 
@@ -132,11 +155,11 @@ namespace ProjectZ.MapEdit
         internal void Returned() => Phase = FirstHuntStep.Retry;
         internal void Collected(HuntingWildlifeAgent animal)
         {
-            if (animal != Target) return;
-            if (Phase == FirstHuntStep.Retry)
+            if (animal != Target || Phase != FirstHuntStep.Collect) return;
+            if (animal != companion)
             {
                 Target = companion;
-                Target.GetComponent<HuntingCaptureTarget>().PrepareGuidedCatch();
+                pullTime = 0;
                 Phase = FirstHuntStep.Second;
             }
             else

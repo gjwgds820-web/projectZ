@@ -24,6 +24,45 @@ namespace ProjectZ.MapEdit
             "SnowOwl" => "Snowy Owl", "SeaLion" => "Sea Lion", _ => key
         };
 
+        // The name stays plain text. Reserve a leading slot only while this label
+        // represents an individual, including when the same card is reused for a facility.
+        internal static void ShowSex(UnityEngine.UI.Text label, bool? female)
+        {
+            const string key = "Animal sex";
+            var child = label.transform.Find(key);
+            if (!child && !female.HasValue) return;
+            ZooGlyph glyph;
+            if (!child)
+            {
+                var go = new GameObject(key, typeof(RectTransform));
+                go.SetActive(false);
+                go.transform.SetParent(label.transform, false);
+                glyph = go.AddComponent<ZooGlyph>();
+                glyph.raycastTarget = false;
+                glyph.rectTransform.anchorMin = glyph.rectTransform.anchorMax = new Vector2(0, .5f);
+                glyph.rectTransform.sizeDelta = Vector2.one * Mathf.Clamp(label.fontSize + 1, 17, 29);
+            }
+            else glyph = child.GetComponent<ZooGlyph>();
+
+            var rect = label.rectTransform;
+            float size = glyph.rectTransform.sizeDelta.x;
+            if (glyph.gameObject.activeSelf != female.HasValue)
+            {
+                rect.offsetMin += Vector2.right * ((size + 3) * (female.HasValue ? 1 : -1));
+                glyph.gameObject.SetActive(female.HasValue);
+            }
+            if (!female.HasValue) return;
+            var symbol = female.Value ? ZooIcon.Female : ZooIcon.Male;
+            if (glyph.icon != symbol) { glyph.icon = symbol; glyph.SetVerticesDirty(); }
+            bool dark = label.color.grayscale > .65f;
+            glyph.color = female.Value
+                ? dark ? new Color32(255, 166, 203, 255) : new Color32(184, 40, 100, 255)
+                : dark ? new Color32(126, 212, 255, 255) : new Color32(26, 96, 174, 255);
+            float left = label.alignment == TextAnchor.MiddleCenter
+                ? Mathf.Max(0, (rect.rect.width - label.preferredWidth) * .5f) : 0;
+            glyph.rectTransform.anchoredPosition = new Vector2(left - size * .5f - 3, 0);
+        }
+
         public static int Number(string key)
         {
             int index = Array.IndexOf(AtlasOrder, key);

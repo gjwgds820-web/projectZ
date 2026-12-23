@@ -26,6 +26,13 @@ namespace ProjectZ.MapEdit
         static readonly Color32 Cream = new(255, 245, 207, 255);
         static readonly Color32 Gold = new(255, 195, 65, 255);
 
+        // Both the portrait and the staff room use the keeper's saved appearance.
+        internal static (Color32 skin, Color32 hair, Color32 hat, int cut) Colors(int style)
+        {
+            int seed = Mathf.Abs(style);
+            return (Skin[seed % Skin.Length], Hair[seed / 5 % Hair.Length], Hats[seed / 30 % Hats.Length], seed / 150 % 3);
+        }
+
         bool female;
         int style, grade;
 
@@ -78,13 +85,9 @@ namespace ProjectZ.MapEdit
             }
 
             // Style is saved with the keeper. Painting never consumes gameplay RNG.
-            int seed = Mathf.Abs(style);
-            Color skin = Skin[seed % Skin.Length];
-            Color hair = Hair[seed / 5 % Hair.Length];
-            Color cap = Hats[seed / 30 % Hats.Length];
+            var (skin, hair, cap, cut) = Colors(style);
             Color shade = Color.Lerp(skin, Ink, .22f);
             Color darkCap = Color.Lerp(cap, Pine, .5f);
-            int cut = seed / 150 % 3;
             var background = grade == 3 ? new Color32(255, 227, 145, 255) :
                 grade == 2 ? new Color32(185, 231, 222, 255) : new Color32(232, 235, 198, 255);
             Oval(32, 32, 31.5f, 31.5f, background);

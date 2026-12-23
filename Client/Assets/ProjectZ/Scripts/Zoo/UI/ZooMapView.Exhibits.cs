@@ -65,16 +65,6 @@ namespace ProjectZ.MapEdit
 
         void RefreshRenovation(bool home, long now)
         {
-            bool compare = page == Page.Renovate;
-            if (stages.gameObject.activeSelf != compare)
-            {
-                stages.gameObject.SetActive(compare);
-                // Only the comparison view needs room for the three stages.
-                float shift = compare ? 62 : 0;
-                ((RectTransform)firstAction.transform.parent).anchoredPosition = new Vector2(-85, -94 - shift);
-                ((RectTransform)secondAction.transform.parent).anchoredPosition = new Vector2(85, -94 - shift);
-                ((RectTransform)primary.transform.parent).anchoredPosition = new Vector2(0, -164 - shift);
-            }
             var data = herd.Data;
             crew.gameObject.SetActive(home && data.HasRenovation);
             if (!crew.gameObject.activeSelf) return;
@@ -101,12 +91,13 @@ namespace ProjectZ.MapEdit
             bool max = care.RenovationCost == 0;
             bool busy = !max && herd.Data.HasRenovation;
             actionTrack.gameObject.SetActive(busy);
-            renovateAction.rectTransform.anchoredPosition = new Vector2(17, busy ? 5 : 1);
+            renovateAction.rectTransform.anchoredPosition = new Vector2(17, busy ? 6 : 1);
+            renovateAction.rectTransform.sizeDelta = new Vector2(279, busy ? 32 : 44);
             if (busy)
             {
                 bool here = PenId == herd.Data.renovationHabitat;
-                string label = here ? Word("업그레이드 중", "Upgrading") + "   ·   " +
-                    ClockText(herd.Data.RenovationRemaining(now)) : CrewStatus(now);
+                string label = here ? Word($"업그레이드 {care.exhibitUpgrades + 1} 공사 중", $"Building upgrade {care.exhibitUpgrades + 1}") +
+                    "  ·  " + ClockText(herd.Data.RenovationRemaining(now)) : CrewStatus(now);
                 Change(renovateAction, label, here ? ZooIcon.Clock : ZooIcon.Lock, Pale, Ink, false);
                 SetWorkProgress(actionFill, now);
             }

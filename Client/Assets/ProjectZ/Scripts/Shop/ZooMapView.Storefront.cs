@@ -17,15 +17,22 @@ namespace ProjectZ.MapEdit
             readonly Canvas canvas;
             readonly RectTransform root, top, sections, window, belt, previous, next, track, thumb, empty;
             readonly ZooShopRail rail;
-            readonly Text zoo, field, premium, money, gems, emptyText;
+            readonly Text zoo, field, office, premium, money, gems, emptyText;
             static readonly Shelf[] zooShelves = { Shelf.All, Shelf.Land, Shelf.Buildings, Shelf.Decor, Shelf.Garden };
             static readonly Shelf[] openingShelves = { Shelf.Land };
             static readonly Shelf[] huntShelves = { Shelf.All, Shelf.Grounds, Shelf.Rope, Shelf.Ammo, Shelf.Lures,
                 Shelf.Traps, Shelf.Wire, Shelf.Upgrade };
+            static readonly Shelf[] officeShelves = { Shelf.Furniture, Shelf.OfficeExpansion, Shelf.Incubators };
             static readonly Shelf[] paidShelves = { Shelf.Diamonds };
             readonly bool firstOrder;
             bool LandOnly => firstOrder || park.herd.Data.NeedsLand;
-            Shelf[] Shelves => LandOnly ? openingShelves : department == Department.Zoo ? zooShelves : department == Department.Premium ? paidShelves : huntShelves;
+            Shelf[] Shelves => LandOnly ? openingShelves : department switch
+            {
+                Department.Office => officeShelves,
+                Department.Hunting => huntShelves,
+                Department.Premium => paidShelves,
+                _ => zooShelves
+            };
             readonly Text[] filters = new Text[huntShelves.Length];
             readonly RawImage[] shelfIcons = new RawImage[huntShelves.Length];
             readonly List<Tile> cards = new();
@@ -82,10 +89,13 @@ namespace ProjectZ.MapEdit
                 var title = At(top,"Title",new Vector2(0,.5f),166,0,174,70);
                 Glyph(title,ZooIcon.Shop,-49,1,56,Ink);
                 park.Copy(title,T("상점","Shop"),34,1,91,58,35,Ink);
-                var bar = Panel(top,"Main categories",Mid,0,0,596,74,Forest,35);
-                zoo = park.ButtonAt(bar,"Zoo",T("동물원","Zoo"),ZooIcon.Paw,-194,1,190,59,Honey,Ink,()=>Switch(Department.Zoo),25);
-                field = park.ButtonAt(bar,"Hunting",T("사냥터","Hunting"),ZooIcon.Map,0,1,190,59,Forest,Cream,()=>Switch(Department.Hunting),25);
-                premium = park.ButtonAt(bar,"Premium",T("유료재화","Premium"),ZooIcon.Diamond,194,1,190,59,Forest,Cream,()=>Switch(Department.Premium),24);
+                var bar = Panel(top,"Main categories",Mid,0,0,640,74,Forest,35);
+                Text Tab(Department tab, string name, ZooIcon icon, float x) =>
+                    park.ButtonAt(bar, tab.ToString(), name, icon, x, 1, 150, 59, Forest, Cream, () => Switch(tab), 23);
+                zoo = Tab(Department.Zoo, T("동물원","Zoo"), ZooIcon.Paw, -234);
+                field = Tab(Department.Hunting, T("사냥터","Hunting"), ZooIcon.Map, -78);
+                office = Tab(Department.Office, T("사무실","Office"), ZooIcon.Keeper, 78);
+                premium = Tab(Department.Premium, T("유료재화","Premium"), ZooIcon.Diamond, 234);
                 var purse = Panel(top,"Wallet",Right,-142,0,284,59,Ink,29,true);
                 Glyph(purse,ZooIcon.Coin,-113,0,36,Honey);
                 money = park.Copy(purse,"",-42,0,100,43,23,Milk,TextAnchor.MiddleCenter);
@@ -131,7 +141,7 @@ namespace ProjectZ.MapEdit
                 park.ButtonAt(empty,"Browse",T("상품 둘러보기","Browse"),ZooIcon.Shop,0,-65,245,58,Emerald,Color.white,
                     ()=>Choose(Shelves[0]),21);
                 BuildPopup();
-                department = focus?.Shop ?? Department.Zoo;
+                department = !LandOnly && park.returnAction == ShopReturn.Office ? Department.Office : focus?.Shop ?? Department.Zoo;
                 Canvas.ForceUpdateCanvases();
                 Resize();
                 RefreshBalance();
@@ -152,6 +162,8 @@ namespace ProjectZ.MapEdit
             string Name(Shelf s) => s switch
             {
                 Shelf.Upgrade => T("확장","Upgrades"),
+                Shelf.Incubators => T("알 부화기", "Incubators"),
+                Shelf.OfficeExpansion => T("휴게실 확장", "Expand lounge"),
                 Shelf.Diamonds => T("다이아","Diamonds"),
                 Shelf.Grounds => T("지역","Islands"),
                 Shelf.Rope => T("로프","Ropes"),
@@ -161,18 +173,19 @@ namespace ProjectZ.MapEdit
                 Shelf.Wire => T("와이어","Wire"),
                 Shelf.Land => T("사육장 땅","Habitats"),
                 Shelf.Buildings => T("건물","Buildings"),
-                Shelf.Decor => T("꾸미기","Decor"),
+                Shelf.Decor or Shelf.Furniture => T("꾸미기","Decor"),
                 Shelf.Garden => T("조경","Garden"),
                 _ => T("전체","All")
             };
 
             static ZooIcon Symbol(Shelf s) => s switch
             {
-                Shelf.Upgrade => ZooIcon.Upgrade,
+                Shelf.Incubators => ZooIcon.Egg,
+                Shelf.Upgrade or Shelf.OfficeExpansion => ZooIcon.Upgrade,
                 Shelf.Diamonds => ZooIcon.Diamond,
                 Shelf.Land => ZooIcon.Map,
                 Shelf.Buildings => ZooIcon.Home,
-                Shelf.Decor => ZooIcon.Star,
+                Shelf.Decor or Shelf.Furniture => ZooIcon.Star,
                 Shelf.Garden => ZooIcon.Leaf,
                 _ => ZooIcon.Grid
             };
@@ -192,6 +205,7 @@ namespace ProjectZ.MapEdit
                 section = filter;
                 Change(zoo,zoo.text,ZooIcon.Paw,department==Department.Zoo?Honey:Forest,department==Department.Zoo?Ink:Cream,!firstOrder);
                 Change(field,field.text,ZooIcon.Map,department==Department.Hunting?Honey:Forest,department==Department.Hunting?Ink:Cream,!LandOnly);
+                Change(office,office.text,ZooIcon.Keeper,department==Department.Office?Honey:Forest,department==Department.Office?Ink:Cream,!LandOnly);
                 Change(premium,premium.text,ZooIcon.Diamond,department==Department.Premium?Honey:Forest,department==Department.Premium?Ink:Cream,!LandOnly);
                 for (int i=0;i<Shelves.Length;i++)
                 {
@@ -200,8 +214,11 @@ namespace ProjectZ.MapEdit
                         s==section ? Emerald : Milk,s==section ? Color.white : Forest,!firstOrder);
                 }
                 if (!cards.Any(c=>c.Item.Shop==department))
-                    foreach (var item in Catalogue.Where(p=>p.Shop==department && (!firstOrder || p.Land)))
+                {
+                    var products = department == Department.Office ? OfficeCatalogue : Catalogue;
+                    foreach (var item in products.Where(p=>p.Shop==department && (!firstOrder || p.Land)))
                         cards.Add(CreateTile(item));
+                }
                 shown.Clear();
                 foreach (var tile in cards)
                 {
@@ -229,6 +246,12 @@ namespace ProjectZ.MapEdit
                 _ => Blush
             }) : item.Sku switch
             {
+                "OfficeBed" => Lavender,
+                "OfficeDesk" => Sea,
+                "OfficeSofa" => Apricot,
+                "OfficePlants" => Lime,
+                "OfficeExpansion1" => Sea,
+                "OfficeExpansion2" => Apricot,
                 "LandGrassland" => Apricot,
                 "LandForest" => Lime,
                 "LandWaterside" => Sea,
@@ -252,9 +275,10 @@ namespace ProjectZ.MapEdit
 
             Tile CreateTile(Product item)
             {
-                var box = Panel(belt, item.Sku, new Vector2(0,.5f),0,0,272,275,Milk,26);
+                bool officeItem = item.OfficeItem;
+                var box = Panel(belt, item.Sku, new Vector2(0,.5f),0,0,272,officeItem ? 305 : 275,Milk,26);
                 Action(box,()=>Detail(item));
-                var art = At(box,"Content",Mid,0,0,272,275);
+                var art = At(box,"Content",Mid,0,officeItem ? 15 : 0,272,275);
                 var sky = Panel(art,"Display",Mid,0,46,248,157,Tint(item),20,true);
                 // A shallow plinth grounds each transparent cutout.
                 bool lamp = item.Sku == "StreetLight";
@@ -270,6 +294,9 @@ namespace ProjectZ.MapEdit
                     var tag = Panel(sky,"Stock",Mid,80,55,78,33,Forest,16,true);
                     badge = park.Copy(tag,"",0,1,70,29,17,Milk,TextAnchor.MiddleCenter);
                 }
+                else if (item.Incubator) SetIncubatorArt(picture, 141);
+                else if (item.ExpansionStage > 0) SetExpansionArt(picture, item.ExpansionStage, false);
+                else if (item.Furniture.HasValue) SetFurnitureArt(picture, item.Furniture.Value, 218, 141);
                 else if (item.Land) PlotArt(picture, item, 155);
                 else if (item.Special) RewardArt(picture,ArtIndex(item),160);
                 else if (!item.HasParkModel) picture.texture = ProductArt(item);
@@ -283,9 +310,16 @@ namespace ProjectZ.MapEdit
                     }
                     else box.GetComponent<Button>().interactable = false;
                 }
-                park.Copy(art,park.ProductName(item),0,-58,246,40,25,Ink,TextAnchor.MiddleCenter);
-                bool wide=item.Special || item.Land || item.Prop;
-                var label = Panel(art,"Price",Mid,0,-103,wide ? 189 : 153,41,Lime,20,true);
+                park.Copy(art,park.ProductName(item),0,officeItem ? -54 : -58,246,officeItem ? 35 : 40,25,Ink,TextAnchor.MiddleCenter);
+                if (item.Incubator)
+                    badge = park.Copy(art,"",0,-88,242,25,19,Forest,TextAnchor.MiddleCenter);
+                else if (officeItem)
+                {
+                    var bonus = item.ExpansionStage > 0 ? BedroomChange(item.ExpansionStage) : park.FurnitureBonus(item.Furniture.Value);
+                    park.Copy(art,bonus,0,-88,242,25,19,Forest,TextAnchor.MiddleCenter);
+                }
+                bool wide=item.Special || item.Land || item.Prop || officeItem;
+                var label = Panel(art,"Price",Mid,0,officeItem ? -130 : -103,wide ? 189 : 153,41,Lime,20,true);
                 var icon = Glyph(label,ZooIcon.Coin,wide ? -70 : -51,0,27,Forest);
                 var state = park.Copy(label,"",16,1,wide ? 137 : 103,34,21,Forest,TextAnchor.MiddleCenter);
                 return new Tile{Item=item,Box=box,Art=art,Label=label,Symbol=icon,State=state,Badge=badge,
@@ -296,6 +330,9 @@ namespace ProjectZ.MapEdit
 
             void Paint(Tile tile)
             {
+                if (tile.Item.Incubator) { PaintIncubator(tile); return; }
+                if (tile.Item.ExpansionStage > 0) { PaintExpansion(tile); return; }
+                if (tile.Item.Furniture.HasValue) { PaintFurniture(tile); return; }
                 if (tile.Item.Special) { PaintSpecial(tile); return; }
                 if (tile.Item.Hunt != null) { PaintHunt(tile); return; }
                 bool stored = FromStorage(tile.Item, false), live = park.Operating(tile.Item);
@@ -343,7 +380,7 @@ namespace ProjectZ.MapEdit
                 height = root.rect.height;
                 bool vertical = height > width * 1.12f;
                 columns = vertical ? 2 : 4;
-                float headScale = Mathf.Min(1,width/1260f,height/730f);
+                float headScale = Mathf.Min(1,width/1300f,height/730f);
                 bool hunting = department == Department.Hunting;
                 bool split = hunting && width < 1050;
                 int tabsPerRow = split ? 6 : Shelves.Length;
@@ -394,7 +431,8 @@ namespace ProjectZ.MapEdit
                 steps = Mathf.Max(0,total-columns);
                 float stride = single ? Mathf.Min(window.sizeDelta.x/Mathf.Max(count,1),cardWidth*1.27f) : cardWidth;
                 float start = Mathf.Max(0,(window.sizeDelta.x-stride*total)/2);
-                float tileScale = Mathf.Min((stride-17)/272f,(cardHeight*(single?1.45f:1)-20)/275f);
+                float tileHeight = count == 0 ? 275f : shown[0].Box.sizeDelta.y;
+                float tileScale = Mathf.Min((stride-17)/272f,(cardHeight*(single?1.45f:1)-20)/tileHeight);
                 belt.sizeDelta = new Vector2(Mathf.Max(window.sizeDelta.x,total*stride),window.sizeDelta.y);
                 for (int i=0;i<count;i++)
                 {

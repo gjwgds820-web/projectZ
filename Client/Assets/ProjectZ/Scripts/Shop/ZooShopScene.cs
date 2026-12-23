@@ -2,9 +2,32 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using static ProjectZ.MapEdit.ZooSceneLoader;
 
 namespace ProjectZ.MapEdit
 {
+    internal static class ZooSceneLoader
+    {
+        internal static AsyncOperation Load(string path)
+        {
+            if (!Application.CanStreamedLevelBeLoaded(path)) return null;
+            try { return SceneManager.LoadSceneAsync(path, LoadSceneMode.Additive); }
+            catch (Exception e) when (e is ArgumentException || e is InvalidOperationException)
+            {
+                Debug.LogError($"Cannot load {path}. {e.Message}");
+                return null;
+            }
+        }
+
+        internal static T Root<T>(Scene scene) where T : MonoBehaviour
+        {
+            if (scene.isLoaded)
+                foreach (var go in scene.GetRootGameObjects())
+                    if (go.TryGetComponent<T>(out var component) && component.isActiveAndEnabled) return component;
+            return null;
+        }
+    }
+
     // Keep the live park, save writer and EventSystem together in ZooMain.
     [DisallowMultipleComponent, RequireComponent(typeof(Camera))]
     public sealed class ZooShopScene : MonoBehaviour
@@ -16,25 +39,6 @@ namespace ProjectZ.MapEdit
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetTransition() => opening = false;
-
-        static AsyncOperation Load(string path)
-        {
-            if (!Application.CanStreamedLevelBeLoaded(path)) return null;
-            try { return SceneManager.LoadSceneAsync(path, LoadSceneMode.Additive); }
-            catch (Exception e) when (e is ArgumentException || e is InvalidOperationException)
-            {
-                Debug.LogError($"Cannot load {path}. {e.Message}");
-                return null;
-            }
-        }
-
-        static T Root<T>(Scene scene) where T : MonoBehaviour
-        {
-            if (scene.isLoaded)
-                foreach (var go in scene.GetRootGameObjects())
-                    if (go.TryGetComponent<T>(out var component) && component.isActiveAndEnabled) return component;
-            return null;
-        }
 
         internal static bool Open(ZooMapView park)
         {

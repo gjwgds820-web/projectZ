@@ -422,7 +422,7 @@ namespace ProjectZ.MapEdit
             return b.Bake((ticket ? "Ticket booth " : "Snack stand ") + level);
         }
 
-        sealed class Builder
+        internal sealed class Builder
         {
             public readonly Texture2D Palette = new Texture2D(8, 8, TextureFormat.RGBA32, false)
             {

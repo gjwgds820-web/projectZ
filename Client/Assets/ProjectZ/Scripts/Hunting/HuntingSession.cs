@@ -19,6 +19,7 @@ namespace ProjectZ.MapEdit
         HuntingDestinationView destination;
         ZooMapView park;
         string sessionId;
+        internal bool CatchIsFemale(string model, int index) => ZooAnimal.FemaleFor(model, sessionId, index);
         bool catchSaved, restarting, pausedBySession, calendarLoadFailed, starting;
         float previousTimeScale;
         double checkpointIn = 20;

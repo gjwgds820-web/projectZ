@@ -971,7 +971,7 @@ MonoBehaviour:
   moveSpeed: 15
   minZoom: 6
   maxZoom: 22
-  wheelSensitivity: 0.0015
+  wheelZoomFactor: 1.25
   focus: {x: -3.4528785, y: 0.0000009707455, z: 7.9999976}
 --- !u!81 &532971074
 AudioListener:
