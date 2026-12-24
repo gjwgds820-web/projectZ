@@ -66,7 +66,7 @@ namespace ProjectZ.MapEdit
         void OpenShelterBill()
         {
             if (!savingEnabled || ShelterBillOpen || switchingScene || Shopping || parkGuide || HuntReceiptOpen ||
-                awayShade || offlineSuspended || herd.Store.AwayPending || OpeningShowActive) return;
+                awayShade || inputSuspended || herd.Store.AwayPending || OpeningShowActive) return;
             HideParkMenu();
             tracking = false;
             billShade = At(safe, "Shelter bill", Mid, 0, 0, 0, 0);

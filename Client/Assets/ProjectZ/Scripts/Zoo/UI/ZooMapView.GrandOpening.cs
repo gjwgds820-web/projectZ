@@ -7,7 +7,39 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooMapView
     {
         Text launchPark, welcomeText;
-        RectTransform welcomeLayer, welcomeFrame;
+        RectTransform welcomeLayer, welcomeFrame, ticketBubble;
+        float firstTicketTime;
+
+        void ShowFirstTicket(int count, int fare)
+        {
+            if (!OpeningShowActive || firstTicketTime >= 0 || count < 1) return;
+            firstTicketTime = welcomeTime;
+            ticketBubble = Panel(welcomeFrame, "First ticket", Mid, 0, 0, 286, 60, Ink, 27, true);
+            Glyph(ticketBubble, ZooIcon.Coin, -113, 0, 34, Honey);
+            Copy(ticketBubble, Word($"표 구매 {count}장", $"Tickets ×{count}"), -36, 0, 116, 39, 21,
+                Cream, TextAnchor.MiddleCenter);
+            Copy(ticketBubble, $"+{fare:N0} G", 77, 0, 110, 39, 23, Honey, TextAnchor.MiddleCenter);
+        }
+
+        void FollowFirstTicket(Vector3 subject)
+        {
+            if (!ticketBubble) return;
+            float elapsed = welcomeTime - firstTicketTime;
+            if (elapsed >= 3.25f)
+            {
+                ticketBubble.gameObject.SetActive(false);
+                ticketBubble = null;
+                return;
+            }
+            var screen = (Vector2)view.WorldToScreenPoint(subject + Vector3.up * 2.35f);
+            float scale = Mathf.Min(1, (welcomeFrame.rect.width - 20) / 286);
+            ticketBubble.localScale = Vector3.one * scale * Mathf.Lerp(.86f, 1f, Mathf.Clamp01(elapsed * 6));
+            float half = 148 * canvas.scaleFactor * scale;
+            screen.x = Mathf.Clamp(screen.x, lastSafeArea.xMin + half, lastSafeArea.xMax - half);
+            screen.y = Mathf.Clamp(screen.y + (44 + 6 * elapsed) * canvas.scaleFactor,
+                lastSafeArea.yMin + 142 * canvas.scaleFactor, lastSafeArea.yMax - 42 * canvas.scaleFactor);
+            SetMapPin(ticketBubble, screen);
+        }
         CanvasGroup hiddenHud;
         ZooFireworks fireworks;
         float welcomeTime, outroTime;
@@ -23,10 +55,12 @@ namespace ProjectZ.MapEdit
                     Word("먼저 길이 이어진 사육장에 동물을 배치해 주세요", "Place an animal in a connected habitat first."));
                 return;
             }
+            ZooSpotlight.Clear(canvas.transform);
             tracking = flying = following = false;
             previousControls = navigation.enabled;
             navigation.enabled = false;
             welcomeTime = outroTime = 0;
+            firstTicketTime = -1;
             hiddenHud = safe.gameObject.AddComponent<CanvasGroup>();
             hiddenHud.blocksRaycasts = hiddenHud.interactable = false;
             hiddenHud.alpha = 0;
@@ -97,6 +131,7 @@ namespace ProjectZ.MapEdit
                 view.orthographicSize = Mathf.Lerp(view.orthographicSize, zoom, blend);
                 navigation.ApplyView();
             }
+            FollowFirstTicket(guest);
             if (outroTime > 1.65f || welcomeTime > 100f) StopOpeningShow(true);
         }
 
@@ -106,7 +141,7 @@ namespace ProjectZ.MapEdit
             guests.EndWelcome();
             welcomeLayer.gameObject.SetActive(false);
             Destroy(welcomeLayer.gameObject);
-            welcomeLayer = null;
+            welcomeLayer = ticketBubble = null;
             if (hiddenHud)
             {
                 hiddenHud.alpha = 1;

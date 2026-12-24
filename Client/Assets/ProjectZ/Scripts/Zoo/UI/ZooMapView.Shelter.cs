@@ -82,7 +82,16 @@ namespace ProjectZ.MapEdit
         {
             if (!roster) return;
             bool extended = page == Page.Animal || page == Page.Arrivals;
-            int h = extended || page == Page.Pen && !GuidingCare || page == Page.Renovate ? 502 : 436;
+            bool lesson = GuidingCare;
+            bool placingFirstAnimals = lesson && page == Page.Place;
+            bool careRow = page == Page.Animal && Current?.Exhibited == true;
+            Show(animalFeed, careRow);
+            Show(animalPet, careRow);
+            journalClose.gameObject.SetActive(!lesson || page is not (Page.Place or Page.Pen));
+            Show(secondAction, page != Page.Service && !placingFirstAnimals);
+            int careSpace = careRow ? 66 : 0;
+            int h = extended || page == Page.Pen && !lesson || page == Page.Renovate ? 502 : 436;
+            h += careSpace;
             card.sizeDelta = new Vector2(374, h);
             journalBody.anchoredPosition = new Vector2(0, (h - 436) / 2);
             card.localScale = Vector3.one * Mathf.Clamp((lastHeight - 200) / h, .6f, 1f);
@@ -94,13 +103,14 @@ namespace ProjectZ.MapEdit
             // and safe-area changes while the stage selector stays open.
             bool comparing = page == Page.Renovate;
             if (stages.gameObject.activeSelf != comparing) stages.gameObject.SetActive(comparing);
-            float stageSpace = comparing ? stages.sizeDelta.y + 14 : 0;
-            // Keep the three choices together, above browsing and animal details.
-            ((RectTransform)primary.transform.parent).anchoredPosition = new Vector2(0, arrivals ? -98 : -164 - stageSpace);
-            ((RectTransform)firstAction.transform.parent).anchoredPosition = new Vector2(-85, arrivals ? -235 : -94 - stageSpace);
-            ((RectTransform)secondAction.transform.parent).anchoredPosition = arrivals ? new Vector2(-85, -168) : new Vector2(85, -94 - stageSpace);
-            ((RectTransform)adoptAction.transform.parent).anchoredPosition = new Vector2(85, arrivals ? -135 : -202);
-            ((RectTransform)transferAction.transform.parent).anchoredPosition = new Vector2(arrivals ? 85 : -85, -202);
+            float extraRow = comparing ? stages.sizeDelta.y + 14 : careSpace;
+            // The body moves down by one row. Footer positions are relative to the taller card.
+            ((RectTransform)primary.transform.parent).anchoredPosition = new Vector2(0, arrivals ? -98 : -164 - extraRow);
+            ((RectTransform)firstAction.transform.parent).anchoredPosition = new Vector2(placingFirstAnimals ? 0 : -85, arrivals ? -235 : -94 - extraRow);
+            ((RectTransform)secondAction.transform.parent).anchoredPosition = arrivals ? new Vector2(-85, -168) : new Vector2(85, -94 - extraRow);
+            int footerY = -202 - careSpace / 2;
+            ((RectTransform)adoptAction.transform.parent).anchoredPosition = new Vector2(85, arrivals ? -135 : footerY);
+            ((RectTransform)transferAction.transform.parent).anchoredPosition = new Vector2(arrivals ? 85 : -85, footerY);
             dialog.localScale = Vector3.one * Mathf.Clamp(Mathf.Min((lastHeight - 44) / 486, (lastWidth - 32) / 468), .55f, 1);
         }
 

@@ -156,10 +156,16 @@ namespace ProjectZ.MapEdit
         void OpenProduct(Kind? kind) => BrowseMarket(kind?.ToString() ?? ZooAmenityArt.Sku(
             page == Page.Shops && shopIndex < Visits.kiosks.Count ? Visits.kiosks[shopIndex].kind : herd.Data.pendingKioskKind));
 
+        // Check both the request and the additive scene handoff, including direct play from ZooShop.
+        bool MarketAllowed => savingEnabled && !switchingScene && !editing && offer == null &&
+            !parkGuide && !storageShade && (!FirstStepsActive || herd.Data.NeedsLand && !importFailed) &&
+            (!herd.Data.FirstHunt || herd.Data.NeedsFirstPurchase);
+
         void BrowseMarket(string sku, bool fromOffice = false)
         {
-            if (!savingEnabled || Shopping || officeTransition || switchingScene || editing || offer != null) return;
-            if (herd.Data.FirstHunt && (!herd.Data.NeedsLand || sku != null)) return;
+            if (!MarketAllowed || Shopping || officeTransition) return;
+            if (herd.Data.FirstHunt && (sku != null || fromOffice)) return;
+            if (GuidingShelter && (sku != Kind.Shelter.ToString() || fromOffice)) return;
             requested = (fromOffice ? OfficeCatalogue : Catalogue).FirstOrDefault(p => p.Sku == sku);
             returnAction = fromOffice ? ShopReturn.Office : ShopReturn.Back;
             if (!ZooShopScene.Open(this))
@@ -182,8 +188,7 @@ namespace ProjectZ.MapEdit
 
         internal void EnterMarket(ZooShopScene scene)
         {
-            if (!savingEnabled || switchingScene || editing || offer != null ||
-                herd.Data.FirstHunt && !herd.Data.NeedsLand) { scene.Leave(); return; }
+            if (!MarketAllowed || GuidingShelter && requested?.Facility != Kind.Shelter) { scene.Leave(); return; }
             if (InOffice)
             {
                 officeScene.View.enabled = false;
@@ -200,6 +205,8 @@ namespace ProjectZ.MapEdit
 
         internal void ExitMarket()
         {
+            // A direct scene launch refused during a guide never took ownership of park input.
+            if (!Shopping) return;
             if (InOffice && returnAction != ShopReturn.Office)
             {
                 // Placement, storage and travel all need ZooMain to own input again.
@@ -231,12 +238,8 @@ namespace ProjectZ.MapEdit
             if (!savingEnabled) return;
             if (!Mathf.Approximately(view.aspect, framedAspect)) FitScreen();
             UpdateLifeUI();
-            if (herd.Data.FirstHunt)
-            {
-                if (action == ShopReturn.Place && item?.Environment == Habitat.Grassland && Stored(item))
-                    PlaceProduct(item);
-                return;
-            }
+            // First-time owners learn how to place a stored habitat from the park.
+            if (herd.Data.FirstHunt) return;
             if (action == ShopReturn.Office) { Visit(Page.Team); return; }
             if (action == ShopReturn.Storage) { OpenStorage(); return; }
             if (action == ShopReturn.Depart && item?.Hunt?.Ground == true)

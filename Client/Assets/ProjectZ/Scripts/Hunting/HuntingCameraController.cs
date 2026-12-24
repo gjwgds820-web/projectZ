@@ -84,7 +84,7 @@ namespace ProjectZ.MapEdit
 
         void LateUpdate()
         {
-            if (captureInput != null && !captureInput.AcceptsPlayerInput)
+            if (captureInput != null && !captureInput.AcceptsCameraInput)
             {
                 ResetGesture();
                 return;

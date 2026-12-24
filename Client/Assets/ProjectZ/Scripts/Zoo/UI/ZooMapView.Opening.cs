@@ -55,7 +55,7 @@ namespace ProjectZ.MapEdit
             gemBar.GetComponent<Button>().interactable = !opening;
             addGems.gameObject.SetActive(!opening);
             gemBalance.rectTransform.anchoredPosition = new Vector2(opening ? 20 : 6, 1);
-            firstSteps.gameObject.SetActive(opening && free);
+            firstSteps.gameObject.SetActive(opening && free && !storageShade);
             if (!editing)
             {
                 Show(overview, !opening && homePage);
@@ -77,21 +77,28 @@ namespace ProjectZ.MapEdit
                 arrivals ? Word("동물 배치하기","Place your animals") :
                 care ? Word("첫 돌봄","Your first care session") : Word("첫 사냥 떠나기","Your first hunt");
             stepCopy.text = buy ? Word("초원 사육장을 구매해 보세요","Buy a grassland habitat") :
-                place ? Word("원하는 위치로 끌어 놓으세요","Drag it to a free spot") :
+                place ? Word("보유한 사육장을 선택하세요","Choose a stored habitat") :
                 arrivals ? Word($"배치를 기다리는 동물 {Pending}마리", $"{Pending} waiting to be placed") :
                 care ? Word("쓰다듬고 먹이를 주세요","Pet and feed your animal") :
                 Word("기본 로프로 두 마리를 잡아 보세요","Catch two animals with a rope");
             stepAction.text = importFailed ? Word("인계 재시도","Retry") : buy ? Word("사육장 구매","Buy habitat") :
                 place || arrivals ? Word("배치하기","Place") : care ? Word("돌보기","Care") : Word("사냥터 이동","Go hunting");
+            if (place && data.FirstHunt && free && !storageShade && !editing && !Shopping && !switchingScene && !parkGuide)
+                ZooSpotlight.Focus(canvas.transform, (RectTransform)stepAction.transform.parent);
         }
 
         void PlaceFirstPlot()
         {
             var state=herd.Data;
-            if(!state.NeedsLand || state.landOrders.Count==0 || editing || Shopping) return;
+            if(!state.NeedsLand || state.landOrders.Count==0 || editing || Shopping || storageShade || parkGuide) return;
             var plot=herd.Pen(state.landOrders[0]);
             foreach(var item in placement.Items)
-                if(item.habitat==plot.Region) { BeginInstall(item); return; }
+            {
+                if(item.habitat!=plot.Region) continue;
+                if (state.FirstHunt) ChooseFirstHabitat(item);
+                else BeginInstall(item);
+                return;
+            }
         }
 
         bool NeedsPath(ZooPen pen) => herd.IsOpen(pen) && !guests.Roads.CanVisit(pen);

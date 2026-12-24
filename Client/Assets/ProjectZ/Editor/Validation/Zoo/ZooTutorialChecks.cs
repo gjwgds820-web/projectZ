@@ -7,6 +7,8 @@ using ProjectZ.MapAuthoring;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -60,6 +62,32 @@ namespace ProjectZ.MapEdit.Editor
             Check(button && button.isActiveAndEnabled && button.IsInteractable(), "inactive control " + button);
             Debug.Log("ZL_TUTORIAL click " + button.transform.parent.name + "/" + button.name);
             button.onClick.Invoke();
+        }
+
+        static void Only(Transform root, params Button[] allowed)
+        {
+            var active = root.GetComponentsInChildren<Button>().Where(b => b.isActiveAndEnabled && b.IsInteractable()).ToArray();
+            Check(active.Length == allowed.Length && allowed.All(b => b && active.Contains(b)),
+                root.name + " controls: " + string.Join(", ", active.Select(b => b.transform.parent.name + "/" + b.name)));
+        }
+
+        static void CheckCue(Button button)
+        {
+            Check(button && Object.FindObjectsByType<ZooSpotlight>(FindObjectsSortMode.None)
+                .Any(cue => cue.Target == button.transform), "missing highlight on " + button);
+            CheckTap(button, button.transform);
+        }
+
+        static void CheckTap(Button button, Transform expected)
+        {
+            Canvas.ForceUpdateCanvases();
+            var pointer = new PointerEventData(EventSystem.current) {
+                position = RectTransformUtility.WorldToScreenPoint(null, button.transform.position)
+            };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            Check(hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(expected),
+                "tap on " + button.name + " should reach " + expected.name + ", hit " + hits.FirstOrDefault().gameObject);
         }
 
         static void Tick()
@@ -150,29 +178,99 @@ namespace ProjectZ.MapEdit.Editor
             Focus();
             var herd = Field<ZooHerd>(park,"herd");
             var data = herd.Data;
+            var safe = Field<RectTransform>(park, "safe");
+            bool withShelter = SessionState.GetBool(WithShelter, false);
+            // Exercise the uninterrupted route in one run and saved checkpoints in the other.
+            IEnumerable ReloadPark()
+            {
+                var load = SceneManager.LoadSceneAsync(ZooMainChecks.ScenePath);
+                while (!load.isDone) yield return null;
+                yield return null;
+                park = Find<ZooMapView>();
+                Focus();
+                herd = Field<ZooHerd>(park,"herd");
+                data = herd.Data;
+                safe = Field<RectTransform>(park,"safe");
+                Check(!herd.Store.Recovered, "resumed from the latest save");
+            }
+            Button Control(string field) => Field<Text>(park, field).transform.parent.GetComponent<Button>();
+            void Attempt(object owner, string method) => owner.GetType().GetMethod(method, Private).Invoke(owner, null);
             Check(data.NeedsFirstPurchase && data.Gold == ZooState.StartingGold,"fresh account");
+            CheckTap(Control("stepAction"), Field<RectTransform>(park, "parkGuide"));
+            Attempt(park, "Depart");
+            Check(!Field<bool>(park,"switchingScene") && Field<RectTransform>(park,"parkGuide"), "no departure during welcome");
             yield return Guide;
             yield return Guide;
             yield return Guide;
+            while (!Visible("Welcome", "Continue")) yield return null;
+            if (!withShelter)
+            {
+                foreach (var step in ReloadPark()) yield return step;
+                while (!Visible("Welcome", "Continue")) yield return null;
+                Check(data.welcomed && data.NeedsFirstPurchase && data.Gold == ZooState.StartingGold, "resume at shop");
+            }
+            var market = Field<object>(park, "market");
+            Attempt(market, "Back");
+            Check(Visible("Welcome","Continue"), "back cannot skip habitat introduction");
             yield return Guide;
             while (!Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Any(b => b.name == "LandGrassland" && b.IsInteractable())) yield return null;
-            Press(Object.FindObjectsByType<Button>(FindObjectsSortMode.None).First(b => b.name == "LandGrassland"));
+            var meadowTile = Object.FindObjectsByType<Button>(FindObjectsSortMode.None).First(b => b.name == "LandGrassland");
+            Only(Field<RectTransform>(market,"root"), meadowTile);
+            CheckCue(meadowTile);
+            Press(meadowTile);
+            Attempt(market, "Back");
+            Check(Visible("Welcome","Continue"), "back cannot skip grassland explanation");
             yield return Guide;
+            var buy = Visible("Product details","Confirm");
+            var dialog = Field<RectTransform>(market, "dialog");
+            Attempt(market, "Back");
+            Check(!dialog.GetComponent<Button>() && dialog.GetComponent<Image>().raycastTarget, "first order blocks background taps");
+            Only(dialog, buy);
+            CheckTap(buy, buy.transform);
             yield return "Product details/Confirm";
             while (data.Gold != 0) yield return null;
             Check(data.landOrders.Count == 1 && data.FirstHunt,"paid meadow");
-            var readyToPlace = Time.unscaledTime + .35f;
-            while (Time.unscaledTime < readyToPlace) yield return null;
-            yield return "Product details/Confirm";
+            Attempt(market, "Back");
+            Only(dialog, buy);
+            if (withShelter)
+            {
+                var ready = Time.unscaledTime + .35f;
+                while (Time.unscaledTime < ready) yield return null;
+                yield return "Product details/Confirm";
+            }
+            else
+            {
+                foreach (var step in ReloadPark()) yield return step;
+                Check(data.Gold == 0 && data.landOrders.Count == 1, "paid order resumes without a second purchase");
+            }
+            while (Field<object>(park, "market") != null) yield return null;
+            Check(!Field<bool>(park, "editing") && !data.meadowOpen, "close leaves order in storage");
+            yield return "First steps/Start journey";
+            yield return "First habitat/Choose meadow";
+            while (!Field<RectTransform>(park,"parkGuide")) yield return null;
+            var accept = Control("accept");
+            Attempt(park, "ApplyMove");
+            Check(!data.meadowOpen && data.landOrders.Count == 1, "cannot place through guide");
             yield return Guide;
-            var accept = Field<Text>(park,"accept").transform.parent.GetComponent<Button>();
+            Attempt(park, "CancelMove");
+            Only(safe, accept);
+            CheckCue(accept);
             Press(accept);
             var saved = Snapshot();
             Check(saved.FirstHunt && !saved.NeedsFirstPurchase && saved.meadowOpen && saved.edits.Count == 1 &&
                 saved.landOrders.Count == 0 && saved.Gold == 0 && !saved.parkOpened,"meadow before hunt");
             yield return Guide;
+            var explanation = Visible("Welcome","Continue").transform.parent.Find("Message").GetComponent<Text>();
+            Check(explanation.supportRichText && explanation.text.Contains("<b>") && explanation.text.Contains("\n"),
+                "separate, emphasized ways to find an animal");
             yield return Guide;
             yield return Guide;
+            while (!Find<HuntLoadingScene>()) yield return null;
+            var loading = Find<HuntLoadingScene>();
+            Check(loading.Progress >= 0 && loading.Progress <= 1 &&
+                loading.GetComponentInChildren<RawImage>().texture == Resources.Load<Texture2D>("ZooHuntLoading"),
+                "selected loading illustration and progress");
+            while (SceneManager.GetSceneByPath(HuntLoadingScene.Path).isLoaded) yield return null;
             yield return Guide;
             var session = Find<HuntingSession>();
             var capture = Find<HuntingRopeCapture>();
@@ -181,8 +279,19 @@ namespace ProjectZ.MapEdit.Editor
             Check(!GameObject.Find("Departure/BackToZoo"), "first departure hides the zoo button");
             yield return "Departure/Loadout";
             yield return Guide;
-            yield return "LoadoutSetup/Item0";
-            yield return Next;
+            var rope = Visible("LoadoutSetup","Item0");
+            Only(rope.transform.parent, rope);
+            CheckCue(rope);
+            Press(rope);
+            while (!Visible("SessionPanel","Continue")) yield return null;
+            var done = Visible("SessionPanel","Continue");
+            Only(done.transform.parent, done);
+            CheckCue(done);
+            Press(done);
+            done.onClick.Invoke();
+            Check(session.Phase == HuntingSessionPhase.Preparing, "double click cannot skip start");
+            yield return null;
+            Check(!Visible("Departure","Loadout"), "cannot reopen gear after confirmation");
             yield return Next;
             yield return Guide;
             var clock = Find<HuntingDayNightCycle>();
@@ -193,7 +302,8 @@ namespace ProjectZ.MapEdit.Editor
                 clock.TotalMinutes == minutes && session.RemainingSeconds == remaining && !GameObject.Find("SafeArea/Return"),
                 "clock locked and no early return button");
             var practice = Find<HuntingWildlifeSpawner>().Spawned;
-            Check(practice.Count == 2 && practice.All(a => a.GetComponent<HuntingCaptureTarget>().Hp == 10 &&
+            Check(practice.Count == 2 && practice.All(a => a.GetComponent<HuntingCaptureTarget>().Rarity == ZooRarity.Common &&
+                a.GetComponent<HuntingCaptureTarget>().Hp == 10 &&
                 a.GetComponent<HuntingCaptureTarget>().maxHp == 10), "both tutorial animals spawn at 10/10");
             var first = Loop(input,capture);
             while (!Visible("Welcome","Continue")) yield return null;
@@ -241,6 +351,7 @@ namespace ProjectZ.MapEdit.Editor
                 input.BeginPointer(center);
                 input.MovePointer(end);
                 capture.TickRope(.33f);
+                capture.SelectTool(HuntingCaptureTool.Rope);
                 Check(capture.IsApplyingPull && target.Hp == 6 && !input.EndPointer(end) && target.IsBound,
                     "partial pull keeps rope and remaining HP");
                 input.BeginPointer(center);
@@ -250,7 +361,12 @@ namespace ProjectZ.MapEdit.Editor
                 Check(target.Hp == 0 && !target.IsReadyForCollection, "full pull, waiting for release");
                 Check(input.EndPointer(end) && target.IsReadyForCollection && !target.IsBound && target.Hp == 0 &&
                     capture.UsedCaptureCapacity == i, "taut release unlocks hand without auto-collection");
+                while (!Visible("Tools","Hand")) yield return null;
+                var hand = Visible("Tools","Hand");
+                Check(capture.tool == HuntingCaptureTool.Rope, "hand not yet selected");
+                CheckCue(hand);
                 yield return "Tools/Hand";
+                Check(capture.tool == HuntingCaptureTool.Hand, "manual hand selection");
                 var p = Screen(input,target.Agent).center;
                 input.BeginPointer(p);
                 input.EndPointer(p);
@@ -261,67 +377,177 @@ namespace ProjectZ.MapEdit.Editor
             yield return Next;
             while (!park.isActiveAndEnabled) yield return null;
             Focus();
+            while (!Visible("First arrivals", "Animal 1")) yield return null;
+            Check(data.animals.Count == 2 && data.animals.All(a => a.pending && a.rarity == ZooRarity.Common) &&
+                data.Gold == 0 && data.diamonds == 0, "two common arrivals, no first-hunt gold");
+            int chosen = withShelter ? 0 : 1;
+            string keeping = data.animals[chosen].id;
+            yield return "First arrivals/Animal " + (chosen + 1);
+            Check(data.firstCareId == keeping, "the chosen animal stays");
+            var nickname = GameObject.Find("First name/Nickname").GetComponent<InputField>();
+            nickname.text = "";
+            Check(!Visible("First name","Done"), "reject blank first name");
+            nickname.text = "Sunny";
+            yield return "First name/Done";
+            if (!withShelter)
+                foreach (var step in ReloadPark()) yield return step;
+            Check(data.animals[chosen].name == "Sunny" && data.animals[chosen].affection == 5 &&
+                !data.animals[1-chosen].namedByPlayer, "resume at the second free name");
+            yield return "First name/Done";
+            Check(data.animals.All(a => a.namedByPlayer && a.affection == 5) && data.diamonds == 0, "two free names");
+            yield return "First placement/Place";
+            Attempt(park, "Primary");
+            Check(data.animals.All(a => a.pending), "no placement through the guide");
             yield return Guide;
-            Check(data.animals.Count == 2 && data.animals.All(a => a.pending) && data.Gold == ZooState.FirstHuntGold, "two arrivals");
-            yield return "Journal body/Primary";
-            yield return "Journal body/Primary";
+            var place = Control("primary");
+            var feed = Control("firstAction");
+            var pet = Control("secondAction");
+            Attempt(park, "CancelAnimalPlacement");
+            Attempt(park, "OpenMarket");
+            Only(safe, feed, place);
+            Press(feed); // suggest a valid spot
+            Press(place);
+            place.onClick.Invoke();
+            Check(data.animals.Count(a => a.pending) == 1 && data.animals[chosen].Exhibited, "one animal per confirmation");
+            if (!withShelter)
+            {
+                foreach (var step in ReloadPark()) yield return step;
+                feed = Control("firstAction");
+                pet = Control("secondAction");
+            }
+            var payout = herd.Store.Offer(data.animals.Single(a => a.pending)).Rule.Gold;
+            yield return "First adoption/Adopt";
             yield return Guide;
-            Check(data.animals.All(a => a.Exhibited) && !data.parkOpened, "pair housed");
-            var nameLabel = Field<Text>(park, "title");
-            var sexIcon = nameLabel.GetComponentInChildren<ZooGlyph>();
+            Attempt(park, "CloseJournal");
+            Attempt(park, "Primary");
+            Attempt(park, "First");
+            Only(safe, pet);
+            Check(data.animals.Single().id == keeping && data.animals[0].Exhibited && !data.parkOpened &&
+                data.departures.Count == 1 && data.Gold == payout, "selected resident and one adoption payout");
+            var sexIcon = Field<Text>(park, "title").GetComponentInChildren<ZooGlyph>();
             Check(sexIcon && sexIcon.isActiveAndEnabled && !sexIcon.raycastTarget &&
                 sexIcon.icon == (data.animals[0].Female ? ZooIcon.Female : ZooIcon.Male) &&
                 sexIcon.rectTransform.anchoredPosition.x + sexIcon.rectTransform.rect.width * .5f <= 0,
-                "first care shows the matching non-blocking icon immediately before the name");
+                "first care shows the correct sex icon");
             Check(!Field<RectTransform>(park,"penTools").gameObject.activeInHierarchy, "care guide owns habitat controls");
+            yield return null;
+            CheckCue(pet);
             yield return "Journal body/Second";
+            Attempt(park, "First");
+            Check(!string.IsNullOrEmpty(data.firstCareId), "feed waits for its explanation");
+            if (!withShelter)
+            {
+                foreach (var step in ReloadPark()) yield return step;
+                feed = Control("firstAction");
+            }
             yield return Guide;
-            Check(data.animals[0].petted && !data.animals[1].petted,"pet first only");
+            Attempt(park, "CloseJournal");
+            Only(safe, feed);
+            Check(data.animals[0].petted, "pet before feeding");
+            yield return null;
+            CheckCue(feed);
             yield return "Journal body/First";
             yield return Guide;
             saved = Snapshot();
-            Check(saved.animals[0].affection == 1 && saved.animals[1].affection == 0 &&
-                string.IsNullOrEmpty(saved.firstCareId) && !saved.FirstHunt && !saved.parkOpened &&
-                Field<Text>(park,"launchPark").isActiveAndEnabled,"guide complete and manual opening ready");
-            Debug.Log("ZL_TUTORIAL PASS | welcome, shop, plot, travel, cave, two loops, retouch, pull, release, hand, housing, pet and feed");
-            Check(!saved.shelterGuideSeen && !saved.IsPurchased(MapFacilityKind.Shelter), "shelter not granted");
-            if (!SessionState.GetBool(WithShelter, false))
+            Check(saved.animals.Single().affection == 6 && string.IsNullOrEmpty(saved.firstCareId) &&
+                !saved.FirstHunt && !saved.parkOpened && !saved.shelterGuideSeen && !saved.IsPurchased(MapFacilityKind.Shelter),
+                "care before opening, shelter waits for the next hunt");
+            Debug.Log("ZL_TUTORIAL PASS | close, choose meadow, hand, names, one adoption, pet and feed");
+            if (!withShelter)
             {
-                yield return "Welcome/Later";
-                Check(Snapshot().shelterGuideSeen && !data.IsPurchased(MapFacilityKind.Shelter) &&
-                    Field<Text>(park,"launchPark").isActiveAndEnabled, "defer shelter and proceed to opening");
-                Check(!data.IsPurchased(MapFacilityKind.Transport), "no transport required after tutorial");
-                Press(Field<Text>(park, "transport").transform.parent.GetComponent<Button>());
-                yield return Next;
-                var nextHunt = Find<HuntingSession>();
-                Check(nextHunt && !nextHunt.IsFirstHunt && nextHunt.Phase == HuntingSessionPhase.Hunting,
-                    "ordinary hunt without a shelter or transport");
-                Debug.Log("ZL_SHELTER_LATER PASS | optional construction, guide dismissed, second hunt without buildings");
-                yield break;
+                foreach (var step in ReloadPark()) yield return step;
+                Debug.Log("ZL_TUTORIAL_RESUME PASS | shop, paid order, names, adoption, feeding and opening");
             }
+            yield return null;
+            var launch = Control("launchPark");
+            CheckCue(launch);
+            var layer = Find<ZooSpotlight>();
+            CheckTap(Control("transport"),layer.transform);
+            Attempt(park,"Depart");
+            Check(!Field<bool>(park,"switchingScene"), "hunt blocked until zoo opens");
+            Press(launch);
+            Check(data.parkOpened && !data.shelterGuideSeen, "manual opening before shelter");
+            Debug.Log("ZL_TUTORIAL_GUARDS PASS | modal taps, back, only required steps, highlights and opening");
+            while (!Field<RectTransform>(park,"ticketBubble")) yield return null;
+            var bill = Field<RectTransform>(park,"ticketBubble");
+            Check(bill.GetComponentsInChildren<Text>().Any(t => t.text.Contains("2")) &&
+                bill.GetComponentsInChildren<Text>().Any(t => t.text.Contains(" G")) &&
+                data.Gold > payout, "actual ticket receipt above first party");
+            yield return "Safe frame/Skip tour";
+            Debug.Log("ZL_FIRST_TICKET PASS | admission amount, party size and first visitors");
+            double beforeFocusLoss = data.visits.playSeconds;
+            typeof(ZooMapView).GetMethod("OfflineFocus", Private).Invoke(park,new object[]{false});
+            typeof(ZooMapView).GetMethod("OfflinePause", Private).Invoke(park,new object[]{true});
+            yield return null;
+            yield return null;
+            Check(data.visits.playSeconds > beforeFocusLoss && !herd.Store.AwayPending,
+                "visitor clock must keep advancing while the running app is unfocused");
+            typeof(ZooMapView).GetMethod("OfflinePause", Private).Invoke(park,new object[]{false});
+            Focus();
+            yield return null;
+            Check(!herd.Store.AwayPending && !Field<RectTransform>(park,"awayShade"), "no away report on focus");
+            Debug.Log("ZL_LIVE_SESSION PASS | no offline boundary on focus loss, pause or resume");
+
+            typeof(ZooMapView).GetMethod("SelectAnimal", Private).Invoke(park, new object[] { data.animals[0] });
+            var meal = GameObject.Find("Journal body/Feed animal").GetComponent<Button>();
+            Check(meal && !meal.IsInteractable() && Visible("Journal body","First"), "care cooldown independent of bonding");
+            yield return "Journal body/First";
+            yield return "Time together/Close";
+            yield return "Journal body/Close";
+            Debug.Log("ZL_FEED_UI PASS | meal and bonding are independent");
+
+            yield return "Zoo life/GoHunting";
+            Check(!Field<bool>(park,"switchingScene") && !Visible("Welcome","Later"), "next hunt needs a shelter");
             yield return Guide;
+            while (!Visible("Product details","Confirm")) yield return null;
+            Check(!Visible("Product details","Close details") && !Visible("Product details","Keep or cancel") &&
+                !Visible("Departments","Back to zoo"), "shelter lesson owns the shop");
             yield return "Product details/Confirm";
             while (!data.IsPurchased(MapFacilityKind.Shelter)) yield return null;
-            Check(data.shelterGuideSeen && !data.IsInstalled(MapFacilityKind.Shelter) &&
-                data.Gold == ZooState.FirstHuntGold - ZooStore.BuildingPrice(MapFacilityKind.Shelter), "shelter order");
-            readyToPlace = Time.unscaledTime + .35f;
-            while (Time.unscaledTime < readyToPlace) yield return null;
-            yield return "Product details/Confirm";
+            Check(data.shelterGuideSeen && !data.IsInstalled(MapFacilityKind.Shelter), "paid shelter awaiting installation");
+            if (withShelter)
+            {
+                var readyToPlace = Time.unscaledTime + .35f;
+                while (Time.unscaledTime < readyToPlace) yield return null;
+                yield return "Product details/Confirm";
+            }
+            else foreach (var step in ReloadPark()) yield return step;
+            accept = Control("accept");
             while (!accept.isActiveAndEnabled || !accept.IsInteractable()) yield return null;
+            Check(!Control("cancel").isActiveAndEnabled, "required shelter cannot be deferred");
+            CheckCue(accept);
             Press(accept);
             saved = Snapshot();
             Check(saved.IsInstalled(MapFacilityKind.Shelter) && !saved.IsPurchased(MapFacilityKind.Transport) &&
-                !saved.parkOpened && saved.shelterGuideSeen, "build shelter without depot");
+                saved.parkOpened && saved.shelterGuideSeen, "build shelter without depot");
             Check(!saved.shelterIntroSeen && GameObject.Find("Welcome/Continue"), "shelter lesson after placing");
             yield return Guide;
             Check(!Snapshot().shelterIntroSeen && GameObject.Find("Welcome/Continue"), "read recurring fee before completion");
             yield return Guide;
             saved = Snapshot();
-            Check(saved.shelterIntroSeen && !saved.parkOpened && Field<Text>(park,"launchPark").isActiveAndEnabled &&
-                saved.goldUnits == data.goldUnits && saved.animals.All(a => a.Exhibited), "finish shelter lesson without admission or automatic opening");
-            typeof(ZooMapView).GetMethod("OfferShelterGuide", Private).Invoke(park, null);
+            Check(saved.shelterIntroSeen && saved.parkOpened && saved.animals.All(a => a.Exhibited), "finish shelter lesson");
+            Attempt(park, "OfferShelterGuide");
             Check(!GameObject.Find("Welcome/Continue"), "do not repeat shelter lesson");
-            Debug.Log("ZL_SHELTER_BUILD PASS | first-day guide, purchase, construction, one-time lesson and manual opening");
+            Debug.Log("ZL_SHELTER_BUILD PASS | mandatory construction on next hunt, no duplicates");
+            if (!withShelter)
+            {
+                yield return "Zoo life/GoHunting";
+                yield return Next;
+                var nextHunt = Find<HuntingSession>();
+                Check(nextHunt && !nextHunt.IsFirstHunt && nextHunt.Phase == HuntingSessionPhase.Hunting,
+                    "ordinary hunt after constructing shelter");
+                Debug.Log("ZL_SECOND_HUNT PASS | ordinary hunt with shelter");
+                yield break;
+            }
+
+            // Run balance assertions after closing time. Undoing the grand opening would
+            // correctly reactivate the mandatory opening tutorial and block departures.
+            data.visits.playSeconds = (ZooVisits.Closes - ZooVisits.Opens + 1) * ZooVisits.SecondsPerMinute;
+            yield return null;
+            Check(data.parkOpened && !data.visits.OpenNow, "after-hours wallet checks");
+            Check(herd.Store.Save(), "prepare wallet checks");
+            saved = Snapshot();
+
             // The per-second journal refresh used to reset both actions over the design tabs.
             var meadow = herd.Pens.First(p => herd.IsOpen(p));
             typeof(ZooMapView).GetMethod("ShowPen", Private).Invoke(park, new object[] { meadow });

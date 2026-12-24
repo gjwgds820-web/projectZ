@@ -61,7 +61,6 @@ namespace ProjectZ.MapEdit
             Show(portButton, homePage);
             Show(shopButton, homePage);
             Show(firstAction, page != Page.Service);
-            Show(secondAction, page != Page.Service);
             Show(recallService, page == Page.Service);
             siteMarkers.gameObject.SetActive(page == Page.Site && !SiteChosen);
             if (!homePage) return;
@@ -83,6 +82,7 @@ namespace ProjectZ.MapEdit
         void Receipt(Vector3 spot, int count, int amount, ZooSale kind)
         {
             if (switchingScene) return; // Show one settlement after the hunt.
+            if (OpeningShowActive && (kind & ~ZooSale.Vip) == ZooSale.Admission) ShowFirstTicket(count, amount);
             if (amount == 0 || !showReceipts) { UpdateLifeUI(); return; }
             saleSpot = spot;
             saleTime = Time.unscaledTime;

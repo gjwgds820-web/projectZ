@@ -27,10 +27,11 @@ namespace ProjectZ.MapEdit
         static readonly Color Danger = new Color32(173, 60, 38, 255);
         static readonly Vector2 TL = new Vector2(0, 1), TR = Vector2.one, BL = Vector2.zero, BR = Vector2.right;
         static readonly Vector2 Mid = new Vector2(.5f, .5f), Right = new Vector2(1, .5f), Bottom = new Vector2(.5f, 0);
-        RectTransform cycleButton;
+        RectTransform journalClose, cycleButton;
         RectTransform lifeUI, wallet, dock, tip, card, note, portraitBox;
         Text goldText, rateText, tipTitle, tipAction, heading, subheading, title, subtitle, prompt, hint, toast;
         Text firstAction, secondAction, primary, leftNav, centreNav, rightNav;
+        Text animalFeed, animalPet;
         ZooGlyph portraitIcon;
         Image portraitRing;
         RawImage portrait;
@@ -178,10 +179,10 @@ namespace ProjectZ.MapEdit
             heading = Copy(card, "", -30, 169, 260, 46, 31, Ink);
             subheading = Copy(card, "", -28, 199, 262, 21, 15, Emerald);
             subheading.resizeTextMinSize = 12;
-            var close = Panel(card, "Close", Mid, 143, 174, 45, 45, Mist, 22, true);
-            close.GetComponent<Image>().raycastTarget = true;
-            Glyph(close, ZooIcon.Cross, 0, 0, 23, Forest);
-            Action(close, () => { if (page == Page.Place) CancelAnimalPlacement(); else CloseJournal(); });
+            journalClose = Panel(card, "Close", Mid, 143, 174, 45, 45, Mist, 22, true);
+            journalClose.GetComponent<Image>().raycastTarget = true;
+            Glyph(journalClose, ZooIcon.Cross, 0, 0, 23, Forest);
+            Action(journalClose, () => { if (page == Page.Place) CancelAnimalPlacement(); else CloseJournal(); });
             cycleButton = Panel(card, "Next animal", Mid, 80, 174, 47, 45, Mist, 22, true);
             cycleButton.GetComponent<Image>().raycastTarget = true;
             Glyph(cycleButton, ZooIcon.Arrow, 0, 0, 24, Forest);
@@ -198,6 +199,8 @@ namespace ProjectZ.MapEdit
             hint = Copy(card, "", 0, -38, 312, 40, 17, Faded, TextAnchor.MiddleLeft, false);
             firstAction = ButtonAt(card, "First", "", ZooIcon.Focus, -85, -94, 158, 53, Mist, Forest, First, 19);
             secondAction = ButtonAt(card, "Second", "", ZooIcon.Lock, 85, -94, 158, 53, Mist, Forest, Second, 19);
+            animalFeed = ButtonAt(card, "Feed animal", "", ZooIcon.Carrot, -85, -94, 158, 53, Honey, Ink, () => CareForSelected(true), 19);
+            animalPet = ButtonAt(card, "Pet animal", "", ZooIcon.Heart, 85, -94, 158, 53, Emerald, Color.white, () => CareForSelected(false), 19);
             primary = ButtonAt(card, "Primary", "", ZooIcon.Paw, 0, -164, 330, 62, Emerald, Color.white, Primary, 23);
             note = Panel(lifeUI, "Feedback", new Vector2(.5f,1), 0, -122, 437, 53, Ink, 25);
             toast = Copy(note, "", 0, 0, 402, 43, 20, Cream, TextAnchor.MiddleCenter);
@@ -387,9 +390,8 @@ namespace ProjectZ.MapEdit
                             Word("울타리와 장식물에서 조금 떨어져 보세요","Stay clear of fences and objects"), ZooIcon.Paw);
                     prompt.color = valid ? Emerald : Danger;
                     FirstLabel(Word("추천 위치","Suggest"), ZooIcon.Focus);
-                    SecondLabel(Current.pending ? Word("귀환 목록","Arrivals") : Current.Sheltered ? Word("보호 목록","Shelter") : Word("취소","Cancel"), Current.pending || Current.Sheltered ? ZooIcon.Home : ZooIcon.Cross);
-                    if (GuidingCare)
-                        SecondLabel(Word("나중에 배치","Later"), ZooIcon.Clock);
+                    if (!GuidingCare)
+                        SecondLabel(Current.pending ? Word("귀환 목록","Arrivals") : Current.Sheltered ? Word("보호 목록","Shelter") : Word("취소","Cancel"), Current.pending || Current.Sheltered ? ZooIcon.Home : ZooIcon.Cross);
                     if (feesDue) PrimaryLabel(PayShelterFees, ZooIcon.Coin);
                     else PrimaryLabel(Word("배치하기","Place here"), ZooIcon.Check, valid);
                     break;
@@ -404,7 +406,16 @@ namespace ProjectZ.MapEdit
                         placed ? Word($"관람 {guests.Admirers(Current)}명 · 사진 {guests.Photos(Current)}컷 · 먹이 {Current.feedPrice}G ({feedChance}%)",
                             $"Watching {guests.Admirers(Current)} · Photos {guests.Photos(Current)} · Feed {Current.feedPrice}G ({feedChance}%)") : ProfileHint(), ZooIcon.Paw);
                     Progress(Current.affection * .01f, new Color32(244,111,92,255));
-                    if (placed) FirstLabel(Word("교감하기","Bond"), ZooIcon.Heart);
+                    if (placed)
+                    {
+                        Change(animalFeed, restingAfterCare ? Word("급여 ", "Feed ") + ClockText(remaining) :
+                            fed ? Word("급여 완료","Fed") : Word("먹이 주기","Feed"),
+                            restingAfterCare ? ZooIcon.Clock : fed ? ZooIcon.Check : ZooIcon.Carrot,
+                            fed ? Mist : Honey, fed ? Faded : Ink, !fed);
+                        Change(animalPet, petted ? Word("쓰다듬기 완료","Petted") : Word("쓰다듬기","Pet"),
+                            petted ? ZooIcon.Check : ZooIcon.Heart, petted ? Mist : Emerald, petted ? Faded : Color.white, !petted);
+                        FirstLabel(Word("교감하기","Bond"), ZooIcon.Star);
+                    }
                     else FirstLabel(Word("이름 변경","Rename"), ZooIcon.Tag);
                     SecondLabel(Current.locked ? Word("잠금 해제","Unlock") : Word("분양 잠금","Lock"), Current.locked ? ZooIcon.Lock : ZooIcon.Open);
                     if (NeedsShelterPayment(Current)) PrimaryLabel(PayShelterFees, ZooIcon.Coin);
@@ -447,7 +458,7 @@ namespace ProjectZ.MapEdit
                     if (restingAfterCare) Progress(remaining / (float)ZooCare.Duration, Emerald);
                     else if (placed) Progress(fed || petted ? .5f : 0, Honey);
                     FirstLabel(fed ? Word("급여 완료","Fed") : Word("먹이 주기","Feed"), fed ? ZooIcon.Check : ZooIcon.Carrot, placed && !fed);
-                    SecondLabel(petted ? Word("교감 완료","Petted") : Word("쓰다듬기","Pet"), petted ? ZooIcon.Check : ZooIcon.Heart, placed && !petted);
+                    SecondLabel(petted ? Word("쓰다듬기 완료","Petted") : Word("쓰다듬기","Pet"), petted ? ZooIcon.Check : ZooIcon.Heart, placed && !petted);
                     if (placed && NeedsPath(activePen)) PrimaryLabel(Word("정문과 길 연결하기", "Connect to entrance"), ZooIcon.Edit);
                     else PrimaryLabel(Word("배치 가능 동물 보기", "View compatible animals"), ZooIcon.Paw);
                     break;
@@ -459,8 +470,16 @@ namespace ProjectZ.MapEdit
             }
         }
 
+        void CareForSelected(bool feed)
+        {
+            if (page != Page.Animal || !resident || resident.Animal != Current ||
+                parkGuide || BondPanelOpen || offer != null || OpeningShowActive) return;
+            Tend(feed);
+        }
+
         void First()
         {
+            if (parkGuide) return;
             switch (page)
             {
                 case Page.Expansion: OpenExpansionMap(); break;
@@ -495,6 +514,7 @@ namespace ProjectZ.MapEdit
 
         void Second()
         {
+            if (parkGuide) return;
             switch (page)
             {
                 case Page.Expansion: NextArea(); break;
@@ -518,6 +538,7 @@ namespace ProjectZ.MapEdit
 
         void Primary()
         {
+            if (parkGuide || GuidingCare && page == Page.Pen) return;
             switch (page)
             {
                 case Page.Expansion: ConfirmExpansion(); break;
@@ -570,8 +591,8 @@ namespace ProjectZ.MapEdit
                 {
                     CloseJournal();
                     ExplainStep(Word("첫 돌봄 완료", "First care complete"),
-                        Word("친밀도가 1 올랐어요!\n다른 동물도 한 마리씩 돌봐 주세요.\n이제 개장하기를 눌러 손님을 맞을 수 있어요.",
-                            "Bond increased by 1! Care for the other animals individually. You can open the zoo whenever you're ready."), OkayGuide, OfferShelterGuide);
+                        Word("쓰다듬고 먹이를 줘서 [[친밀도]]가 1 올랐어요!\n이제 [[개장하기]]를 눌러\n첫 손님을 맞아 주세요.",
+                            "You earned [[+1 bond]] for petting and feeding! Tap [[Open zoo]] to welcome your first visitors."), OkayGuide, FocusParkLesson);
                 }
                 else
                 {

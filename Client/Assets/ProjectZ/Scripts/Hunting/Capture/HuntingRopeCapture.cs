@@ -248,7 +248,7 @@ namespace ProjectZ.MapEdit
         }
         public void SelectTool(HuntingCaptureTool value)
         {
-            if (Tutorial != null && value != Tutorial.RequiredTool) return;
+            if (Tutorial != null && (value != Tutorial.RequiredTool || value == tool)) return;
             if (IsLoadoutLocked)
             {
                 if (!IsToolAvailable(value)) return;

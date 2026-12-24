@@ -43,8 +43,9 @@ namespace ProjectZ.MapEdit
             Data.onlineThrough = Data.settledAt;
         }
 
-        // Pausing can trigger both focus and pause events. Only the first
-        // records the boundary, and subsequent checkpoints preserve it.
+#if UNITY_EDITOR
+        // Simulate a closed game for the deterministic offline economy checks.
+        // Live sessions start an absence only via RestoreOfflineClock on load.
         public bool BeginAbsence()
         {
             if (!Data.parkOpened || AwayPending) return true;
@@ -53,6 +54,7 @@ namespace ProjectZ.MapEdit
             return saved;
         }
 
+#endif
         public bool SettleAbsence(Func<string, bool> canView, Func<ZooKiosk, bool> canVisit,
             out ZooAwayReceipt result, double authoredLeg = 15, double dock = 30, double gap = 2,
             Func<string, ZooPen> penFor = null)

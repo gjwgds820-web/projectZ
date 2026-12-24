@@ -160,7 +160,11 @@ namespace ProjectZ.MapEdit
                     Mathf.Min(session && session.IsFirstHunt ? 306 : 648, usableWidth));
                 helpPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(460, usableWidth));
             }
-            if (UpdateSessionControls(usableWidth)) return;
+            if (UpdateSessionControls(usableWidth))
+            {
+                if (session.IsFirstHunt) RefreshFirstPrompt();
+                return;
+            }
             if (session && session.IsFirstHunt) UpdateFirstHunt();
             var capacity = (capture.UsedCaptureCapacity, capture.CaptureCapacity);
             if (capacity != shownCapacity)
@@ -175,6 +179,7 @@ namespace ProjectZ.MapEdit
             message.text = capture.Tutorial != null ? FirstHuntHint() : FormatHint(target);
             UpdateToolDock();
             UpdateTargetDisplay(target);
+            if (capture.Tutorial != null) RefreshFirstPrompt();
         }
         string CaptureCount() => korean ? $"포획  {capture.UsedCaptureCapacity} / {capture.CaptureCapacity}마리"
             : $"Caught  {capture.UsedCaptureCapacity} / {capture.CaptureCapacity}";
@@ -211,10 +216,8 @@ namespace ProjectZ.MapEdit
                 bool selected = (int)capture.tool == i;
                 bool available = Equipped((HuntingCaptureTool)i);
                 buttons[i].interactable = available;
-                bool next = capture.Tutorial != null && available && !selected;
-                buttons[i].image.color = next ? new Color32(255, 202, 76, 255) : selected && available
-                    ? accent : Color.Lerp(panelColor, accent, .14f);
-                buttonLabels[i].color = next || selected && available ? panelColor :
+                buttons[i].image.color = selected && available ? accent : Color.Lerp(panelColor, accent, .14f);
+                buttonLabels[i].color = selected && available ? panelColor :
                     available ? Color.white : new Color32(168, 178, 174, 255);
             }
         }
@@ -589,6 +592,7 @@ namespace ProjectZ.MapEdit
                 if (capture.Tutorial == null && capture.tool == value && HasEquipmentPicker(value))
                     menuOpen = !menuOpen;
                 else capture.SelectTool(value);
+                if (capture.Tutorial != null) RefreshFirstPrompt();
             });
             var label = Label(rect, "Label", 16);
             label.resizeTextForBestFit = true; label.resizeTextMinSize = 10; label.resizeTextMaxSize = 16;

@@ -110,6 +110,10 @@ namespace ProjectZ.MapEdit
             Show(toggle, !editing);
             Show(overview, !editing);
             Show(harborButton, !editing);
+            // The hand points down at Place from just above the bottom edge.
+            if (editing)
+                Anchor(instruction, GuidedInstall ? new Vector2(.5f, 1) : Bottom,
+                    GuidedInstall ? new Vector2(0, -52) : new Vector2(0, 112));
             Show(instruction, editing);
             foreach (var pin in pins)
             {
@@ -150,13 +154,14 @@ namespace ProjectZ.MapEdit
             Show(cancelPath, pendingPath);
             if (pendingPath)
                 confirmPath.text = Word($"길 {pathPreview.Count}칸 연결", $"Build {pathPreview.Count} tiles");
-            bool choosing = editing && selected == null && !pendingPath;
-            if (editing) Show(editButton, !Installing);
+            bool guided = GuidedInstall;
+            bool choosing = editing && selected == null && !pendingPath && !guided;
+            if (editing) Show(editButton, !Installing && !guided);
             Show(move, choosing); Show(addRoad, choosing); Show(erase, choosing); Show(back, choosing);
             Show(buildShop, choosing && savingEnabled);
             Show(accept, editing && selected != null);
-            Show(cancel, editing && selected != null);
-            Show(rotate, editing && selected != null && selected.CanRotate);
+            Show(cancel, editing && selected != null && !guided);
+            Show(rotate, editing && selected != null && selected.CanRotate && !guided);
             Show(returnDecor,editing && selected!=null && selected.IsDecoration && selected.Installed);
             if (choosing)
             {
@@ -173,7 +178,8 @@ namespace ProjectZ.MapEdit
                 Style(accept, Mint, Ink, proposal != null && proposal.valid);
                 int shift = selected.CanRotate ? 170 : 85;
                 Anchor(cancel, new Vector2(.5f, 0), new Vector2(-shift, 52));
-                Anchor(accept, new Vector2(.5f, 0), new Vector2(shift, 52));
+                Anchor(accept, new Vector2(.5f, 0), new Vector2(guided ? 0 : shift, 52));
+                if (guided && !storageShade) FocusFirstPlot();
             }
         }
 
@@ -208,6 +214,16 @@ namespace ProjectZ.MapEdit
         }
 
         bool Installing => selected != null && !selected.Installed;
+        bool GuidedInstall => GuidingPlot || editing && savingEnabled && GuidingShelter;
+
+        void FocusFirstPlot()
+        {
+            if (!GuidedInstall || parkGuide) return;
+            // Keep the whole map draggable, but never point at a disabled placement button.
+            if (proposal != null && proposal.valid)
+                ZooSpotlight.Focus(canvas.transform, (RectTransform)accept.transform.parent, false);
+            else ZooSpotlight.Clear(canvas.transform);
+        }
 
         void BeginInstall(ZooPlacement.Item item)
         {
@@ -269,6 +285,7 @@ namespace ProjectZ.MapEdit
 
         void CancelMove()
         {
+            if (GuidedInstall) return;
             if (!Installing) { SetTool(BuildTool.Move); return; }
             ToggleEditing();
             if(!herd.Data.NeedsLand) Notify(Word("보관함에서 다시 배치할 수 있어요","Place it later from storage"));
@@ -305,18 +322,20 @@ namespace ProjectZ.MapEdit
 
         void RotateMove()
         {
-            if (selected == null || !selected.CanRotate) return;
+            if (GuidedInstall || selected == null || !selected.CanRotate) return;
             turns = (turns + 1) % 6;
             PreviewMove();
         }
 
         void ApplyMove()
         {
-            if (selected == null || proposal == null || !proposal.valid) return;
+            if (parkGuide || selected == null || proposal == null || !proposal.valid) return;
             bool opening = Installing;
+            bool guided = GuidedInstall;
             int previousXp=opening && selected.IsDecoration ? herd.Data.DecorationXp : 0;
             var issue = opening ? placement.Install(selected, target, turns) : placement.Move(selected, target, turns);
             if (issue != Problem.None) { Say(Explain(issue), true); return; }
+            if (guided) ZooSpotlight.Clear(canvas.transform);
             if (opening && selected.habitat)
             {
                 var pen = herd.Pen(selected.habitat.habitatId);

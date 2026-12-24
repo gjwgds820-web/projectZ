@@ -19,7 +19,8 @@ namespace ProjectZ.MapEdit.Editor
             ZooMainChecks.ScenePath,
             "Assets/ProjectZ/Scenes/HuntingGround.unity",
             ZooShopScene.Path,
-            ZooOfficeScene.Path
+            ZooOfficeScene.Path,
+            HuntLoadingScene.Path
         };
 
         internal static string FileStem(string name)

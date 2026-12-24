@@ -23,6 +23,8 @@ namespace ProjectZ.MapEdit
         internal bool AcceptsPlayerInput => !modalInputBlocked
             && (Rope == null || Rope.Tutorial == null || Rope.Tutorial.AllowsInput)
             && (session == null || !session.isActiveAndEnabled || session.Phase == HuntingSessionPhase.Hunting);
+        // The guided hunt tracks its target while still accepting rope gestures.
+        internal bool AcceptsCameraInput => AcceptsPlayerInput && (Rope == null || Rope.Tutorial == null);
         public bool IsPointerCaptured => pointerAction is PointerAction.ImmediateTool or PointerAction.WireTap
             || (Rope != null && Rope.OwnsPointer)
             || (pointerAction == PointerAction.LegacyTap && !dragged && pressedTarget != null);

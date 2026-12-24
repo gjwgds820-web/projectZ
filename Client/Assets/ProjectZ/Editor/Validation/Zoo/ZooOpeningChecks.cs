@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using ProjectZ.MapAuthoring;
 using UnityEngine;
 using Problem = ProjectZ.MapEdit.ZooPlacement.Problem;
@@ -39,16 +40,18 @@ namespace ProjectZ.MapEdit.Editor
             Require(!caught.Recovered && caught.Data.meadowOpen && caught.Data.FirstHunt &&
                 !caught.Data.NeedsFirstPurchase && caught.Data.Gold == 0 && !firstHerd.PurchaseLand(firstPen),
                 "restart between meadow placement and first departure");
+            AssertFirstPair(map, catalog, path + ".catch");
             var trips = new HuntingCaptureArchive.Document { version = 1, hunts = new()
             {
                 new HuntingCaptureArchive.Hunt { id = "caught", animals = new()
                     { new HuntingCaptureArchive.Animal { animalId = "nds_013", capacityCost = 1 } } }
             }};
             Require(caught.Import(trips, out int unknown) && unknown == 0 && caught.Data.animals.Count == 1 &&
-                caught.Data.animals[0].huntId == "caught" && caught.Data.Gold == ZooState.FirstHuntGold, "first catch without a gift");
+                caught.Data.animals[0].huntId == "caught" && caught.Data.Gold == 0 && !caught.Data.FirstHunt,
+                "first catch without a gift or gold");
             trips.hunts.Add(new HuntingCaptureArchive.Hunt { id = "later", animals = new() });
             caught.Load();
-            Require(caught.Import(trips, out _) && caught.Data.animals.Count == 1 && caught.Data.Gold == ZooState.FirstHuntGold,
+            Require(caught.Import(trips, out _) && caught.Data.animals.Count == 1 && caught.Data.Gold == 0,
                 "returning empty later grants no extra animals or gold");
             AssertRetiredTransport(newMap, catalog, path + ".catch", caught, firstLayout, map);
 
@@ -86,8 +89,8 @@ namespace ProjectZ.MapEdit.Editor
             using (File.Open(path + ".tmp",FileMode.Create,FileAccess.Write,FileShare.None))
                 Require(!store.Import(doc,out _) && state.FirstHunt && state.Gold == 0 && state.animals.Count == 0, "failed return");
             Require(store.Import(doc,out _) && state.NeedsLand && !state.FirstHunt &&
-                store.Import(doc,out _) && state.Gold == ZooState.FirstHuntGold &&
-                state.animals.Count == 1 && state.animals[0].prefabKey == "Rabbit", "one empty-handed first return bonus");
+                store.Import(doc,out _) && state.Gold == 0 &&
+                state.animals.Count == 1 && state.animals[0].prefabKey == "Rabbit", "one starter rabbit without gold");
             Require(!store.CanBuyLand(HabitatEnvironment.Forest) && !store.CanBuyLand(HabitatEnvironment.Waterside),"later grounds locked");
             var grass = herd.Pens.Where(p => p.Region.environment == HabitatEnvironment.Grassland)
                 .OrderBy(p => ZooStore.LandNumber(p.Region.habitatId)).ToList();
@@ -111,16 +114,17 @@ namespace ProjectZ.MapEdit.Editor
                 }
                 if(pen!=starter)
                 {
-                state.goldUnits = ZooState.FirstHuntGold * 36000L;
-                Require(plan.Install(item, Vector2Int.zero, 0) == Problem.Locked, "require purchase " + id);
-                long previousTime = state.settledAt;
-                clock += 10;
-                using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
-                    Require(!herd.PurchaseLand(pen) && state.Gold == ZooState.FirstHuntGold &&
-                        state.settledAt == previousTime && !state.landOrders.Contains(id), "failed purchase rolls back " + id);
-                Require(herd.PurchaseLand(pen) && !herd.PurchaseLand(pen) &&
-                    state.Gold == ZooState.FirstHuntGold-herd.Cost(pen) && !herd.IsOpen(pen) &&
-                    !item.Installed && !item.root.gameObject.activeSelf, "store without activating " + id);
+                    const long testBudget = 10000;
+                    state.goldUnits = testBudget * 36000L;
+                    Require(plan.Install(item, Vector2Int.zero, 0) == Problem.Locked, "require purchase " + id);
+                    long previousTime = state.settledAt;
+                    clock += 10;
+                    using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                        Require(!herd.PurchaseLand(pen) && state.Gold == testBudget &&
+                            state.settledAt == previousTime && !state.landOrders.Contains(id), "failed purchase rolls back " + id);
+                    Require(herd.PurchaseLand(pen) && !herd.PurchaseLand(pen) &&
+                        state.Gold == testBudget-herd.Cost(pen) && !herd.IsOpen(pen) &&
+                        !item.Installed && !item.root.gameObject.activeSelf, "store without activating " + id);
                 }
                 if (pen.Region.environment == HabitatEnvironment.Grassland)
                 {
@@ -196,6 +200,91 @@ namespace ProjectZ.MapEdit.Editor
             Debug.Log("ZL_OPEN PASS | empty park, first rabbit, duplicate plots, automatic paths, rollback, undo and reload");
         }
 
+        static void AssertFirstPair(ZooMap map, ZooSpecies catalog, string meadowSave)
+        {
+            // Use an independent copy of the installed meadow so the single-catch
+            // and legacy transport tests still start from their original snapshot.
+            string path = meadowSave + ".pair";
+            File.Copy(meadowSave, path);
+            try
+            {
+                var store = new ZooStore(path, catalog, map.GetHabitats());
+                store.Load();
+                var herd = new ZooHerd(store, catalog, map);
+                var meadow = herd.Pens.Single(herd.IsOpen);
+                const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+                var choose = (Func<ZooAnimal, bool>)typeof(ZooStore).GetMethod("ChooseFirstAnimal", flags)
+                    .CreateDelegate(typeof(Func<ZooAnimal, bool>), store);
+                var name = (Func<ZooAnimal, string, bool>)typeof(ZooStore).GetMethod("NameFirstArrival", flags)
+                    .CreateDelegate(typeof(Func<ZooAnimal, string, bool>), store);
+                FileStream BlockSave() => File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None);
+                HuntingCaptureArchive.Animal Catch() => new() { animalId = "nds_013", capacityCost = 1, rarity = ZooRarity.Common };
+                var archive = new HuntingCaptureArchive.Document { version = 1, hunts = new()
+                {
+                    new HuntingCaptureArchive.Hunt { id = "tutorial", animals = new() { Catch(), Catch() } }
+                }};
+                using (BlockSave())
+                    Require(!store.Import(archive, out _) && store.Data.FirstHunt && store.Data.animals.Count == 0 &&
+                        string.IsNullOrEmpty(store.Data.firstPairHuntId), "failed pair import restores the first hunt");
+                Require(store.Import(archive, out _) && store.Data.Gold == 0 && !store.Data.FirstHunt &&
+                    store.Data.firstPairHuntId == "tutorial" && store.Data.animals.Count == 2, "pair without hunt gold");
+                ZooAnimal Kept() => store.Data.animals.Single(a => a.huntId == "tutorial" && a.captureIndex == 1);
+                ZooAnimal Other() => store.Data.animals.Single(a => a.huntId == "tutorial" && a.captureIndex == 0);
+                string id = Kept().id;
+                using (BlockSave())
+                    Require(!choose(Kept()) && string.IsNullOrEmpty(store.Data.firstCareId), "choice rollback");
+                Require(!name(Other(), "두리") && choose(Kept()) && !choose(Other()), "second animal selected exactly once");
+                store.Load();
+                Require(!store.Recovered && store.Data.firstCareId == id && !name(Other(), "두리") &&
+                    !name(Kept(), "  ") && !name(Kept(), "<b>보리</b>"), "resume choice and reject invalid names or order");
+                string before = Kept().name;
+                using (BlockSave())
+                    Require(!name(Kept(), "보리") && Kept().name == before && !Kept().namedByPlayer &&
+                        Kept().affection == 0 && store.Data.diamonds == 0, "free name rollback");
+                Require(name(Kept(), " 보리 ") && Kept().name == "보리" && Kept().affection == 5 &&
+                    !name(Kept(), "나비") && !store.RenameAnimal(Kept(), "나비") && store.Save(), "first free name exactly once");
+                File.WriteAllText(path, "{}");
+                store.Load();
+                Require(store.Recovered && store.Data.firstCareId == id && Kept().name == "보리" && Kept().affection == 5 &&
+                    !name(Kept(), "나비") && name(Other(), "두리") && Other().affection == 5 && store.Data.diamonds == 0,
+                    "restore the named companion from backup and finish the second free name");
+                store.Load();
+                Require(!store.Recovered && Other().name == "두리" && !name(Other(), "누리") &&
+                    herd.Place(Kept(), meadow, herd.Suggest(Kept(), meadow)) == ZooHerd.Reject.None, "place selected animal");
+                store.Load();
+                Require(Kept().Exhibited && Other().pending && store.Data.firstCareId == id, "resume before adoption");
+                var offer = store.Offer(Other());
+                using (BlockSave())
+                    Require(store.Adopt(offer, true) == ZooAdoptionResult.SaveFailed && Other().pending &&
+                        store.Data.departures.Count == 0 && store.Data.Gold == 0, "adoption rollback");
+                Require(store.Adopt(offer, true) == ZooAdoptionResult.Completed &&
+                    store.Adopt(offer, true) == ZooAdoptionResult.NotOwned, "adopt first catch once");
+                store.Load();
+                Require(store.Import(archive, out _) && store.Data.animals.Single().id == id &&
+                    store.Data.departures.Single().name == "두리" && store.Data.Gold == offer.Rule.Gold &&
+                    store.Tend(Kept(), false), "adoption payout is the only gold and archive replay is idempotent");
+                using (BlockSave())
+                    Require(!store.Tend(Kept(), true) && Kept().petted && Kept().affection == 5 &&
+                        store.Data.firstCareId == id && store.Data.firstPairHuntId == "tutorial", "feeding rollback restores both guide IDs");
+                Require(store.Tend(Kept(), true) && Kept().affection == 6, "complete first care");
+                store.Load();
+                archive.hunts.Add(new HuntingCaptureArchive.Hunt { id = "regular", animals = new() { Catch() } });
+                Require(string.IsNullOrEmpty(store.Data.firstPairHuntId) && string.IsNullOrEmpty(store.Data.firstCareId) &&
+                    store.Import(archive, out _), "subsequent hunt does not reopen the tutorial");
+                var regular = store.Data.animals.Single(a => a.pending);
+                store.Data.diamonds = 2 * ZooStore.RenameGems;
+                Require(!choose(regular) && !name(regular, "달이") && store.RenameAnimal(Kept(), "나비") &&
+                    Kept().affection == 6 && store.Data.diamonds == ZooStore.RenameGems &&
+                    store.RenameAnimal(regular, "달이") && regular.affection == 5 && store.Data.diamonds == 0,
+                    "later renames cost gems and only the first name grants bond");
+                Debug.Log("ZL_FIRST_PAIR PASS | second choice, free names, backup, rollback, adoption once, care and paid renames");
+            }
+            finally
+            {
+                foreach (var suffix in new[] { "", ".tmp", ".bak", ".damaged" }) File.Delete(path + suffix);
+            }
+        }
+
         static void AssertKioskUndo(ZooMap map, ZooSpecies catalog, string path)
         {
             var store = new ZooStore(path, catalog, map.GetHabitats());
@@ -211,6 +300,7 @@ namespace ProjectZ.MapEdit.Editor
                 plan.Road(counter, false) == Problem.None && plan.Move(item, moved, 0) == Problem.None &&
                 plan.CanUndo, "move away from a road beside the old circuit");
             var roads = new ZooWalkways(map, plan);
+            store.Data.goldUnits = ZooKiosk.BuildCost * 36000L;
             Require(store.PurchaseKiosk() && store.InstallKiosk(plan, roads, counter), "build on the former viewing loop");
             int count = store.Data.edits.Count;
             Require(!plan.CanUndo && !plan.Undo() && store.Data.edits.Count == count &&

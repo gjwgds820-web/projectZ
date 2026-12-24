@@ -37,6 +37,7 @@ namespace ProjectZ.MapEdit
         public static RectTransform Show(Transform parent, Font font, string title, string body, string button, Action onClick,
             string later = null, Action onLater = null)
         {
+            ZooSpotlight.Clear(parent);
             var root = Box(parent, "Guide", 0,0,0,0);
             root.anchorMin = Vector2.zero;
             root.anchorMax = Vector2.one;
@@ -58,9 +59,11 @@ namespace ProjectZ.MapEdit
             void Label(RectTransform rect, string value, int size, bool heading, TextAnchor align)
             {
                 var text = rect.gameObject.AddComponent<Text>();
-                text.text = value;
+                text.supportRichText = rect.name == "Message";
+                text.text = text.supportRichText
+                    ? value.Replace("[[", "<b><color=#087452>").Replace("]]", "</color></b>")
+                    : value;
                 text.font = font;
-                text.supportRichText = false;
                 text.raycastTarget = false;
                 text.fontStyle = heading ? FontStyle.Bold : FontStyle.Normal;
                 text.color = heading ? Pine : new Color32(36,63,56,255);
@@ -108,6 +111,7 @@ namespace ProjectZ.MapEdit
                 go.interactable = false;
                 Finish(onClick);
             });
+            if (!choice) ZooSpotlight.Focus(root, action, false);
             layer.Fit();
             return root;
         }

@@ -6,7 +6,7 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooMapView
     {
         bool awayPaused, awayUnfocused, awayWriteFailed;
-        bool offlineSuspended => awayPaused || awayUnfocused;
+        bool inputSuspended => awayPaused || awayUnfocused;
         ZooAwayReceipt awayReceipt;
         RectTransform awayShade, awayBox;
 
@@ -24,23 +24,10 @@ namespace ProjectZ.MapEdit
 
         void OnAvailabilityChanged()
         {
-            if (offlineSuspended)
-            {
-                SuspendOfficeGestures();
-                SuspendShelterBill();
-            }
-            if (!savingEnabled || !herd.Data.parkOpened) return;
-            if (offlineSuspended)
-            {
-                if (OpeningShowActive) StopOpeningShow(true);
-                if (!herd.Store.BeginAbsence()) Notify(SaveError);
-            }
-            else if (switchingScene && herd.Store.AwayPending)
-            {
-                // The park is inactive during a hunt. Settle on the live store
-                // before the field starts advancing the shared clock again.
-                CollectAway();
-            }
+            // Only transient input is suspended. Visitor traffic continues on the live clock.
+            if (!inputSuspended) return;
+            SuspendOfficeGestures();
+            SuspendShelterBill();
         }
 
         void CollectAway()
@@ -74,7 +61,6 @@ namespace ProjectZ.MapEdit
         bool TickOffline()
         {
             if (!savingEnabled) return false;
-            if (offlineSuspended) return true;
             if (switchingScene || OpeningShowActive) return false;
             if (herd.Store.AwayPending && !awayWriteFailed)
             {
@@ -83,7 +69,7 @@ namespace ProjectZ.MapEdit
                 UpdateLifeUI();
             }
             // Present the park receipt after returning to its enabled canvas.
-            if (Shopping || InOffice || HuntReceiptOpen) return false;
+            if (Shopping || InOffice || HuntReceiptOpen || FirstReturnOpen || parkGuide || editing) return false;
             if (!awayWriteFailed && awayReceipt.seconds == 0) return false;
             PlacePins();
             if (!awayShade) ShowAwayReport();

@@ -23,16 +23,19 @@ namespace ProjectZ.MapEdit
                 dialog = Panel(canvas.transform,"Product overlay",Mid,0,0,0,0,new Color(.02f,.13f,.11f,.62f),0,true);
                 dialog.anchorMin = BL; dialog.anchorMax = TR;
                 dialog.GetComponent<Image>().raycastTarget = true;
-                Action(dialog,Back);
-                dialog.GetComponent<Button>().transition = Selectable.Transition.None;
                 popup = Panel(dialog,"Product details",Mid,0,0,514,632,Milk,34);
-                // Absorb clicks inside the panel so only the dimmed surround dismisses it.
-                popup.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
                 category = park.Copy(popup,"",-53,275,344,31,17,Emerald);
                 heading = park.Copy(popup,"",-43,234,364,57,33,Ink);
-                var dismiss = Panel(popup,"Close details",Mid,196,255,54,54,Mist,26);
-                Glyph(dismiss,ZooIcon.Cross,0,0,23,Forest);
-                Action(dismiss,Back);
+                if (!GuidedOrder)
+                {
+                    Action(dialog,Back);
+                    dialog.GetComponent<Button>().transition = Selectable.Transition.None;
+                    // Absorb clicks inside the panel so only the dimmed surround dismisses it.
+                    popup.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
+                    var dismiss = Panel(popup,"Close details",Mid,196,255,54,54,Mist,26);
+                    Glyph(dismiss,ZooIcon.Cross,0,0,23,Forest);
+                    Action(dismiss,Back);
+                }
 
                 modelBackground = Panel(popup,"Sky",Mid,0,89,460,218,Sea,23,true).GetComponent<ZooPlate>();
                 backdrop = At(popup,"Park",Mid,0,89,460,218).gameObject.AddComponent<ZooShopScenery>();
@@ -46,15 +49,24 @@ namespace ProjectZ.MapEdit
                 cost = park.Copy(receipt,"",-112,1,119,37,22,Ink);
                 total = park.Copy(receipt,"",89,1,229,37,19,Forest,TextAnchor.MiddleRight);
                 warning = park.Copy(popup,"",0,-205,454,32,17,Faded,TextAnchor.MiddleCenter,false);
-                secondary = park.ButtonAt(popup,"Keep or cancel","",ZooIcon.Cross,-140,-258,169,65,Mist,Forest,Secondary,21);
-                confirm = park.ButtonAt(popup,"Confirm","",ZooIcon.Shop,91,-258,266,65,Emerald,Color.white,Confirm,23);
+                if (!GuidedOrder)
+                    secondary = park.ButtonAt(popup,"Keep or cancel","",ZooIcon.Cross,-140,-258,169,65,Mist,Forest,Back,21);
+                confirm = park.ButtonAt(popup,"Confirm","",ZooIcon.Shop,GuidedOrder ? 0 : 91,-258,
+                    GuidedOrder ? 452 : 266,65,Emerald,Color.white,Confirm,23);
                 BuildQuantity();
                 dialog.gameObject.SetActive(false);
             }
 
             void Detail(Product item)
             {
-                if (returning || dialog.gameObject.activeSelf || ExplainingPlot || firstOrder && !StarterPlot(item)) return;
+                if (returning || dialog.gameObject.activeSelf || ExplainingPlot ||
+                    firstOrder && !StarterPlot(item) || shelterOrder && item.Facility != Kind.Shelter) return;
+                if (GuidedOrder)
+                {
+                    // This visit ends at the receipt. Keep shelf shortcuts blocked behind both dialogs.
+                    ZooSpotlight.Clear(canvas.transform);
+                    root.gameObject.AddComponent<CanvasGroup>().interactable = false;
+                }
                 selected = item;
                 purchased = false;
                 if (plotList) plotList.gameObject.SetActive(false);
@@ -137,7 +149,10 @@ namespace ProjectZ.MapEdit
                 };
                 dialog.gameObject.SetActive(true);
                 RefreshDetail();
+                if (shelterOrder) FocusOrder();
             }
+
+            void FocusOrder() => ZooSpotlight.Focus(canvas.transform, (RectTransform)confirm.transform.parent);
 
             bool FromStorage(Product item, bool inDialog = true) => park.Stored(item) &&
                 (inDialog && purchased && selected == item ||
@@ -173,6 +188,10 @@ namespace ProjectZ.MapEdit
                     !space ? T("설치할 자리가 없어 보관만 가능해요","No free site. You can still store this item.") :
                     stored ? T("보관 중에는 효과가 없어요","Stored items have no effect until placed") :
                     T("구매 후 보관하거나 바로 배치할 수 있어요","Store it or place it after purchase");
+                if (shelterOrder)
+                    warning.text = stored
+                        ? T("배치하기를 눌러 보호소 자리를 골라 주세요","Tap Place to choose a site for your shelter.")
+                        : T("보호소를 배치하면 동물을 맡길 수 있어요","Place a shelter to house extra animals.");
                 if (item.Land)
                 {
                     var type = item.Environment.Value;
@@ -196,8 +215,8 @@ namespace ProjectZ.MapEdit
                     }
                     else if (firstOrder)
                         warning.text = stored
-                            ? T("구매한 초원 사육장을 지도에 배치해 보세요","Place your grassland habitat on the map.")
-                            : T("구매를 확정하면 지도에서 자리를 고를 수 있어요","Confirm the purchase to choose a spot on the map.");
+                            ? T("창을 닫고 동물원에서 배치하기를 눌러 주세요","Close the shop, then tap Place in your zoo.")
+                            : T("구매한 사육장은 보관함에 들어가요","Your habitat will be added to storage.");
                 }
                 if(item.Prop)
                 {
@@ -206,8 +225,9 @@ namespace ProjectZ.MapEdit
                     warning.text=T($"보유 {count} / {ZooDecoration.Limit}개   ·   배치 {count-stock}개   ·   보관 {stock}개",
                         $"Owned {count} / {ZooDecoration.Limit}   ·   Placed {count-stock}   ·   Stored {stock}");
                 }
-                Change(secondary,purchased?T("보관하기","Store"):T("닫기","Close"),
-                    purchased?ZooIcon.Storage:ZooIcon.Cross,Mist,Forest);
+                if (!GuidedOrder)
+                    Change(secondary,purchased?T("보관하기","Store"):T("닫기","Close"),
+                        purchased?ZooIcon.Storage:ZooIcon.Cross,Mist,Forest);
                 string label = live ? T("위치 보기","Locate") : stored ? T("바로 배치","Place now") :
                     shortfall ? T("골드 부족","Not enough gold") : item.Price==0 ? T("무료 구매","Get for free") : T("구매하기","Buy");
                 if (live && item.Land) label = T("사육장 목록","Habitats");
@@ -215,11 +235,13 @@ namespace ProjectZ.MapEdit
                     ? T("지도 확장 필요","Expand park") : T("사냥터 해금 필요","Ground locked");
                 if (capped) label=T("구매 한도 도달","Limit reached");
                 if(stored && item.Prop && !purchased) label=T("보관함 보기","View storage");
-                if (firstOrder && StarterPlot(item))
+                if (firstOrder && stored)
                 {
-                    if (allowed) label = stored ? T("배치하기","Place habitat") : T("구매 확정","Confirm purchase");
-                    Change(secondary,stored ? T("닫기","Close") : T("취소","Cancel"),ZooIcon.Cross,Mist,Forest);
+                    Change(confirm,T("닫기","Close"),ZooIcon.Check,Emerald,Color.white);
+                    return;
                 }
+                if (GuidedOrder && allowed)
+                    label = stored ? T("배치하기","Place") : T("구매 확정","Confirm purchase");
                 Change(confirm,label,!allowed?ZooIcon.Lock:live?ZooIcon.Focus:
                     stored && item.Prop && !purchased ? ZooIcon.Storage : stored?ZooIcon.Move:ZooIcon.Shop,
                     allowed?Emerald:Mist,allowed?Color.white:Faded,allowed);
@@ -227,7 +249,7 @@ namespace ProjectZ.MapEdit
 
             void Confirm()
             {
-                // A double tap on Buy must not also press the new Place button.
+                // A double tap on Buy must not trigger the receipt action.
                 if (returning || !dialog.gameObject.activeSelf || ExplainingPlot ||
                     firstOrder && !StarterPlot(selected) || purchased && Time.unscaledTime-lastPurchase<.28f) return;
                 if (selected.Incubator) { ConfirmIncubatorPurchase(); return; }
@@ -243,6 +265,7 @@ namespace ProjectZ.MapEdit
                 if (park.Operating(selected)) { Return(ShopReturn.Locate); return; }
                 if (FromStorage(selected))
                 {
+                    if (firstOrder) { Return(ShopReturn.Back); return; }
                     if(selected.Prop && !purchased) { Return(ShopReturn.Storage); return; }
                     if (space) Return(ShopReturn.Place);
                     return;
@@ -275,19 +298,9 @@ namespace ProjectZ.MapEdit
                 PositionIndicator();
             }
 
-            void Secondary()
-            {
-                Back();
-            }
-
             void Back()
             {
-                if (ExplainingPlot)
-                {
-                    plotGuide.gameObject.SetActive(false);
-                    Object.Destroy(plotGuide.gameObject);
-                    plotGuide = null;
-                }
+                if (GuidedOrder || returning) return;
                 if (dialog.gameObject.activeSelf) dialog.gameObject.SetActive(false);
                 else Return(ShopReturn.Back);
             }
@@ -296,6 +309,7 @@ namespace ProjectZ.MapEdit
             {
                 if (returning) return;
                 returning = true;
+                if (GuidedOrder) ZooSpotlight.Clear(canvas.transform);
                 park.requested = selected;
                 // Keep the launch context through tab changes and purchases. Explicit park
                 // actions such as placing a building still take precedence over Back.

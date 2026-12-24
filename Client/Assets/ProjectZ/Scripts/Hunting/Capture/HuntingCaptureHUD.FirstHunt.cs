@@ -7,7 +7,7 @@ namespace ProjectZ.MapEdit
 {
     public sealed partial class HuntingCaptureHUD
     {
-        Button firstEquip;
+        Button firstEquip, firstRope;
         CanvasGroup fieldControls;
         RectTransform firstDialog;
         FirstHuntStep? shownLesson;
@@ -37,6 +37,7 @@ namespace ProjectZ.MapEdit
                 rect.offsetMin = new Vector2(6, -25);
                 rect.offsetMax = new Vector2(-6, 25);
                 buttonLabels[i].fontStyle = FontStyle.Bold;
+                buttonLabels[i].text = tool == HuntingCaptureTool.Hand ? Word("손", "HAND") : Word("로프", "ROPE");
             }
             var arc = Rect("Practice loop", canvas.transform);
             Stretch(arc);
@@ -53,6 +54,7 @@ namespace ProjectZ.MapEdit
         // as field gestures and shortcuts without pausing the animals or animation.
         void FirstLesson(string title, string body, Action confirmed = null)
         {
+            ZooSpotlight.Clear(canvas.transform);
             fieldControls.interactable = false;
             var lesson = capture.Tutorial;
             // While preparing, the session already blocks all field input.
@@ -70,7 +72,27 @@ namespace ProjectZ.MapEdit
                 if (lesson != null) lesson.InputBlocked = false;
                 firstArcStart = Time.unscaledTime;
                 confirmed?.Invoke();
+                RefreshFirstPrompt();
             });
+        }
+
+        // Only button steps own the screen. The next pointer must reach the animal
+        // as soon as HAND is selected, even if no other HUD frame has rendered.
+        void RefreshFirstPrompt()
+        {
+            if (firstDialog) return;
+            Button next = session.Phase switch
+            {
+                HuntingSessionPhase.Preparing when !session.FirstRopeEquipped => editingLoadout ? firstRope : firstEquip,
+                HuntingSessionPhase.Preparing or HuntingSessionPhase.Finished => sessionAction,
+                HuntingSessionPhase.Hunting when capture.Tutorial?.Phase == FirstHuntStep.Collect &&
+                    capture.tool != HuntingCaptureTool.Hand => buttons[(int)HuntingCaptureTool.Hand],
+                _ => null
+            };
+            if (next && next.isActiveAndEnabled && next.IsInteractable())
+                ZooSpotlight.Focus(canvas.transform, (RectTransform)next.transform,
+                    fromLeft: session.Phase == HuntingSessionPhase.Hunting);
+            else ZooSpotlight.Clear(canvas.transform);
         }
 
         void ShowFirstPreparation()
@@ -80,11 +102,12 @@ namespace ProjectZ.MapEdit
                 if (explainedGear) return;
                 explainedGear = true;
                 FirstLesson(Word("장비 장착", "Equip gear"),
-                    Word("로프는 여러 번 쓸 수 있어요. 탄약과 유인 장비, 함정, 와이어는 쓸 때마다 하나씩 줄어요.\n오늘은 ‘삼베 로프’를 누르고 설정을 완료하세요.",
-                        "Ropes can be reused. Ammo, lures, traps and wires are consumed on use.\nTap the Hemp Rope, then tap DONE."));
+                    Word("로프는 여러 번 쓸 수 있어요. 탄약, 유인 장비, 함정, 와이어는 한 번 쓰면 사라져요.\n[[삼베 로프]]를 누르고 [[설정 완료]]를 눌러 주세요.",
+                        "Ropes can be reused. Ammo, lures, traps and wires are consumed on use.\nTap the [[Hemp Rope]], then tap [[DONE]]."));
                 return;
             }
             bool ready = session.FirstRopeEquipped;
+            firstEquip.interactable = !ready;
             firstEquip.image.color = ready ? new Color32(42, 89, 75, 255) : new Color32(255, 202, 76, 255);
             var label = firstEquip.GetComponentInChildren<Text>();
             label.color = ready ? Color.white : DayPanel;
@@ -92,8 +115,8 @@ namespace ProjectZ.MapEdit
             if (explainedDeparture) return;
             explainedDeparture = true;
             FirstLesson(Word("첫 사냥", "First hunt"),
-                Word("초원섬에 도착했어요! 두 마리를 포획할 때까지 시간은 흐르지 않아요.\n먼저 ‘장비 장착’을 눌러 볼까요?",
-                    "Welcome to Grassland Island! The clock will stay still until you catch two animals.\nTap EQUIP GEAR to get started."));
+                Word("초원섬에 도착했어요! [[두 마리]]를 포획할 때까지 시간은 흐르지 않아요.\n먼저 [[장비 장착]]을 눌러 볼까요?",
+                    "Welcome to Grassland Island! The clock will stay still until you catch [[two animals]].\nTap [[EQUIP GEAR]] to get started."));
         }
 
         bool FirstToolAvailable(HuntingCaptureTool tool)
@@ -124,33 +147,33 @@ namespace ProjectZ.MapEdit
                 {
                     case FirstHuntStep.Aim:
                         FirstLesson(Word("포획 방법", "How to catch"),
-                            Word("로프를 들었어요. 손가락으로 동물 주위에 원을 한 바퀴 그리고 손을 떼세요.\n노란 선을 따라 그려 보세요.",
-                                "Your rope is ready. Trace a full circle around the animal along the yellow line, then lift your finger."));
+                            Word("로프를 들었어요. [[노란 선]]을 따라 동물 주위에 [[원]]을 한 바퀴 그리고 손을 떼세요.",
+                                "Your rope is ready. Trace a [[full circle]] around the animal along the [[yellow line]], then lift your finger."));
                         break;
                     case FirstHuntStep.Hidden:
                         FirstLesson(Word("동굴로 숨었어요", "Into the cave"),
-                            Word("놀란 동물은 숲속이나 바위 동굴로 도망가기도 해요.\n잠깐 기다려 볼까요?",
-                                "Startled animals may hide in forests or rocky caves. Let's wait here a moment."),
+                            Word("놀란 동물은 [[숲속]]이나 [[바위 동굴]]로 도망가기도 해요.\n잠깐 기다려 볼까요?",
+                                "Startled animals may hide in [[forests]] or [[rocky caves]]. Let's wait here a moment."),
                             () => lesson.ConfirmHidden());
                         break;
                     case FirstHuntStep.Retry:
                         capture.SelectTool(HuntingCaptureTool.Rope);
                         FirstLesson(Word("다시 나왔어요", "Back in sight"),
-                            Word("숨었던 동물이 이렇게 돌아오기도 해요.\n다시 동물 주위에 원을 그려 로프를 걸어 주세요.",
-                                "Animals can come back out! Draw another circle around it to attach the rope."));
+                            Word("숨었던 동물이 이렇게 돌아오기도 해요.\n다시 동물 주위에 [[원]]을 그려 [[로프]]를 걸어 주세요.",
+                                "Animals can come back out! Draw another [[circle]] around it to attach the [[rope]]."));
                         break;
                     case FirstHuntStep.Pull:
                         firstArcStart = Time.unscaledTime;
                         if (capture.UsedCaptureCapacity == 0)
                             FirstLesson(Word("로프 당기기", "Pull the rope"),
-                                Word("동물을 다시 누른 채 화살표 방향으로 끌어 주세요.\n로프를 팽팽하게 유지하다가 동물의 HP가 0이 되면 손을 떼세요.",
-                                    "Press the animal again and drag along the arrow.\nKeep the rope tight until HP reaches zero, then release."));
+                                Word("동물을 다시 누른 채 [[화살표 방향]]으로 끌어 주세요.\n로프를 팽팽하게 유지하다가 동물의 [[HP가 0]]이 되면 손을 떼세요.",
+                                    "Press the animal again and drag [[along the arrow]].\nKeep the rope tight until [[HP reaches zero]], then release."));
                         break;
                     case FirstHuntStep.Second:
                         capture.SelectTool(HuntingCaptureTool.Rope);
                         FirstLesson(Word("첫 포획 성공!", "First catch!"),
-                            Word("같은 종류의 동물은 한 사육장에서 지낼 수 있어요.\n이번에도 원을 그려 로프를 걸고, 당긴 뒤 ‘손’으로 포획해 보세요.",
-                                "Animals of the same species can share a habitat.\nCircle the next one, pull the rope, then tap it with HAND."));
+                            Word("이제 [[한 마리]] 더 포획해 볼까요?\n동물 주위에 원을 그리고 로프를 당긴 뒤, [[손]]을 선택해 동물을 눌러 주세요.",
+                                "Let's catch [[one more animal]]!\nCircle it, pull the rope, select [[HAND]], then tap the animal."));
                         break;
                 }
             }

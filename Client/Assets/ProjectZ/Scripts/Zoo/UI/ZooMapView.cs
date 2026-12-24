@@ -264,7 +264,7 @@ namespace ProjectZ.MapEdit
         {
             if (page == Page.Team || ShelterBillOpen) return;
             if (hudMenu && hudMenu.gameObject.activeSelf) { HideParkMenu(); return; }
-            if (Shopping || parkGuide) return;
+            if (Shopping || parkGuide || FirstReturnOpen || GuidingOpening) return;
             if (editing) { EditTap(point); return; }
             if (savingEnabled && FirstStepsActive && page != Page.Place) return;
             if (page == Page.ChoosePen) { PickAt(point); return; }
@@ -395,7 +395,8 @@ namespace ProjectZ.MapEdit
                 if (page == Page.ChoosePen) ChooseDestination();
                 else if (viewingIsland) Overview();
                 else if (viewingHarbor) ShowHarbor();
-                else if ((navigation.focus - homeFocus).sqrMagnitude < .001f && Mathf.Abs(view.orthographicSize - HomeZoom) < .01f)
+                else if (!editing && page == Page.Home && (navigation.focus - homeFocus).sqrMagnitude < .001f &&
+                    Mathf.Abs(view.orthographicSize - HomeZoom) < .01f)
                     ShowHome();
                 else
                 {
@@ -412,7 +413,9 @@ namespace ProjectZ.MapEdit
             PlacePins();
             if (savingEnabled) PositionTradeUI();
             if (savingEnabled) TickShelterBill();
-            if (parkGuide || HuntReceiptOpen || BondPanelOpen || ShelterBillOpen) return;
+            if (parkGuide || FirstReturnOpen || HuntReceiptOpen || BondPanelOpen || ShelterBillOpen) return;
+            if (savingEnabled) FocusParkLesson();
+            if (GuidingOpening) return;
             if (offer == null && !hiringShade && !storageShade) ReadTap();
             if (editing) ReadBuildKeys();
         }
@@ -444,7 +447,8 @@ namespace ProjectZ.MapEdit
             var area = lastSafeArea;
             var scale = canvas.scaleFactor;
             PositionChoices(area, scale);
-            bool showMapPins = editing ? tool == BuildTool.Move && selected == null : !savingEnabled || page == Page.Home;
+            bool showMapPins = (!savingEnabled || !FirstStepsActive) &&
+                (editing ? tool == BuildTool.Move && selected == null : !savingEnabled || page == Page.Home);
             bool showDetails = details.transform.parent.gameObject.activeSelf;
             bool feesVisible = shelterFeesButton && shelterFeesButton.gameObject.activeInHierarchy;
             float controlsHeight = !savingEnabled ? 85 : !transitExtraVisible ? 160 : transitBothVisible ? 298 : 228;

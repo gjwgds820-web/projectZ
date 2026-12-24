@@ -24,7 +24,8 @@ namespace ProjectZ.MapEdit
                 Shelf.Traps, Shelf.Wire, Shelf.Upgrade };
             static readonly Shelf[] officeShelves = { Shelf.Furniture, Shelf.OfficeExpansion, Shelf.Incubators };
             static readonly Shelf[] paidShelves = { Shelf.Diamonds };
-            readonly bool firstOrder;
+            readonly bool firstOrder, shelterOrder;
+            bool GuidedOrder => firstOrder || shelterOrder;
             bool LandOnly => firstOrder || park.herd.Data.NeedsLand;
             Shelf[] Shelves => LandOnly ? openingShelves : department switch
             {
@@ -66,7 +67,8 @@ namespace ProjectZ.MapEdit
                 scene = host;
                 // Keep the introductory shelf locked through payment and the
                 // receipt. NeedsFirstPurchase itself changes while it is open.
-                firstOrder = park.herd.Data.FirstHunt && park.herd.Data.NeedsLand;
+                firstOrder = park.herd.Data.NeedsFirstPurchase;
+                shelterOrder = park.GuidingShelter && focus?.Facility == ProjectZ.MapAuthoring.MapFacilityKind.Shelter;
                 if (firstOrder) focus = null;
                 var surface = new GameObject("Shop canvas", typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
                 surface.transform.SetParent(host.transform, false);
@@ -83,10 +85,13 @@ namespace ProjectZ.MapEdit
                 sky.gameObject.AddComponent<ZooMarketLandscape>().raycastTarget = false;
                 root = At(surface.transform, "Shop safe area", Mid,0,0,0,0);
                 top = At(root, "Departments", new Vector2(.5f,1),0,-64,0,72);
-                var back = Panel(top,"Back to zoo",new Vector2(0,.5f),32,0,62,62,Milk,30);
-                Glyph(back,ZooIcon.Arrow,0,0,29,Ink).rectTransform.localRotation = Quaternion.Euler(0,0,180);
-                Action(back, Back);
-                var title = At(top,"Title",new Vector2(0,.5f),166,0,174,70);
+                if (!GuidedOrder)
+                {
+                    var back = Panel(top,"Back to zoo",new Vector2(0,.5f),32,0,62,62,Milk,30);
+                    Glyph(back,ZooIcon.Arrow,0,0,29,Ink).rectTransform.localRotation = Quaternion.Euler(0,0,180);
+                    Action(back, Back);
+                }
+                var title = At(top,"Title",new Vector2(0,.5f),GuidedOrder ? 87 : 166,0,174,70);
                 Glyph(title,ZooIcon.Shop,-49,1,56,Ink);
                 park.Copy(title,T("상점","Shop"),34,1,91,58,35,Ink);
                 var bar = Panel(top,"Main categories",Mid,0,0,640,74,Forest,35);
@@ -192,7 +197,7 @@ namespace ProjectZ.MapEdit
 
             void Switch(Department tab)
             {
-                if (firstOrder || LandOnly && tab != Department.Zoo) return;
+                if (GuidedOrder || LandOnly && tab != Department.Zoo) return;
                 department = tab;
                 width = -1;
                 Resize();
@@ -201,7 +206,7 @@ namespace ProjectZ.MapEdit
 
             void Choose(Shelf filter)
             {
-                if (firstOrder && filter != Shelf.Land) return;
+                if (firstOrder && filter != Shelf.Land || shelterOrder && filter != Shelf.Buildings) return;
                 section = filter;
                 Change(zoo,zoo.text,ZooIcon.Paw,department==Department.Zoo?Honey:Forest,department==Department.Zoo?Ink:Cream,!firstOrder);
                 Change(field,field.text,ZooIcon.Map,department==Department.Hunting?Honey:Forest,department==Department.Hunting?Ink:Cream,!LandOnly);
@@ -418,7 +423,10 @@ namespace ProjectZ.MapEdit
                 next.anchoredPosition = new Vector2(-previous.anchoredPosition.x,previous.anchoredPosition.y);
                 previous.localScale = next.localScale = Vector3.one*(vertical?.77f:1);
                 track.anchoredPosition = new Vector2(0,Mathf.Max(33,height*.5f+window.anchoredPosition.y-cardHeight-35));
-                popup.localScale = Vector3.one*Mathf.Min(1.12f,(width-40)/514,(height-36)/635);
+                // Leave room for the hand below the CTA, away from the price and receipt.
+                float handSpace = GuidedOrder ? Mathf.Min(92, height * .11f) : 0;
+                popup.anchoredPosition = Vector2.up * (handSpace * .5f);
+                popup.localScale = Vector3.one*Mathf.Min(1.12f,(width-40)/514,(height-36-handSpace)/635);
                 empty.localScale = Vector3.one*Mathf.Min(1,width/550);
                 Arrange(0);
             }
@@ -487,6 +495,7 @@ namespace ProjectZ.MapEdit
                 Resize();
                 RefreshBalance();
                 AnimatePurchase();
+                if (GuidedOrder) return;
                 var keys = Keyboard.current;
                 if (keys==null) return;
                 if (keys.escapeKey.wasPressedThisFrame) Back();

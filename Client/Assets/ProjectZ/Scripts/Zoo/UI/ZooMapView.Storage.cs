@@ -18,6 +18,43 @@ namespace ProjectZ.MapEdit
             tracking=false;
         }
 
+        // The first paid order uses the same stored plot and installation as regular storage.
+        void ChooseFirstHabitat(ZooPlacement.Item item)
+        {
+            tracking = false;
+            bool controls = navigation.enabled;
+            navigation.enabled = false;
+            firstSteps.gameObject.SetActive(false);
+            storageShade = Panel(lifeUI, "Storage shade", Mid, 0, 0, 0, 0, new Color(.02f,.13f,.11f,.22f), 0, true);
+            storageShade.anchorMin = BL;
+            storageShade.anchorMax = TR;
+            storageShade.GetComponent<Image>().raycastTarget = true;
+            var panel = Panel(storageShade, "First habitat", Mid, 0, 0, 604, 278, Cream, 34);
+            panel.localScale = Vector3.one * Mathf.Min(1.1f, (safe.rect.width - 42) / 604, (safe.rect.height - 42) / 278);
+            Glyph(panel, ZooIcon.Storage, -239, 86, 42, Forest);
+            Copy(panel, Word("배치할 사육장 선택", "Choose a habitat"), 23, 86, 444, 48, 28, Ink);
+            var row = Panel(panel, "Choose meadow", Mid, 0, -36, 540, 152, Mist, 24);
+            var image = At(row, "Meadow", Mid, -186, 0, 140, 140).gameObject.AddComponent<RawImage>();
+            var product = Catalogue.First(p => p.Environment == item.habitat.environment);
+            Storefront.PlotArt(image, product, 144);
+            Copy(row, ProductName(product), 18, 21, 232, 44, 27, Ink);
+            int capacity = item.habitat.capacity;
+            Copy(row, Word($"같은 종 최대 {capacity}마리", $"Up to {capacity} of one species"), 18, -21, 232, 39, 19, Forest);
+            var badge = Panel(row, "Select", Mid, 190, 0, 112, 56, Emerald, 22, true);
+            Copy(badge, Word("선택", "Select"), -10, 0, 74, 40, 21, Color.white, TextAnchor.MiddleCenter);
+            Glyph(badge, ZooIcon.Arrow, 32, 0, 19, Color.white);
+            Action(row, () =>
+            {
+                if (!storageShade || editing || !herd.Data.landOrders.Contains(item.habitat.habitatId)) return;
+                ZooSpotlight.Clear(canvas.transform);
+                navigation.enabled = controls;
+                BeginInstall(item);
+                CloseStorage();
+                if (!editing) UpdateLifeUI();
+            });
+            ZooSpotlight.Focus(canvas.transform, row);
+        }
+
         // The park owns storage. No shop scene, prices or purchases are involved.
         void OpenStorage()
         {

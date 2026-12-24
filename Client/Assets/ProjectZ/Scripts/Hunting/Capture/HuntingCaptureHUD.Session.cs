@@ -387,7 +387,7 @@ namespace ProjectZ.MapEdit
                         UpdateLoadoutSetup();
                     });
                 PlaceSetupOption((RectTransform)tab.transform, i, loadoutCategories.Count, -72, 38);
-                if (session.IsFirstHunt) tab.interactable = category == LoadoutCategory.Rope;
+                if (session.IsFirstHunt) tab.interactable = false;
                 loadoutTabs.Add(tab);
             }
             int maxOptions = loadoutCategories.Max(SetupOptionCount);
@@ -498,6 +498,7 @@ namespace ProjectZ.MapEdit
         {
             bool tutorialLocked = session.IsFirstHunt &&
                 (tool != HuntingCaptureTool.Rope || variant != (int)NdsRopeGrade.DigiAlpha);
+            if (session.IsFirstHunt && !tutorialLocked) firstRope = slot.button;
             bool available = !tutorialLocked && capture.OwnsEquipment(tool, variant);
             bool carried = capture.IsEquipped(tool, variant);
             slot.button.interactable = available && !(session.IsFirstHunt && carried);
@@ -663,7 +664,15 @@ namespace ProjectZ.MapEdit
             image.color = Color.Lerp(panelColor, accent, .2f);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            button.onClick.AddListener(pressed);
+            // DONE and START share one button. Ignore a second press until the
+            // new tutorial screen has been drawn, including its guide overlay.
+            if (session.IsFirstHunt)
+                button.onClick.AddListener(() =>
+                {
+                    if (button.isActiveAndEnabled && button.IsInteractable() &&
+                        shownPhase == session.Phase && shownLoadout == editingLoadout) pressed();
+                });
+            else button.onClick.AddListener(pressed);
             Label(rect, "Label", 16).text = value;
             return button;
         }

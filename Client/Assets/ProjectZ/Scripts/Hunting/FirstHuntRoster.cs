@@ -38,8 +38,7 @@ namespace ProjectZ.MapEdit
 
         internal IEnumerable<HuntingSpeciesTable.Profile> Draw(System.Random random)
         {
-            // Both animals can live in the single starter habitat. Each still
-            // gets its own stats at spawn and its own grade when collected.
+            // Both practice animals share a species and Common grade, but roll individual stats.
             var species = profiles[random.Next(profiles.Length)];
             for (int i = 0; i < PairSize; ++i) yield return species;
         }

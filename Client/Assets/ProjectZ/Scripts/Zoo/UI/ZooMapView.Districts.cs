@@ -76,7 +76,7 @@ namespace ProjectZ.MapEdit
 
         void UpdateDistrictGuide(bool force = false)
         {
-            bool show = editing && savingEnabled && !(selected?.IsDecoration == true && selected.Installed);
+            bool show = editing && savingEnabled && !GuidedInstall && !(selected?.IsDecoration == true && selected.Installed);
             Show(districtButton,show);
             if (!show && districtPanel) districtPanel.gameObject.SetActive(false);
             if (!show || !force && districtVersion == placement.DistrictVersion) return;

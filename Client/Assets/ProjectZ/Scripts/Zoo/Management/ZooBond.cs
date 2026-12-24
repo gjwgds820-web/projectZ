@@ -44,16 +44,39 @@ namespace ProjectZ.MapEdit
     {
         public const int RenameGems = 10;
 
-        public bool RenameAnimal(ZooAnimal animal, string input)
+        internal bool ChooseFirstAnimal(ZooAnimal animal)
+        {
+            if (Data.parkOpened || !string.IsNullOrEmpty(Data.firstCareId) || string.IsNullOrEmpty(Data.firstPairHuntId) ||
+                animal == null || !animal.pending || animal.huntId != Data.firstPairHuntId || !Data.animals.Contains(animal))
+                return false;
+            Data.firstCareId = animal.id;
+            if (Save()) return true;
+            Data.firstCareId = null;
+            return false;
+        }
+
+        internal bool NameFirstArrival(ZooAnimal animal, string input)
+        {
+            if (Data.parkOpened || string.IsNullOrEmpty(Data.firstPairHuntId) || animal == null || !animal.pending ||
+                animal.namedByPlayer || animal.huntId != Data.firstPairHuntId) return false;
+            var selected = Data.animals.Find(a => a.id == Data.firstCareId);
+            if (selected == null || !selected.pending || selected.huntId != animal.huntId ||
+                (selected != animal && !selected.namedByPlayer)) return false;
+            return SaveName(animal, input, 0);
+        }
+
+        public bool RenameAnimal(ZooAnimal animal, string input) => SaveName(animal, input, RenameGems);
+
+        bool SaveName(ZooAnimal animal, string input, int cost)
         {
             string name = ZooAnimal.CleanNickname(input);
             if (name == null || animal == null || !Data.animals.Contains(animal) ||
-                name == ZooAnimal.CleanNickname(animal.name) || Data.diamonds < RenameGems) return false;
+                (cost > 0 && name == ZooAnimal.CleanNickname(animal.name)) || Data.diamonds < cost) return false;
             var previous = (animal.name, animal.namedByPlayer, animal.affection, Data.diamonds);
             animal.name = name;
             animal.affection += animal.NamingBonus;
             animal.namedByPlayer = true;
-            Data.diamonds -= RenameGems;
+            Data.diamonds -= cost;
             if (Save()) return true;
             (animal.name, animal.namedByPlayer, animal.affection, Data.diamonds) = previous;
             return false;

@@ -240,13 +240,13 @@ namespace ProjectZ.MapEdit
         public List<ZooEdit> edits = new List<ZooEdit>();
         // Absent on established parks, whose authored ground and roads must survive a reload.
         public bool customPark, firstHuntRewarded, meadowOpen, forestOpen, shoreOpen;
-        public const int FirstHuntGold = 240;
         public bool FirstHunt => customPark && !firstHuntRewarded;
         public bool NeedsFirstPurchase => FirstHunt && NeedsLand && landOrders.Count == 0;
         // The paid order and its installation edit are the tutorial's source of truth.
         // Only new arrivals use the care guide. Existing parks keep their progress.
         public bool welcomed, shelterGuideSeen, shelterIntroSeen;
-        public string firstCareId;
+        // Only new two-animal tutorials have a pair. Older saves keep their original care target.
+        public string firstPairHuntId, firstCareId;
         public static int StartingGold => ZooStore.LandPrice(HabitatEnvironment.Grassland);
         public bool NeedsLand => customPark && !meadowOpen && !forestOpen && !shoreOpen &&
             !edits.Exists(e => e.install && ZooStore.LandNumber(e.objectId) > 1);
@@ -483,11 +483,12 @@ namespace ProjectZ.MapEdit
         {
             if (animal == null) return false;
             var previous = (animal.fed, animal.petted, animal.careUntil, animal.affection, animal.autoCareFrom, animal.lastMealAt, Data.settledAt);
-            string lesson = Data.firstCareId;
+            var lesson = (Data.firstPairHuntId, Data.firstCareId);
             if (!Data.Tend(animal, feed, Now)) return false;
-            if (animal.id == lesson && animal.careUntil > Data.settledAt) Data.firstCareId = null;
+            if (animal.id == lesson.firstCareId && animal.careUntil > Data.settledAt)
+                Data.firstPairHuntId = Data.firstCareId = null;
             if (Save()) return true;
-            Data.firstCareId = lesson;
+            (Data.firstPairHuntId, Data.firstCareId) = lesson;
             (animal.fed, animal.petted, animal.careUntil, animal.affection, animal.autoCareFrom, animal.lastMealAt, Data.settledAt) = previous;
             return false;
         }
@@ -563,13 +564,13 @@ namespace ProjectZ.MapEdit
                 }
             }
             // The archive contains only completed trips, including returns without a catch.
-            // Commit the first trip bonus and its receipt with the transfer, even on retry.
-            bool award = Data.FirstHunt && archive.hunts.Count > 0;
-            if (incoming.Count == 0 && !award) return true;
+            // Keep the legacy completion flag, but only an adoption now pays gold on return.
+            bool firstTrip = Data.FirstHunt && archive.hunts.Count > 0;
+            if (incoming.Count == 0 && !firstTrip) return true;
             int before = Data.animals.Count;
-            if (award)
+            var priorGuide = (Data.firstHuntRewarded, Data.firstPairHuntId, Data.firstCareId);
+            if (firstTrip)
             {
-                if (Data.goldUnits > long.MaxValue - ZooState.FirstHuntGold * 36000L) return false;
                 if (archive.hunts[0].animals.Count == 0)
                 {
                     var rabbit = species.Starter();
@@ -582,20 +583,17 @@ namespace ProjectZ.MapEdit
                     incoming.Insert(0, rabbit);
                 }
                 Data.firstHuntRewarded = true;
-                Data.goldUnits += ZooState.FirstHuntGold * 36000L;
+                if (Data.meadowOpen && incoming.Count > 0 &&
+                    incoming.All(a => a.prefabKey == incoming[0].prefabKey && a.allowed.Contains(HabitatEnvironment.Grassland)))
+                {
+                    if (incoming.Count == 2 && incoming[0].IsCatch && incoming[0].huntId == incoming[1].huntId)
+                        Data.firstPairHuntId = incoming[0].huntId;
+                    else Data.firstCareId = incoming[0].id;
+                }
             }
-            string priorGuide = Data.firstCareId;
-            if (award && Data.meadowOpen && incoming.Count > 0 &&
-                incoming.All(a => a.prefabKey == incoming[0].prefabKey && a.allowed.Contains(HabitatEnvironment.Grassland)))
-                Data.firstCareId = incoming[0].id;
             Data.animals.AddRange(incoming);
             if (Save()) return true;
-            Data.firstCareId = priorGuide;
-            if (award)
-            {
-                Data.firstHuntRewarded = false;
-                Data.goldUnits -= ZooState.FirstHuntGold * 36000L;
-            }
+            (Data.firstHuntRewarded, Data.firstPairHuntId, Data.firstCareId) = priorGuide;
             Data.animals.RemoveRange(before, incoming.Count);
             return false;
         }

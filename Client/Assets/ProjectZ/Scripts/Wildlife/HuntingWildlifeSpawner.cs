@@ -228,9 +228,8 @@ namespace ProjectZ.MapEdit
                 var animal = selection.Value;
                 var group = groups.FirstOrDefault(g => g.Habitat == animal.Habitat)
                     ?? throw new InvalidOperationException("No safe presentation area for " + animal.PrefabKey);
-                // Roll each individual after species selection, including duplicate spawns.
-                // Keep the shared wildlife and equipment random stream untouched.
-                var rarity = ZooGrades.At(positions.Next(100));
+                // Grade is fixed before sizing, visual effects and the capture record are built.
+                var rarity = opening != null ? ZooRarity.Common : ZooGrades.At(positions.Next(100));
                 float radius = animal.Radius * ZooGrades.SizeMultiplier(rarity);
                 if (animal.Habitat == WildlifeHabitat.Land && radius + .3f > area.obstacleClearance)
                     throw new InvalidOperationException(animal.Id + ": visual body radius exceeds obstacle clearance.");

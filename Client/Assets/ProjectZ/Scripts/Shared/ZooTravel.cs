@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -99,6 +100,7 @@ namespace ProjectZ.MapEdit
         static int? destination;
         static ZooMapView parked;
         static EventSystem parkInput;
+        static HuntingCameraController parkCamera;
         static GameObject[] hiddenRoots;
         internal static void RequestDestination(int variant) => destination = variant;
         internal static int TakeDestination(int fallback)
@@ -113,6 +115,7 @@ namespace ProjectZ.MapEdit
             destination = null;
             parked = null;
             parkInput = null;
+            parkCamera = null;
             hiddenRoots = null;
             SceneManager.sceneLoaded -= ActivateField;
         }
@@ -159,30 +162,76 @@ namespace ProjectZ.MapEdit
         // The field owns rendering, input and physics until it is unloaded.
         internal static bool Depart(ZooMapView park)
         {
-            if (parked || !park || SceneManager.GetSceneByPath(Field).isLoaded) return false;
+            if (parked || !park || SceneManager.GetSceneByPath(Field).isLoaded ||
+                SceneManager.GetSceneByPath(HuntLoadingScene.Path).isLoaded ||
+                !Application.CanStreamedLevelBeLoaded(Field)) return false;
+            var loading = ZooSceneLoader.Load(HuntLoadingScene.Path);
+            if (loading == null) return false;
             parked = park;
-            if (!OpenField())
-            {
-                parked = null;
-                return false;
-            }
-            // The field's EventSystem can enable before HuntingSession.Awake.
-            // Leave the travelling overlay visible until the field is ready.
+            // Block both UI and the map's direct keyboard/touch input from the first frame.
             var input = EventSystem.current;
             if (input && input.gameObject.scene == park.gameObject.scene)
             {
                 parkInput = input;
                 input.enabled = false;
             }
+            if (park.TryGetComponent<HuntingCameraController>(out var camera) && camera.enabled)
+            {
+                parkCamera = camera;
+                camera.enabled = false;
+            }
+            loading.completed += BeginTransfer;
             return true;
         }
 
-        static bool OpenField()
+        static void BeginTransfer(AsyncOperation _)
+        {
+            var scene = SceneManager.GetSceneByPath(HuntLoadingScene.Path);
+            var cover = ZooSceneLoader.Root<HuntLoadingScene>(scene);
+            if (!parked || !cover || !cover.Ready || !SceneManager.SetActiveScene(scene))
+            {
+                RestorePark();
+                if (scene.isLoaded && SceneManager.sceneCount > 1) SceneManager.UnloadSceneAsync(scene);
+                return;
+            }
+            // The park is suspended by HuntingSession.Awake. The loading scene
+            // remains alive through that handoff and owns the coroutine.
+            cover.StartCoroutine(Transfer(cover));
+        }
+
+        static IEnumerator Transfer(HuntLoadingScene cover)
+        {
+            yield return null;
+            var operation = parked ? OpenField() : null;
+            while (operation != null && !operation.isDone)
+            {
+                cover.Report(operation.progress);
+                yield return null;
+            }
+            SceneManager.sceneLoaded -= ActivateField;
+            var field = SceneManager.GetSceneByPath(Field);
+            if (field.isLoaded && hiddenRoots != null)
+            {
+                cover.Report(1);
+                yield return null;
+            }
+            else
+            {
+                // A missing field or missing HuntingSession must never strand the park.
+                if (field.isLoaded) SceneManager.UnloadSceneAsync(field);
+                RestorePark();
+            }
+            var scene = cover.gameObject.scene;
+            if (scene.isLoaded && SceneManager.sceneCount > 1) SceneManager.UnloadSceneAsync(scene);
+            if (cover) cover.gameObject.SetActive(false);
+        }
+
+        static AsyncOperation OpenField()
         {
             SceneManager.sceneLoaded += ActivateField;
-            if (Load(Field, LoadSceneMode.Additive)) return true;
-            SceneManager.sceneLoaded -= ActivateField;
-            return false;
+            var operation = ZooSceneLoader.Load(Field);
+            if (operation == null) SceneManager.sceneLoaded -= ActivateField;
+            return operation;
         }
 
         static void ActivateField(Scene scene, LoadSceneMode mode)
@@ -215,18 +264,27 @@ namespace ProjectZ.MapEdit
             operation.completed += _ =>
             {
                 if (!parked) return;
-                if (restart && OpenField()) return;
-                var park = parked;
-                parked = null;
-                SceneManager.SetActiveScene(park.gameObject.scene);
-                if (parkInput) parkInput.enabled = true;
-                parkInput = null;
-                if (hiddenRoots != null)
-                    foreach (var root in hiddenRoots) if (root) root.SetActive(true);
-                hiddenRoots = null;
-                park.ResumeFromHunt();
+                if (restart && OpenField() != null) return;
+                RestorePark();
             };
             return true;
+        }
+
+        static void RestorePark()
+        {
+            var park = parked;
+            parked = null;
+            destination = null;
+            if (!park) return;
+            SceneManager.SetActiveScene(park.gameObject.scene);
+            if (parkInput) parkInput.enabled = true;
+            if (parkCamera) parkCamera.enabled = true;
+            parkInput = null;
+            parkCamera = null;
+            if (hiddenRoots != null)
+                foreach (var root in hiddenRoots) if (root) root.SetActive(true);
+            hiddenRoots = null;
+            park.ResumeFromHunt();
         }
 
         internal static bool Load(string scene, LoadSceneMode mode = LoadSceneMode.Single)

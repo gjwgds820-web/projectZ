@@ -12,7 +12,6 @@ namespace ProjectZ.MapEdit
         RawImage tipAvatar;
         Text transport, shelter, arrivalsButton;
         bool switchingScene, importFailed, storedList;
-        RectTransform travelBlock;
         bool parkSaveFailed;
         ZooAnimal selectedAtDeparture;
         internal ZooStore OperatingStore => herd.Store;
@@ -27,12 +26,6 @@ namespace ProjectZ.MapEdit
         internal void ResumeFromHunt()
         {
             switchingScene = false;
-            if (travelBlock)
-            {
-                travelBlock.gameObject.SetActive(false);
-                Destroy(travelBlock.gameObject);
-                travelBlock = null;
-            }
             herd.Data.hunting.DetachPark();
             guests.ResumeAfterHunt();
             checkpoint = Time.unscaledTime + 20;
@@ -229,19 +222,11 @@ namespace ProjectZ.MapEdit
                 if (herd.Data.NeedsFirstPurchase)
                 {
                     if (!herd.Data.welcomed) WelcomeOwner();
+                    else OpenLandMarket();
                 }
-                else if (herd.Data.NeedsLand) PlaceFirstPlot();
-                else ExplainHunt();
+                else if (!herd.Data.NeedsLand) ExplainHunt();
             }
-            else if (GuidingCare)
-            {
-                if (Pending > 0)
-                {
-                    NextArrival();
-                    ExplainAnimalPlacement(first);
-                }
-                else GuideFirstCare();
-            }
+            else if (GuidingCare) ResumeFirstReturn(first);
             else if (herd.Data.NeedsLand)
             {
                 UpdateLifeUI();
@@ -254,15 +239,21 @@ namespace ProjectZ.MapEdit
 
         void Depart()
         {
-            if (!savingEnabled || editing || switchingScene || HuntReceiptOpen) return;
+            if (!savingEnabled || editing || switchingScene || Shopping || parkGuide || HuntReceiptOpen) return;
             if (importFailed) { ImportReturns(); return; }
             if (herd.Data.NeedsFirstPurchase) { OpenLandMarket(); return; }
             if (herd.Data.FirstHunt && herd.Data.NeedsLand) { PlaceFirstPlot(); return; }
+            if (FirstReturnOpen || GuidingOpening || OpeningShowActive) return;
             if (GuidingCare) { ContinueFirstSteps(); return; }
             if (!herd.Data.FirstHunt && Pending > 0)
             {
                 BrowseArrivals(false);
                 Notify(Word("귀환 동물의 배치, 분양 또는 입소를 마쳐 주세요", "Place, adopt out or shelter your arrivals first."), 4);
+                return;
+            }
+            if (!herd.Data.FirstHunt && !ShelterOpen)
+            {
+                RequireShelterBeforeHunt();
                 return;
             }
             herd.Data.Settle(herd.Store.Now);
@@ -271,11 +262,6 @@ namespace ProjectZ.MapEdit
             switchingScene = ZooTravel.Depart(this);
             if (!switchingScene) { Notify(Word("사냥터를 열 수 없습니다","Cannot open hunting ground")); return; }
             tracking = false;
-            var block = travelBlock = Panel(lifeUI, "Travelling", Mid, 0, 0, 4096, 4096, new Color(0,.12f,.1f,.52f), 0, true);
-            block.GetComponent<Image>().raycastTarget = true;
-            var box = Panel(block, "Loading", Mid, 0, 0, 320, 74, Ink, 30);
-            Glyph(box, ZooIcon.Map, -116, 0, 36, Mint);
-            Copy(box, Word("사냥터로 이동 중…", "Travelling…"), 25, 0, 225, 48, 23, Cream, TextAnchor.MiddleCenter);
         }
 
         void SetCurrent(ZooAnimal animal)

@@ -30,17 +30,14 @@ namespace ProjectZ.MapEdit
 
             void IntroduceHabitats()
             {
-                if (!park.herd.Data.NeedsFirstPurchase)
-                {
-                    // A paid receipt can outlive the shop scene. Reopen the
-                    // placement action directly and never charge for it twice.
-                    Detail(Catalogue.First(StarterPlot));
-                    return;
-                }
                 plotGuide = ZooGuide.Show(canvas.transform,park.font,T("사육장 고르기","Choosing a habitat"),
-                    T("사육장은 초원, 숲, 수변 세 종류예요.\n동물이 사는 환경에 맞춰 골라 주세요.\n먼저 초원 사육장을 눌러 볼까요?",
-                        "Choose grassland, forest or waterside\nto match each animal’s natural home.\nTap the grassland habitat to begin."),
-                    T("다음","Next"), () => plotGuide = null);
+                    T("사육장은 초원, 숲, 수변 세 종류예요.\n동물이 사는 환경에 맞춰 골라 주세요.\n먼저 [[초원 사육장]]을 눌러 볼까요?",
+                        "Choose grassland, forest or waterside\nto match each animal’s natural home.\nTap the [[grassland habitat]] to begin."),
+                    T("다음","Next"), () =>
+                    {
+                        plotGuide = null;
+                        ZooSpotlight.Focus(canvas.transform, shown.First(tile => StarterPlot(tile.Item)).Box);
+                    });
             }
 
             void ExplainGrassland(Product item)
@@ -48,9 +45,9 @@ namespace ProjectZ.MapEdit
                 if (!firstOrder || !park.herd.Data.NeedsFirstPurchase) return;
                 int capacity = park.Plot(item).Region.capacity;
                 plotGuide = ZooGuide.Show(canvas.transform,park.font,T("초원 사육장","Grassland habitat"),
-                    T($"토끼나 얼룩말을 키울 수 있는 곳이에요.\n한 사육장엔 같은 종끼리 최대 {capacity}마리까지 살아요.\n{item.Price}골드로 첫 사육장을 사 볼까요?",
-                        $"Rabbits and zebras live on grassland.\nKeep up to {capacity} animals of one species here.\nBuy your first habitat for {item.Price} G."),
-                    T("확인","OK"), () => plotGuide = null);
+                    T($"토끼나 얼룩말을 키울 수 있어요.\n[[같은 종끼리 최대 {capacity}마리]]까지 살아요.\n[[{item.Price}골드]]로 첫 사육장을 사 볼까요?",
+                        $"Rabbits and zebras live on grassland.\nKeep up to [[{capacity} animals of one species]] here.\nBuy your first habitat for [[{item.Price} G]]."),
+                    T("확인","OK"), () => { plotGuide = null; FocusOrder(); });
             }
 
             internal static void PlotArt(RawImage image, Product item, float size)
