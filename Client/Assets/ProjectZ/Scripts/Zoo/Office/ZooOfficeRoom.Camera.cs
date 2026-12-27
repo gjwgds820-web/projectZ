@@ -26,7 +26,7 @@ namespace ProjectZ.MapEdit
             return root.InverseTransformPoint(point);
         }
 
-        public int PickFurniture(Vector2 uv, OfficePose[] layout)
+        public int PickFurniture(Vector2 uv, OfficePose[] layout, bool personal = false)
         {
             var ray = StageRay(uv);
             ray.origin -= root.position;
@@ -36,7 +36,7 @@ namespace ProjectZ.MapEdit
             {
                 if (!layout[i].placed) continue;
                 var kind = ZooState.FurnitureAt(i);
-                var footprint = OfficeFloor.Bounds(kind, layout[i]);
+                var footprint = OfficeFloor.Bounds(kind, layout[i], personal);
                 float height = kind switch
                 {
                     StaffFurniture.Plants => 1.86f,

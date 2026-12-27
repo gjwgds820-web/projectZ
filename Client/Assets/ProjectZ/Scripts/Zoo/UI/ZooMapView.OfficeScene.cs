@@ -69,6 +69,9 @@ namespace ProjectZ.MapEdit
             officeTransition = false;
             LayoutTeam();
             RefreshTeam();
+            if (!herd.Data.bedroomSetupDone) PrepareBedroom(1);
+            else if (requestedBedroom > 0) PrepareBedroom(requestedBedroom);
+            requestedBedroom = 0;
         }
 
         void ResumeOffice()
@@ -110,6 +113,8 @@ namespace ProjectZ.MapEdit
             officeRoom?.Dispose();
             officeRoom = null;
             officeDraft = savedOffice = officePreview = null;
+            requestedBedroom = 0;
+            preparingBedroom = false;
             pinchSpan = 0;
             pinchActive = false;
             officeFocus = null;

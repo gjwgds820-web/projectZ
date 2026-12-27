@@ -198,14 +198,12 @@ namespace ProjectZ.MapEdit.Editor
             int openingSeeds = source.useNativeSpecies ? 12 : 0;
             if (source.useNativeSpecies)
             {
-                var firstPairs = new HashSet<int>();
                 for (int seed = 0; seed < openingSeeds; ++seed)
                 {
                     var first = source.BuildFirstHuntPlan(table, new System.Random(seed));
                     var ids = first.Select(a => a.animal.NativeSpeciesId).ToArray();
-                    Check(first.Count == 2 && ids.All(id => id == 8 || id == 12 || id == 13) && ids[0] == ids[1],
-                        $"First hunt seed {seed} has exactly one pair that can share the starter habitat");
-                    firstPairs.Add(ids[0]);
+                    Check(ids.SequenceEqual(new[] { 8, 13 }),
+                        $"First hunt seed {seed} has one rabbit and one zebra");
                     Check(first.All(a => a.animal.Habitat == WildlifeHabitat.Land && a.animal.CaptureRank == 1 &&
                         a.animal.RopeResistanceType == 1 && a.animal.MaxHp >= 200 && a.animal.MaxHp <= 230 &&
                         a.animal.CaptureStage == NdsCaptureStage.InTraining && !source.area.IsBeyondOriginalMap(a.position)),
@@ -213,7 +211,7 @@ namespace ProjectZ.MapEdit.Editor
                     var start = new Vector3(first[0].group.CenterX - first[0].group.MinSpacing * .5f, 0, first[0].group.CenterZ);
                     Check(first.Take(2).All(a => HuntingWildlifeArea.HorizontalDistanceSquared(a.position, start) < 36)
                         && !ReferenceEquals(first[0].animal, first[1].animal),
-                        $"First hunt seed {seed} places two separate members of a species near the opening view");
+                        $"First hunt seed {seed} places both animals near the opening view");
                     var path = new List<Vector3>();
                     Check(source.area.TryGetNearestRefuge(first[0].position, WildlifeRefugeKind.Cave, out var cave)
                         && source.area.TryCreateRefugeRoute(first[0].position, cave, path)
@@ -225,7 +223,6 @@ namespace ProjectZ.MapEdit.Editor
                         .SequenceEqual(replay.Select(a => (a.animal.Id, a.animal.MaxHp, a.rarity, a.position, a.yaw))),
                         "The first hunt session seed reproduces the group, stats and positions");
                 }
-                Check(firstPairs.SetEquals(new[] { 8, 12, 13 }), "The starter species varies across seeds");
                 for (int hp = 200; hp <= 230; hp += 10)
                 {
                     var grade = NdsRopeGrade.DigiAlpha;

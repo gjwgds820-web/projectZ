@@ -152,7 +152,15 @@ namespace ProjectZ.MapEdit
                 RefreshBalance();
                 Choose(focus?.Section ?? (park.landShelf ? Shelf.Land : Shelves[0]));
                 if (firstOrder) IntroduceHabitats();
-                else if (focus != null) Detail(focus);
+                else if (focus != null)
+                {
+                    // A shortcut opens the shelf. Only a deliberate tap on a card opens its price dialog.
+                    var tile = shown.Find(t => t.Item.Sku == focus.Sku);
+                    if (tile == null) return;
+                    if (steps > 0)
+                        Arrange(Mathf.Clamp(Mathf.FloorToInt(tile.Box.anchoredPosition.x / cardWidth) - columns / 2, 0, steps));
+                    if (shelterOrder) ZooSpotlight.Focus(canvas.transform, tile.Box);
+                }
             }
 
             RectTransform Arrow(int direction)
@@ -208,7 +216,7 @@ namespace ProjectZ.MapEdit
             {
                 if (firstOrder && filter != Shelf.Land || shelterOrder && filter != Shelf.Buildings) return;
                 section = filter;
-                Change(zoo,zoo.text,ZooIcon.Paw,department==Department.Zoo?Honey:Forest,department==Department.Zoo?Ink:Cream,!firstOrder);
+                Change(zoo,zoo.text,ZooIcon.Paw,department==Department.Zoo?Honey:Forest,department==Department.Zoo?Ink:Cream,!GuidedOrder);
                 Change(field,field.text,ZooIcon.Map,department==Department.Hunting?Honey:Forest,department==Department.Hunting?Ink:Cream,!LandOnly);
                 Change(office,office.text,ZooIcon.Keeper,department==Department.Office?Honey:Forest,department==Department.Office?Ink:Cream,!LandOnly);
                 Change(premium,premium.text,ZooIcon.Diamond,department==Department.Premium?Honey:Forest,department==Department.Premium?Ink:Cream,!LandOnly);
@@ -216,7 +224,7 @@ namespace ProjectZ.MapEdit
                 {
                     var s = Shelves[i];
                     Change(filters[i],Name(s),Symbol(s),
-                        s==section ? Emerald : Milk,s==section ? Color.white : Forest,!firstOrder);
+                        s==section ? Emerald : Milk,s==section ? Color.white : Forest,!GuidedOrder);
                 }
                 if (!cards.Any(c=>c.Item.Shop==department))
                 {
@@ -235,6 +243,8 @@ namespace ProjectZ.MapEdit
                     if (!show) continue;
                     shown.Add(tile);
                     Paint(tile);
+                    if (shelterOrder) tile.Box.GetComponent<Button>().interactable =
+                        item.Facility == ProjectZ.MapAuthoring.MapFacilityKind.Shelter;
                 }
                 empty.gameObject.SetActive(shown.Count==0);
                 emptyText.text = T("판매 중인 상품이 없어요","No items for sale");

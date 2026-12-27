@@ -303,6 +303,9 @@ namespace ProjectZ.MapEdit
             long now = Now;
             if (!offer.Matches(a)) return ZooAdoptionResult.NotOwned;
             if (a.locked) return ZooAdoptionResult.Locked;
+            var zebra = Data.OpeningZebra;
+            if (zebra != null && (a != zebra || !Data.animals.Exists(resident =>
+                resident.id == Data.firstCareId && resident.Exhibited))) return ZooAdoptionResult.Locked;
             if (offer.ExtraCheck && !extraConfirmed) return ZooAdoptionResult.NeedsConfirmation;
             if (!SettleShelterFees()) return ZooAdoptionResult.SaveFailed;
             long credit = offer.Rule.Gold * 36000L;

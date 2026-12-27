@@ -34,7 +34,10 @@ namespace ProjectZ.MapEdit.Editor
         {
             var session = UnityEngine.Object.FindFirstObjectByType<HuntingSession>();
             if (session != null && session.Phase == HuntingSessionPhase.Preparing && session.IsFirstHunt && capture.EquippedItemCount == 0)
+            {
                 capture.TryToggleEquipment(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha);
+                capture.TryToggleEquipment(HuntingCaptureTool.Bait, (int)HuntingFieldItemKind.Meat);
+            }
             if (session != null && session.Phase == HuntingSessionPhase.Preparing && !session.StartHunt())
                 throw new InvalidOperationException("The validation could not explicitly start the prepared hunt.");
             if (session != null && session.Phase != HuntingSessionPhase.Hunting)

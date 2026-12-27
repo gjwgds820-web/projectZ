@@ -19,6 +19,7 @@ namespace ProjectZ.MapEdit
         public static int BedroomsAt(int expansion) => 2 * (expansion + 1);
         public int Bedrooms => BedroomsAt(officeExpansion);
         public StaffBedroom[] officeBedrooms;
+        public bool bedroomSetupDone;
         public static int OfficeExpansionCost(int stage) => stage switch { 1 => 300, 2 => 600, _ => -1 };
 
         // Room numbers follow the stable hiring slots. A replacement takes over the
@@ -26,12 +27,23 @@ namespace ProjectZ.MapEdit
         public ZooKeeper RoomOwner(int number) =>
             number >= 1 && number <= Bedrooms && number <= keepers.Count ? keepers[number - 1] : null;
 
-        static readonly OfficePose[][] defaults = Enumerable.Range(1, BedroomsAt(MaxOfficeExpansion))
-            .Select(OfficeFloor.InitialBedroom).ToArray();
+        static readonly OfficePose[] emptyBedroom = new OfficePose[FurnitureCount];
 
         internal OfficePose[] Bedroom(int number) =>
             officeBedrooms != null && number <= officeBedrooms.Length && officeBedrooms[number - 1] != null
-                ? officeBedrooms[number - 1].furniture : defaults[number - 1];
+                ? officeBedrooms[number - 1].furniture : emptyBedroom;
+
+        public static bool ReadyForKeeper(OfficePose[] furniture) => furniture?.Length == FurnitureCount &&
+            furniture[(int)StaffFurniture.Bed].placed && furniture[(int)StaffFurniture.Desk].placed &&
+            furniture[(int)StaffFurniture.LoungeChair].placed;
+
+        public bool BedroomReady(int number) => number >= 1 && number <= Bedrooms && ReadyForKeeper(Bedroom(number));
+
+        public int RecruitingRoom(string id)
+        {
+            var current = KeeperFor(id);
+            return current == null ? keepers.Count + 1 : keepers.IndexOf(current) + 1;
+        }
 
         public OfficePose[] RoomLayout(int number) =>
             number == 0 ? OfficeLayout() : (OfficePose[])Bedroom(number).Clone();
@@ -42,7 +54,7 @@ namespace ProjectZ.MapEdit
         public bool CanUseFurniture(StaffFurniture piece, int number)
         {
             if (number < 0 || number > Bedrooms) return false;
-            if (number > 0) return piece is StaffFurniture.Bed or StaffFurniture.Desk || OwnsFurniture(piece);
+            if (number > 0) return piece is StaffFurniture.Bed or StaffFurniture.Desk or StaffFurniture.LoungeChair || OwnsFurniture(piece);
             return piece switch
             {
                 StaffFurniture.Workstation => keepers?.Count > 0,
@@ -53,19 +65,45 @@ namespace ProjectZ.MapEdit
 
         internal void MigrateBedrooms()
         {
-            if (officeBedrooms == null || officeBedrooms.Length > Bedrooms) return;
+            if ((uint)officeExpansion > MaxOfficeExpansion || officeBedrooms?.Length > Bedrooms) return;
+            // An older park could hire without ever saving its implied bedroom layout.
+            // Materialize only occupied rooms, preserving deliberately stored furniture.
+            bool legacyStaff = !bedroomSetupDone && keepers.Count > 0;
+            if (legacyStaff)
+            {
+                int count = Math.Min(keepers.Count, Bedrooms);
+                int length = officeBedrooms?.Length ?? 0;
+                if (length < count)
+                {
+                    Array.Resize(ref officeBedrooms, count);
+                    for (int i = length; i < count; ++i)
+                        officeBedrooms[i] = new StaffBedroom { furniture = OfficeFloor.InitialBedroom(i + 1) };
+                }
+                bedroomSetupDone = true;
+            }
+            if (officeBedrooms == null) return;
             for (int i = 0; i < officeBedrooms.Length; ++i)
             {
                 var old = officeBedrooms[i]?.furniture;
-                if (old == null || old.Length != PurchasedFurnitureCount && old.Length != LegacyFurnitureCount) continue;
-                var moved = new OfficePose[FurnitureCount];
-                Array.Copy(old, moved, PurchasedFurnitureCount);
-                // The old front row started one bay to the right, after the fixed computer area.
-                if (old.Length == PurchasedFurnitureCount && i % 2 == 1)
-                    for (int j = 0; j < old.Length; ++j)
-                        if (moved[j].placed)
-                            moved[j].x = Mathf.Round((moved[j].x - OfficeFloor.Bay) * 10f) / 10f;
-                officeBedrooms[i].furniture = moved;
+                if (old == null) continue;
+                if (old.Length == PurchasedFurnitureCount || old.Length == LegacyFurnitureCount)
+                {
+                    var moved = new OfficePose[FurnitureCount];
+                    Array.Copy(old, moved, PurchasedFurnitureCount);
+                    // The old front row started one bay to the right, after the fixed computer area.
+                    if (old.Length == PurchasedFurnitureCount && i % 2 == 1)
+                        for (int j = 0; j < old.Length; ++j)
+                            if (moved[j].placed)
+                                moved[j].x = Mathf.Round((moved[j].x - OfficeFloor.Bay) * 10f) / 10f;
+                    officeBedrooms[i].furniture = old = moved;
+                }
+                // The chair was part of the desk mesh in earlier occupied rooms.
+                const int chair = (int)StaffFurniture.LoungeChair;
+                if (legacyStaff && old.Length == FurnitureCount && old[1].placed && !old[chair].placed)
+                {
+                    var candidate = OfficeFloor.ChairAtDesk(old[1]);
+                    if (OfficeFloor.CanPlace(chair, candidate, old, i + 1, officeExpansion)) old[chair] = candidate;
+                }
             }
         }
 
@@ -101,12 +139,15 @@ namespace ProjectZ.MapEdit
             if (room == 0) return SaveOfficeLayout(layout);
             if (room < 1 || room > Data.Bedrooms || Data.NeedsLand || !Data.IsInstalled(MapFacilityKind.StaffOffice)
                 || !Data.CheckOfficeLayout(layout, out _, room)) return false;
-            if (Data.Bedroom(room).SequenceEqual(layout)) return true;
+            bool beforeGuide = Data.bedroomSetupDone;
+            bool complete = beforeGuide || room == 1 && ZooState.ReadyForKeeper(layout);
+            if (Data.Bedroom(room).SequenceEqual(layout) && complete == beforeGuide) return true;
             var before = Data.officeBedrooms;
             var updated = new StaffBedroom[Data.Bedrooms];
             for (int i = 0; i < updated.Length; i++)
                 updated[i] = new StaffBedroom { furniture = i+1 == room ? (OfficePose[])layout.Clone() : Data.RoomLayout(i+1) };
-            return Trade(0, () => Data.officeBedrooms = updated, () => Data.officeBedrooms = before);
+            return Trade(0, () => { Data.officeBedrooms = updated; Data.bedroomSetupDone = complete; },
+                () => { Data.officeBedrooms = before; Data.bedroomSetupDone = beforeGuide; });
         }
     }
 }

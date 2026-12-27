@@ -39,8 +39,12 @@ namespace ProjectZ.MapEdit
             float z = (rear ? 1 : -1) * 6.95f;
             layout[0] = At(StaffFurniture.Bed, new Vector3(box.xMin + 1.6f, 0, z), 0);
             layout[1] = At(StaffFurniture.Desk, new Vector3(box.xMax - 1.5f, 0, z), rear ? 0 : 2);
+            layout[(int)StaffFurniture.LoungeChair] = ChairAtDesk(layout[1]);
             return layout;
         }
+
+        public static OfficePose ChairAtDesk(OfficePose desk) => At(StaffFurniture.LoungeChair,
+            desk.Center + desk.Rotation * Vector3.back * .8f, desk.turns);
 
         public static void AddStandardFurniture(OfficePose[] layout, int expansion)
         {
@@ -100,14 +104,14 @@ namespace ProjectZ.MapEdit
             turns = turns & 3
         };
 
-        public static Rect Bounds(StaffFurniture item, OfficePose pose)
+        public static Rect Bounds(StaffFurniture item, OfficePose pose, bool personal = false)
         {
             // Include the pulled-out swivel chair, the legs of seated keepers
             // and the planter's off-centre canopy. The front faces -Z at turn 0.
             var (side, front, back) = item switch
             {
                 StaffFurniture.Bed => (1.06f, .60f, .60f),
-                StaffFurniture.Desk => (.87f, .95f, .80f),
+                StaffFurniture.Desk => (.87f, personal ? .12f : .95f, .80f),
                 StaffFurniture.Sofa => (1.10f, .92f, .55f),
                 StaffFurniture.Plants => (.55f, .69f, .43f),
                 StaffFurniture.Workstation =>
@@ -133,7 +137,7 @@ namespace ProjectZ.MapEdit
         {
             if (layout == null || (uint)index >= layout.Length || !pose.placed || (uint)pose.turns > 3 ||
                 pose.x != Snap(pose.x) || pose.z != Snap(pose.z)) return false;
-            return Clear(Bounds(ZooState.FurnitureAt(index), pose), layout, index, room, expansion);
+            return Clear(Bounds(ZooState.FurnitureAt(index), pose, room > 0), layout, index, room, expansion);
         }
 
         public static bool ClearForKeeper(Vector3 point, OfficePose[] layout)
@@ -172,7 +176,7 @@ namespace ProjectZ.MapEdit
             for (int i = 0; i < layout.Length; ++i)
             {
                 if (i == ignore || !layout[i].placed) continue;
-                if (rect.Overlaps(Bounds(ZooState.FurnitureAt(i), layout[i]))) return false;
+                if (rect.Overlaps(Bounds(ZooState.FurnitureAt(i), layout[i], room > 0))) return false;
             }
             return true;
         }

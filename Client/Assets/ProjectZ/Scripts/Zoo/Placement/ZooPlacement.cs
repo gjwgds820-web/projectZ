@@ -19,7 +19,9 @@ namespace ProjectZ.MapEdit
             internal readonly ZooPen pen;
             public readonly Transform root;
             internal readonly List<Transform> rails = new List<Transform>();
+            internal readonly List<Pose> railHomes = new();
             internal readonly List<Cell> footprint = new List<Cell>();
+            internal readonly HabitatGate[] originalGates;
             internal readonly HashSet<Cell> initialCells = new HashSet<Cell>();
             internal readonly List<Vector3> offsets = new List<Vector3>();
             internal readonly List<Bounds> boxes = new();
@@ -31,7 +33,7 @@ namespace ProjectZ.MapEdit
             internal bool sideOffice;
             internal bool Office => facility && facility.kind == MapFacilityKind.StaffOffice && facility.threshold;
             public int Turns => turns;
-            public bool CanRotate => facility != null;
+            public bool CanRotate => facility != null || habitat != null;
             public bool IsDecoration => facility && facility.kind == MapFacilityKind.Decoration;
             public bool Installed { get; private set; } = true;
             public Vector3 Position => root.position;
@@ -48,7 +50,11 @@ namespace ProjectZ.MapEdit
                 root = source.transform;
                 facility = source as MapFacility;
                 habitat = source as HabitatRegion;
-                if (habitat) pen = ZooPen.For(habitat);
+                if (habitat)
+                {
+                    pen = ZooPen.For(habitat);
+                    originalGates = habitat.gates.ToArray();
+                }
                 home = root.position;
                 rotation = root.rotation;
                 if (facility && !IsDecoration) door = root.InverseTransformPoint(facility.accessPoint.position);
@@ -379,7 +385,7 @@ namespace ProjectZ.MapEdit
                             if (order != null) item = CreateDecoration(order);
                         }
                         if (item == null || edit.erase || (item.habitat
-                            ? !source.Data.IsOpen(item.habitat) || edit.turns != 0
+                            ? !source.Data.IsOpen(item.habitat) || edit.turns < 0 || edit.turns >= 6
                             : !item.IsDecoration && item != oldTransport &&
                               (!ShopBuilding(item) || !source.Data.IsInstalled(item.facility.kind))))
                             throw new System.IO.InvalidDataException("Invalid installation");
@@ -523,11 +529,32 @@ namespace ProjectZ.MapEdit
                     foreach (Transform rail in fences.transform)
                     {
                         var delta = rail.position - midpoint;
-                        if (delta.x * delta.x + delta.z * delta.z < .001f) item.rails.Add(rail);
+                        if (delta.x * delta.x + delta.z * delta.z >= .001f) continue;
+                        item.rails.Add(rail);
+                        item.railHomes.Add(new Pose(rail.position, rail.rotation));
                     }
                 }
             }
             items.Add(item);
+        }
+
+        // Positive Unity yaw turns clockwise on the XZ plane. Rotate the original
+        // axial coordinates so replaying or undoing a move never rounds a world point.
+        static Cell TurnCell(Cell offset, int turns)
+        {
+            for (int i = 0; i < turns; i++) offset = new Cell(offset.x + offset.y, -offset.x);
+            return offset;
+        }
+
+        static int TurnCount(Item item, Quaternion rotation) =>
+            Mathf.RoundToInt((rotation * Quaternion.Inverse(item.rotation)).eulerAngles.y / 60f) % 6;
+
+        HabitatGate GateAt(Item item, int index, Cell dest, int turns)
+        {
+            var gate = item.originalGates[index];
+            gate.coordinate = dest + TurnCell(gate.coordinate - CellAt(item.home), turns);
+            gate.edge = (gate.edge + 6 - turns) % 6;
+            return gate;
         }
 
         void ReleaseFootprint(Item item)
@@ -535,7 +562,7 @@ namespace ProjectZ.MapEdit
             var origin = CellAt(item.Position);
             foreach (var offset in item.footprint)
             {
-                var tile = tiles[origin + offset];
+                var tile = tiles[origin + TurnCell(offset, item.turns)];
                 if (tile.habitat != item.habitat) continue;
                 tile.habitat = null;
                 tile.kind = MapTileKind.Decoration;
@@ -549,7 +576,8 @@ namespace ProjectZ.MapEdit
             var result = new HashSet<Cell>();
             if (item.habitat)
             {
-                foreach (var offset in item.footprint) result.Add(origin + offset);
+                int turns = TurnCount(item, rotation);
+                foreach (var offset in item.footprint) result.Add(origin + TurnCell(offset, turns));
             }
             else
             {
@@ -721,8 +749,8 @@ namespace ProjectZ.MapEdit
             if (item.IsDecoration) return CellAt(position);
             if (item.habitat)
             {
-                var gate = item.habitat.gates[0];
-                return map.NeighbourAcrossEdge(gate.coordinate + CellAt(position) - CellAt(item.Position), gate.edge);
+                var gate = GateAt(item, 0, CellAt(position), TurnCount(item, rotation));
+                return map.NeighbourAcrossEdge(gate.coordinate, gate.edge);
             }
             return CellAt(position + rotation * DoorOffset(item, position, rotation, sideOffice));
         }
@@ -790,17 +818,17 @@ namespace ProjectZ.MapEdit
             return new EntranceWalk(position + turn * (threshold.position - item.Position), turn * threshold.forward, road);
         }
 
-        public bool SuggestLand(Item item, Vector3 focus, out Cell cell)
+        public bool SuggestLand(Item item, Vector3 focus, out Cell cell, int turns = 0)
         {
             cell = default;
             if (item == null || !item.habitat || !items.Contains(item)) return false;
             // The authored pivot is the gate hex. Centre the entire footprint
             // near the camera, checking the loop and entrance before suggesting it.
-            var desired = focus - item.rotation * item.pen.Centre;
+            var desired = focus - Quaternion.AngleAxis(60 * turns, Vector3.up) * item.rotation * item.pen.Centre;
             foreach (var tile in tiles.Values.Where(t => t.level == 0 && t.kind != MapTileKind.Reserved)
                 .OrderBy(t => (Centre(t.coordinate) - desired).sqrMagnitude))
             {
-                if (!Preview(item, tile.coordinate, 0).valid) continue;
+                if (!Preview(item, tile.coordinate, turns).valid) continue;
                 cell = tile.coordinate;
                 return true;
             }
@@ -984,7 +1012,6 @@ namespace ProjectZ.MapEdit
             // Existing edit logs precede circuit placement checks and are
             // validated against the map occupancy at each step of replay.
             if (replaying || store == null) return false;
-            var delta = plan.position - plan.item.Position;
             // Preview has already required a clear hex between fences. Two
             // exhibits may now share its paving, with seats cleared on commit.
             foreach (var point in moving.Circuit.Points)
@@ -997,7 +1024,7 @@ namespace ProjectZ.MapEdit
             }
             if (store != null)
                 foreach (var shop in store.Data.visits.kiosks)
-                    if (moving.Circuit.Overlaps(moving.Region.transform.InverseTransformPoint(Centre(shop.cell)-delta),2f))
+                    if (moving.Circuit.Overlaps(Quaternion.Inverse(plan.rotation) * (Centre(shop.cell) - plan.position), 2f))
                         return true;
             foreach (var other in items)
             {
@@ -1135,33 +1162,32 @@ namespace ProjectZ.MapEdit
 
         void ApplyPose(Item item, Vector3 position, int turns, bool detach = false, bool sideOffice = false)
         {
-            item.turns = turns;
             item.sideOffice = sideOffice;
-            Vector3 delta = position - item.Position;
             var rotation = Quaternion.AngleAxis(60 * turns, Vector3.up) * item.rotation;
             if (item.habitat)
             {
-                var origin = CellAt(item.Position);
                 var dest = CellAt(position);
                 if (item.Installed) ReleaseFootprint(item);
                 if (!detach)
                 {
                     foreach (var offset in item.footprint)
                     {
-                        var tile = tiles[dest + offset];
+                        var tile = tiles[dest + TurnCell(offset, turns)];
                         tile.habitat = item.habitat;
                         tile.kind = MapTileKind.Habitat;
                         tile.GetComponentInChildren<MeshRenderer>(true).sharedMaterial = item.pasture;
                     }
                 }
                 for (int i = 0; i < item.habitat.gates.Count; ++i)
+                    item.habitat.gates[i] = GateAt(item, i, dest, turns);
+                var turn = Quaternion.AngleAxis(60 * turns, Vector3.up);
+                for (int i = 0; i < item.rails.Count; ++i)
                 {
-                    var gate = item.habitat.gates[i];
-                    gate.coordinate += dest - origin;
-                    item.habitat.gates[i] = gate;
+                    var home = item.railHomes[i];
+                    item.rails[i].SetPositionAndRotation(position + turn * (home.position - item.home), turn * home.rotation);
                 }
-                foreach (var rail in item.rails) rail.position += delta;
             }
+            item.turns = turns;
             item.root.SetPositionAndRotation(position, rotation);
             if (item.facility && !item.IsDecoration)
                 item.facility.accessPoint.position = position + rotation * DoorOffset(item, position, rotation, sideOffice);

@@ -533,6 +533,9 @@ namespace ProjectZ.MapEdit
                     float passing = Mathf.Clamp01(Mathf.Min(p.next, p.path.Count-p.next-1)*.5f);
                     lane = Mathf.Lerp(lane+p.lane*.60f, .345f+lane*.74f,passing);
                 }
+                else if (p.stage == Stage.Enter && p.next == 0)
+                    // Spread out only once past the ticket booth.
+                    lane += p.lane * Mathf.Clamp01(1 - Vector3.Distance(p.pos, p.path[0]) / 2);
                 else if (p.stage >= Stage.Enter && p.stage <= Stage.Exit)
                     lane += watching ? p.lane * .63f : p.lane;
                 if (p.stage == Stage.Counter) lane -= .1f;
@@ -601,8 +604,8 @@ namespace ProjectZ.MapEdit
                         for (int i = 1; i < pier.Length; i++)
                             if (Near(pier[i-1], pier[i], .65f)) return;
                         if (Near(pier[7], pier[6] + Vector3.left*.76f, .65f) ||
-                            Near(pier[6] + Vector3.left*.76f, pier[5] + Vector3.left*1.61f, .65f) ||
-                            Near(pier[5] + Vector3.left*1.61f, queue + new Vector3(1.8f,0,1.3f), .65f) ||
+                            Near(pier[6] + Vector3.left*.76f, Harbor.ExitShore, .65f) ||
+                            Near(Harbor.ExitShore, Harbor.ExitApproach, .65f) ||
                             Near(queue + Vector3.left*7.47f, queue + Vector3.right*2, 1.65f)) return;
                     }
                     else
@@ -1001,10 +1004,10 @@ namespace ProjectZ.MapEdit
             if (fromPark)
             {
                 p.path.Add(Harbor.GatePoint(6) + Vector3.left * .76f);
-                p.path.Add(Harbor.GatePoint(5) + Vector3.left * 1.61f);
+                p.path.Add(Harbor.ExitShore);
             }
             else if (p.stage == Stage.Ramp && p.next <= 1) p.path.Add(Harbor.GatePoint(1));
-            p.path.Add(new Vector3(queue.x + 1.8f, queue.y, queue.z + 1.3f));
+            p.path.Add(Harbor.ExitApproach);
             p.path.Add(Place(row));
             p.Go(Stage.Pier, p.path);
         }

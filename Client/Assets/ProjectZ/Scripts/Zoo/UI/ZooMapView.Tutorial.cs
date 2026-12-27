@@ -56,8 +56,8 @@ namespace ProjectZ.MapEdit
         void ExplainPlotPlacement()
         {
             ExplainStep(Word("사육장 배치하기", "Place the habitat"),
-                Word("사육장을 [[누른 채 원하는 곳으로]] 끌어 보세요.\n빈 땅을 끌면 지도가 움직여요.\n자리를 정하고 [[배치 완료]]를 누르면\n정문까지 길이 이어집니다.",
-                    "Drag the habitat to a free spot. Drag empty ground to pan. Tap [[Place]] to connect it to the entrance."),
+                Word("사육장을 끌어 자리를 고르세요.\n[[회전 60°]]로 출입구 방향을 바꿀 수 있어요.\n[[배치 완료]]를 누르면 정문까지 길이 이어집니다.",
+                    "Drag the habitat to a free spot. Use [[Turn 60°]] to aim its gate. Tap [[Place]] to connect it to the entrance."),
                 Word("배치해 볼게요", "Try placing it"), FocusFirstPlot);
         }
 
@@ -106,7 +106,7 @@ namespace ProjectZ.MapEdit
             else OpenProduct(MapFacilityKind.Shelter);
         }
 
-        // A successful first care leads directly to manual opening. Keep editing gestures
+        // Completing care for both arrivals unlocks manual opening. Keep editing gestures
         // available only for the two steps where the player is choosing a position.
         bool GuidingOpening => savingEnabled && herd.Data.welcomed && !herd.Data.parkOpened &&
             !importFailed && page == Page.Home && launchPark && launchPark.transform.parent.gameObject.activeInHierarchy;
@@ -117,7 +117,7 @@ namespace ProjectZ.MapEdit
             if (GuidingOpening)
                 ZooSpotlight.Focus(canvas.transform, (RectTransform)launchPark.transform.parent);
             else if (GuidingCare && page == Page.Pen)
-                ZooSpotlight.Focus(canvas.transform, (RectTransform)(Current.petted ? firstAction : secondAction).transform.parent);
+                ZooSpotlight.Focus(canvas.transform, (RectTransform)(Current.HasMeal(herd.Store.Now) ? secondAction : firstAction).transform.parent);
             else if (GuidingCare && page == Page.Place)
                 ZooSpotlight.Focus(canvas.transform, (RectTransform)(issue == ZooHerd.Reject.None ? primary : firstAction).transform.parent, false);
         }
@@ -208,22 +208,37 @@ namespace ProjectZ.MapEdit
                 }));
         }
 
+        string FirstCareTitle
+        {
+            get
+            {
+                var animal = Current;
+                bool pair = animal.IsCatch && herd.Data.animals.Exists(a => a != animal && a.huntId == animal.huntId);
+                return Word("첫 돌봄", "First care") + (!pair ? "" : string.IsNullOrEmpty(herd.Data.firstPairHuntId) ? "   2 / 2" : "   1 / 2");
+            }
+        }
+
         void GuideFirstCare()
         {
             var animal = herd.Data.animals.First(a => a.id == herd.Data.firstCareId);
             SetCurrent(animal);
             Visit(Page.Pen);
-            if (animal.petted) ExplainFeeding();
-            else ExplainStep(Word("첫 돌봄", "First care"),
-                Word("새 보금자리에 잘 도착했어요!\n먼저 [[쓰다듬기]]를 눌러 주세요.\n동물과 친해지는 첫걸음이에요.",
-                    "Your animals have settled in! Tap [[Pet]] to make a friend."), OkayGuide);
+            if (resident)
+            {
+                Fly(resident.transform.position, navigation.minZoom);
+                following = true;
+            }
+            if (animal.HasMeal(herd.Store.Now)) ExplainPetting();
+            else ExplainStep(FirstCareTitle, Word(
+                $"이번에는 {AnimalName} 차례예요.\n[[먹이 주기]]를 눌러 밥을 주세요.",
+                $"It's time to care for {AnimalName}.\nTap [[Feed]] to serve a meal."), OkayGuide);
         }
 
-        void ExplainFeeding()
+        void ExplainPetting()
         {
-            ExplainStep(Word("먹이 주기", "Feeding time"),
-                Word("이제 [[먹이 주기]]를 눌러 주세요.\n같은 동물을 쓰다듬고 먹이까지 주면\n친밀도가 올라가요.",
-                    "Tap [[Feed]]. Petting and feeding the same animal increases its bond with you."), OkayGuide);
+            ExplainStep(FirstCareTitle,
+                Word("잘 먹었어요! 이제 [[쓰다듬기]]를 눌러 주세요.\n먹이를 주고 쓰다듬으면 [[친밀도]]가 1 올라요.",
+                    "Meal served! Tap [[Pet]] to finish caring for this animal and gain [[+1 bond]]."), OkayGuide);
         }
     }
 }

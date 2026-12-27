@@ -57,7 +57,9 @@ namespace ProjectZ.MapEdit
                         layout[i] = OfficeFloor.At(item, point, 0);
                     }
                 }
-                if ((uint)officeExpansion <= MaxOfficeExpansion) OfficeFloor.AddStandardFurniture(layout, officeExpansion);
+                // Legacy saves with staff retained their previously supplied lounge furniture.
+                if ((uint)officeExpansion <= MaxOfficeExpansion && keepers?.Count > 0 && !officeStaffLayout)
+                    OfficeFloor.AddStandardFurniture(layout, officeExpansion);
             }
             if ((uint)officeExpansion <= MaxOfficeExpansion)
                 for (int i = preserved; i < layout.Length - FurnitureCount; ++i)
@@ -69,7 +71,7 @@ namespace ProjectZ.MapEdit
         {
             var next = OfficeLayout();
             Array.Resize(ref next, next.Length + 1);
-            OfficeFloor.AddWorkstation(next, keepers.Count, officeExpansion);
+            // The new computer belongs to this keeper but starts in storage.
             return next;
         }
 

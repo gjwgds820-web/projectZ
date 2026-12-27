@@ -1729,13 +1729,11 @@ namespace ProjectZ.MapEdit
             {
                 if (Guide.Target != this || !Guide.AllowsInput) return false;
                 CaptureAttemptCount++;
-                if (Guide.Phase != FirstHuntStep.Aim) return true;
-                meadowStart = surfacePoint;
-                currentRefuge = Guide.Cave;
-                IsCaptureAttemptActive = seekingRefuge = true;
-                route.Clear();
-                route.AddRange(Guide.Escape);
-                waypoint = 0;
+                if (nativeEating)
+                {
+                    SetNativeEating(false);
+                    transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0);
+                }
                 return true;
             }
             nativeEating = false;
@@ -1776,6 +1774,16 @@ namespace ProjectZ.MapEdit
         }
         bool AtRefuge() => HuntingWildlifeArea.HorizontalDistanceSquared(surfacePoint, currentRefuge.point) <= .15f * .15f;
 
+        internal void RunToGuidedCave()
+        {
+            meadowStart = surfacePoint;
+            currentRefuge = Guide.Cave;
+            IsCaptureAttemptActive = seekingRefuge = true;
+            route.Clear();
+            route.AddRange(Guide.Escape);
+            waypoint = 0;
+        }
+
         // The tutorial pair stays within reach. Only the highlighted animal moves,
         // along a route checked against the terrain and its stationary companion.
         void TickMeadow(float dt)
@@ -1786,10 +1794,15 @@ namespace ProjectZ.MapEdit
                 TickHidden(dt);
                 if (IsHidden) return;
                 captureTarget.PrepareGuidedCatch();
-                // Retrace the same clear path to the first aiming spot.
-                for (int i = Guide.Escape.Count - 2; i >= 0; --i) route.Add(Guide.Escape[i]);
-                route.Add(meadowStart);
-                Guide.Returning();
+                Guide.ReturnRoute(route, meadowStart);
+                return;
+            }
+            if (Guide.Phase == FirstHuntStep.Eating)
+            {
+                // Keep the bait opportunity available until the player closes a loop.
+                var forward = Vector3.ProjectOnPlane(Guide.BaitPoint - surfacePoint, Vector3.up);
+                if (forward.sqrMagnitude > .001f)
+                    transform.rotation = Quaternion.LookRotation(forward) * Quaternion.Euler(9 + 5 * Mathf.Sin(Time.time * 7), 0, 0);
                 return;
             }
             bool fleeing = Guide.Phase == FirstHuntStep.Fleeing;
@@ -1833,6 +1846,7 @@ namespace ProjectZ.MapEdit
             else
             {
                 ResetRoute();
+                if (Guide.SecondAnimal) Guide.StartMeal();
                 Guide.Returned();
             }
         }
@@ -1850,7 +1864,8 @@ namespace ProjectZ.MapEdit
             fatigue?.InterruptRest();
             hiddenEntryPoint = surfacePoint; hiddenHabitat = CurrentHabitat;
             var stage = captureTarget != null ? captureTarget.captureStage : NdsCaptureStage.InTraining;
-            hiddenReturnTimeLeft = Guide == null ? WildlifeRefuge.ReturnDelaySeconds(stage) : FirstHuntGuide.HideSeconds;
+            hiddenReturnTimeLeft = Guide == null ? WildlifeRefuge.ReturnDelaySeconds(stage)
+                : Guide.SecondAnimal ? .4 : FirstHuntGuide.HideSeconds;
             HiddenCheckCount = 0;
             IsHidden = true; IsMoving = false; seekingRefuge = false;
             IsYielding = false; blockingAnimal = null;

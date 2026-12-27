@@ -58,7 +58,7 @@ namespace ProjectZ.MapEdit
         internal bool NameFirstArrival(ZooAnimal animal, string input)
         {
             if (Data.parkOpened || string.IsNullOrEmpty(Data.firstPairHuntId) || animal == null || !animal.pending ||
-                animal.namedByPlayer || animal.huntId != Data.firstPairHuntId) return false;
+                animal.namedByPlayer || animal.huntId != Data.firstPairHuntId || animal == Data.OpeningZebra) return false;
             var selected = Data.animals.Find(a => a.id == Data.firstCareId);
             if (selected == null || !selected.pending || selected.huntId != animal.huntId ||
                 (selected != animal && !selected.namedByPlayer)) return false;

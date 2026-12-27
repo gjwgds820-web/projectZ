@@ -11,11 +11,14 @@ namespace ProjectZ.MapEdit
         const string LayerName = "Tutorial spotlight";
         readonly Vector3[] corners = new Vector3[4];
         public RectTransform Target { get; private set; }
-        bool shade, pointFromLeft;
+        bool shade, pointFromLeft, dialogue;
+        Vector2 pointerViewport;
+        bool side, above, mirrored;
+        float plateRadius;
         static readonly Color32 Gold = new(255, 206, 70, 255);
         static readonly Color32 Ink = new(16, 63, 51, 255);
 
-        public static void Focus(Transform canvas, RectTransform target, bool dim = true, bool fromLeft = false)
+        public static void Focus(Transform canvas, RectTransform target, bool dim = true, bool fromLeft = false, bool dialogue = false)
         {
             if (!canvas || !target) return;
             var layer = canvas.Find(LayerName);
@@ -31,9 +34,12 @@ namespace ProjectZ.MapEdit
                 rt.offsetMin = rt.offsetMax = Vector2.zero;
             }
             else cue = layer.GetComponent<ZooSpotlight>();
-            if (cue.Target == target && cue.shade == dim && cue.pointFromLeft == fromLeft && cue.gameObject.activeSelf) return;
+            if (cue.Target == target && cue.shade == dim && cue.pointFromLeft == fromLeft && cue.dialogue == dialogue && cue.gameObject.activeSelf) return;
+            cue.dialogue = dialogue;
             cue.pointFromLeft = fromLeft;
             cue.Target = target;
+            cue.pointerViewport = default;
+            cue.plateRadius = dialogue && target.TryGetComponent<ZooPlate>(out var plate) ? plate.radius : 0;
             cue.raycastTarget = cue.shade = dim;
             cue.gameObject.SetActive(true);
             cue.transform.SetAsLastSibling();
@@ -69,10 +75,13 @@ namespace ProjectZ.MapEdit
             if (hi.x <= lo.x || hi.y <= lo.y) return;
             var screen = rectTransform.rect;
             float k = Mathf.Clamp(screen.height / 780, .68f, 1.12f);
-            float pulse = .5f + .5f * Mathf.Sin(Time.unscaledTime * 5.6f);
-            var pad = Vector2.one * (5 * k);
+            float pulse = .5f + .5f * Mathf.Sin(Time.unscaledTime * 4.2f);
+            float scale = (hi.y - lo.y) / Mathf.Max(1, Target.rect.height);
+            var pad = Vector2.one * (dialogue ? 0 : 5 * k);
             var edge = Rect.MinMaxRect(lo.x - pad.x, lo.y - pad.y, hi.x + pad.x, hi.y + pad.y);
-            Color32 veil = new(5, 29, 29, 152);
+            // The same translucent ink covers the entire screen, including the title,
+            // message and portrait. Fit the cutout to the actual rounded button.
+            Color32 veil = dialogue ? new Color32(4, 20, 24, 132) : new Color32(4, 20, 24, 191);
             if (shade)
             {
                 Fill(vh, screen.xMin, screen.yMin, screen.xMax, edge.yMin, veil);
@@ -80,16 +89,19 @@ namespace ProjectZ.MapEdit
                 Fill(vh, screen.xMin, edge.yMin, edge.xMin, edge.yMax, veil);
                 Fill(vh, edge.xMax, edge.yMin, screen.xMax, edge.yMax, veil);
             }
-            float radius = Mathf.Min(Mathf.Min(edge.height * .48f, edge.width * .45f), 23 * k);
+            float radius = Mathf.Min(Mathf.Min(edge.height * .48f, edge.width * .45f),
+                plateRadius > 0 ? plateRadius * scale + pad.x : 23 * k);
             Vector2 start = default, last = default, startOut = default, lastOut = default;
             for (int i = 0; i < 4; ++i)
             {
                 var sign = new Vector2(i == 0 || i == 3 ? 1 : -1, i < 2 ? 1 : -1);
                 Vector2 corner = edge.center + Vector2.Scale(edge.size * .5f, sign);
                 Vector2 center = corner - sign * radius;
-                for (int j = 0; j <= 8; ++j)
+                // Match the plate tessellation so the button rim and cutout share an edge.
+                const int arcSteps = 10;
+                for (int j = 0; j <= arcSteps; ++j)
                 {
-                    float angle = (8 * i + j) * Mathf.PI / 16;
+                    float angle = (i + j / (float)arcSteps) * Mathf.PI * .5f;
                     var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                     var a = center + radius * dir;
                     var b = a + dir * ((3.5f + pulse * 2.3f) * k);
@@ -105,12 +117,19 @@ namespace ProjectZ.MapEdit
             }
             Quad(vh, last, lastOut, startOut, start, Gold);
 
-            // Point from the side with room for a hand. Leave the button caption legible.
-            float y = edge.yMin - screen.yMin > 100 * k ? 1 : -1;
-            float x = edge.center.x > screen.center.x ? -1 : 1;
-            float reach = (9 - 9*pulse) * k;
-            // The capture instructions sit directly above the tool bar.
-            bool side = pointFromLeft && edge.xMin - screen.xMin > 84 * k;
+            // Choose a direction once per focus or viewport change. Rechecking which
+            // half contains a centered, animated button can mirror the hand every frame.
+            if (pointerViewport != screen.size)
+            {
+                pointerViewport = screen.size;
+                side = pointFromLeft && edge.xMin - screen.xMin > 84 * k;
+                above = edge.yMin - screen.yMin < 76 * k;
+                mirrored = !dialogue && edge.xMax > screen.xMax - 60 * k;
+            }
+            float y = above ? -1 : 1;
+            float x = mirrored ? -1 : 1;
+            // Only the outline pulses. Keep the fingertip anchored to the button.
+            float reach = 5 * k;
             var tip = side ? new Vector2(edge.xMin + reach, edge.center.y + 10 * k) :
                 new Vector2(edge.center.x - x * Mathf.Min(27*k, edge.width*.14f),
                     (y > 0 ? edge.yMin : edge.yMax) + y * reach);

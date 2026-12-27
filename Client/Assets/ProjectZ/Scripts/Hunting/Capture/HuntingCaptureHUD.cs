@@ -157,7 +157,7 @@ namespace ProjectZ.MapEdit
             {
                 lastWidth = usableWidth;
                 toolDock.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
-                    Mathf.Min(session && session.IsFirstHunt ? 306 : 648, usableWidth));
+                    Mathf.Min(session && session.IsFirstHunt ? 384 : 648, usableWidth));
                 helpPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(460, usableWidth));
             }
             if (UpdateSessionControls(usableWidth))
@@ -209,7 +209,8 @@ namespace ProjectZ.MapEdit
             string gunStatus = !Equipped(HuntingCaptureTool.Gun) ? unequipped : ammo == 0 ? Word("탄약 없음", "EMPTY")
                 : ammo + Word("발", " AMMO") + (tenths > 0 ? $"  ·  {tenths / 10f:0.0}s" : "");
             gunAmmo.text = Word("4  총", "4  GUN") + "\n" + gunStatus;
-            baitStock.text = Word("5  설치", "5  DEPLOY") + "\n" + (Equipped(HuntingCaptureTool.Bait) ? bait.ToString() : unequipped);
+            baitStock.text = capture.Tutorial != null ? Word($"먹이  {bait}개", $"BAIT  {bait}")
+                : Word("5  설치", "5  DEPLOY") + "\n" + (Equipped(HuntingCaptureTool.Bait) ? bait.ToString() : unequipped);
             wireStock.text = Word("6  와이어", "6  WIRE") + "\n" + (Equipped(HuntingCaptureTool.Wire) ? wire.ToString() : unequipped);
             for (int i = 0; i < buttons.Count; i++)
             {

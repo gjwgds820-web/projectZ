@@ -341,6 +341,7 @@ namespace ProjectZ.MapEdit
         void TickLife()
         {
             if (!savingEnabled) return;
+            TickFieldKeepers();
             LayoutLife();
             if (FirstReturnOpen) FitFirstReturn();
             AnimateGold();

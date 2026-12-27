@@ -216,8 +216,9 @@ namespace ProjectZ.MapEdit.Editor
                 herd.Free(a, herd.Pen(a.habitatId), a.Offset)), "resident clearance");
             Check(data.visits.kiosks.Select(k => k.kind).Distinct().Count() == 4 &&
                 data.visits.kiosks.All(k => roads.CanBuild(k.cell)), "four reachable services");
-            Check(data.installed.Count == 3 && data.decorations.Count == 18 &&
-                data.decorations.All(d => d.installed), "buildings and planting");
+            Check(data.installed.Count == 2 && data.installed.Contains(Kind.StaffOffice) &&
+                data.installed.Contains(Kind.Shelter), "staff office and shelter");
+            Check(data.decorations.Count == 18 && data.decorations.All(d => d.installed), "planting");
             Debug.Log($"[ZooParkSample] PASS | {open.Length} habitats, {data.animals.Count} animals, " +
                 $"{plan.Roads.Count} roads, {data.installed.Count} buildings, {data.visits.kiosks.Count} kiosks, " +
                 $"{data.decorations.Count} decorations, admission {data.Ticket} G");

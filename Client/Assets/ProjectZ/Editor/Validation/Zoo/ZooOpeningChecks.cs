@@ -40,6 +40,7 @@ namespace ProjectZ.MapEdit.Editor
             Require(!caught.Recovered && caught.Data.meadowOpen && caught.Data.FirstHunt &&
                 !caught.Data.NeedsFirstPurchase && caught.Data.Gold == 0 && !firstHerd.PurchaseLand(firstPen),
                 "restart between meadow placement and first departure");
+            AssertOpeningTransfer(map, catalog, path + ".catch");
             AssertFirstPair(map, catalog, path + ".catch");
             var trips = new HuntingCaptureArchive.Document { version = 1, hunts = new()
             {
@@ -140,8 +141,9 @@ namespace ProjectZ.MapEdit.Editor
                     Require(!store.Recovered && state.IsLandPurchased(pen.Region) && !herd.IsOpen(pen),
                         "stored duplicate survives reload");
                 }
-                Require(plan.SuggestLand(item, Vector3.zero, out var target), "suggest " + id);
-                var preview = plan.Preview(item, target, 0);
+                int orientation = pen == grass[1] ? 1 : 0;
+                Require(plan.SuggestLand(item, Vector3.zero, out var target, orientation), "suggest " + id);
+                var preview = plan.Preview(item, target, orientation);
                 Require(preview.valid && preview.cells.Count == pen.Cells.Count && !occupied.Overlaps(preview.cells) &&
                     !preview.connection.Any(preview.cells.Contains), "free footprint with external access " + id);
                 if (pen == grass[0])
@@ -153,7 +155,7 @@ namespace ProjectZ.MapEdit.Editor
                             "failed installation preserves purchase");
                 }
                 long paid = state.Gold;
-                Require(plan.Install(item, target, 0) == Problem.None && state.Gold == paid && herd.IsOpen(pen) &&
+                Require(plan.Install(item, target, orientation) == Problem.None && item.Turns == orientation && state.Gold == paid && herd.IsOpen(pen) &&
                     item.Installed && !plan.CanUndo && !plan.Undo(), "paid placement is a permanent undo boundary " + id);
                 plan.SetExhibits(herd);
                 occupied.UnionWith(preview.cells);
@@ -179,6 +181,7 @@ namespace ProjectZ.MapEdit.Editor
                 Require(!store.TestDiamonds(300) && state.diamonds == 430, "top-up rollback");
             store.Load();
             Require(!store.Recovered && store.Import(doc,out _) && store.Data.Gold == gold && store.Data.diamonds == 430,"balances on reload");
+            string rotatedId = grass[1].Region.habitatId;
             map = newMap();
             ZooPlacement.PrepareLand(map);
             store = new ZooStore(path, catalog, map.GetHabitats());
@@ -188,6 +191,8 @@ namespace ProjectZ.MapEdit.Editor
             copy.Restore(store);
             copy.SetExhibits(herd);
             var routes = new ZooWalkways(map,copy);
+            Require(copy.Items.Single(i => i.habitat && i.habitat.habitatId == rotatedId).Turns == 1,
+                "rotated second habitat restored");
             Require(!store.Recovered && cells.SetEquals(copy.Roads) && herd.Pens.Count(herd.IsOpen) == gates.Count &&
                 gates.All(g => copy.PenAccess(herd.Pen(g.Key)) == g.Value && routes.CanVisit(herd.Pen(g.Key))) &&
                 occupied.SetEquals(map.GetSurfaceTiles().Where(t => t.habitat).Select(t => t.coordinate)),
@@ -198,6 +203,49 @@ namespace ProjectZ.MapEdit.Editor
             AssertKioskUndo(newMap(), catalog, path + ".catch");
             AssertLegacyRoads(newMap, catalog, path + ".legacy");
             Debug.Log("ZL_OPEN PASS | empty park, first rabbit, duplicate plots, automatic paths, rollback, undo and reload");
+        }
+
+        static void AssertOpeningTransfer(ZooMap map, ZooSpecies catalog, string meadowSave)
+        {
+            string path = meadowSave + ".transfer";
+            File.Copy(meadowSave, path);
+            try
+            {
+                var store = new ZooStore(path, catalog, map.GetHabitats());
+                store.Load();
+                var herd = new ZooHerd(store, catalog, map);
+                var meadow = herd.Pens.Single(herd.IsOpen);
+                // Reverse the runtime order to catch any reliance on slot number.
+                var archive = new HuntingCaptureArchive.Document { version = 1, hunts = new()
+                {
+                    new HuntingCaptureArchive.Hunt { id = "practice", animals = new()
+                    {
+                        new HuntingCaptureArchive.Animal { animalId = "nds_013", capacityCost = 1, rarity = ZooRarity.Common },
+                        new HuntingCaptureArchive.Animal { animalId = "nds_008", capacityCost = 1, rarity = ZooRarity.Common }
+                    }}
+                }};
+                Require(store.Import(archive, out int skipped) && skipped == 0, "import the mixed first hunt");
+                var zebra = store.Data.animals[0];
+                var rabbit = store.Data.animals[1];
+                Require(store.Data.firstCareId == rabbit.id && herd.Check(zebra, meadow, meadow.Centre) == ZooHerd.Reject.Locked &&
+                    herd.Place(rabbit, meadow, herd.Suggest(rabbit, meadow)) == ZooHerd.Reject.None &&
+                    !store.Tend(rabbit, true), "only the rabbit can move in, care waits for the transfer");
+                var quote = store.Offer(zebra);
+                Require(store.Adopt(store.Offer(rabbit), true) == ZooAdoptionResult.Locked, "cannot transfer the resident");
+                using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                    Require(store.Adopt(quote, true) == ZooAdoptionResult.SaveFailed && store.Data.Gold == 0 &&
+                        store.Data.animals[0] == zebra && zebra.pending && store.Data.departures.Count == 0, "failed transfer rollback");
+                Require(store.Adopt(quote, true) == ZooAdoptionResult.Completed, "retry transfer");
+                store.Load();
+                Require(!store.Recovered && store.Import(archive, out _) && store.Data.animals.Single().id == rabbit.id &&
+                    store.Data.departures.Single().animalId == zebra.id && store.Data.Gold == quote.Rule.Gold,
+                    "restore one rabbit and one paid transfer");
+                Debug.Log("ZL_OPENING_TRANSFER PASS | reversed capture order, roles, adoption rollback, retry and archive replay");
+            }
+            finally
+            {
+                foreach (var suffix in new[] { "", ".tmp", ".bak", ".damaged" }) File.Delete(path + suffix);
+            }
         }
 
         static void AssertFirstPair(ZooMap map, ZooSpecies catalog, string meadowSave)
@@ -252,7 +300,11 @@ namespace ProjectZ.MapEdit.Editor
                 Require(!store.Recovered && Other().name == "두리" && !name(Other(), "누리") &&
                     herd.Place(Kept(), meadow, herd.Suggest(Kept(), meadow)) == ZooHerd.Reject.None, "place selected animal");
                 store.Load();
-                Require(Kept().Exhibited && Other().pending && store.Data.firstCareId == id, "resume before adoption");
+                Require(Kept().Exhibited && Other().pending && store.Data.firstCareId == id &&
+                    !store.Tend(Kept(), true), "resume before second placement, both must be placed before care");
+                // An older tutorial could already have transferred the other animal.
+                // Keep that paid transfer intact and finish the surviving animal's care.
+                string pendingSecond = File.ReadAllText(path);
                 var offer = store.Offer(Other());
                 using (BlockSave())
                     Require(store.Adopt(offer, true) == ZooAdoptionResult.SaveFailed && Other().pending &&
@@ -266,7 +318,35 @@ namespace ProjectZ.MapEdit.Editor
                 using (BlockSave())
                     Require(!store.Tend(Kept(), true) && Kept().petted && Kept().affection == 5 &&
                         store.Data.firstCareId == id && store.Data.firstPairHuntId == "tutorial", "feeding rollback restores both guide IDs");
-                Require(store.Tend(Kept(), true) && Kept().affection == 6, "complete first care");
+                Require(store.Tend(Kept(), true) && Kept().affection == 6 &&
+                    string.IsNullOrEmpty(store.Data.firstCareId), "complete care in a legacy one-resident save");
+                File.WriteAllText(path, pendingSecond);
+                store.Load();
+                string otherId = Other().id;
+                using (BlockSave())
+                    Require(herd.Place(Other(), meadow, herd.Suggest(Other(), meadow)) == ZooHerd.Reject.Save &&
+                        Other().pending && Kept().Exhibited, "second placement rollback");
+                Require(herd.Place(Other(), meadow, herd.Suggest(Other(), meadow)) == ZooHerd.Reject.None &&
+                    !store.Tend(Other(), true) && store.Tend(Kept(), true), "both in meadow, first animal fed");
+                store.Load();
+                Require(!store.Recovered && Kept().fed && !Kept().petted && Kept().Offset != Other().Offset &&
+                    Kept().habitatId == Other().habitatId && Other().Exhibited, "restore both placements and first meal");
+                using (BlockSave())
+                    Require(!store.Tend(Kept(), false) && Kept().fed && Kept().affection == 5 &&
+                        store.Data.firstCareId == id && store.Data.firstPairHuntId == "tutorial", "next care target rollback");
+                Require(store.Tend(Kept(), false) && Kept().affection == 6 && !store.Tend(Kept(), false),
+                    "award bond to first animal once");
+                store.Load();
+                Require(!store.Recovered && store.Data.firstCareId == otherId && store.Tend(Other(), true),
+                    "resume with second animal");
+                using (BlockSave())
+                    Require(!store.Tend(Other(), false) && Other().fed && store.Data.firstCareId == otherId &&
+                        Other().affection == 5, "preserve last care step on save failure");
+                Require(store.Tend(Other(), false) && Other().affection == 6, "second animal cared for");
+                store.Load();
+                Require(!store.Recovered && store.Import(archive, out _) && store.Data.animals.Count == 2 &&
+                    store.Data.animals.All(a => a.Exhibited && a.affection == 6) && store.Data.Gold == 0 &&
+                    store.Data.departures.Count == 0, "two residents, no adoption, no duplicate on import");
                 store.Load();
                 archive.hunts.Add(new HuntingCaptureArchive.Hunt { id = "regular", animals = new() { Catch() } });
                 Require(string.IsNullOrEmpty(store.Data.firstPairHuntId) && string.IsNullOrEmpty(store.Data.firstCareId) &&
@@ -277,7 +357,7 @@ namespace ProjectZ.MapEdit.Editor
                     Kept().affection == 6 && store.Data.diamonds == ZooStore.RenameGems &&
                     store.RenameAnimal(regular, "달이") && regular.affection == 5 && store.Data.diamonds == 0,
                     "later renames cost gems and only the first name grants bond");
-                Debug.Log("ZL_FIRST_PAIR PASS | second choice, free names, backup, rollback, adoption once, care and paid renames");
+                Debug.Log("ZL_FIRST_PAIR PASS | free names, two placements, both fed and petted, resume, rollback, legacy transfer and paid renames");
             }
             finally
             {

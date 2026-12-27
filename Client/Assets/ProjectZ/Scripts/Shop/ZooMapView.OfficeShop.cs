@@ -72,7 +72,7 @@ namespace ProjectZ.MapEdit
                 info.text = T($"사무실 Lv.{stage + 1}   ·   ", $"Office Lv.{stage + 1}   ·   ") + BedroomChange(stage);
                 effect.text = T($"공용 공간 확장  ·  부화기 최대 {stage + 1}대", $"More shared space  ·  up to {stage + 1} incubators");
                 warning.text = owned ? T($"현재 개인실 {data.Bedrooms}개 · 사무실에서 확인할 수 있어요", $"Your office now has {data.Bedrooms} private rooms.") :
-                    T("구매 즉시 확장되고 기존 가구 배치는 유지돼요", "Expands immediately. Existing furniture stays put.");
+                    T("새 방은 비어 있어요. 채용 전에 침대와 책상, 의자를 놓아 주세요.", "Place a bed, desk and chair in each new room before hiring.");
                 OfficePurchaseOptions(item, owned, status);
             }
 

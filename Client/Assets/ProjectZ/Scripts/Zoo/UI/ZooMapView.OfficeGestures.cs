@@ -105,7 +105,7 @@ namespace ProjectZ.MapEdit
                 TapOfficeZone(floor);
                 return;
             }
-            int picked = officeRoom.PickFurniture(uv, officeDraft);
+            int picked = officeRoom.PickFurniture(uv, officeDraft, officeZone > 0);
             if (picked >= 0) { SelectOfficePiece(picked); return; }
             if (officeSelection < 0) return;
             TryOfficePose(OfficeFloor.At(ZooState.FurnitureAt(officeSelection), floor, officeDraft[officeSelection].turns));
@@ -135,7 +135,7 @@ namespace ProjectZ.MapEdit
                 if (!OfficeInputReady || DraggingOffice) return;
                 officeLastUV = OfficeUV(e.pressPosition);
                 int piece = item < 0 ? -1 : officePieces[item].Index;
-                if (item < 0 && ArrangingOffice) piece = officeRoom.PickFurniture(officeLastUV, officeDraft);
+                if (item < 0 && ArrangingOffice) piece = officeRoom.PickFurniture(officeLastUV, officeDraft, officeZone > 0);
                 officePointer = e.pointerId;
                 panningOffice = piece < 0;
                 if (panningOffice) return;

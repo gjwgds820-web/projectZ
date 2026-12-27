@@ -336,7 +336,8 @@ namespace ProjectZ.MapEdit.Editor
                 layout.CheckRoad(t.coordinate, false) == Problem.None).coordinate;
             Require(layout.Road(road, false) == Problem.None && layout.Undo() && !layout.CanUndo &&
                 layout.Roads.ToHashSet().SetEquals(roads), "undo edits up to the last installation");
-            Require(store.OpenRecruitment(grass, 0) && store.HireCandidate(store.Data.applicants[1]) &&
+            Require(store.SaveRoomLayout(1, OfficeFloor.InitialBedroom(1)) &&
+                store.OpenRecruitment(grass, 0) && store.HireCandidate(store.Data.applicants[1]) &&
                 store.Admit(store.Data.animals.Single(), 5),
                 "office and shelter work immediately");
             balance -= store.ShelterFee(store.Data.animals.Single()) * unit;
@@ -1186,6 +1187,8 @@ namespace ProjectZ.MapEdit.Editor
                     grades.Skip(chiefs).Take(skilled).All(g => g == 2) &&
                     grades.Skip(chiefs + skilled).All(g => g == 1), $"keeper probabilities at level {level}");
             }
+            Require(!store.OpenRecruitment(grass, 0) && store.SaveRoomLayout(1, OfficeFloor.InitialBedroom(1)) &&
+                store.SaveRoomLayout(2, OfficeFloor.InitialBedroom(2)), "a furnished room per hire");
             Require(store.KeeperSlots == 1 && store.NextRecruitDraw == 0 && !store.OpenRecruitment(forest, 0) &&
                 !store.OpenRecruitment(grass, -1) && !store.OpenRecruitment(grass, 1), "locked habitat and invalid draws");
             s.animals.Single().habitatId = grass;

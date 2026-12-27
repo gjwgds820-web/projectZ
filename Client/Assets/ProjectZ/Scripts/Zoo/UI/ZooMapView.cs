@@ -369,7 +369,7 @@ namespace ProjectZ.MapEdit
             skyTint.enabled = true;
         }
 
-        void OnDestroy() { DisposeOffice(); SaveLife(); guests?.Dispose(); overlay?.Dispose(); exhibits?.Dispose(); paving?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
+        void OnDestroy() { DisposeOffice(); SaveLife(); fieldKeepers?.Dispose(); guests?.Dispose(); overlay?.Dispose(); exhibits?.Dispose(); paving?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
         void OnDisable() { StopOpeningShow(false); CloseBondPanel(); RestoreParkLight(); tracking = draggingPlacement = grabbedPlacement = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
         void OnEnable() { if (canvas && !Shopping) canvas.enabled = true; }
         void OnApplicationFocus(bool focus) { OfflineFocus(focus); if (!focus) { tracking = draggingPlacement = grabbedPlacement = false; SaveLife(); } }

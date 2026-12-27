@@ -11,6 +11,8 @@ namespace ProjectZ.MapEdit
         ZooVisitors guests;
         ZooVisits Visits => herd.Data.visits;
         Text portButton, parkClock, parkStatus, shopButton, tillText, recallService;
+        Text timeToChange, portLevel;
+        RectTransform clockPanel;
         ZooPlate statusBadge;
         RectTransform tillBubble, siteMarkers;
         readonly List<(RectTransform pin, Cell cell)> sites = new();
@@ -38,12 +40,16 @@ namespace ProjectZ.MapEdit
         {
             recallService = ButtonAt(card, "Store service", Word("회수하기", "Store"), ZooIcon.Storage,
                 0, -94, 330, 54, Mist, Forest, StoreService, 21);
-            // Keep the clock and status inside the existing harbor shortcut's hit area.
+            clockPanel = Panel(lifeUI, "Park hours", TL, 0, 0, 246, 58, Ink, 28, true);
+            Glyph(clockPanel, ZooIcon.Clock, -95, 0, 32, Honey);
+            parkClock = Copy(clockPanel, "", -40, 0, 74, 39, 24, Cream, TextAnchor.MiddleCenter);
+            Panel(clockPanel, "Separator", Mid, 5, 0, 2, 30, Faded, 1, true);
+            timeToChange = Copy(clockPanel, "", 62, 0, 106, 50, 18, Mint, TextAnchor.MiddleCenter);
             portButton = ButtonAt(lifeUI, "Harbor office", "", ZooIcon.Anchor, 0, 0, 194, 49, Cream, Forest, OpenPort, 16);
             var port = portButton.transform.parent;
             portButton.rectTransform.anchoredPosition = new Vector2(16, -10);
             portButton.rectTransform.sizeDelta = new Vector2(140, 21);
-            parkClock = Copy(port, "", -19, 10, 66, 24, 20, Ink, TextAnchor.MiddleCenter);
+            portLevel = Copy(port, "", -19, 10, 72, 24, 17, Ink, TextAnchor.MiddleCenter);
             var badge = Panel(port, "Opening status", Mid, 49, 10, 68, 20, Forest, 10, true);
             statusBadge = badge.GetComponent<ZooPlate>();
             parkStatus = Copy(badge, "", 0, 0, 62, 20, 15, Cream, TextAnchor.MiddleCenter);
@@ -59,18 +65,27 @@ namespace ProjectZ.MapEdit
         void RefreshTradeUI(bool homePage)
         {
             Show(portButton, homePage);
+            clockPanel.gameObject.SetActive(homePage);
             Show(shopButton, homePage);
             Show(firstAction, page != Page.Service);
             Show(recallService, page == Page.Service);
             siteMarkers.gameObject.SetActive(page == Page.Site && !SiteChosen);
             if (!homePage) return;
-            parkClock.text = ParkTime(Visits.MinuteOfDay);
+            int minute = Visits.MinuteOfDay;
+            parkClock.text = ParkTime(minute);
+            int next = Visits.OpenNow ? ZooVisits.Closes : ZooVisits.Opens;
+            int remaining = (next - minute + ZooVisits.MinutesPerDay) % ZooVisits.MinutesPerDay;
+            timeToChange.text = !herd.Data.parkOpened ? Word("개장 시간", "Park hours") + "\n" + ParkHours :
+                (Visits.OpenNow ? Word("폐장까지", "Closes in") : Word("개장까지", "Opens in")) +
+                "\n" + ParkTime(remaining);
+            timeToChange.color = Visits.OpenNow && remaining <= 60 ? Honey : Mint;
+            portLevel.text = Word($"항구 Lv.{Visits.port}", $"Port Lv.{Visits.port}");
             parkStatus.text = OpeningStatus;
             bool pending = Visits.OpenNow && !guests.Operating;
             statusBadge.color = pending ? Honey : Visits.OpenNow ? Forest : Faded;
             parkStatus.color = pending ? Ink : Cream;
             int count = Visits.OpenNow ? guests.Inside : guests.Active;
-            portButton.text = Word($"항구 Lv.{Visits.port}  ·  {count}명", $"Port Lv.{Visits.port}  ·  {count}");
+            portButton.text = Word($"방문객 {count:N0}명", $"Visitors  {count:N0}");
             int stored = PendingOrders;
             shopButton.text = Word("상점", "Shop");
             if (storedCount) SetBadge(storedCount,stored);

@@ -157,14 +157,15 @@ namespace ProjectZ.MapEdit
             if (officeFocus != null && !data.keepers.Contains(officeFocus)) officeFocus = null;
             SyncOfficePanels();
             RenderFurnishings(now);
-            int working = 0, resting = 0, idle = 0;
+            int tending = 0, paperwork = 0, resting = 0, idle = 0;
             foreach (var keeper in data.keepers)
                 if (string.IsNullOrEmpty(keeper.habitatId)) idle++;
-                else if (keeper.OnDuty(now, data.RestSeconds)) working++;
-                else resting++;
+                else if (!keeper.OnDuty(now, data.RestSeconds)) resting++;
+                else if (data.FieldPhase(keeper, now) >= 0) tending++;
+                else paperwork++;
             officeTitle.text = ArrangingOffice ? Word("사무실 꾸미기", "Decorate office") : Word($"직원 사무실  Lv.{data.OfficeLevel}", $"Staff office  Lv.{data.OfficeLevel}");
-            teamOnDuty.text = Word($"근무 {working}명     휴식 {resting}명     대기 {idle}명",
-                $"{working} on duty     {resting} resting     {idle} available");
+            teamOnDuty.text = Word($"돌봄 {tending}    사무 {paperwork}    휴식 {resting}    대기 {idle}",
+                $"Field {tending}    Desk {paperwork}    Rest {resting}    Idle {idle}");
             teamGold.text = $"{data.Gold:N0} G";
             officeActions.gameObject.SetActive(!ArrangingOffice);
             officeRoster.gameObject.SetActive(officeInfo && !ManagingOffice && !ArrangingOffice && officeFocus == null);

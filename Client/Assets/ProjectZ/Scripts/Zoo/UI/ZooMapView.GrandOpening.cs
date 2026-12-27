@@ -48,7 +48,8 @@ namespace ProjectZ.MapEdit
 
         void StartOpeningShow()
         {
-            if (!savingEnabled || editing || Shopping || switchingScene || OpeningShowActive || page != Page.Home) return;
+            if (!savingEnabled || editing || Shopping || switchingScene || OpeningShowActive || page != Page.Home ||
+                FirstStepsActive || FirstReturnOpen || parkGuide) return;
             if (!guests.OpenPark())
             {
                 Notify(guests.CanWelcomeGuests ? SaveError :

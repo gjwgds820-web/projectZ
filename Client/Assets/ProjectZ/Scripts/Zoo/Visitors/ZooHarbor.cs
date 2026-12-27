@@ -86,14 +86,16 @@ namespace ProjectZ.MapEdit
         public Vector3 BoothPosition => transform.TransformPoint(ZooLanding.Booth);
         public Quaternion BoothRotation => transform.rotation * Quaternion.Euler(0, -90, 0);
         public Vector3 ExitQueue => transform.TransformPoint(ZooLanding.Queue);
+        internal Vector3 ExitShore => transform.TransformPoint(-ZooLanding.LaneX, .197f, ZooLanding.ShoreEnd);
+        internal Vector3 ExitApproach => transform.TransformPoint(-ZooLanding.LaneX, ZooLanding.Queue.y, ZooLanding.Queue.z + 1.3f);
         internal Vector3 GatePoint(int index) => index switch
         {
             0 => Landing,
             1 => transform.TransformPoint(ZooLanding.RampTop),
             2 => transform.TransformPoint(ZooLanding.Approach),
             3 => TicketPoint,
-            4 => transform.TransformPoint(.38f, .205f, -42.45f),
-            5 => transform.TransformPoint(.38f, .197f, -22.7f),
+            4 => transform.TransformPoint(ZooLanding.LaneX, .205f, ZooLanding.QuayEnd),
+            5 => transform.TransformPoint(ZooLanding.LaneX, .197f, ZooLanding.ShoreEnd),
             6 => transform.TransformPoint(.38f, .05f, -22f),
             7 => transform.TransformPoint(0, .05f, -15.54f),
             _ => throw new ArgumentOutOfRangeException(nameof(index))

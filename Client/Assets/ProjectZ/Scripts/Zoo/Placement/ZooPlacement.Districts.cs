@@ -85,7 +85,7 @@ namespace ProjectZ.MapEdit
                 foreach (var offset in item.footprint)
                     for (int i = 0; i < 6; ++i)
                     {
-                        var road = origin + offset + HexGrid.Directions[i];
+                        var road = origin + TurnCell(offset, item.Turns) + HexGrid.Directions[i];
                         if (!IsRoad(road)) continue;
                         frontier.Add(road);
                         sides |= 1 << i;

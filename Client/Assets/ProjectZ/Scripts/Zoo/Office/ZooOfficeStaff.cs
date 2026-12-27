@@ -12,7 +12,7 @@ namespace ProjectZ.MapEdit
     internal sealed class ZooOfficeStaff : IDisposable
     {
         const int RestCapacity = 8;
-        enum Pose { Chair, Sofa, Bed, Stretch, Floor, Work }
+        enum Pose { Chair, Sofa, Bed, Stretch, Floor, Work, Visit }
 
         readonly Transform root;
         readonly ZooGuestArt.Builder art = new();
@@ -47,13 +47,22 @@ namespace ProjectZ.MapEdit
                 if (string.IsNullOrEmpty(person.habitatId)) continue;
                 if (person.OnDuty(now, rest))
                 {
-                    // A stored desk leaves its owner off screen. Nobody changes
-                    // seats when a colleague starts a break or moves a chair.
+                    if (data.FieldPhase(person, now) >= 0) continue;
                     int slot = ZooState.WorkstationIndex(i);
-                    if (slot >= layout.Length || !layout[slot].placed) continue;
-                    var desk = layout[slot];
-                    Show(i, Pose.Work, desk.Center + desk.Rotation * new V(0, .49f, ZooOfficeRoom.WorkChairZ),
-                        desk.Rotation * V.forward);
+                    if (slot < layout.Length && layout[slot].placed)
+                    {
+                        var desk = layout[slot];
+                        Show(i, Pose.Work, desk.Center + desk.Rotation * new V(0, .49f, ZooOfficeRoom.WorkChairZ),
+                            desk.Rotation * V.forward);
+                    }
+                    else if (i < data.Bedrooms)
+                    {
+                        // Before the PC is installed, use the keeper's own seat.
+                        var pieces = room == i + 1 && personal != null ? personal : data.Bedroom(i + 1);
+                        var chair = pieces[(int)StaffFurniture.LoungeChair];
+                        if (chair.placed)
+                            Show(i, Pose.Work, chair.Center + V.up * ZooOfficeRoom.LoungeSeatY, chair.Rotation * V.forward);
+                    }
                     continue;
                 }
 
@@ -125,6 +134,106 @@ namespace ProjectZ.MapEdit
             }
         }
 
+        sealed class Round
+        {
+            public ZooPen pen;
+            public ZooWalkways network;
+            public readonly List<V> path = new();
+            public long sample = -1;
+            public int phase = -1;
+            public ZooKeeper staff;
+            public string assignment;
+            public float length;
+            public void Update(ZooWalkways roads, ZooPen target, V office)
+            {
+                if (pen == target && network == roads) return;
+                pen = target;
+                network = roads;
+                path.Clear();
+                if (roads.CanVisit(target))
+                    roads.Route(roads.NearestReachable(office), roads.Approach(target), path);
+                // Disconnected exhibits still receive care, but nobody cuts across buildings.
+                var t = target.Region.transform;
+                var circuit = target.Circuit;
+                path.Add(t.TransformPoint(circuit.View(0) - circuit.Facing(0) * .85f));
+                path.Add(t.TransformPoint(circuit.View(0)));
+                length = 0;
+                for (int i = 1; i < path.Count; i++) length += V.Distance(path[i-1], path[i]);
+            }
+
+            public void Sample(float phase, out V position, out V facing, out float speed)
+            {
+                float duration = Mathf.Clamp(length / 2.4f, .4f, 12);
+                float travel = Mathf.Min(phase, 30 - phase);
+                float distance = length * Mathf.Clamp01(travel / duration);
+                speed = 0;
+                position = path[path.Count - 1];
+                facing = pen.Region.transform.TransformDirection(pen.Circuit.Facing(0));
+                if (travel >= duration) return;
+                for (int i = 1; i < path.Count; i++)
+                {
+                    var delta = path[i] - path[i-1];
+                    float segment = delta.magnitude;
+                    if (segment > .001f && distance <= segment)
+                    {
+                        position = path[i-1] + delta * (distance / segment);
+                        facing = delta * (phase > 15 ? -1 : 1);
+                        speed = length / duration;
+                        break;
+                    }
+                    distance -= segment;
+                }
+            }
+        }
+
+        Round[] routes = Array.Empty<Round>();
+        long sampledSecond = -1;
+        float sampledAt;
+        public void HideRounds()
+        {
+            if (root.gameObject.activeSelf) root.gameObject.SetActive(false);
+        }
+
+        public void Rounds(ZooHerd herd, ZooWalkways roads, V office)
+        {
+            if (!root.gameObject.activeSelf) root.gameObject.SetActive(true);
+            var data = herd.Data;
+            long now = herd.Store.Now;
+            if (now != sampledSecond) { sampledSecond = now; sampledAt = Time.unscaledTime; }
+            time += Time.deltaTime;
+            if (people.Length < data.keepers.Count)
+            {
+                Array.Resize(ref people, data.keepers.Count);
+                Array.Resize(ref routes, data.keepers.Count);
+            }
+            for (int i = 0; i < data.keepers.Count; ++i)
+            {
+                var keeper = data.keepers[i];
+                var route = routes[i] ??= new Round();
+                if (route.sample != now || route.staff != keeper || route.assignment != keeper.habitatId ||
+                    route.phase >= 0 && route.network != roads)
+                {
+                    route.sample = now;
+                    route.staff = keeper;
+                    route.assignment = keeper.habitatId;
+                    route.phase = data.FieldPhase(keeper, now);
+                    if (route.phase >= 0)
+                    {
+                        var pen = herd.Pen(keeper.habitatId);
+                        if (herd.IsOpen(pen)) route.Update(roads, pen, office);
+                        else route.phase = -1;
+                    }
+                }
+                if (route.phase < 0) continue;
+                route.Sample(route.phase + Mathf.Clamp01(Time.unscaledTime - sampledAt), out var point, out var direction, out float speed);
+                var actor = people[i] ??= new Actor(this);
+                direction.y = 0;
+                actor.Visit(keeper, root.InverseTransformPoint(point), root.InverseTransformDirection(
+                    direction.sqrMagnitude < .001f ? V.forward : direction), speed, time);
+            }
+            foreach (var actor in people) actor?.EndRefresh();
+        }
+
         public void Tick(float deltaTime)
         {
             time += deltaTime;
@@ -135,6 +244,7 @@ namespace ProjectZ.MapEdit
         {
             foreach (var actor in people) actor?.Release();
             foreach (var leg in legs) if (leg) Object.Destroy(leg);
+            if (walkingLeg) Object.Destroy(walkingLeg);
             if (root) Object.Destroy(root.gameObject);
             Object.Destroy(shadow);
             Object.Destroy(cloth);
@@ -166,6 +276,8 @@ namespace ProjectZ.MapEdit
             readonly ZooOfficeStaff room;
             readonly Transform anchor;
             readonly MeshFilter lower, torso, head, shade, left, right;
+            MeshFilter leftLeg, rightLeg;
+            float stride, pace;
             Mesh shirt, face, arm;
             ZooKeeper keeper;
             Pose pose;
@@ -198,6 +310,21 @@ namespace ProjectZ.MapEdit
                 if (arm) Object.Destroy(arm);
             }
 
+            public void Visit(ZooKeeper person, V at, V forward, float speed, float time)
+            {
+                pace = speed;
+                stride += Time.deltaTime * speed * 5.3f;
+                if (!leftLeg)
+                {
+                    leftLeg = room.Part(anchor, "Left boot");
+                    rightLeg = room.Part(anchor, "Right boot");
+                    leftLeg.sharedMesh = rightLeg.sharedMesh = room.BootLeg();
+                    leftLeg.transform.localPosition = V.left * .104f;
+                    rightLeg.transform.localPosition = V.right * .104f;
+                }
+                Seat(person, Pose.Visit, at, forward, time);
+            }
+
             public void Seat(ZooKeeper person, Pose action, V at, V forward, float time)
             {
                 seated = true;
@@ -210,15 +337,15 @@ namespace ProjectZ.MapEdit
                     offset = (person.style * .719f) % 14f;
                     speed = .86f + (person.style % 17) * .018f;
                     var (skin, hair, cap, cut) = ZooKeeperPortrait.Colors(person.style);
-                    lower.sharedMesh = room.Legs(pose == Pose.Work ? Pose.Chair : pose);
+                    if (pose != Pose.Visit) lower.sharedMesh = room.Legs(pose == Pose.Work ? Pose.Chair : pose);
                     torso.sharedMesh = shirt = room.Uniform(pose, Rgb(skin), Rgb(cap));
                     head.sharedMesh = face = room.Face(person, pose, Rgb(skin), Rgb(hair), Rgb(cap), cut);
-                    bool movingArms = pose is Pose.Stretch or Pose.Work;
+                    bool movingArms = pose is Pose.Stretch or Pose.Work or Pose.Visit;
                     left.gameObject.SetActive(movingArms);
                     right.gameObject.SetActive(movingArms);
                     arm = pose switch
                     {
-                        Pose.Stretch => room.Arm(Rgb(skin), Rgb(cap)),
+                        Pose.Stretch or Pose.Visit => room.Arm(Rgb(skin), Rgb(cap)),
                         Pose.Work => room.TypingArm(Rgb(skin)),
                         _ => null
                     };
@@ -229,7 +356,7 @@ namespace ProjectZ.MapEdit
                 }
                 if (!anchor.gameObject.activeSelf) anchor.gameObject.SetActive(true);
                 bool bed = pose == Pose.Bed;
-                float height = bed ? .15f : pose == Pose.Stretch ? .69f : .104f;
+                float height = bed ? .15f : pose is Pose.Stretch or Pose.Visit ? .69f : .104f;
                 anchor.localPosition = at + V.up * height;
                 anchor.localRotation = bed ? Quaternion.LookRotation(V.up, -forward) : Quaternion.LookRotation(forward);
                 lower.transform.localRotation = bed ? Quaternion.Euler(5, 0, 0) : Quaternion.identity;
@@ -250,6 +377,17 @@ namespace ProjectZ.MapEdit
                 float pitch, turn, tilt;
                 switch (pose)
                 {
+                    case Pose.Visit:
+                        float swing = pace > 0 ? Mathf.Sin(stride) * 25 : 0;
+                        leftLeg.transform.localRotation = Quaternion.Euler(swing, 0, 0);
+                        rightLeg.transform.localRotation = Quaternion.Euler(-swing, 0, 0);
+                        float offer = Mathf.SmoothStep(0, 1, .5f + .5f * Mathf.Cos(t * 2.5f));
+                        left.transform.localRotation = Quaternion.Euler(pace > 0 ? -swing : -48, 0, -11);
+                        right.transform.localRotation = Quaternion.Euler(pace > 0 ? swing : -27 - 54 * offer, 0, 12);
+                        pitch = pace > 0 ? 4 : 8 + 16 * offer;
+                        turn = 5 * breath;
+                        tilt = swing * .1f;
+                        break;
                     case Pose.Bed:
                         pitch = 1.3f * breath;
                         turn = -15;
@@ -369,7 +507,7 @@ namespace ProjectZ.MapEdit
             for (int i = 0; i < 3; ++i)
                 art.Orb(new V(0, .18f + i * .075f, .147f), .014f, .014f, .014f, Cream);
 
-            if (pose != Pose.Stretch)
+            if (pose != Pose.Stretch && pose != Pose.Visit)
             {
                 bool nap = pose == Pose.Bed;
                 for (int s = -1; s <= 1; s += 2)
@@ -407,6 +545,17 @@ namespace ProjectZ.MapEdit
             art.Disc(V.down * .419f, .045f, .047f, .239f, skin, 8, 1.25f);
             art.Orb(V.down * .443f, .06f, .079f, .062f, skin);
             return art.Bake("Stretching arm");
+        }
+
+        Mesh walkingLeg;
+        Mesh BootLeg()
+        {
+            if (walkingLeg) return walkingLeg;
+            art.Disc(V.down * .45f, .083f, .085f, .49f, Trousers, 10);
+            art.Disc(V.down * .60f, .085f, .09f, .17f, Boot, 10);
+            art.Box(new V(0, -.617f, .04f), .166f, .11f, .245f, Boot);
+            art.Box(new V(0, -.674f, .04f), .17f, .03f, .25f, Sole);
+            return walkingLeg = art.Bake("Keeper walking boot");
         }
 
         Mesh Legs(Pose pose)

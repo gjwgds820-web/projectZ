@@ -89,6 +89,7 @@ namespace ProjectZ.MapEdit.Editor
                     "no double charge when resuming a docked boat twice");
 
                 store.Data.installed.Add(MapFacilityKind.StaffOffice);
+                Require(store.SaveRoomLayout(1, OfficeFloor.InitialBedroom(1)), "prepare bedroom");
                 Require(store.OpenRecruitment(id, 0), "open roster");
                 var employee = store.Data.applicants[0];
                 employee.grade = 1;

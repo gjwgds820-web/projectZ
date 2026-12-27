@@ -38,6 +38,63 @@ namespace ProjectZ.MapEdit
         ZooFurnitureFootprint officeMarker;
         int officeSelection = -1;
         bool personalDeskArt;
+        bool preparingBedroom;
+        int requestedBedroom;
+        Text placeEssential;
+        static readonly StaffFurniture[] essentials = { StaffFurniture.Bed, StaffFurniture.Desk, StaffFurniture.LoungeChair };
+
+        static int MissingEssential(OfficePose[] layout)
+        {
+            foreach (var item in essentials)
+                if (!layout[(int)item].placed) return (int)item;
+            return -1;
+        }
+
+        string RoomAction(int room) => room > herd.Data.Bedrooms ?
+            Word("사무실 확장하기", "Expand office") : Word($"개인실 {room} 준비하기", $"Prepare room {room}");
+
+        void PrepareBedroom(int room)
+        {
+            if (!InOffice)
+            {
+                requestedBedroom = room;
+                OpenOffice();
+                return;
+            }
+            if (room > herd.Data.Bedrooms)
+            {
+                if (herd.Data.officeExpansion < ZooState.MaxOfficeExpansion) OpenOfficeExpansionShop();
+                else OfficeNote(Word("모든 개인실에 직원이 있어요", "All rooms are occupied"));
+                return;
+            }
+            ViewOfficeZone(room);
+            preparingBedroom = true;
+            BeginOfficeEdit();
+            OfficeNote(Word("채용 전에 침대와 책상, 의자를 놓아 주세요.", "Place a bed, desk and chair before hiring."));
+        }
+
+        void PlaceEssential()
+        {
+            if (!preparingBedroom || !ArrangingOffice || DraggingOffice) return;
+            int index = MissingEssential(officeDraft);
+            if (index < 0) return;
+            officeSelection = index;
+            var item = (StaffFurniture)index;
+            var pose = item == StaffFurniture.LoungeChair ? OfficeFloor.ChairAtDesk(officeDraft[(int)StaffFurniture.Desk]) :
+                OfficeFloor.InitialBedroom(officeZone)[index];
+            bool Fits(OfficePose p) => OfficeFloor.CanPlace(index, p, officeDraft, officeZone, herd.Data.officeExpansion);
+            if (Fits(pose)) { TryOfficePose(pose); return; }
+            // Respect pieces the player placed manually. Try an open spot inside the same room.
+            var box = OfficeFloor.Bedroom(officeZone);
+            for (int turn = 0; turn < 2; ++turn)
+            for (float z = box.yMax - .8f; z > box.yMin; z -= .2f)
+            for (float x = box.xMin + .6f; x < box.xMax; x += .2f)
+            {
+                var option = OfficeFloor.At(item, new Vector3(x, 0, z), pose.turns + turn);
+                if (Fits(option)) { TryOfficePose(option); return; }
+            }
+            OfficeNote(Word("공간이 부족해요. 놓아 둔 가구를 옮겨 주세요.", "Move another piece to make room."));
+        }
         enum FurniturePage { Lounge, Work, Purchased }
         readonly Text[] furnitureTabs = new Text[3];
         RectTransform furniturePages;
@@ -130,6 +187,8 @@ namespace ProjectZ.MapEdit
                 BindOfficeGestures(row, item);
             }
 
+            placeEssential = ButtonAt(rail, "Place essential", "", ZooIcon.Home, 0, -178, 390, 62,
+                Honey, Ink, PlaceEssential, 22);
             officeRotate = ButtonAt(rail, "Rotate item", "", ZooIcon.Turn, 0, -253, 390, 56,
                 Mist, Forest, RotateOfficePiece, 20);
             officeEditActions = OfficeBar("Edit actions");
@@ -161,6 +220,7 @@ namespace ProjectZ.MapEdit
             editingBase = herd.Data.RoomLayout(officeZone);
             officeDraft = (OfficePose[])editingBase.Clone();
             officePreview = new OfficePose[officeDraft.Length];
+            preparingBedroom = officeZone > 0 && preparingBedroom;
             officeFocus = null;
             officeSelection = -1;
             for (int i = 0; i < officeDraft.Length; ++i)
@@ -174,6 +234,7 @@ namespace ProjectZ.MapEdit
                 if (officeSelection < 0 || officeDraft[officeSelection].placed) officeSelection = (int)StaffFurniture.MeetingTable;
                 furniturePage = PageFor(ZooState.FurnitureAt(officeSelection));
             }
+            else if (preparingBedroom) officeSelection = MissingEssential(officeDraft);
             officeMessage.transform.parent.gameObject.SetActive(false);
             RefreshTeam();
             CenterOfficeZone();
@@ -183,17 +244,31 @@ namespace ProjectZ.MapEdit
         {
             if (!ArrangingOffice || save && DraggingOffice) return;
             StopOfficeDrag();
+            bool firstSetup = !herd.Data.bedroomSetupDone && officeZone == 1;
+            if (!save && firstSetup) { LeaveOffice(); return; }
+            if (save && preparingBedroom && !ZooState.ReadyForKeeper(officeDraft))
+            {
+                OfficeNote(Word("침대와 책상, 의자를 모두 놓아 주세요.", "Place the bed, desk and chair."));
+                return;
+            }
             if (save && !herd.Store.SaveRoomLayout(officeZone, officeDraft))
             {
                 OfficeNote(SaveError);
                 return;
             }
             savedOffice = herd.Data.OfficeLayout();
+            bool prepared = preparingBedroom && save;
+            preparingBedroom = false;
             officeDraft = officePreview = editingBase = null;
             officeRoom.FocusOn(Vector3.zero, 1);
             officeZone = 0;
             RefreshTeam();
-            if (save) OfficeNote(Word("사무실 배치를 저장했어요", "Office layout saved"));
+            if (prepared)
+            {
+                if (firstSetup) ShowStaffInfo();
+                OfficeNote(Word("개인실 준비 완료! 이제 사육사를 채용할 수 있어요.", "Room ready. You can now hire a keeper."));
+            }
+            else if (save) OfficeNote(Word("사무실 배치를 저장했어요", "Office layout saved"));
         }
 
         void RefreshOfficeEditor()
@@ -223,19 +298,25 @@ namespace ProjectZ.MapEdit
                 Change(nextDesks, Word("다음", "Next"), ZooIcon.Arrow, Mist, Forest, deskPage + 1 < pages);
             }
             int owned = 0, placed = 0;
+            bool compact = officeZone > 0 && !preparingBedroom && herd.Data.OwnsFurniture(StaffFurniture.Sofa) &&
+                herd.Data.OwnsFurniture(StaffFurniture.Plants);
             for (int row = 0; row < officePieces.Length; ++row)
             {
                 var piece = officePieces[row];
                 int i = piece.Index = row < ZooState.FurnitureCount ? row : row + deskPage * DeskRows;
                 bool available = herd.Data.CanUseFurniture(i, officeZone) &&
+                    (!preparingBedroom || i < 2 || i == (int)StaffFurniture.LoungeChair) &&
                     (officeZone > 0 || PageFor(ZooState.FurnitureAt(i)) == furniturePage);
                 piece.Row.gameObject.SetActive(available);
                 if (!available) continue;
-                piece.Row.anchoredPosition = new Vector2(0, 111 - 95 * owned++);
+                piece.Row.localScale = new Vector3(1, compact ? .82f : 1, 1);
+                piece.Row.anchoredPosition = new Vector2(0, (compact ? 118 : 111) - (compact ? 75 : 95) * owned++);
+                if (i == (int)StaffFurniture.LoungeChair)
+                    piece.Title.text = officeZone > 0 ? Word("의자", "Chair") : FurnitureTitle(StaffFurniture.LoungeChair);
                 piece.Row.GetComponent<ZooPlate>().color = officeSelection == i ? new Color32(255, 226, 153, 255) : Pale;
                 if (i == (int)StaffFurniture.Desk)
                 {
-                    piece.Title.text = officeZone > 0 ? Word("책상과 의자", "Desk & chair") : FurnitureTitle(StaffFurniture.Desk);
+                    piece.Title.text = officeZone > 0 ? Word("책상", "Desk") : FurnitureTitle(StaffFurniture.Desk);
                     if (personalDeskArt != (officeZone > 0))
                     {
                         personalDeskArt = officeZone > 0;
@@ -250,7 +331,7 @@ namespace ProjectZ.MapEdit
                     piece.Bonus.text = $"{owner.name}   ·   {KeeperGrade(owner.grade)}";
                 }
                 else piece.Bonus.text = officeZone == 0 ? FurnitureBonus(ZooState.FurnitureAt(i)) :
-                    i < 2 ? Word("개인실 기본 가구", "Included in each room") : Word("개인실 꾸미기", "Personal decoration");
+                    i < 2 || i == (int)StaffFurniture.LoungeChair ? Word("채용 필수  ·  기본 제공", "Required  ·  Included") : Word("개인실 꾸미기", "Personal decoration");
                 bool inRoom = officeDraft[i].placed;
                 if (inRoom) ++placed;
                 piece.Tag.color = inRoom ? Forest : Mist;
@@ -276,12 +357,25 @@ namespace ProjectZ.MapEdit
                 officeHint.text = Word($"{BedroomTitle(officeZone)}   ·   개인실 {officeZone}\n이 방의 배치만 저장됩니다.",
                     $"Room {officeZone}   ·   {BedroomTitle(officeZone)}\nThis layout is for this room only.");
             bool removable = officeSelection >= 0 && officeDraft[officeSelection].placed && !DraggingOffice;
+            int missing = preparingBedroom ? MissingEssential(officeDraft) : -1;
+            placeEssential.transform.parent.gameObject.SetActive(missing >= 0);
+            if (preparingBedroom)
+            {
+                officeHint.text = missing < 0 ? Word($"개인실 {officeZone} 준비 완료!\n배치 저장을 눌러 주세요.", $"Room {officeZone} ready!\nSave this layout to finish.") :
+                    Word($"개인실 {officeZone}  ·  가구를 끌어 놓거나\n아래 버튼으로 추천 위치에 놓으세요.", $"Room {officeZone}  ·  Drag a piece or use\nthe button for a suggested spot.");
+                if (missing >= 0)
+                {
+                    var title = officePieces[missing].Title.text;
+                    Change(placeEssential, Word($"{title} 놓기", $"Place {title}"), ZooIcon.Home, Honey, Ink, !DraggingOffice);
+                }
+            }
             officeRotate.transform.parent.gameObject.SetActive(owned > 0);
             Change(officeRotate, Word("90도 회전", "Rotate 90°"), ZooIcon.Turn, removable ? Mist : Pale,
                 removable ? Forest : Faded, removable);
             Change(officeStore, Word("선택 가구 회수", "Put away"), ZooIcon.Storage, removable ? Honey : Mist,
                 removable ? Ink : Faded, removable);
-            bool changed = !DraggingOffice && !officeDraft.SequenceEqual(editingBase);
+            bool changed = !DraggingOffice && missing < 0 && (!officeDraft.SequenceEqual(editingBase) ||
+                preparingBedroom && !herd.Data.bedroomSetupDone);
             if (owned == 0)
                 Change(officeFurnitureShop, changed ? Word("저장 후 상점으로", "Save and shop") : Word("사무실 상점", "Office shop"),
                     ZooIcon.Shop, Honey, Ink, !DraggingOffice);
@@ -312,7 +406,10 @@ namespace ProjectZ.MapEdit
         void TryOfficePose(OfficePose pose)
         {
             if (OfficeFloor.CanPlace(officeSelection, pose, officeDraft, officeZone, herd.Data.officeExpansion))
+            {
                 officeDraft[officeSelection] = pose;
+                if (preparingBedroom && MissingEssential(officeDraft) >= 0) officeSelection = MissingEssential(officeDraft);
+            }
             else if (officeZone > 0)
                 OfficeNote(Word("선택한 개인실 안에 문과 가구를 피해 놓아 주세요.", "Keep the entrance and furniture clear in this room."));
             else if (OfficeFloor.Bounds(ZooState.FurnitureAt(officeSelection), pose).xMin < OfficeFloor.LoungeMinX)
@@ -330,7 +427,7 @@ namespace ProjectZ.MapEdit
             officeMarker.gameObject.SetActive(pose.placed);
             if (!pose.placed) return;
             var kind = ZooState.FurnitureAt(officeSelection);
-            officeMarker.Show(officeRoom, OfficeFloor.Bounds(kind, pose), OfficeFloor.CanPlace(officeSelection, pose, officeDraft, officeZone, herd.Data.officeExpansion));
+            officeMarker.Show(officeRoom, OfficeFloor.Bounds(kind, pose, officeZone > 0), OfficeFloor.CanPlace(officeSelection, pose, officeDraft, officeZone, herd.Data.officeExpansion));
         }
     }
 }

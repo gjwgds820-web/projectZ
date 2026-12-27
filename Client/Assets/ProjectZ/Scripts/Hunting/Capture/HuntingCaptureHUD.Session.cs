@@ -20,6 +20,8 @@ namespace ProjectZ.MapEdit
         readonly List<Button> loadoutTabs = new List<Button>();
         sealed class LoadoutSlot
         {
+            public HuntingCaptureTool tool;
+            public int variant;
             public Button button;
             public Text name, stock;
             public ZooGlyph status;
@@ -31,6 +33,7 @@ namespace ProjectZ.MapEdit
         bool confirmReturn, shownReturn, editingLoadout, shownLoadout, loadoutFull;
         enum LoadoutCategory { Rope, Gun, Lures, Traps, Wire }
         readonly List<LoadoutCategory> loadoutCategories = new List<LoadoutCategory>();
+        readonly Dictionary<LoadoutCategory, List<int>> ownedOptions = new();
         LoadoutCategory loadoutCategory;
         float DestinationHeight => session.IsFirstHunt ? 0 : 104;
 
@@ -49,7 +52,13 @@ namespace ProjectZ.MapEdit
 
             sessionBackdrop = Rect("HuntSession", safe);
             Stretch(sessionBackdrop);
-            var shade = sessionBackdrop.gameObject.AddComponent<Image>();
+            // The card stays within the safe area. Extend its translucent backing
+            // past camera cutouts and gesture margins to the full display.
+            var shadeRect = Rect("Full screen shade", sessionBackdrop);
+            shadeRect.anchorMin = -Vector2.one;
+            shadeRect.anchorMax = Vector2.one * 2;
+            shadeRect.sizeDelta = Vector2.zero;
+            var shade = shadeRect.gameObject.AddComponent<Image>();
             shade.color = new Color(0, 0, 0, .58f);
             sessionPanel = Panel("SessionPanel", sessionBackdrop, new Vector2(.5f, .5f), Vector2.zero, new Vector2(436, 278));
             prepareContent = Rect("Departure", sessionPanel);
@@ -140,31 +149,13 @@ namespace ProjectZ.MapEdit
             plate.radius = 15;
             plate.flat = true;
             plate.color = new Color32(233, 246, 214, 255);
-            var title = SessionLabel(strip, "CapacityLabel", Word($"포획 한도   {limit}마리", $"Capture limit   {limit}"), 17, -20, 25);
+            var title = SessionLabel(strip, "CapacityLabel", Word($"이번 사냥은 최대 {limit}마리까지 포획할 수 있어요",
+                $"You can catch up to {limit} animals this hunt"), 17, -32, 36);
             title.fontStyle = FontStyle.Bold;
             title.color = new Color32(18, 68, 48, 255);
-            var hint = SessionLabel(strip, "UpgradeHint", session.IsFirstHunt
-                ? Word("같은 종끼리 한 사육장에 살아요", "One species per habitat")
-                : limit == ZooState.MaxCaptureLimit
-                ? Word("최대 단계", "Fully upgraded")
-                : Word($"상점에서 최대 {ZooState.MaxCaptureLimit}마리까지 확장", $"Upgrade to {ZooState.MaxCaptureLimit} in the shop"), 13, -44, 22);
-            hint.color = new Color32(57, 96, 74, 255);
-            foreach (var text in new[] { title, hint })
-            {
-                text.alignment = TextAnchor.MiddleLeft;
-                text.rectTransform.offsetMin += Vector2.right * 9;
-                text.rectTransform.offsetMax -= Vector2.right * 148;
-            }
-            for (int i = 0; i < ZooState.MaxCaptureLimit; ++i)
-            {
-                var slot = Rect("Slot " + (i + 1), strip);
-                slot.sizeDelta = new Vector2(26, 26);
-                slot.anchoredPosition = new Vector2(42 + 29 * i, 0);
-                var badge = slot.gameObject.AddComponent<ZooGlyph>();
-                badge.raycastTarget = false;
-                badge.icon = i < limit ? ZooIcon.Paw : ZooIcon.Lock;
-                badge.color = i < limit ? new Color32(20, 136, 91, 255) : new Color32(148, 170, 148, 255);
-            }
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 12;
+            title.resizeTextMaxSize = 17;
         }
 
         void BuildDestinations()
@@ -307,7 +298,10 @@ namespace ProjectZ.MapEdit
                 }
                 if (fieldVisible) return false;
             }
-            const float equipmentWidth = 600, equipmentHeight = 468;
+            float equipmentWidth = session.IsFirstHunt ? 464 : 600;
+            float equipmentHeight = session.IsFirstHunt ? 254 : 276 + 64 * ((ownedOptions[loadoutCategory].Count - 1) / 3);
+            if (!session.IsFirstHunt && loadoutHint)
+                ((RectTransform)loadoutHint.transform.parent).anchoredPosition = new Vector2(0, 87 - equipmentHeight);
             float width = editingLoadout ? equipmentWidth :
                 phase == HuntingSessionPhase.Finished ? catchStrip.sizeDelta.x + 36 : 436;
             float height = editingLoadout ? equipmentHeight : preparing ? 300 + DestinationHeight : confirmReturn ? 158 : 334;
@@ -318,7 +312,7 @@ namespace ProjectZ.MapEdit
             {
                 bool canStart = session.CanStart;
                 sessionAction.interactable = session.IsFirstHunt
-                    ? editingLoadout ? session.FirstRopeEquipped : canStart
+                    ? editingLoadout ? session.FirstGearReady : canStart
                     : backToZoo.interactable && (editingLoadout || canStart);
                 if (editingLoadout) return true;
                 UpdateDestinations();
@@ -374,8 +368,25 @@ namespace ProjectZ.MapEdit
             background.radius = 26;
             background.color = new Color32(20, 57, 49, 255);
             SessionLabel(loadoutContent, "Title", Word("사냥 장비", "HUNT EQUIPMENT"), 22, -27, 38).fontStyle = FontStyle.Bold;
-            foreach (LoadoutCategory category in System.Enum.GetValues(typeof(LoadoutCategory)))
-                if (SetupOptionCount(category) > 0) loadoutCategories.Add(category);
+            // Keep catalog IDs separate from visible indices. The first hunt puts
+            // both required items on the same screen without inaccessible categories.
+            if (!session.IsFirstHunt)
+            {
+                foreach (LoadoutCategory category in System.Enum.GetValues(typeof(LoadoutCategory)))
+                {
+                    var tool = ToolFor(category);
+                    var owned = new List<int>();
+                    for (int i = 0; i < SetupOptionCount(category); ++i)
+                    {
+                        int variant = SetupOptionId(category, i);
+                        if (capture.OwnsEquipment(tool, variant)) owned.Add(variant);
+                    }
+                    if (owned.Count == 0) continue;
+                    loadoutCategories.Add(category);
+                    ownedOptions.Add(category, owned);
+                }
+                loadoutCategory = loadoutCategories[0]; // The basic rope is permanent.
+            }
             for (int i = 0; i < loadoutCategories.Count; i++)
             {
                 var category = loadoutCategories[i];
@@ -387,25 +398,23 @@ namespace ProjectZ.MapEdit
                         UpdateLoadoutSetup();
                     });
                 PlaceSetupOption((RectTransform)tab.transform, i, loadoutCategories.Count, -72, 38);
-                if (session.IsFirstHunt) tab.interactable = false;
                 loadoutTabs.Add(tab);
             }
-            int maxOptions = loadoutCategories.Max(SetupOptionCount);
+            int maxOptions = session.IsFirstHunt ? 2 : ownedOptions.Values.Max(variants => variants.Count);
             for (int i = 0; i < maxOptions; i++)
             {
                 int index = i;
                 var option = SessionButton(loadoutContent, "Item" + index, "", top, Vector2.zero,
                     new Vector2(0, 34), () =>
                     {
-                        if (index >= SetupOptionCount(loadoutCategory)) return;
-                        int variant = SetupOptionId(loadoutCategory, index);
-                        if (session.IsFirstHunt && (loadoutCategory != LoadoutCategory.Rope ||
-                            variant != (int)NdsRopeGrade.DigiAlpha || session.FirstRopeEquipped)) return;
-                        if (!capture.OwnsEquipment(ToolFor(loadoutCategory), variant)) return;
-                        loadoutFull = !capture.TryToggleEquipment(ToolFor(loadoutCategory), variant);
+                        var slot = loadoutOptions[index];
+                        if (!slot.button.isActiveAndEnabled || !slot.button.IsInteractable()) return;
+                        loadoutFull = !capture.TryToggleEquipment(slot.tool, slot.variant);
                         UpdateLoadoutSetup();
+                        if (session.IsFirstHunt) RefreshFirstPrompt();
                     });
-                PlaceSetupOption((RectTransform)option.transform, i, 3, -132 - i / 3 * 64, 56);
+                PlaceSetupOption((RectTransform)option.transform, i, session.IsFirstHunt ? 2 : 3,
+                    session.IsFirstHunt ? -95 : -132 - i / 3 * 64, 56);
                 var colors = option.colors;
                 colors.disabledColor = Color.white;
                 option.colors = colors;
@@ -426,7 +435,7 @@ namespace ProjectZ.MapEdit
                 status.rectTransform.sizeDelta = new Vector2(17, 17);
                 loadoutOptions.Add(new LoadoutSlot { button = option, name = label, stock = stock, status = status });
             }
-            loadoutHint = SessionLabel(loadoutContent, "Slots", "", 15, -381, 47);
+            loadoutHint = SessionLabel(loadoutContent, "Slots", "", 15, session.IsFirstHunt ? -156 : -381, 47);
         }
 
         static void PlaceSetupOption(RectTransform rect, int index, int columns, float y, float height)
@@ -448,8 +457,8 @@ namespace ProjectZ.MapEdit
                 bool active = category == loadoutCategory;
                 tab.image.color = active ? new Color32(255, 196, 78, 255) : Color.Lerp(panelColor, accent, .18f);
                 int count = 0;
-                for (int j = 0; j < SetupOptionCount(category); j++)
-                    if (capture.IsEquipped(tool, SetupOptionId(category, j))) count++;
+                foreach (var variant in ownedOptions[category])
+                    if (capture.IsEquipped(tool, variant)) count++;
                 string name = category switch
                 {
                     LoadoutCategory.Rope => Word("로프", "ROPE"),
@@ -462,23 +471,26 @@ namespace ProjectZ.MapEdit
                 tabLabel.color = active ? DayPanel : Color.white;
                 tabLabel.text = name + " " + count;
             }
-            int options = SetupOptionCount(loadoutCategory);
-            var toolForTab = ToolFor(loadoutCategory);
+            if (session.IsFirstHunt)
+            {
+                DisplayLoadoutSlot(loadoutOptions[0], HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha);
+                DisplayLoadoutSlot(loadoutOptions[1], HuntingCaptureTool.Bait, (int)HuntingFieldItemKind.Meat);
+                firstRope = loadoutOptions[0].button;
+                firstBait = loadoutOptions[1].button;
+                firstBait.interactable = session.FirstRopeEquipped && !session.FirstGearReady;
+                loadoutHint.color = DayAccent;
+                loadoutHint.text = session.FirstGearReady
+                    ? Word("로프와 먹이를 장착했어요. ‘설정 완료’를 눌러 주세요.", "Rope and bait equipped. Tap DONE.")
+                    : session.FirstRopeEquipped ? Word("오른쪽의 먹이도 장착하세요.", "Equip the bait on the right.")
+                    : Word("먼저 왼쪽의 삼베 로프를 장착하세요.", "Equip the Hemp Rope on the left first.");
+                return;
+            }
+            var variants = ownedOptions[loadoutCategory];
             for (int i = 0; i < loadoutOptions.Count; i++)
             {
                 var slot = loadoutOptions[i];
-                slot.button.gameObject.SetActive(i < options);
-                if (i >= options) continue;
-                int variant = SetupOptionId(loadoutCategory, i);
-                DisplayLoadoutSlot(slot, toolForTab, variant);
-            }
-            if (session.IsFirstHunt)
-            {
-                loadoutHint.color = DayAccent;
-                loadoutHint.text = session.FirstRopeEquipped
-                    ? Word("삼베 로프를 장착했어요. 아래의 ‘설정 완료’를 눌러 주세요.", "Hemp Rope equipped. Tap DONE below.")
-                    : Word("왼쪽 위의 ‘삼베 로프’를 눌러 장착하세요.", "Tap the Hemp Rope at the top left to equip it.");
-                return;
+                slot.button.gameObject.SetActive(i < variants.Count);
+                if (i < variants.Count) DisplayLoadoutSlot(slot, ToolFor(loadoutCategory), variants[i]);
             }
             string hint = loadoutCategory switch
             {
@@ -496,31 +508,20 @@ namespace ProjectZ.MapEdit
 
         void DisplayLoadoutSlot(LoadoutSlot slot, HuntingCaptureTool tool, int variant)
         {
-            bool tutorialLocked = session.IsFirstHunt &&
-                (tool != HuntingCaptureTool.Rope || variant != (int)NdsRopeGrade.DigiAlpha);
-            if (session.IsFirstHunt && !tutorialLocked) firstRope = slot.button;
-            bool available = !tutorialLocked && capture.OwnsEquipment(tool, variant);
+            slot.tool = tool;
+            slot.variant = variant;
             bool carried = capture.IsEquipped(tool, variant);
-            slot.button.interactable = available && !(session.IsFirstHunt && carried);
-            slot.button.image.color = !available ? new Color32(51, 73, 71, 255) :
-                carried ? new Color32(14, 126, 88, 255) : new Color32(255, 244, 215, 255);
-            slot.name.text = EquipmentName(tool, variant);
-            slot.name.color = !available ? new Color32(212, 224, 220, 255) : carried ? Color.white : DayPanel;
-            string status = !available ? Word("상점에서 구매", "Buy in shop") :
-                carried ? Word("장착", "Equipped") : Word("보유", "Owned");
-            if (!available && capture.Inventory != null && HuntingShop.Item(tool, variant) is { } offer &&
-                !capture.Inventory.Unlocked(offer, capture.Inventory.departureLevel))
-                status = Word($"동물원 Lv.{offer.RequiredLevel}", $"Zoo Lv.{offer.RequiredLevel}");
-            if (available && tool != HuntingCaptureTool.Rope && capture.Inventory != null)
-            {
-                int count = capture.Inventory.Count(tool, variant);
-                status = (carried ? Word("장착 · ", "Equipped · ") : "") + count +
+            slot.button.interactable = !session.IsFirstHunt || !carried;
+            slot.button.image.color = carried ? new Color32(14, 126, 88, 255) : new Color32(255, 244, 215, 255);
+            slot.name.text = session.IsFirstHunt && tool == HuntingCaptureTool.Bait
+                ? Word("기본 먹이", "Starter bait") : EquipmentName(tool, variant);
+            slot.name.color = carried ? Color.white : DayPanel;
+            slot.stock.text = carried ? Word("장착", "Equipped") : Word("보유", "Owned");
+            if (tool != HuntingCaptureTool.Rope && capture.Inventory != null)
+                slot.stock.text += " · " + capture.Inventory.Count(tool, variant) +
                     (tool == HuntingCaptureTool.Gun ? Word("발", " ammo") : Word("개", " left"));
-            }
-            slot.stock.text = tutorialLocked ? Word("첫 사냥 제한", "Unavailable") : status;
-            slot.status.icon = !available ? ZooIcon.Lock : carried ? ZooIcon.Check : ZooIcon.Storage;
-            slot.stock.color = slot.status.color = !available ? new Color32(184, 206, 203, 255) :
-                carried ? new Color32(235, 255, 183, 255) : new Color32(27, 99, 74, 255);
+            slot.status.icon = carried ? ZooIcon.Check : ZooIcon.Storage;
+            slot.stock.color = slot.status.color = carried ? new Color32(235, 255, 183, 255) : new Color32(27, 99, 74, 255);
             slot.status.SetVerticesDirty();
 
             // Each variant has a fixed slot in its category. Load art once on the first visit.
@@ -538,7 +539,7 @@ namespace ProjectZ.MapEdit
             if (slot.art != null && slot.art != picture) slot.art.gameObject.SetActive(false);
             slot.art = picture;
             picture.gameObject.SetActive(picture.texture != null);
-            picture.color = available ? Color.white : new Color(1, 1, 1, .7f);
+            picture.color = Color.white;
         }
 
         static HuntingCaptureTool ToolFor(LoadoutCategory category) => category switch

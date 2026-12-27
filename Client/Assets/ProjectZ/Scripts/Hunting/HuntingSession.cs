@@ -28,8 +28,9 @@ namespace ProjectZ.MapEdit
         internal HuntingInventory Inventory { get; private set; }
         internal FirstHuntRoster Opening { get; private set; }
         public bool IsFirstHunt => Opening != null;
-        internal bool FirstRopeEquipped => capture && capture.EquippedItemCount == 1
-            && capture.IsEquipped(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha);
+        internal bool FirstRopeEquipped => capture && capture.IsEquipped(HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha);
+        internal bool FirstGearReady => FirstRopeEquipped && capture.EquippedItemCount == 2
+            && capture.IsEquipped(HuntingCaptureTool.Bait, (int)HuntingFieldItemKind.Meat);
         public int SelectedGround { get; private set; }
         public HuntingEndReason EndReason => timeline.EndReason;
         public float DepartureHour => Phase == HuntingSessionPhase.Preparing ? clock != null ? clock.hour : 0 : (float)timeline.DepartureHour;
@@ -42,7 +43,7 @@ namespace ProjectZ.MapEdit
             ? HuntingSessionTimeline.MaximumHuntHours * 60d : timeline.RemainingMinutes;
         public double RemainingSeconds => timeline.RemainingSeconds;
         public bool CanStart => isActiveAndEnabled && !starting && !calendarLoadFailed && Phase == HuntingSessionPhase.Preparing && clock != null
-            && capture != null && capture.isActiveAndEnabled && (!IsFirstHunt || FirstRopeEquipped)
+            && capture != null && capture.isActiveAndEnabled && (!IsFirstHunt || FirstGearReady)
             && HuntingSessionTimeline.CanDepart(clock.hour, ClosingHour);
         public string SaveError { get; private set; }
         public string StartError { get; private set; }
@@ -86,6 +87,7 @@ namespace ProjectZ.MapEdit
                     // Preparing, cancelling and retrying a failed departure never consume it.
                     if (firstHunt && saved.hunts.Count == 0)
                     {
+                        if (!Inventory.PrepareFirstBait()) throw new IOException("Could not save first hunt supplies.");
                         Opening = FirstHuntRoster.Load();
                         SelectedGround = 0;
                         if (capture) capture.RequireManualLoadout = true;

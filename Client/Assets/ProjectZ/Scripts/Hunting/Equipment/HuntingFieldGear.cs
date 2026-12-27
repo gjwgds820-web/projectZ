@@ -419,6 +419,17 @@ namespace ProjectZ.MapEdit
             items.Add(item);
             result = HuntingFieldPlacementResult.Placed; return true;
         }
+        internal void BeginGuidedMeal(HuntingWildlifeAgent animal)
+        {
+            foreach (var food in items)
+            {
+                if (food.kind != HuntingFieldItemKind.Meat || food.foodPortions <= 0) continue;
+                food.foodPortions -= animal.EatHuntingFood(food.foodPortions);
+                animal.SetNativeEating(true);
+                return;
+            }
+        }
+
         bool TryLand(Vector3 point, out Vector3 surface)
         {
             surface = point;
@@ -933,6 +944,9 @@ namespace ProjectZ.MapEdit
                 float distanceSquared = PointSegmentDistanceSquared(animal.SurfacePosition, item.start, item.end);
                 if (IsFood(item.kind))
                 {
+                    // During the lesson the guide owns the cave exit, approach
+                    // and meal. A random idle decision must not redirect it.
+                    if (animal.Guide != null) continue;
                     if (!ReferenceEquals(NearestFood(animal), item)) continue;
                     bool eating = item.meals.ContainsKey(animal);
                     if (animal.DidNativeFoodExitBeforeEvents || (animal.IsNativeEating && !eating)) continue;

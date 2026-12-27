@@ -101,6 +101,16 @@ namespace ProjectZ.MapEdit
         {
             if (cycle != null)
             {
+                // Standalone lighting previews retain the scrubber. The in-game
+                // HUD already shows remaining hunt time, including untimed practice.
+                bool hunting = cycle.Session != null && cycle.Session.isActiveAndEnabled;
+                if (clockPanel && clockPanel.gameObject.activeSelf == hunting)
+                    clockPanel.gameObject.SetActive(!hunting);
+                if (hunting)
+                {
+                    if (slider) slider.interactable = false;
+                    return;
+                }
                 // Preparation previews the next departure date; wildlife rest is individual fatigue.
                 float hour = Mathf.Clamp(cycle.hour, 0, 24);
                 if (slider != null)

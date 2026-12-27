@@ -7,6 +7,7 @@ namespace ProjectZ.MapEdit
     {
         RectTransform reaction, meter, fill;
         ZooGlyph reactionIcon;
+        ZooResident reactionOwner;
         CanvasGroup reactionFade;
         float reactionStart;
         RectTransform[] glints;
@@ -84,6 +85,8 @@ namespace ProjectZ.MapEdit
 
         void Respond(ZooIcon symbol)
         {
+            // The next care step can select a different animal during this animation.
+            reactionOwner = resident;
             reactionStart = Time.unscaledTime;
             reactionIcon.icon = symbol;
             reactionIcon.SetVerticesDirty();
@@ -95,12 +98,13 @@ namespace ProjectZ.MapEdit
         {
             if (!reaction.gameObject.activeSelf) return;
             float t = (Time.unscaledTime - reactionStart) / 1.75f;
-            if (t >= 1 || !resident || !resident.gameObject.activeSelf || page == Page.Home || page == Page.ChoosePen || editing)
+            if (t >= 1 || !reactionOwner || !reactionOwner.gameObject.activeSelf || page == Page.Home || page == Page.ChoosePen || editing)
             {
+                reactionOwner = null;
                 reaction.gameObject.SetActive(false);
                 return;
             }
-            Vector3 p = view.WorldToViewportPoint(resident.transform.position + Vector3.up * .72f);
+            Vector3 p = view.WorldToViewportPoint(reactionOwner.transform.position + Vector3.up * .72f);
             var pin = new Vector2(p.x, p.y);
             var rect = canvas.GetComponent<RectTransform>().rect;
             reaction.anchoredPosition = Vector2.Scale(pin - (safe.anchorMin + safe.anchorMax) * .5f, rect.size) +

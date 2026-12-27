@@ -5,42 +5,36 @@ using UnityEngine;
 
 namespace ProjectZ.MapEdit
 {
-    // Load only the eligible species during preparation. The departure seed
-    // determines both the population and the placements when the hunt starts.
+    // The lesson order is independent of seasonal tickets and of the order in
+    // older FirstHunt tables, which also listed Gazelle as an eligible species.
     [Serializable]
     internal sealed class FirstHuntRoster
     {
         internal const int PairSize = 2;
+        internal const int Rabbit = 8, Zebra = 13;
+        internal const int PracticeSeed = 813;
         public int[] speciesIds;
-        HuntingSpeciesTable.Profile[] profiles;
+        internal IReadOnlyList<HuntingSpeciesTable.Profile> Profiles { get; private set; }
 
         internal static FirstHuntRoster Load()
         {
             var asset = Resources.Load<TextAsset>("Tables/FirstHunt");
             var roster = asset ? JsonUtility.FromJson<FirstHuntRoster>(asset.text) : null;
-            if (roster?.speciesIds == null || roster.speciesIds.Length == 0)
-                throw new InvalidDataException("The first hunt needs a beginner meadow species.");
+            if (roster?.speciesIds == null)
+                throw new InvalidDataException("Missing first hunt species.");
             var species = HuntingSpeciesTable.Load();
-            var seen = new HashSet<string>();
-            roster.profiles = new HuntingSpeciesTable.Profile[roster.speciesIds.Length];
-            for (int i = 0; i < roster.speciesIds.Length; ++i)
+            HuntingSpeciesTable.Profile Require(int id, string model)
             {
-                var profile = species.Get(roster.speciesIds[i]);
-                if (!seen.Add(profile.VisualPrefabKey) || profile.Stage != 1 ||
+                var profile = species.Get(id);
+                if (Array.IndexOf(roster.speciesIds, id) < 0 || profile.VisualPrefabKey != model ||
+                    profile.Stage != 1 ||
                     profile.Reactions[0] != 1 || profile.Reactions[1] != 1 ||
-                    HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(profile.VisualPrefabKey)) != 0 ||
-                    (profile.VisualPrefabKey != "Rabbit" && profile.VisualPrefabKey != "Gazelle" && profile.VisualPrefabKey != "Zebra"))
+                    HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(profile.VisualPrefabKey)) != 0)
                     throw new InvalidDataException("Invalid beginner meadow animal: " + profile.SpeciesId);
-                roster.profiles[i] = profile;
+                return profile;
             }
+            roster.Profiles = new[] { Require(Rabbit, "Rabbit"), Require(Zebra, "Zebra") };
             return roster;
-        }
-
-        internal IEnumerable<HuntingSpeciesTable.Profile> Draw(System.Random random)
-        {
-            // Both practice animals share a species and Common grade, but roll individual stats.
-            var species = profiles[random.Next(profiles.Length)];
-            for (int i = 0; i < PairSize; ++i) yield return species;
         }
     }
 }

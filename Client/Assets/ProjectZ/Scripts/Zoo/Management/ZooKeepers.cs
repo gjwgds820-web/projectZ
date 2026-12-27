@@ -79,6 +79,27 @@ namespace ProjectZ.MapEdit
             return null;
         }
         public bool OnDuty(string id, long now) => KeeperFor(id)?.OnDuty(now, RestSeconds) == true;
+
+        // Both scenes project the same shift, including after a pause or reassignment.
+        // A 30-second round straddles each minute boundary, then 30 seconds of
+        // paperwork. Only AutoCare commits a meal or affection change.
+        public int FieldPhase(ZooKeeper keeper, long now)
+        {
+            if (keeper == null || string.IsNullOrEmpty(keeper.habitatId) || !keeper.OnDuty(now, RestSeconds)) return -1;
+            long start = Math.Max(keeper.CycleAt(now, RestSeconds), keeper.careFrom);
+            if (now < start) return -1;
+            bool populated = false;
+            foreach (var animal in animals)
+            {
+                if (!animal.Exhibited || animal.habitatId != keeper.habitatId) continue;
+                populated = true;
+                if (animal.lastMealAt >= start && animal.lastMealAt <= now && animal.lastMealAt == animal.autoCareFrom)
+                    start = animal.lastMealAt;
+            }
+            if (!populated) return -1;
+            int t = (int)((now - start + 15) % 60);
+            return t < 30 ? t : -1;
+        }
     }
 
     public sealed partial class ZooStore
@@ -88,7 +109,9 @@ namespace ProjectZ.MapEdit
         public const int RecruitGems = 50;
         public const int RefreshGems = 50;
         public const int DailyDraws = 4;
-        public int KeeperSlots => Data.IsInstalled(MapFacilityKind.StaffOffice) ? habitats.Values.Count(Data.IsOpen) : 0;
+        public int KeeperSlots => Data.IsInstalled(MapFacilityKind.StaffOffice)
+            ? Math.Min(habitats.Values.Count(Data.IsOpen), Math.Max(Data.keepers.Count, ZooState.BedroomsAt(ZooState.MaxOfficeExpansion)))
+            : 0;
         // Daily opening quota follows Korea Standard Time, independent of the device time zone.
         static long RecruitmentDay(long seconds) => seconds / 86400 + (seconds % 86400 >= 15 * 3600 ? 1 : 0);
         public int NextRecruitDraw => Data.recruitmentDay == RecruitmentDay(Now) ? Data.recruitDraws : 0;
@@ -147,8 +170,8 @@ namespace ProjectZ.MapEdit
         public bool CanRecruit(ZooKeeper current) => current != null &&
             Data.KeeperFor(current.habitatId) == current && Data.keepers.Count == KeeperSlots;
 
-        bool HiringAt(string id) => CanRecruit(Data.KeeperFor(id)) ||
-            (Data.keepers.Count < KeeperSlots && CanStaff(id));
+        bool HiringAt(string id) => Data.BedroomReady(Data.RecruitingRoom(id)) &&
+            (CanRecruit(Data.KeeperFor(id)) || Data.keepers.Count < KeeperSlots && CanStaff(id));
 
         List<ZooKeeper> DrawApplicants(int level) =>
             ZooKeeperTable.Current.Draw(level, recruitmentRandom, Data.keepers, Data.applicants);

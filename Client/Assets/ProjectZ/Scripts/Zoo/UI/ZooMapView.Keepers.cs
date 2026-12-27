@@ -7,6 +7,25 @@ namespace ProjectZ.MapEdit
 {
     public sealed partial class ZooMapView
     {
+        ZooOfficeStaff fieldKeepers;
+        Transform staffEntrance;
+        void TickFieldKeepers()
+        {
+            if (editing || InOffice || Shopping || herd.Data.keepers.Count == 0 ||
+                !herd.Data.IsInstalled(MapFacilityKind.StaffOffice))
+            {
+                fieldKeepers?.HideRounds();
+                return;
+            }
+            if (!staffEntrance)
+            {
+                var building = map.GetFacilities().FirstOrDefault(f => f.kind == MapFacilityKind.StaffOffice);
+                if (building) staffEntrance = building.accessPoint ? building.accessPoint : building.transform;
+            }
+            fieldKeepers ??= new ZooOfficeStaff(map.transform);
+            fieldKeepers.Rounds(herd, guests.Roads, staffEntrance ? staffEntrance.position : guests.Roads.Gate);
+        }
+
         ZooPen KeeperPen => herd.IsOpen(activePen) ? activePen : herd.Pens.First(herd.IsOpen);
         int waitingIndex;
         ZooKeeperPortrait staffPortrait;
@@ -57,6 +76,8 @@ namespace ProjectZ.MapEdit
                 resume ? Word("후보 3명 다시 보기", "Resume selection") :
                 replace ? Word("교체 후보 모집", "Find a replacement") : Word("사육사 채용", "Hire a keeper");
             if (ready && !resume) label += "  ·  " + RecruitmentPrice(draw);
+            int room = herd.Data.RecruitingRoom(resume ? herd.Data.recruitmentPen : KeeperPen.Region.habitatId);
+            if (ready && !herd.Data.BedroomReady(room)) label = RoomAction(room);
             Change(primary, label, ready ? ZooIcon.Keeper : ZooIcon.Clock, ready ? Emerald : Mist,
                 ready ? Color.white : Faded, ready);
         }
@@ -95,7 +116,7 @@ namespace ProjectZ.MapEdit
             string grade = KeeperGrade(employee.grade);
             string status = !working && assigned != null && employee.HasRelief ? Word("교대 돌봄 중", "Relief on duty") :
                 !working ? Word("휴식 중", "Resting") :
-                assigned == null ? Word("근무 가능", "Available") : Word("근무 중", "On duty");
+                assigned == null ? Word("근무 가능", "Available") : OfficeStatus(employee, now);
             int minutes = employee.MinutesIn(region.environment, data.CareMinutesSaved);
             string match = employee.specialty == region.environment ? Word("  ·  특기 적용", "  ·  Match") : "";
             string field = KeeperField(employee.specialty);

@@ -159,6 +159,8 @@ namespace ProjectZ.MapEdit
             else if (!ready) recruit = Word("오늘 모집 완료", "No more openings today");
             else recruit = (replace ? Word("교체 후보 모집", "Replace keeper") : Word("사육사 채용", "Hire keeper"))
                 + "  ·  " + RecruitmentPrice(draw);
+            int room = data.RecruitingRoom(pending ? data.recruitmentPen : assignmentPen.Region.habitatId);
+            if (ready && !data.BedroomReady(room)) recruit = RoomAction(room);
             Change(assignmentHire, recruit, ZooIcon.Keeper, ready ? Honey : Mist, ready ? Ink : Faded, ready);
         }
 

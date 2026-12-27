@@ -23,8 +23,6 @@ namespace ProjectZ.MapEdit
         {
             var group = Child(root, "Personal writing desk");
             Draw(group, "Desk", writingDesk, paint);
-            var models = Models;
-            Model(group, models.chair, models.atlas, new V(.09f, 0, -.43f), 8, new V(.62f, 1.12f, .73f));
             return group.gameObject;
         }
 

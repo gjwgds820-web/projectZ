@@ -12,6 +12,8 @@ namespace ProjectZ.MapEdit
         internal static readonly Vector3 Counter = new Vector3(.08f, .215f, -44.25f);
         internal static readonly Vector3 Booth = new Vector3(1.39f, .192f, -44.25f);
         internal static readonly Vector3 Queue = new Vector3(-3.02f, .215f, -47.32f);
+        // Keep the promenading visitors and the painted directions on the same axes.
+        internal const float LaneX = 1.22f, QuayEnd = -41.15f, ShoreEnd = -22.7f;
         const int Cream = 0xFFF1C9, Gold = 0xFFBC38, Navy = 0x173F53, Teal = 0x168D96, Coral = 0xF04C36;
 
         readonly Mesh fixedMesh, rampMesh;
@@ -40,11 +42,7 @@ namespace ProjectZ.MapEdit
                 b.Disc(Counter + new Vector3(.20f * i, .008f, .19f - .09f * Mathf.Abs(i)), .083f, Cream);
             b.Arrow(new Vector3(-.55f, .218f, -47.30f), 1, Cream);
             b.Arrow(new Vector3(-.09f, .218f, -45.67f), 1, Cream);
-            foreach (float z in new[] { -42f, -33.77f, -25.54f })
-            {
-                b.Arrow(new Vector3(.38f, .21f, z), 1, Cream);
-                b.Arrow(new Vector3(-1.36f, .21f, z), -1, Cream);
-            }
+            b.CentralWalk();
 
             // Outbound passengers wait to the west, clear of the incoming ticket line.
             for (int i = 0; i < 10; ++i)
@@ -146,6 +144,41 @@ namespace ProjectZ.MapEdit
             {
                 for (int side = -1; side <= 1; side += 2)
                     Beam(p + new Vector3(side * .29f, 0, -.12f * direction), p + Vector3.forward * (.13f * direction), .112f, .015f, color);
+            }
+
+            public void CentralWalk()
+            {
+                // Landing.asset has 5.2 m wide planks at y=.19. Flush inlaid pavers
+                // leave both boarding lanes clear and meet the existing entrance road.
+                const float start = -43.72f, end = -22.58f, top = .204f;
+                void Strip(float left, float right, float from, float to, int tint)
+                {
+                    Face(tint, new Vector3(left, top, from), new Vector3(left, top, to),
+                        new Vector3(right, top, to), new Vector3(right, top, from));
+                }
+                const int rows = 30;
+                const float step = (end - start) / rows;
+                for (int i = 0; i < rows; ++i)
+                {
+                    float z = start + step * i, joint = i % 2 == 0 ? .146f : -.146f;
+                    Strip(-.492f, joint - .009f, z, z + step - .018f, i % 3 == 0 ? 0xFFE4AA : 0xFAD28F);
+                    Strip(joint + .009f, .492f, z, z + step - .018f, i % 3 == 2 ? 0xFAD28F : 0xF4C886);
+                }
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float edge = side * .55f;
+                    Strip(edge - .047f, edge + .047f, start, end, Cream);
+                    for (int i = 0; i < 3; ++i)
+                    {
+                        var center = new Vector3(side * LaneX, top, Mathf.Lerp(QuayEnd, ShoreEnd, .05f + .40f * i));
+                        Disc(center, .50f, Cream);
+                        Disc(center + Vector3.up * .006f, .44f, side > 0 ? Teal : Coral);
+                        Arrow(center + Vector3.up * .023f, side, Cream);
+                    }
+                }
+                // A short bevel bridges the height change from the last plank to the path.
+                Face(0xFAD28F, new Vector3(-.60f, top, end), new Vector3(-.86f, .05f, -22.22f),
+                    new Vector3(.86f, .05f, -22.22f), new Vector3(.60f, top, end));
             }
 
             public void Railing(params Vector3[] bases)

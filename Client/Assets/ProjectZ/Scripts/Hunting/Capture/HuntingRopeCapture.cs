@@ -428,6 +428,11 @@ namespace ProjectZ.MapEdit
         internal void PlaceBait(Vector2 position)
         {
             if (!CanInteract || !CanUseVariant(HuntingCaptureTool.Bait, (int)BaitKind)) return;
+            if (Tutorial != null)
+            {
+                ReportPlacement(Tutorial.PlaceBait(position));
+                return;
+            }
             if (!input.TryGetFieldPoint(position, out var point, out _))
             {
                 ReportPlacement(HuntingFieldPlacementResult.InvalidSurface);

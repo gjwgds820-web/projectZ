@@ -100,7 +100,8 @@ namespace ProjectZ.MapEdit
 
         string OfficeStatus(ZooKeeper keeper, long now) => string.IsNullOrEmpty(keeper.habitatId)
             ? Word("배정 대기", "Available") : keeper.OnDuty(now, herd.Data.RestSeconds)
-                ? Word("근무 중", "On duty") : Word("휴식 중", "Resting");
+                ? herd.Data.FieldPhase(keeper, now) >= 0 ? Word("사육장 돌봄", "On rounds") : Word("사무 업무", "Office")
+                : Word("휴식 중", "Resting");
 
         void RefreshOfficeRoster(long now)
         {

@@ -208,14 +208,14 @@ namespace ProjectZ.MapEdit
             node.localScale = new V(rx, 1, rz);
         }
 
-        void AddShadows(StaffFurniture item, Transform group)
+        void AddShadows(StaffFurniture item, Transform group, bool personal)
         {
             switch (item)
             {
                 case StaffFurniture.Bed: Contact(group, V.zero, 1.13f, .69f); break;
                 case StaffFurniture.Desk:
                     Contact(group, new V(0, 0, .34f), .94f, .51f);
-                    Contact(group, new V(.15f, 0, -.43f), .40f, .38f);
+                    if (!personal) Contact(group, new V(.15f, 0, -.43f), .40f, .38f);
                     break;
                 case StaffFurniture.Sofa: Contact(group, V.zero, 1.14f, .59f); break;
                 case StaffFurniture.Plants: Contact(group, V.zero, .36f, .31f); break;
@@ -251,7 +251,7 @@ namespace ProjectZ.MapEdit
                     {
                         var item = ZooState.FurnitureAt(i);
                         items[i] = n > 0 && item == StaffFurniture.Desk ? WritingDesk() : CreateFurniture(item, root, furniture);
-                        AddShadows(item, items[i].transform);
+                        AddShadows(item, items[i].transform, n > 0);
                     }
                     items[i].transform.SetLocalPositionAndRotation(poses[i].Center, poses[i].Rotation);
                     if (!items[i].activeSelf) items[i].SetActive(true);

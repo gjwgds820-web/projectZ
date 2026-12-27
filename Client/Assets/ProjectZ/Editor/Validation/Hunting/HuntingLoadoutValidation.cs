@@ -13,6 +13,31 @@ namespace ProjectZ.MapEdit.Editor
     public static class HuntingLoadoutValidation
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        // Use a detached copy of the real first-hunt checkpoint so restart and
+        // write-failure checks never consume the player's remaining portions.
+        internal static void CheckOpeningBait(HuntingInventory copy)
+        {
+            var prepare = typeof(HuntingInventory).GetMethod("PrepareFirstBait", Private);
+            var persist = typeof(HuntingInventory).GetField("persist", Private);
+            int saved = 0;
+            bool canWrite = true;
+            persist.SetValue(copy, (Func<bool>)(() => { if (!canWrite) return false; ++saved; return true; }));
+            bool Restock() => (bool)prepare.Invoke(copy, null);
+            int Count() => copy.Count(HuntingCaptureTool.Bait, (int)HuntingFieldItemKind.Meat);
+            bool Use() => copy.TrySpend(HuntingCaptureTool.Bait, (int)HuntingFieldItemKind.Meat);
+            if (Count() != 4 || !Restock() || Count() != 4 || saved != 0)
+                throw new InvalidOperationException("Re-entering first hunt granted a second starter bundle.");
+            for (int i = 0; i < 4; ++i)
+                if (!Use()) throw new InvalidOperationException("Could not consume a remaining starter portion.");
+            canWrite = false;
+            if (Restock() || Count() != 0 || Use() || saved != 4)
+                throw new InvalidOperationException("Failed emergency refill must be rolled back.");
+            canWrite = true;
+            if (!Restock() || !Restock() || Count() != 1 || saved != 5)
+                throw new InvalidOperationException("Empty retries require exactly one replacement portion.");
+        }
+
         static (HuntingCaptureTool, int) Representative(int family) => family switch {
             1 => (HuntingCaptureTool.Rope, (int)NdsRopeGrade.DigiAlpha),
             2 => (HuntingCaptureTool.Gun, (int)HuntingGunId.HandBeta),

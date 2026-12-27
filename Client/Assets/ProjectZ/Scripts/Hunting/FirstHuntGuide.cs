@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ProjectZ.MapEdit
 {
-    internal enum FirstHuntStep { Aim, Fleeing, Hidden, Waiting, Returning, Retry, Second, Pull, Collect, Done }
+    internal enum FirstHuntStep { Intro, Fleeing, Waiting, Returning, Aim, Second, PlaceBait, Eating, Pull, Collect, Done }
 
     // Lives on the two real meadow actors for this trip only. The route is checked
     // while the departure can still roll back, before any save is committed.
@@ -16,34 +16,76 @@ namespace ProjectZ.MapEdit
         internal FirstHuntStep Phase { get; private set; }
         internal HuntingWildlifeAgent Target { get; private set; }
         internal readonly WildlifeRefuge Cave;
-        internal readonly List<Vector3> Escape = new();
+        readonly List<Vector3> firstRoute = new(), secondRoute = new(), foodRoute = new();
+        internal List<Vector3> Escape => Target == companion ? secondRoute : firstRoute;
+        internal Vector3 BaitPoint { get; private set; }
+        internal Vector2 BaitScreen => input.ProjectCapturePoint(BaitPoint);
+        internal bool SecondAnimal => Target == companion;
         readonly HuntingWildlifeAgent companion;
         readonly HuntingCaptureInput input;
         readonly HuntingRopeCapture capture;
         bool blocked;
         double pullTime;
 
-        internal FirstHuntGuide(HuntingCaptureInput input, List<HuntingWildlifeAgent> pair)
+        internal FirstHuntGuide(HuntingCaptureInput input, List<HuntingWildlifeAgent> pair,
+            List<HuntingWildlifeSpawner.SpawnChoice> plan)
         {
             if (!input || !input.TryGetComponent(out capture) || pair.Count != FirstHuntRoster.PairSize ||
-                pair[0].animalId != pair[1].animalId || pair[0].habitat != WildlifeHabitat.Land)
-                throw new InvalidOperationException("First hunt requires a meadow pair and a rope controller.");
+                pair[0].habitat != WildlifeHabitat.Land || pair[1].habitat != WildlifeHabitat.Land ||
+                pair[0].GetComponent<HuntingCaptureTarget>().NativeSpeciesId != FirstHuntRoster.Rabbit ||
+                pair[1].GetComponent<HuntingCaptureTarget>().NativeSpeciesId != FirstHuntRoster.Zebra)
+                throw new InvalidOperationException("First hunt requires a rabbit, a zebra and a rope controller.");
             this.input = input;
-            // The second animal's actual prefab capsule may block one route.
-            // Try both leaders with both colliders registered before departure.
+            Target = pair[0];
+            companion = pair[1];
+            // The zebra's capsule can obstruct one approach. Try the same two
+            // prevalidated land positions in reverse, keeping the rabbit first.
             for (int i = 0; i < pair.Count; ++i)
             {
-                var actor = pair[i];
-                var start = actor.transform.position;
+                if (i > 0)
+                {
+                    (plan[0].position, plan[1].position) = (plan[1].position, plan[0].position);
+                    Target.transform.position = plan[0].position + Vector3.up * Target.surfaceOffset;
+                    companion.transform.position = plan[1].position + Vector3.up * companion.surfaceOffset;
+                }
+                var start = Target.transform.position;
                 if (!input.area.TryGetNearestRefuge(start, WildlifeRefugeKind.Cave, out var cave) ||
-                    !input.area.TryRevealPoint(cave.point, WildlifeHabitat.Land, actor, out _) ||
-                    !input.area.TryCreateRefugeRoute(start, cave, Escape, actor) || Escape.Count == 0) continue;
+                    !input.area.TryRevealPoint(cave.point, WildlifeHabitat.Land, Target, out _) ||
+                    !input.area.TryCreateRefugeRoute(start, cave, firstRoute, Target) || firstRoute.Count == 0 ||
+                    !PrepareBaitRoute(companion, cave)) continue;
                 Cave = cave;
-                Target = actor;
-                companion = pair[1 - i];
                 return;
             }
             throw new InvalidOperationException("The first meadow pair needs a clear path to the cave.");
+        }
+
+        bool PrepareBaitRoute(HuntingWildlifeAgent second, WildlifeRefuge cave)
+        {
+            // By the second escape the first actor has left the field. Plan with
+            // terrain constraints only, including a valid food tile near the mouth.
+            var area = input.area;
+            if (!area.TryCreateRefugeRoute(second.transform.position, cave, secondRoute) || secondRoute.Count == 0)
+                return false;
+            foodRoute.Clear();
+            var from = secondRoute[secondRoute.Count - 1];
+            for (int i = secondRoute.Count - 2; i >= -1; --i)
+            {
+                var to = i < 0 ? second.transform.position : secondRoute[i];
+                int samples = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(from, to) / .4f));
+                for (int j = 1; j <= samples; j++)
+                {
+                    var candidate = Vector3.Lerp(from, to, (float)j / samples);
+                    if (HuntingWildlifeArea.HorizontalDistanceSquared(candidate, cave.point) < 6.25f ||
+                        !area.TrySampleSurface(candidate, out var point, out var habitat) || habitat != WildlifeHabitat.Land ||
+                        !area.IsPointSafe(point, habitat) || !area.IsSegmentSafe(point, point)) continue;
+                    BaitPoint = point;
+                    foodRoute.Add(Vector3.MoveTowards(point, from, .42f));
+                    return true;
+                }
+                foodRoute.Add(to);
+                from = to;
+            }
+            return false;
         }
 
         internal void Start()
@@ -64,10 +106,45 @@ namespace ProjectZ.MapEdit
                 if (blocked) input.CancelPointer();
             }
         }
-        bool CanLoop => Phase is FirstHuntStep.Aim or FirstHuntStep.Retry or FirstHuntStep.Second;
-        internal bool AllowsInput => !blocked && (CanLoop || Phase is FirstHuntStep.Pull or FirstHuntStep.Collect);
-        internal HuntingCaptureTool RequiredTool => Phase == FirstHuntStep.Collect
-            ? HuntingCaptureTool.Hand : HuntingCaptureTool.Rope;
+        bool CanLoop => Phase is FirstHuntStep.Aim or FirstHuntStep.Eating;
+        internal bool AllowsInput => !blocked && (CanLoop || Phase is FirstHuntStep.Pull or FirstHuntStep.Collect or FirstHuntStep.PlaceBait);
+        internal HuntingCaptureTool RequiredTool => Phase switch
+        {
+            FirstHuntStep.Collect => HuntingCaptureTool.Hand,
+            FirstHuntStep.PlaceBait => HuntingCaptureTool.Bait,
+            _ => HuntingCaptureTool.Rope
+        };
+
+        internal void BeginEscape()
+        {
+            if (Phase is not (FirstHuntStep.Intro or FirstHuntStep.Second)) return;
+            Phase = FirstHuntStep.Fleeing;
+            Target.RunToGuidedCave();
+        }
+
+        internal HuntingFieldPlacementResult PlaceBait(Vector2 tap)
+        {
+            if (!AllowsInput || Phase != FirstHuntStep.PlaceBait || !Target.IsHidden ||
+                capture.tool != HuntingCaptureTool.Bait || capture.BaitKind != HuntingFieldItemKind.Meat)
+                return HuntingFieldPlacementResult.Unavailable;
+            // Snap a tap within the circle to the prevalidated point on the path.
+            float radius = Mathf.Max(42, input.targetCamera.pixelHeight * .10f);
+            if ((tap - BaitScreen).sqrMagnitude > radius * radius) return HuntingFieldPlacementResult.InvalidSurface;
+            if (capture.FieldGear.TryPlace(capture.BaitKind, BaitPoint, BaitPoint, out var result))
+                Phase = FirstHuntStep.Waiting;
+            return result;
+        }
+
+        internal void ReturnRoute(List<Vector3> route, Vector3 start)
+        {
+            if (SecondAnimal) route.AddRange(foodRoute);
+            else
+            {
+                for (int i = firstRoute.Count - 2; i >= 0; --i) route.Add(firstRoute[i]);
+                route.Add(start);
+            }
+            Phase = FirstHuntStep.Returning;
+        }
 
         internal static void Sample(List<Vector2> points, Vector2 point, float height)
         {
@@ -117,7 +194,7 @@ namespace ProjectZ.MapEdit
                 capture.tool != HuntingCaptureTool.Rope || !capture.IsToolAvailable(HuntingCaptureTool.Rope) ||
                 !target.Bind(capture)) return false;
             capture.AcceptNativeEnclosureMark(target);
-            Phase = Phase == FirstHuntStep.Aim ? FirstHuntStep.Fleeing : FirstHuntStep.Pull;
+            Phase = FirstHuntStep.Pull;
             return true;
         }
 
@@ -146,13 +223,9 @@ namespace ProjectZ.MapEdit
             return true;
         }
 
-        internal void Hidden() => Phase = FirstHuntStep.Hidden;
-        internal void ConfirmHidden()
-        {
-            if (Phase == FirstHuntStep.Hidden) Phase = FirstHuntStep.Waiting;
-        }
-        internal void Returning() => Phase = FirstHuntStep.Returning;
-        internal void Returned() => Phase = FirstHuntStep.Retry;
+        internal void Hidden() => Phase = SecondAnimal ? FirstHuntStep.PlaceBait : FirstHuntStep.Waiting;
+        internal void StartMeal() => capture.FieldGear.BeginGuidedMeal(Target);
+        internal void Returned() => Phase = SecondAnimal ? FirstHuntStep.Eating : FirstHuntStep.Aim;
         internal void Collected(HuntingWildlifeAgent animal)
         {
             if (animal != Target || Phase != FirstHuntStep.Collect) return;

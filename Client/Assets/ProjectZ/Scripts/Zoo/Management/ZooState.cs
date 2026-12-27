@@ -245,8 +245,19 @@ namespace ProjectZ.MapEdit
         // The paid order and its installation edit are the tutorial's source of truth.
         // Only new arrivals use the care guide. Existing parks keep their progress.
         public bool welcomed, shelterGuideSeen, shelterIntroSeen;
-        // Only new two-animal tutorials have a pair. Older saves keep their original care target.
+        // Retain the hunt ID until care is complete. Older same-species pairs can still
+        // finish both placements without changing the player's original choice.
         public string firstPairHuntId, firstCareId;
+        internal ZooAnimal OpeningZebra
+        {
+            get
+            {
+                if (parkOpened || string.IsNullOrEmpty(firstPairHuntId) || string.IsNullOrEmpty(firstCareId) ||
+                    !animals.Exists(a => a.huntId == firstPairHuntId && a.id == firstCareId && a.prefabKey == "Rabbit"))
+                    return null;
+                return animals.Find(a => a.huntId == firstPairHuntId && a.prefabKey == "Zebra" && a.pending);
+            }
+        }
         public static int StartingGold => ZooStore.LandPrice(HabitatEnvironment.Grassland);
         public bool NeedsLand => customPark && !meadowOpen && !forestOpen && !shoreOpen &&
             !edits.Exists(e => e.install && ZooStore.LandNumber(e.objectId) > 1);
@@ -484,9 +495,18 @@ namespace ProjectZ.MapEdit
             if (animal == null) return false;
             var previous = (animal.fed, animal.petted, animal.careUntil, animal.affection, animal.autoCareFrom, animal.lastMealAt, Data.settledAt);
             var lesson = (Data.firstPairHuntId, Data.firstCareId);
+            if (!string.IsNullOrEmpty(lesson.firstPairHuntId) && animal.huntId == lesson.firstPairHuntId &&
+                (animal.id != lesson.firstCareId || Data.animals.Exists(a => a.pending && a.huntId == lesson.firstPairHuntId)))
+                return false;
             if (!Data.Tend(animal, feed, Now)) return false;
             if (animal.id == lesson.firstCareId && animal.careUntil > Data.settledAt)
-                Data.firstPairHuntId = Data.firstCareId = null;
+            {
+                // Save the next target with the bond reward. Do not infer progress
+                // from cooldowns, which can expire between visits to the park.
+                Data.firstCareId = string.IsNullOrEmpty(lesson.firstPairHuntId) ? null :
+                    Data.animals.Find(a => a != animal && a.huntId == lesson.firstPairHuntId && a.Exhibited)?.id;
+                Data.firstPairHuntId = null;
+            }
             if (Save()) return true;
             (Data.firstPairHuntId, Data.firstCareId) = lesson;
             (animal.fed, animal.petted, animal.careUntil, animal.affection, animal.autoCareFrom, animal.lastMealAt, Data.settledAt) = previous;
@@ -564,7 +584,7 @@ namespace ProjectZ.MapEdit
                 }
             }
             // The archive contains only completed trips, including returns without a catch.
-            // Keep the legacy completion flag, but only an adoption now pays gold on return.
+            // Importing a catch preserves both animals and never pays adoption gold.
             bool firstTrip = Data.FirstHunt && archive.hunts.Count > 0;
             if (incoming.Count == 0 && !firstTrip) return true;
             int before = Data.animals.Count;
@@ -583,12 +603,21 @@ namespace ProjectZ.MapEdit
                     incoming.Insert(0, rabbit);
                 }
                 Data.firstHuntRewarded = true;
-                if (Data.meadowOpen && incoming.Count > 0 &&
-                    incoming.All(a => a.prefabKey == incoming[0].prefabKey && a.allowed.Contains(HabitatEnvironment.Grassland)))
+                if (Data.meadowOpen && incoming.Count > 0 && incoming.All(a => a.allowed.Contains(HabitatEnvironment.Grassland)))
                 {
-                    if (incoming.Count == 2 && incoming[0].IsCatch && incoming[0].huntId == incoming[1].huntId)
-                        Data.firstPairHuntId = incoming[0].huntId;
-                    else Data.firstCareId = incoming[0].id;
+                    bool pair = incoming.Count == 2 && incoming[0].IsCatch && incoming[0].huntId == incoming[1].huntId;
+                    var rabbit = incoming.Find(a => a.prefabKey == "Rabbit");
+                    if (pair && rabbit != null && incoming.Exists(a => a.prefabKey == "Zebra"))
+                    {
+                        // Select by species even if the escape route changes capture order.
+                        Data.firstPairHuntId = rabbit.huntId;
+                        Data.firstCareId = rabbit.id;
+                    }
+                    else if (incoming.All(a => a.prefabKey == incoming[0].prefabKey))
+                    {
+                        if (pair) Data.firstPairHuntId = incoming[0].huntId;
+                        else Data.firstCareId = incoming[0].id;
+                    }
                 }
             }
             Data.animals.AddRange(incoming);

@@ -11,12 +11,21 @@ namespace ProjectZ.MapEdit
         bool resumeNavigation;
         bool FirstReturnOpen => firstReturnShade;
 
-        // Resume from the committed choice, names, placement and departure. Replaying a
-        // screen must never re-grant the naming bonus or pay for an adoption twice.
+        // Resume from the saved animal records, including after a successful
+        // placement or transfer whose following dialogue was interrupted.
         void ResumeFirstReturn(bool justReturned)
         {
             if (Pending == 0) { GuideFirstCare(); return; }
             var data = herd.Data;
+            if (data.OpeningZebra is ZooAnimal zebra)
+            {
+                var rabbit = data.animals.First(a => a.id == data.firstCareId);
+                if (!rabbit.namedByPlayer) NameCompanion(rabbit, true, true);
+                else if (rabbit.pending) PlaceCompanion(rabbit, true, true);
+                else AdoptZebra(zebra);
+                return;
+            }
+            // Preserve both residents for same-species first hunts already in progress.
             if (!string.IsNullOrEmpty(data.firstPairHuntId))
             {
                 var pair = data.animals.Where(a => a.huntId == data.firstPairHuntId).ToArray();
@@ -27,13 +36,12 @@ namespace ProjectZ.MapEdit
                     var partner = pair.First(a => a != chosen);
                     if (!chosen.namedByPlayer) NameCompanion(chosen, true);
                     else if (!partner.namedByPlayer) NameCompanion(partner, false);
-                    else if (chosen.pending) PlaceCompanion(chosen);
-                    else AdoptCompanion(partner);
+                    else if (chosen.pending) PlaceCompanion(chosen, true);
+                    else PlaceCompanion(partner, false);
                     return;
                 }
             }
-            // The old tutorial promised a spot for each arrival. Keep that promise
-            // for in-progress saves, and keep the single starter rabbit path.
+            // Older saves and the single starter rabbit have no pair to name.
             NextArrival();
             ExplainAnimalPlacement(justReturned);
         }
@@ -48,6 +56,7 @@ namespace ProjectZ.MapEdit
                 tracking = grabbedPlacement = draggingPlacement = false;
                 firstReturnHud = safe.gameObject.AddComponent<CanvasGroup>();
                 firstReturnHud.interactable = false;
+                firstSteps.gameObject.SetActive(false);
                 firstReturnShade = At(canvas.transform, "First return", BL, 0, 0, 0, 0);
                 firstReturnShade.anchorMax = TR;
                 firstReturnShade.gameObject.AddComponent<Image>().color = new Color(.02f,.11f,.09f,.62f);
@@ -98,8 +107,8 @@ namespace ProjectZ.MapEdit
         void ChooseCompanion(ZooAnimal[] pair)
         {
             var sheet = FirstReturnPanel("First hunt complete", Word("첫 사냥 완료", "First hunt complete"),
-                Word("<b><color=#087558>사육장에 배치할 동물</color></b>을 먼저 골라 주세요.\n다른 한 마리는 이름을 지어 준 뒤 분양할 거예요.",
-                    "Choose the animal to <b><color=#087558>keep in your zoo</color></b>.\nYou'll name both and find the other one a new home."), ZooIcon.Paw);
+                Word("두 마리 모두 <b><color=#087558>초원 사육장</color></b>에서 함께 지낼 거예요.\n먼저 이름을 지어 주고 배치할 동물을 골라 주세요.",
+                    "Both animals will live in your <b>grassland habitat</b>.\nChoose which one to name and place first."), ZooIcon.Paw);
             var choices = At(sheet, "First arrivals", Mid, 0, -46, 570, 190);
             // Leave the space below the choices for the animated hand.
             var status = Copy(sheet, "", 0, -175, 560, 34, 19, Danger, TextAnchor.MiddleCenter);
@@ -129,13 +138,16 @@ namespace ProjectZ.MapEdit
             ZooSpotlight.Focus(canvas.transform, choices, false);
         }
 
-        void NameCompanion(ZooAnimal animal, bool keeping)
+        void NameCompanion(ZooAnimal animal, bool first, bool rabbit = false)
         {
-            var sheet = FirstReturnPanel("First name", Word("이름 짓기", "A new name") + (keeping ? "   1 / 2" : "   2 / 2"),
-                keeping ? Word("함께 지낼 동물에게 <b><color=#087558>이름</color></b>을 지어 주세요.",
-                    "Name the animal staying with you.")
-                : Word("이번에는 <b><color=#087558>분양할 동물</color></b>에게 이름을 지어 주세요.",
-                    "Now name the animal going to a new home."), ZooIcon.Tag);
+            var sheet = FirstReturnPanel("First name", rabbit ? Word("토끼 이름 짓기", "Name your rabbit") :
+                Word("이름 짓기", "A new name") + (first ? "   1 / 2" : "   2 / 2"),
+                rabbit ? Word("토끼와 얼룩말이 도착했어요! <b><color=#087558>토끼</color></b>는 초원에 배치하고\n<b><color=#087558>얼룩말</color></b>은 다른 동물원에 분양할 거예요.",
+                    "Both animals are here! Name your <b>rabbit</b> for the meadow.\nYou'll find the <b>zebra</b> a new home next.")
+                : first ? Word("먼저 고른 동물에게 <b><color=#087558>이름</color></b>을 지어 주세요.",
+                    "Give your first animal a name.")
+                : Word("이제 함께 지낼 <b><color=#087558>두 번째 동물</color></b>의 이름을 지어 주세요.",
+                    "Now name your second animal."), ZooIcon.Tag);
             ArrivalPortrait(sheet, animal, -202, -12, 126);
             var label = Copy(sheet, SpeciesName(animal.prefabKey) + "  ·  #" + animal.id.Substring(0, 6).ToUpperInvariant(),
                 76, 26, 368, 31, 20, Forest);
@@ -148,7 +160,7 @@ namespace ProjectZ.MapEdit
             input.targetGraphic = field.GetComponent<Image>();
             input.textComponent = value;
             input.characterLimit = ZooAnimal.NicknameLength;
-            input.text = keeping ? Word("보리", "Sunny") : Word("두리", "Clover");
+            input.text = first ? Word("보리", "Sunny") : Word("두리", "Clover");
             var hint = Copy(sheet, "", 0, -96, 560, 36, 19, Forest, TextAnchor.MiddleCenter);
             var done = ButtonAt(sheet, "Done", Word("완료", "Done"), ZooIcon.Check, 0, -158, 342, 68,
                 Emerald, Color.white, () =>
@@ -181,11 +193,24 @@ namespace ProjectZ.MapEdit
             Copy(row, SpeciesName(animal.prefabKey) + "   ·   " + caption, 52, -24, 349, 35, 19, Forest);
         }
 
-        void PlaceCompanion(ZooAnimal animal)
+        void FocusReturnAction(Text label)
         {
-            var sheet = FirstReturnPanel("First placement", Word("첫 동물 배치", "Your first resident"),
-                Word("이제 <b><color=#087558>초원 사육장</color></b>으로 데려갈 차례예요.\n배치하기를 눌러 동물이 지낼 자리를 정해 보세요.",
-                    "Let's move your animal into the <b>grassland habitat</b>.\nTap Place to choose a spot."), ZooIcon.Leaf);
+            // Leave both controls available on the name form. Once the next
+            // card has a single action, shade the entire card just like Next.
+            firstReturnShade.GetComponent<Image>().color = Color.clear;
+            ZooSpotlight.Focus(firstReturnShade, (RectTransform)label.transform.parent, dialogue: true);
+        }
+
+        void PlaceCompanion(ZooAnimal animal, bool first, bool rabbit = false)
+        {
+            var sheet = FirstReturnPanel("First placement", rabbit ? Word("토끼 배치", "Place your rabbit") :
+                Word("동물 배치", "Place your animals") + (first ? "   1 / 2" : "   2 / 2"),
+                rabbit ? Word("토끼가 지낼 <b><color=#087558>초원 사육장</color></b>이 준비됐어요.\n배치하기를 눌러 자리를 골라 주세요.",
+                    "The <b>grassland habitat</b> is ready for your rabbit.\nTap Place to choose a spot.")
+                : first ? Word("<b><color=#087558>초원 사육장</color></b>에 첫 번째 동물의 자리를 정해 주세요.\n이어서 두 번째 동물도 배치할 거예요.",
+                    "Pick the first spot in the <b>grassland habitat</b>.\nYou'll place your second animal next.")
+                : Word("첫 번째 동물이 기다리고 있어요!\n같은 사육장에 <b><color=#087558>두 번째 동물</color></b>도 배치해 주세요.",
+                    "Your first animal has settled in!\nPick a spot for the <b>second animal</b> in the same habitat."), ZooIcon.Leaf);
             ShowCompanion(sheet, animal, Word("초원 사육장", "Grassland habitat"));
             var place = ButtonAt(sheet, "Place", Word("배치하기", "Place"), ZooIcon.Move, 0, -150, 342, 68, Emerald, Color.white, () =>
             {
@@ -193,30 +218,31 @@ namespace ProjectZ.MapEdit
                 CloseFirstReturn();
                 SetCurrent(animal);
                 StartPlacement();
-                ExplainAnimalPlacement(false);
+                if (first) ExplainAnimalPlacement(false);
+                else FocusParkLesson();
             }, 25);
-            ZooSpotlight.Focus(canvas.transform, (RectTransform)place.transform.parent, false);
+            FocusReturnAction(place);
         }
 
-        void AdoptCompanion(ZooAnimal animal)
+        void AdoptZebra(ZooAnimal zebra)
         {
-            var quote = herd.Store.Offer(animal);
-            var sheet = FirstReturnPanel("First adoption", Word("새 가족 찾기", "A new home"),
-                Word("남은 한 마리는 다른 동물원에 <b><color=#087558>분양</color></b>할 수 있어요.\n이번에는 분양해서 골드를 받아 보세요.",
-                    "Another zoo can offer your second animal a home.\nComplete the adoption to receive gold."), ZooIcon.Home);
-            ShowCompanion(sheet, animal, Word($"분양가 {quote.Rule.Gold:N0} G", $"Adoption {quote.Rule.Gold:N0} G"));
-            var hint = Copy(sheet, Word("분양한 동물은 다시 데려올 수 없어요.", "This adoption cannot be undone."),
+            var quote = herd.Store.Offer(zebra);
+            var sheet = FirstReturnPanel("First adoption", Word("얼룩말 분양", "A home for the zebra"),
+                Word("토끼가 초원에 자리를 잡았어요.\n<b><color=#087558>얼룩말</color></b>은 다른 동물원에 분양해 주세요.",
+                    "Your rabbit has settled into the meadow.\nSend the <b>zebra</b> to its new zoo."), ZooIcon.Home);
+            int gold = quote.Rule.Gold;
+            ShowCompanion(sheet, zebra, Word($"분양가 {gold:N0} G", $"Adoption {gold:N0} G"));
+            var hint = Copy(sheet, Word("분양하면 다시 데려올 수 없어요.", "This adoption cannot be undone."),
                 0, -99, 563, 34, 18, Danger, TextAnchor.MiddleCenter);
-            var adopt = ButtonAt(sheet, "Adopt", Word($"분양하기   +{quote.Rule.Gold:N0} G", $"Adopt out   +{quote.Rule.Gold:N0} G"),
+            var adopt = ButtonAt(sheet, "Adopt", Word($"분양하기   +{gold:N0} G", $"Adopt out   +{gold:N0} G"),
                 ZooIcon.Coin, 0, -161, 350, 66, Honey, Ink, () =>
                 {
-                    if (firstReturnSheet != sheet || !animal.pending || animal.id == herd.Data.firstCareId) return;
-                    // The tutorial explicitly confirms the retained animal, the departing animal and the price.
+                    if (firstReturnSheet != sheet || herd.Data.OpeningZebra != zebra) return;
                     if (herd.Store.Adopt(quote, true) != ZooAdoptionResult.Completed) { hint.text = SaveError; return; }
                     CloseFirstReturn();
                     GuideFirstCare();
                 }, 24);
-            ZooSpotlight.Focus(canvas.transform, (RectTransform)adopt.transform.parent, false);
+            FocusReturnAction(adopt);
         }
     }
 }

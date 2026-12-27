@@ -161,7 +161,8 @@ namespace ProjectZ.MapEdit
             Show(buildShop, choosing && savingEnabled);
             Show(accept, editing && selected != null);
             Show(cancel, editing && selected != null && !guided);
-            Show(rotate, editing && selected != null && selected.CanRotate && !guided);
+            bool canTurn = selected != null && selected.CanRotate && (!guided || selected.habitat);
+            Show(rotate, editing && canTurn);
             Show(returnDecor,editing && selected!=null && selected.IsDecoration && selected.Installed);
             if (choosing)
             {
@@ -178,7 +179,8 @@ namespace ProjectZ.MapEdit
                 Style(accept, Mint, Ink, proposal != null && proposal.valid);
                 int shift = selected.CanRotate ? 170 : 85;
                 Anchor(cancel, new Vector2(.5f, 0), new Vector2(-shift, 52));
-                Anchor(accept, new Vector2(.5f, 0), new Vector2(guided ? 0 : shift, 52));
+                Anchor(rotate, Bottom, new Vector2(guided && canTurn ? -85 : 0, 52));
+                Anchor(accept, Bottom, new Vector2(guided ? (canTurn ? 85 : 0) : shift, 52));
                 if (guided && !storageShade) FocusFirstPlot();
             }
         }
@@ -238,7 +240,8 @@ namespace ProjectZ.MapEdit
             {
                 var pen = herd.Pen(item.habitat.habitatId);
                 exhibits.Refresh(pen, 1);
-                if (!placement.SuggestLand(item, navigation.focus, out target))
+                while (turns < 6 && !placement.SuggestLand(item, navigation.focus, out target, turns)) turns++;
+                if (turns == 6)
                 {
                     ToggleEditing();
                     UpdateLifeUI();
@@ -322,7 +325,7 @@ namespace ProjectZ.MapEdit
 
         void RotateMove()
         {
-            if (GuidedInstall || selected == null || !selected.CanRotate) return;
+            if (parkGuide || selected == null || !selected.CanRotate || GuidedInstall && !selected.habitat) return;
             turns = (turns + 1) % 6;
             PreviewMove();
         }

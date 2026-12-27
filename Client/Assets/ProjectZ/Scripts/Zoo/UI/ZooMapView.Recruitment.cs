@@ -25,6 +25,13 @@ namespace ProjectZ.MapEdit
             if (hiringShade) return;
             chosenKeeper = null;
             var store = herd.Store;
+            int room = herd.Data.RecruitingRoom(herd.Data.applicants.Count > 0 ?
+                herd.Data.recruitmentPen : KeeperPen.Region.habitatId);
+            if (!herd.Data.BedroomReady(room))
+            {
+                PrepareBedroom(room);
+                return;
+            }
             if (herd.Data.applicants.Count > 0)
             {
                 activePen = herd.Pen(herd.Data.recruitmentPen);
@@ -243,10 +250,8 @@ namespace ProjectZ.MapEdit
                 HideRecruitment();
                 if (old != null)
                     Notify(Word($"{candidate.name} 사육사가 기존 업무석을 이어받았어요", $"{candidate.name} inherited the previous desk."));
-                else if (layout[layout.Length - 1].placed)
-                    Notify(Word($"{candidate.name} 고용 완료   ·   업무석 자동 배치", $"{candidate.name} hired   ·   Desk placed"));
                 else
-                    Notify(Word($"{candidate.name} 고용 완료   ·   빈 공간이 없어 업무석을 보관했어요", $"{candidate.name} hired   ·   No room, desk stored"));
+                    Notify(Word($"{candidate.name} 고용 완료   ·   업무석은 보관함에 있어요", $"{candidate.name} hired   ·   PC desk in storage"));
             }
             if (old == null) { Hire(); return; }
             ConfirmRecruitment(Word("담당 사육사 교체", "Replace keeper"),

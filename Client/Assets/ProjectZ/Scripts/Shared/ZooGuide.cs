@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace ProjectZ.MapEdit
@@ -9,6 +10,8 @@ namespace ProjectZ.MapEdit
     {
         RectTransform sheet;
         float fit = 1, openedAt;
+        Rect safeArea;
+        Vector2 viewport;
         static readonly Color32 Pine = new(23, 78, 66, 255);
         static readonly Color32 Cream = new(255, 251, 231, 255);
         static readonly Color32 Gold = new(255, 203, 77, 255);
@@ -38,12 +41,27 @@ namespace ProjectZ.MapEdit
             string later = null, Action onLater = null)
         {
             ZooSpotlight.Clear(parent);
-            var root = Box(parent, "Guide", 0,0,0,0);
+            // Always cover the camera's entire output, including the strips beside
+            // a mobile cutout. Only the readable card follows the safe area.
+            var canvas = parent.GetComponentInParent<Canvas>();
+            var root = Box(canvas ? canvas.rootCanvas.transform : parent, "Guide", 0,0,0,0);
             root.anchorMin = Vector2.zero;
             root.anchorMax = Vector2.one;
-            var shade = root.gameObject.AddComponent<Image>();
-            shade.color = new Color(.025f,.12f,.105f,.59f);
-            shade.raycastTarget = true;
+            root.offsetMin = root.offsetMax = Vector2.zero;
+            var overlay = root.gameObject.AddComponent<Canvas>();
+            overlay.overrideSorting = true;
+            overlay.sortingOrder = Mathf.Max(100, (canvas ? canvas.sortingOrder : 0) + 1);
+            root.gameObject.AddComponent<GraphicRaycaster>();
+            bool choice = onLater != null;
+            // A guided step gets exactly one veil, drawn after the card by ZooSpotlight.
+            // The transparent backdrop still catches taps during the handoff. Optional
+            // prompts leave both actions available and use a normal backdrop instead.
+            var backdrop = root.gameObject.AddComponent<Image>();
+            backdrop.color = choice ? new Color32(4, 18, 23, 207) : Color.clear;
+            backdrop.raycastTarget = true;
+            var events = EventSystem.current;
+            if (events && !events.alreadySelecting && events.currentSelectedGameObject)
+                events.SetSelectedGameObject(null);
             var layer = root.gameObject.AddComponent<ZooGuide>();
             layer.openedAt = Time.unscaledTime;
             var card = layer.sheet = Box(root,"Welcome",0,0,722,336);
@@ -75,7 +93,6 @@ namespace ProjectZ.MapEdit
             }
             Label(Box(card,"Title",96,108,450,55),title,32,true,TextAnchor.MiddleLeft);
             Label(Box(card,"Message",96,17,450,136),body,25,false,TextAnchor.MiddleLeft);
-            bool choice = onLater != null;
             void Finish(Action selected)
             {
                 if (!root || !root.gameObject.activeSelf) return;
@@ -111,8 +128,8 @@ namespace ProjectZ.MapEdit
                 go.interactable = false;
                 Finish(onClick);
             });
-            if (!choice) ZooSpotlight.Focus(root, action, false);
             layer.Fit();
+            if (!choice) ZooSpotlight.Focus(root, action, dialogue: true);
             return root;
         }
 
@@ -122,15 +139,28 @@ namespace ProjectZ.MapEdit
         {
             var rect = ((RectTransform)transform).rect;
             if (rect.width < 64 || rect.height < 64) return;
-            fit = Mathf.Min(1f, (rect.width - 42) / 722, (rect.height - 40) / 336);
-            sheet.localScale = Vector3.one * fit;
+            viewport = new Vector2(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
+            safeArea = Screen.safeArea;
+            var safe = safeArea.width > 0 && safeArea.height > 0 ? safeArea : new Rect(Vector2.zero, viewport);
+            var center = safe.center / viewport;
+            sheet.anchorMin = sheet.anchorMax = center;
+            var usable = rect.size * (safe.size / viewport);
+            fit = Mathf.Clamp(Mathf.Min((usable.x - 42) / 722, (usable.y - 40) / 336), .05f, 1f);
+            ApplyScale();
         }
 
         void Update()
         {
+            if (Screen.safeArea != safeArea || Screen.width != viewport.x || Screen.height != viewport.y) Fit();
+            else ApplyScale();
+        }
+
+        void ApplyScale()
+        {
+            // Use the same easing on the creation frame and every subsequent frame.
             float t = Mathf.Clamp01((Time.unscaledTime - openedAt) / .18f);
-            sheet.localScale = Vector3.one * (fit * (1 - .055f * (1 - t) * (1 - t)));
-            if (t >= 1) enabled = false;
+            float scale = fit * (1 - .055f * (1 - t) * (1 - t));
+            if (sheet.localScale.x != scale) sheet.localScale = Vector3.one * scale;
         }
     }
 }

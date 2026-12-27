@@ -226,6 +226,21 @@ namespace ProjectZ.MapEdit
             }
         }
 
+        // Staff emerge onto the connected path closest to the office, even if a
+        // nearer decorative strip is isolated from the habitat network.
+        internal Vector3 NearestReachable(Vector3 point)
+        {
+            var result = Gate;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < points.Count; ++i)
+            {
+                if (!reachable[i]) continue;
+                float d = Flat(point - points[i]).sqrMagnitude;
+                if (d < best) { best = d; result = points[i]; }
+            }
+            return result;
+        }
+
         int Nearest(Vector3 point, int limit = int.MaxValue)
         {
             int result = 0;

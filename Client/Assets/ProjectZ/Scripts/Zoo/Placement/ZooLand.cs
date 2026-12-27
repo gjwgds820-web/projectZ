@@ -53,7 +53,7 @@ namespace ProjectZ.MapEdit
             foreach (var step in edits)
             {
                 if (!step.install || string.IsNullOrEmpty(step.objectId) || !habitats.TryGetValue(step.objectId, out var h)) continue;
-                if (step.erase || step.roadCount != 0 || step.turns != 0 || !IsOpen(h) || !owned.Add(step.objectId)) return false;
+                if (step.erase || step.roadCount != 0 || step.turns < 0 || step.turns >= 6 || !IsOpen(h) || !owned.Add(step.objectId)) return false;
             }
             return animals.All(a => !a.Exhibited || IsOpen(habitats[a.habitatId]));
         }
@@ -186,7 +186,7 @@ namespace ProjectZ.MapEdit
         {
             int index = Data.landOrders.IndexOf(region.habitatId);
             if (index < 0 || Data.FirstHunt && (!Data.NeedsLand ||
-                region.environment != HabitatEnvironment.Grassland || LandNumber(region.habitatId) != 1) || !edit.install || edit.erase || edit.roadCount != 0 || edit.turns != 0 ||
+                region.environment != HabitatEnvironment.Grassland || LandNumber(region.habitatId) != 1) || !edit.install || edit.erase || edit.roadCount != 0 || edit.turns < 0 || edit.turns >= 6 ||
                 edit.objectId != region.habitatId || Data.IsOpen(region)) return false;
             Data.landOrders.RemoveAt(index);
             Data.SetLandOpen(region, true);

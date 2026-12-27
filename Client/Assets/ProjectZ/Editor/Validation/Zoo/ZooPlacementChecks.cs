@@ -93,8 +93,14 @@ namespace ProjectZ.MapEdit.Editor
                     Require(HexGrid.IsConnected(tiles.Where(t => t.kind == MapTileKind.Path).Select(t => t.coordinate).ToHashSet()), "road network");
                     if (item.habitat)
                     {
-                        Require(item.habitat.GetTiles().Count == 4 && item.habitat.gates[0].coordinate == target, "habitat footprint");
-                        Require(rails.Count(kv => kv.Key.position != kv.Value) == 13, "grassland fence count");
+                        var movedGate = item.habitat.gates[0];
+                        Require(item.habitat.GetTiles().Count == 4 && movedGate.coordinate == target &&
+                            movedGate.edge == (gate.edge + 6 - turn) % 6 &&
+                            map.NeighbourAcrossEdge(movedGate.coordinate, movedGate.edge) == dest.access &&
+                            dest.cells.SetEquals(item.habitat.GetTiles().Select(t => t.coordinate)), "rotated footprint and gate");
+                        var rotation = Quaternion.AngleAxis(60 * turn, Vector3.up);
+                        Require(rails.Count(pair => Vector3.Distance(pair.Key.position,
+                            dest.position + rotation * (pair.Value - pos)) < .0001f) >= 13, "rotated fence count");
                     }
                     else
                     {

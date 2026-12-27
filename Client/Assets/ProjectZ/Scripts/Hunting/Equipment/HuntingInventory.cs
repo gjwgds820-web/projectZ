@@ -27,6 +27,23 @@ namespace ProjectZ.MapEdit
         [NonSerialized] Action<double> simulatePark;
         [NonSerialized] double unsavedSeconds, queuedSeconds;
         [SerializeField] long calendarOffsetDays;
+        [SerializeField] bool firstBaitGranted;
+
+        // The opening hunt can be interrupted by closing the app after placing food.
+        // Keep the saved remainder on retry. Only refill a missing mandatory portion.
+        internal bool PrepareFirstBait()
+        {
+            var item = HuntingShop.Item(Tool.Bait, (int)HuntingFieldItemKind.Meat);
+            int before = Count(item);
+            if (firstBaitGranted && before > 0) return true;
+            bool previous = firstBaitGranted;
+            firstBaitGranted = true;
+            Set(item, previous ? 1 : Math.Max(before, 5));
+            if (Persist()) return true;
+            Set(item, before);
+            firstBaitGranted = previous;
+            return false;
+        }
 
         // Before the clocks were linked a hunt could skip to a random future day.
         // Preserve that seasonal progress without changing the park's time of day.

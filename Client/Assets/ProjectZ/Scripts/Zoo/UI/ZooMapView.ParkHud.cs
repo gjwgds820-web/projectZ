@@ -145,6 +145,15 @@ namespace ProjectZ.MapEdit
             parkTools.anchoredPosition=new Vector2(-20-185*scale,-52);
             // Reserve space on both sides, including for the renovation timer on the third row.
             float start=storage.anchoredPosition.x+(storage.sizeDelta.x*.5f+24)*storage.localScale.x;
+            // Fit between the two top groups on wide displays. On narrower
+            // screens, keep the full clock beside Storage on the second row.
+            float clockLeft = 20 + 584 * storage.localScale.x;
+            float clockRight = w - 20 - 384 * scale;
+            bool top = clockRight - clockLeft >= clockPanel.sizeDelta.x * storage.localScale.x;
+            clockPanel.localScale = storage.localScale;
+            clockPanel.anchoredPosition = top ? new Vector2((clockLeft + clockRight) * .5f, -52) :
+                new Vector2(start + clockPanel.sizeDelta.x * .5f * storage.localScale.x, rowY);
+            if (!top) start += (clockPanel.sizeDelta.x + 12) * storage.localScale.x;
             float end=w-20-(shelterFeesButton.transform.parent.gameObject.activeSelf ? 234*scale : 0);
             note.localScale=wallet.localScale;
             float width=note.sizeDelta.x*note.localScale.x;

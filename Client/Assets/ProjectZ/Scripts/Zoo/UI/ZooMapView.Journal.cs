@@ -427,15 +427,15 @@ namespace ProjectZ.MapEdit
                     if (GuidingCare && placed)
                     {
                         Show(renovateAction, false);
-                        Summary(Word("첫 돌봄", "FIRST CARE"), PenName, name + "  " + AnimalRef,
+                        Summary(FirstCareTitle, PenName, name + "  " + AnimalRef,
                             Word($"친밀도 {Current.affection} / 100", $"Bond {Current.affection} / 100"),
-                            petted ? Word("이제 먹이를 주세요", "Now tap Feed") : Word("먼저 쓰다듬어 주세요", "Tap Pet to begin"),
+                            fed ? Word("이제 쓰다듬어 주세요", "Now tap Pet") : Word("먹이를 주세요", "Tap Feed"),
                             Word("동물마다 따로 돌볼 수 있어요","Care is individual for each animal"), ZooIcon.Paw);
-                        Progress(petted ? .5f : 0, Honey);
-                        Change(firstAction, Word("먹이 주기","Feed"), ZooIcon.Carrot,
-                            petted ? Honey : Mist, petted ? Ink : Faded, petted);
+                        Progress(fed || petted ? .5f : 0, Honey);
+                        Change(firstAction, fed ? Word("급여 완료","Fed") : Word("먹이 주기","Feed"),
+                            fed ? ZooIcon.Check : ZooIcon.Carrot, fed ? Mist : Honey, fed ? Faded : Ink, !fed);
                         Change(secondAction, petted ? Word("완료","Done") : Word("쓰다듬기","Pet"),
-                            petted ? ZooIcon.Check : ZooIcon.Heart, petted ? Mist : Honey, Ink, !petted);
+                            petted ? ZooIcon.Check : ZooIcon.Heart, fed ? Honey : Mist, fed ? Ink : Faded, fed && !petted);
                         PrimaryLabel(Word("돌봄 보상  ·  친밀도 +1", "Care reward  ·  +1 bond"), ZooIcon.Heart, false);
                         break;
                     }
@@ -575,7 +575,7 @@ namespace ProjectZ.MapEdit
             if (animal == null || !animal.Exhibited || animal.habitatId != PenId ||
                 animal.CareRemaining(herd.Store.Now) > 0 || (feed ? animal.HasMeal(herd.Store.Now) : animal.petted)) return;
             bool lesson = GuidingCare;
-            if (lesson && (animal.id != herd.Data.firstCareId || feed != animal.petted)) return;
+            if (lesson && (animal.id != herd.Data.firstCareId || !feed && !animal.HasMeal(herd.Store.Now))) return;
             int before = animal.affection;
             if (!herd.Store.Tend(animal, feed))
             {
@@ -589,15 +589,20 @@ namespace ProjectZ.MapEdit
             {
                 if (complete)
                 {
+                    if (GuidingCare)
+                    {
+                        GuideFirstCare();
+                        return;
+                    }
                     CloseJournal();
                     ExplainStep(Word("첫 돌봄 완료", "First care complete"),
-                        Word("쓰다듬고 먹이를 줘서 [[친밀도]]가 1 올랐어요!\n이제 [[개장하기]]를 눌러\n첫 손님을 맞아 주세요.",
-                            "You earned [[+1 bond]] for petting and feeding! Tap [[Open zoo]] to welcome your first visitors."), OkayGuide, FocusParkLesson);
+                        Word("돌봄을 마쳐 [[친밀도]]가 1 올랐어요!\n이제 [[개장하기]]를 눌러\n첫 손님을 맞아 주세요.",
+                            "Care complete! [[+1 bond]]! Tap [[Open zoo]] to welcome your first visitors."), OkayGuide, FocusParkLesson);
                 }
                 else
                 {
                     UpdateLifeUI();
-                    ExplainFeeding();
+                    ExplainPetting();
                 }
                 return;
             }

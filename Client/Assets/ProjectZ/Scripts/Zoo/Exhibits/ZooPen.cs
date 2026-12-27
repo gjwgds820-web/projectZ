@@ -254,6 +254,7 @@ namespace ProjectZ.MapEdit
         public Reject Check(ZooAnimal a, ZooPen p, Vector3 point)
         {
             if (a == null || !Data.animals.Contains(a)) return Reject.Ownership;
+            if (a == Data.OpeningZebra) return Reject.Locked;
             if (p == null || !Pens.Contains(p) || !IsOpen(p)) return Reject.Locked;
             if (!a.allowed.Contains(p.Region.environment)) return Reject.Environment;
             if (!AcceptsSpecies(a, p)) return Reject.Species;

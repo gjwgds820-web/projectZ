@@ -13,7 +13,7 @@ namespace ProjectZ.MapEdit
         public TextAsset tableJson;
         public WildlifeCatalog catalog;
         public HuntingWildlifeArea area;
-        [Tooltip("Zero creates a new seed every Play. Nonzero is for reproducing a test.")]
+        [Tooltip("Zero randomizes regular hunts and repeats the tutorial seed. Nonzero is for reproducing a test.")]
         public int fixedSeed;
         public bool logSpawnDetails = true;
         [Range(0, 31), Tooltip("Native map and season select exact original species tickets. Animal models are presentation substitutes.")]
@@ -199,9 +199,9 @@ namespace ProjectZ.MapEdit
             if (opening != null)
             {
                 // Preserve the real species profiles and per-animal stat rolls. Only the
-                // first trip replaces seasonal tickets and duplicate rolls with groups.
+                // first trip replaces seasonal tickets and duplicate rolls with a scripted pair.
                 selected = new();
-                foreach (var profile in opening.Draw(positions))
+                foreach (var profile in opening.Profiles)
                     selected.Add(new NdsNativePopulation.Choice<WildlifeTable.Animal> {
                         Value = profile.CreateAnimal(table, nativeRandom, units),
                         BaseSlot = selected.Count + 1, SpeciesId = profile.SpeciesId, Ticket = -1 });
@@ -336,10 +336,11 @@ namespace ProjectZ.MapEdit
                 var table = WildlifeTable.Parse(tableJson.text);
                 if (area == null) area = GetComponent<HuntingWildlifeArea>();
                 area.Rebuild();
-                SessionSeed = fixedSeed != 0 ? fixedSeed : Guid.NewGuid().GetHashCode();
                 // Keep the authored field for free play and isolated simulations. A failed
                 // departure must not change the committed area or its day/night flag.
                 var owner = ResolveSession();
+                SessionSeed = fixedSeed != 0 ? fixedSeed :
+                    owner?.Opening != null ? FirstHuntRoster.PracticeSeed : Guid.NewGuid().GetHashCode();
                 int planMapVariant = owner != null && owner.Inventory != null ? owner.DepartureVariant : nativeMapVariant;
                 var plan = BuildPlan(table, new System.Random(SessionSeed), totalMinutes, planMapVariant, owner?.Opening);
                 if (plan.Count == 0) throw new InvalidOperationException("The population plan is empty.");
@@ -414,7 +415,7 @@ namespace ProjectZ.MapEdit
                 {
                     var input = FindObjectsByType<HuntingCaptureInput>(FindObjectsSortMode.None)
                         .FirstOrDefault(candidate => candidate.area == area);
-                    preparedGuide = new FirstHuntGuide(input, Spawned);
+                    preparedGuide = new FirstHuntGuide(input, Spawned, preparedPlan);
                 }
                 return true;
             }
