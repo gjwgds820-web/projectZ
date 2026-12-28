@@ -76,6 +76,9 @@ namespace ProjectZ.MapEdit
             teamOnDuty = Copy(status, "", -20, 0, 395, 45, 22, Forest, TextAnchor.MiddleCenter);
             var balance = Panel(teamPanel, "Balance", TR, -152, -53, 248, 55, Forest, 28, true);
             Glyph(balance, ZooIcon.Coin, -94, 1, 36, Color.white);
+            officeWork = ButtonAt(teamPanel,"Office construction","",ZooIcon.Clock,0,0,277,50,Honey,Ink,ShowConstruction,18);
+            Anchor(officeWork,new Vector2(.5f,1),new Vector2(38,-118));
+            Show(officeWork,false);
             teamGold = Copy(balance, "", 19, 1, 186, 46, 24, Cream, TextAnchor.MiddleCenter);
 
             officeStage = At(teamPanel, "Staff room", Mid, 0, 0, 0, 0);
@@ -157,16 +160,25 @@ namespace ProjectZ.MapEdit
             if (officeFocus != null && !data.keepers.Contains(officeFocus)) officeFocus = null;
             SyncOfficePanels();
             RenderFurnishings(now);
-            int tending = 0, paperwork = 0, resting = 0, idle = 0;
+            int tending = 0, paperwork = 0, resting = 0, idle = 0, unpaid = 0;
             foreach (var keeper in data.keepers)
-                if (string.IsNullOrEmpty(keeper.habitatId)) idle++;
+                if (keeper.Unpaid) unpaid++;
+                else if (keeper.OnLeave(now)) resting++;
+                else if (!keeper.Assigned) idle++;
                 else if (!keeper.OnDuty(now, data.RestSeconds)) resting++;
-                else if (data.FieldPhase(keeper, now) >= 0) tending++;
+                else if (keeper.IsJanitor || keeper.IsIncubating && data.visits.OpenNow ||
+                    data.FieldPhase(keeper, now) >= 0) tending++;
                 else paperwork++;
             officeTitle.text = ArrangingOffice ? Word("사무실 꾸미기", "Decorate office") : Word($"직원 사무실  Lv.{data.OfficeLevel}", $"Staff office  Lv.{data.OfficeLevel}");
-            teamOnDuty.text = Word($"돌봄 {tending}    사무 {paperwork}    휴식 {resting}    대기 {idle}",
+            teamOnDuty.color = unpaid > 0 ? Danger : Forest;
+            teamOnDuty.text = unpaid > 0
+                ? Word($"근무 {tending + paperwork}   휴식 {resting}   대기 {idle}   일당 미납 {unpaid}",
+                    $"Working {tending + paperwork}   Rest {resting}   Idle {idle}   Unpaid {unpaid}")
+                : Word($"현장 {tending}    사무 {paperwork}    휴식 {resting}    대기 {idle}",
                 $"Field {tending}    Desk {paperwork}    Rest {resting}    Idle {idle}");
             teamGold.text = $"{data.Gold:N0} G";
+            Show(officeWork,data.HasWork && !ArrangingOffice && !ManagingOffice && !InspectingIncubator && !officeInfo && officeFocus == null);
+            if (data.HasWork) officeWork.text = CrewStatus(now);
             officeActions.gameObject.SetActive(!ArrangingOffice);
             officeRoster.gameObject.SetActive(officeInfo && !ManagingOffice && !ArrangingOffice && officeFocus == null);
             incubatorPanel.gameObject.SetActive(InspectingIncubator);

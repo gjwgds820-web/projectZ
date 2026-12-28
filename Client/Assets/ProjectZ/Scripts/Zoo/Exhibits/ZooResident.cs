@@ -12,6 +12,7 @@ namespace ProjectZ.MapEdit
         public ZooPen Pen { get; private set; }
         public Activity Current { get; private set; }
         public bool Paused { get; set; }
+        public Vector3 DroppingPosition => Pen.Region.transform.TransformPoint(new Vector3(Animal.needs.x, 0, Animal.needs.z));
         internal Vector3 FeedPoint => Animal.Offset + Vector3.up * Mathf.Clamp(herd.Radius(Animal) * .45f, .12f, .36f);
         float? feedingYaw;
         ZooHerd herd;
@@ -22,7 +23,8 @@ namespace ProjectZ.MapEdit
         System.Random rng;
         Vector3 target;
         float greetingYaw = 201;
-        bool greetingWalk;
+        bool greetingWalk, overnight;
+        long growthSample;
         float timer, gait, speed;
         int cycle;
         static readonly int BodySpeed = Animator.StringToHash("BodySpeed");
@@ -85,9 +87,11 @@ namespace ProjectZ.MapEdit
 
         public void SyncPose()
         {
+            RefreshGrowth();
             transform.SetLocalPositionAndRotation(Animal.Offset, Quaternion.Euler(0, Animal.yaw, 0));
             cycle = 0;
-            Play(Activity.Rest, 1.6f);
+            overnight = herd.Data.AnimalsAsleep;
+            Play(overnight ? Activity.Sleep : Activity.Rest, 1.6f);
             animator.Update(0);
         }
 
@@ -118,6 +122,7 @@ namespace ProjectZ.MapEdit
 
         public void React(bool food = false)
         {
+            if (herd.Data.AnimalsAsleep) return;
             Play(food ? Activity.Eat : Activity.Greet, food ? 3.1f : 1.3f);
         }
 
@@ -125,6 +130,7 @@ namespace ProjectZ.MapEdit
         // If the fence or another resident is in front, turn and greet in place.
         public Vector3 GreetOwner(Vector3 towardCamera, bool chaseBall = false)
         {
+            if (herd.Data.AnimalsAsleep) return Animal.Offset;
             var direction = Pen.Region.transform.InverseTransformDirection(towardCamera);
             direction.y = 0;
             direction.Normalize();
@@ -152,14 +158,37 @@ namespace ProjectZ.MapEdit
 
         internal void AcceptFeed(Vector3 window)
         {
+            if (herd.Data.AnimalsAsleep) return;
             var direction = Pen.Region.transform.InverseTransformPoint(window) - Animal.Offset;
             React(true);
             feedingYaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
         }
 
+        void RefreshGrowth()
+        {
+            if (Animal.hatchedAt <= 0 || growthSample == long.MaxValue) return;
+            long now = herd.Store.Now;
+            if (growthSample == now) return;
+            float scale = Animal.GrowthScale(now);
+            // Resize the visible model, shadows and collider together. Pathing
+            // reserves adult clearance from day one, so growth cannot cause overlap.
+            transform.localScale = Vector3.one * scale;
+            growthSample = scale >= 1 ? long.MaxValue : now;
+        }
+
         public void Advance(float dt)
         {
-            if (Paused || dt <= 0) return;
+            RefreshGrowth();
+            if (Paused) return;
+            bool night = herd.Data.AnimalsAsleep;
+            if (night != overnight)
+            {
+                overnight = night;
+                Play(night ? Activity.Sleep : Activity.Rest, 1.6f);
+                transform.localPosition = Animal.Offset;
+                model.localRotation = Quaternion.identity;
+            }
+            if (night || dt <= 0) return;
             timer -= dt;
             if (timer <= 0)
             {
@@ -167,7 +196,7 @@ namespace ProjectZ.MapEdit
                 if (greetingWalk) React();
                 else if (step == 1) Play(Activity.Eat, 2.4f);
                 else if (step == 3) Play(Activity.Rest, 2.2f);
-                else if (step == 5) Play(Activity.Sleep, 4);
+                else if (step == 5) Play(Activity.Rest, 4);
                 else ChooseWalk();
             }
 

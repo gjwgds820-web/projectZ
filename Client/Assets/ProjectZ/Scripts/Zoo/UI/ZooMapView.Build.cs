@@ -43,6 +43,7 @@ namespace ProjectZ.MapEdit
                 Show(text, false);
                 return text;
             }
+            CreatePathPicker();
             cancelPath = Control(Word("경로 취소", "Cancel path"), 168, -123, () => SetTool(BuildTool.AddRoad));
             confirmPath = Control("", 228, 84, () => { if (routeTarget.HasValue) EditRoad(routeTarget.Value); });
             Style(confirmPath, Mint, Ink);
@@ -129,6 +130,7 @@ namespace ProjectZ.MapEdit
 
         void SetTool(BuildTool mode)
         {
+            CancelStroke();
             grabbedPlacement=draggingPlacement=false;
             tool = mode;
             selected = null;
@@ -140,8 +142,10 @@ namespace ProjectZ.MapEdit
             if (mode == BuildTool.AddRoad) overlay.ShowConnections();
             Say(mode switch
             {
-                BuildTool.AddRoad => Word("목적지를 눌러 연결하세요   ·   금색은 사육장 입구예요", "Tap a destination   ·   Gold marks habitat gates"),
-                BuildTool.Erase => Word("지울 길을 누르세요  ·  길이 끊기면 관람이 중단돼요", "Tap a path to remove it. Disconnected habitats lose visitors."),
+                BuildTool.AddRoad => pathStyle == ZooPathStyle.Staff
+                    ? Word("청회색 길은 직원만 이용해요  ·  길에서 끌어 칠하세요", "Staff only  ·  Drag from a path to paint")
+                    : Word("빈 땅을 눌러 연결하거나 기존 길에서 끌어 칠하세요", "Tap open ground to connect or drag from a path to paint"),
+                BuildTool.Erase => Word("지울 길을 누르세요  ·  관람에 필요한 길은 유지합니다", "Tap to erase  ·  Guest access is protected"),
                 _ => Word("옮길 건물이나 개방된 사육장을 선택하세요", "Select a building or an open habitat")
             });
         }
@@ -153,12 +157,13 @@ namespace ProjectZ.MapEdit
             Show(confirmPath, pendingPath);
             Show(cancelPath, pendingPath);
             if (pendingPath)
-                confirmPath.text = Word($"길 {pathPreview.Count}칸 연결", $"Build {pathPreview.Count} tiles");
+                confirmPath.text = Word($"{FinishName(pathStyle)} {pathPreview.Count}칸 연결", $"{FinishName(pathStyle)} · {pathPreview.Count} tiles");
             bool guided = GuidedInstall;
             bool choosing = editing && selected == null && !pendingPath && !guided;
             if (editing) Show(editButton, !Installing && !guided);
             Show(move, choosing); Show(addRoad, choosing); Show(erase, choosing); Show(back, choosing);
             Show(buildShop, choosing && savingEnabled);
+            RefreshPathPicker(choosing && tool == BuildTool.AddRoad);
             Show(accept, editing && selected != null);
             Show(cancel, editing && selected != null && !guided);
             bool canTurn = selected != null && selected.CanRotate && (!guided || selected.habitat);
@@ -194,6 +199,8 @@ namespace ProjectZ.MapEdit
         string Explain(Problem issue) => issue switch
         {
             Problem.Storage => SaveError,
+            Problem.NoChange => Word("이미 같은 포장이에요", "This surface is already in place"),
+            Problem.Restricted => Word("정문과 사육장·매점까지 손님이 다닐 길을 남겨 주세요", "Keep a public path from the gate to exhibits and kiosks"),
             Problem.Outside => Word("바다와 높은 지형에는 놓을 수 없습니다", "Choose flat land away from the water"),
             Problem.Fixed => Word("항구·부두·정문과 기존 도로는 고정입니다", "The harbor, entrance and original paths are fixed"),
             Problem.Locked => Word("아직 개간하지 않은 땅입니다", "This land is still locked"),
@@ -230,6 +237,16 @@ namespace ProjectZ.MapEdit
         void BeginInstall(ZooPlacement.Item item)
         {
             if (item == null || item.Installed) return;
+            if (savingEnabled && !item.IsDecoration)
+            {
+                if (herd.Data.HasWork) { ShowConstruction(); return; }
+                if (item.habitat && !herd.Store.HabitatRoom)
+                {
+                    Notify(Word($"사육장 {herd.Data.HabitatCapacity}곳 배치 완료  ·  땅을 해금하면 한 곳 더 배치할 수 있어요",
+                        "All habitat sites occupied. Unlock a district for one more site."),4);
+                    return;
+                }
+            }
             if (item.habitat ? !herd.Data.IsLandPurchased(item.habitat) :
                 !item.IsDecoration && !herd.Data.IsPurchased(item.facility.kind)) return;
             ToggleEditing();
@@ -339,22 +356,14 @@ namespace ProjectZ.MapEdit
             var issue = opening ? placement.Install(selected, target, turns) : placement.Move(selected, target, turns);
             if (issue != Problem.None) { Say(Explain(issue), true); return; }
             if (guided) ZooSpotlight.Clear(canvas.transform);
-            if (opening && selected.habitat)
+            if (opening && !selected.IsDecoration)
             {
-                var pen = herd.Pen(selected.habitat.habitatId);
-                Reveal(pen);
-                placement.SetExhibits(herd);
+                var position = selected.Position;
+                buildingFirstShelter = false;
                 overlay.Rebuild();
                 ToggleEditing();
-                if (herd.Data.FirstHunt)
-                {
-                    ExplainHunt();
-                    return;
-                }
-                if (Current?.pending == true && Current.allowed.Contains(pen.Region.environment)) BrowseArrivals(false);
-                else if (Current?.Sheltered == true && Current.allowed.Contains(pen.Region.environment)) BrowseArrivals(true);
-                else ShowPen(pen);
-                Notify(Word("사육장 배치 완료  ·  정문까지 길을 연결했어요", "Habitat placed and connected to the entrance"));
+                Fly(position, 10f, false);
+                WorkStarted();
                 return;
             }
             overlay.Rebuild();
@@ -363,17 +372,7 @@ namespace ProjectZ.MapEdit
                 var facility = selected.facility;
                 ToggleEditing();
                 Fly(facility.transform.position, 7.5f, false);
-                if (facility.kind == MapFacilityKind.Shelter)
-                {
-                    if (Pending > 0) BrowseArrivals(false);
-                    OfferShelterGuide();
-                    if (parkGuide) return;
-                    if (Pending > 0)
-                    {
-                        Notify(Word("보호소를 지었어요. 맡길 동물을 선택해 주세요", "Shelter ready. Choose an arrival."));
-                        return;
-                    }
-                }
+
                 Notify(facility.kind == MapFacilityKind.Decoration
                     ? DecorName(facility.name) + Word(" 배치 완료", " placed") +
                       (herd.Data.DecorationXp>previousXp ? Word($"  ·  경험치 +{ZooDecoration.FirstPlacementXp}",$"  ·  +{ZooDecoration.FirstPlacementXp} XP") : "")
@@ -414,27 +413,33 @@ namespace ProjectZ.MapEdit
 
         void EditRoad(Cell cell)
         {
-            if (tool == BuildTool.Erase && savingEnabled && herd.Data.visits.kiosks.Any(k => k.cell == cell))
+            if (tool == BuildTool.Erase && savingEnabled && (herd.Data.visits.kiosks.Any(k => k.cell == cell) ||
+                herd.Data.visits.ops.bins.Exists(p => placement.CellAt(p) == cell)))
             {
                 roadHover = cell;
                 overlay.ShowRoad(cell, false, true);
-                Say(Word("편의시설을 먼저 회수하거나 옮겨 주세요", "Store or move the service first"), true);
+                Say(Word("편의시설이나 쓰레기통을 먼저 옮겨 주세요", "Move the service or litter bin first"), true);
                 return;
             }
             bool remove = tool == BuildTool.Erase;
-            var issue = remove ? placement.Road(cell, true) : placement.PlanRoad(cell, pathPreview);
+            var issue = remove ? placement.Road(cell, true) : PreviewPath(cell);
             if (!remove && issue == Problem.None)
             {
                 if (pathPreview.Count > 1 && routeTarget != cell)
                 {
                     routeTarget = roadHover = cell;
-                    overlay.ShowRoute(pathPreview);
+                    overlay.ShowRoute(pathPreview, pathStyle);
                     Toolbar();
                     Say(Word("다른 칸을 누르면 목적지를 바꿀 수 있어요", "Tap another tile to change the destination"));
                     return;
                 }
-                issue = placement.LayRoute(cell);
+                issue = placement.PaintPath(pathPreview, pathStyle);
             }
+            FinishPathEdit(cell, issue, remove);
+        }
+
+        void FinishPathEdit(Cell cell, Problem issue, bool remove)
+        {
             routeTarget = null;
             Toolbar();
             if (issue == Problem.None)
@@ -442,8 +447,14 @@ namespace ProjectZ.MapEdit
                 overlay.Rebuild();
                 overlay.Clear();
                 if (!remove) overlay.ShowConnections();
-                Say(tool == BuildTool.Erase ? Word("길을 지웠습니다", "Path removed") :
-                    Word("길을 놓았습니다. 다음 칸을 선택하세요", "Path laid. Tap the next tile"));
+                Say(remove ? Word("길을 지웠습니다", "Path removed") :
+                    Word($"{FinishName(pathStyle)} 적용 완료  ·  길에서 끌어 이어 칠하세요",
+                        $"{FinishName(pathStyle)}  ·  Drag from any path to continue"));
+            }
+            else if (issue == Problem.NoChange)
+            {
+                overlay.ShowConnections();
+                Say(Explain(issue));
             }
             else
             {
@@ -497,7 +508,7 @@ namespace ProjectZ.MapEdit
                 if (kb.enterKey.wasPressedThisFrame) ApplyMove();
                 if (kb.ctrlKey.isPressed && kb.zKey.wasPressedThisFrame && !Installing) UndoMove();
             }
-            if (tool == BuildTool.Move) return;
+            if (tool == BuildTool.Move || strokeStart.HasValue) return;
             // ReadTap owns confirmation. A touch can see the same guide as a mouse
             // while held, but the moment a pan or pinch takes over the guide goes away.
             var touch = Touchscreen.current?.primaryTouch;
@@ -516,8 +527,10 @@ namespace ProjectZ.MapEdit
             if (roadHover == cell || routeTarget.HasValue) return;
             roadHover = cell;
             bool removing = tool == BuildTool.Erase;
-            if (!removing && placement.PlanRoad(cell, pathPreview) == Problem.None)
-                overlay.ShowRoute(pathPreview);
+            if (!removing && PreviewPath(cell) == Problem.None)
+                overlay.ShowRoute(pathPreview, pathStyle);
+            else if (!removing && placement.IsAdded(cell) && placement.Surface(cell) == pathStyle)
+                overlay.ShowConnections();
             else overlay.ShowRoad(cell, removing && placement.CheckRoad(cell, true) == Problem.None, removing);
         }
     }

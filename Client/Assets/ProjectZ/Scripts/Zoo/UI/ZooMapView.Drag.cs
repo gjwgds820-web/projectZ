@@ -20,6 +20,7 @@ namespace ProjectZ.MapEdit
         bool OverPlacement(Vector2 screen)
         {
             if(!isActiveAndEnabled || !canvas || !canvas.enabled || Shopping) return false;
+            if (CanStartPath(screen)) return true;
             bool kiosk=page==Page.Site && shopPreview && shopCell.HasValue;
             if(!kiosk && (!editing || selected==null || proposal==null)) return false;
             if(!GroundCell(screen,out var cell)) return false;

@@ -47,6 +47,7 @@ namespace ProjectZ.MapEdit
 
         void OpenIncubator(int index)
         {
+            if (herd.Data.work.AtMachine(index)) { ShowConstruction(); return; }
             if ((uint)index >= ZooIncubator.MaxCount || !OfficeInputReady || ArrangingOffice) return;
             if (InspectingIncubator && !herd.Store.FlushIncubatorTaps()) { OfficeNote(SaveError); return; }
             selectedIncubator = index;
@@ -132,7 +133,7 @@ namespace ProjectZ.MapEdit
                 Copy(card, label, -79, y, 101, 40, 18, Faded);
                 return Copy(card, "", 66, y, 204, 43, 20, Forest, TextAnchor.MiddleRight);
             }
-            incubatorDuration = Row(9, ZooIcon.Clock, Word("부화 시간", "Duration"));
+            incubatorDuration = Row(9, ZooIcon.Clock, Word("게임 내 부화 시간", "In-game time"));
             incubatorTouches = Row(-51, ZooIcon.Focus, Word("터치 횟수", "Taps"));
             Copy(card, Word("두 조건 중 하나만 달성해도 부화해요.", "Reach either goal to hatch the egg."),
                 0, -100, 360, 39, 18, Forest, TextAnchor.MiddleCenter, false);
@@ -142,8 +143,8 @@ namespace ProjectZ.MapEdit
                 Honey, Ink, ConfirmIncubator);
         }
 
-        string IncubatorMinutes(int level) => Word($"{ZooIncubator.SecondsAt(level)/60}분",
-            $"{ZooIncubator.SecondsAt(level)/60} min");
+        string IncubatorMinutes(int level) => Word($"{ZooIncubator.MinutesAt(level)}분",
+            $"{ZooIncubator.MinutesAt(level)} min");
         string IncubatorTapGoal(int level) => Word($"{ZooIncubator.TapGoalAt(level):N0}회",
             $"{ZooIncubator.TapGoalAt(level):N0} taps");
 
@@ -163,8 +164,8 @@ namespace ProjectZ.MapEdit
                 incubatorBalance.color = Faded;
                 if (count >= limit)
                 {
-                    incubatorBalance.text = Word($"휴게실을 확장하면 {limit+1}대까지 배치할 수 있어요.",
-                        $"Expand the lounge to place {limit+1} incubators.");
+                    incubatorBalance.text = Word($"사무실 Lv.{limit*2+1}부터 {limit+1}대를 배치할 수 있어요.",
+                        $"Office Lv.{limit*2+1} unlocks {limit+1} incubators.");
                     Change(incubatorPrice, Word("휴게실 확장 보기", "View lounge expansion"), ZooIcon.Upgrade, Honey, Ink);
                 }
                 else if (stored == 0)
@@ -175,7 +176,8 @@ namespace ProjectZ.MapEdit
                 else
                 {
                     incubatorBalance.text = Word("보관 중인 부화기를 이 자리에 놓아요.", "Place a stored incubator in this bay.");
-                    Change(incubatorPrice, Word($"{number}번 자리에 배치하기", $"Place in bay {number}"), ZooIcon.Move, Emerald, Color.white);
+                    Change(incubatorPrice, Word($"{number}번 자리에 설치  ·  ", $"Install in bay {number}  ·  ") +
+                        WorkTime(ZooWorkKind.Incubator), ZooIcon.Move, Emerald, Color.white);
                 }
                 return;
             }
@@ -192,7 +194,8 @@ namespace ProjectZ.MapEdit
                 Change(incubatorPrice, Word("부화기로 돌아가기", "Back to incubator"), ZooIcon.Arrow, Emerald, Color.white);
                 return;
             }
-            incubatorDetailsInfo.text = Word("선택한 부화기만 강화해요.", "Upgrades this incubator only.");
+            incubatorDetailsInfo.text = Word("선택한 부화기만 강화해요.  ·  게임 ", "Selected incubator  ·  ") +
+                WorkTime(ZooWorkKind.IncubatorUpgrade);
             bool afford = data.Gold >= price;
             incubatorBalance.text = afford ? Word($"강화 후 잔액  {data.Gold-price:N0} G", $"Remaining gold  {data.Gold-price:N0} G") :
                 Word($"골드가 {price-data.Gold:N0} G 부족해요.", $"Need {price-data.Gold:N0} G more.");
@@ -210,18 +213,19 @@ namespace ProjectZ.MapEdit
                 var data = herd.Data;
                 if (data.PlacedIncubators >= data.IncubatorLimit) { OpenOfficeExpansionShop(); return; }
                 if (data.StoredIncubators == 0) { OpenIncubatorShop(); return; }
+                if (data.HasWork) { ShowConstruction(); return; }
                 if (!herd.Store.PlaceIncubator(selectedIncubator)) { OfficeNote(SaveError); return; }
             }
             else
             {
                 if (nurseryPage != NurseryPage.Upgrade) return;
                 if (station.Occupied) { ToggleIncubatorUpgrade(); return; }
+                if (herd.Data.HasWork) { ShowConstruction(); return; }
                 if (!herd.Store.UpgradeIncubator(selectedIncubator)) { OfficeNote(SaveError); return; }
             }
-            nurseryPage = NurseryPage.Main;
+            CloseIncubator();
             RefreshTeam();
-            OfficeNote(station == null ? Word("부화기를 배치했어요.", "Incubator placed.") :
-                Word("부화기를 강화했어요.", "Incubator upgraded."));
+            WorkStarted();
         }
 
         void CreateHatchingControls()
@@ -230,13 +234,13 @@ namespace ProjectZ.MapEdit
             activeEggLabel = Copy(body, "", -82, 134, 221, 44, 22, Ink);
             showEggs = ButtonAt(body, "View inventory", "", ZooIcon.Storage, 114, 133, 160, 44, Mist, Forest,
                 () => { nurseryPage = NurseryPage.Inventory; RefreshIncubatorPanel(); }, 17);
-            var target = Panel(body, "Tap egg", Mid, 0, 9, 391, 182, Pale, 27, true);
+            var target = Panel(body, "Tap egg", Mid, 0, 9, 391, 182, EggSlot, 27, true);
             target.GetComponent<ZooPlate>().raycastTarget = true;
             Action(target, TapOfficeEgg);
             tapEgg = target.GetComponent<Button>();
             animatedEgg = At(target, "Shell", Mid, 0, 14, 220, 144).gameObject.AddComponent<ZooIncubatorEgg>();
             animatedEgg.raycastTarget = false;
-            hatchHint = Copy(target, "", 0, -65, 358, 37, 19, Forest, TextAnchor.MiddleCenter);
+            hatchHint = Copy(target, "", 0, -65, 358, 37, 19, Cream, TextAnchor.MiddleCenter);
 
             Text Meter(int y, string name, ZooIcon icon, Color tint, string label, out RectTransform fill)
             {
@@ -255,25 +259,33 @@ namespace ProjectZ.MapEdit
 
         void RefreshHatching(ZooIncubator station, long now)
         {
-            activeEggLabel.text = EggLabel(station.Egg);
+            activeEggLabel.text = Word("부화기 속 알", "Incubator egg");
             int count = herd.Data.eggs.Count;
             Change(showEggs, Word($"보유 알 {count}개", $"Eggs  {count}"), ZooIcon.Storage, Mist, Forest);
             bool ready = station.Ready(now);
-            tapEgg.interactable = !ready;
-            hatchHint.text = ready ? Word("부화 완료!", "Hatched!") : Word("알을 터치해 주세요", "Tap the egg");
-            eggClock.text = ready ? Word("부화 완료", "Hatched") : ClockText(station.RemainingSeconds(now));
+            var keeper = herd.Data.NurseryKeeper;
+            bool working = keeper != null && keeper.OnDuty(now, herd.Data.RestSeconds) && herd.Data.visits.OpenNow;
+            tapEgg.interactable = !ready && keeper != null;
+            hatchHint.text = ready ? Word("부화 완료!", "Hatched!") : keeper == null ? Word("담당 사육사를 지정해 주세요.", "Choose a keeper.") :
+                keeper.Unpaid ? Word("일당 미납  ·  직원 목록에서 지급", "Pay overdue wages in Staff") :
+                !herd.Data.HasDaylightShift(keeper, now) ? Word("주간 근무 없음  ·  낮에 10분 휴가 보내기", "Night shift · Grant leave in daylight") :
+                !herd.Data.visits.OpenNow ? Word("야간 대기  ·  09시부터 돌봄", "Night break until 09:00") :
+                !working ? Word("직원 휴식 중  ·  터치 가능", "Keeper off duty · Tap to help") :
+                Word("돌봄 중  ·  알을 터치해 주세요", "Day shift · Tap to help");
+            eggClock.text = ready ? Word("부화 완료", "Hatched") :
+                (working ? "" : Word("일시정지  ", "Paused  ")) + GameClockText(station.RemainingSeconds(now));
             timeBar.sizeDelta = new Vector2(380 * station.TimeProgress(now), 11);
             RefreshTapMeter(station, now);
             if (ready) Change(collectEgg, Word("동물 받기", "Collect hatchling"), ZooIcon.Paw, Emerald, Color.white);
-            else Change(collectEgg, Word("시간 또는 터치 중 하나만 달성", "Reach either goal to hatch"),
-                ZooIcon.Info, Mist, Forest, false);
+            else Change(collectEgg, keeper == null ? Word("담당 사육사 선택", "Choose a keeper") :
+                Word($"{keeper.name}  ·  담당 변경", $"{keeper.name}  ·  Change keeper"), ZooIcon.Keeper, Mist, Forest);
         }
 
         void RefreshTapMeter(ZooIncubator station, long now)
         {
             eggCounter.text = $"{station.Taps:N0} / {station.TapGoal:N0}";
             tapBar.sizeDelta = new Vector2(380 * station.TapProgress(now), 11);
-            animatedEgg.Show(station.Egg.rarity, station.Progress(now), station.Ready(now));
+            animatedEgg.Show(station.Progress(now), station.Ready(now));
         }
 
         void TapOfficeEgg()
@@ -292,7 +304,8 @@ namespace ProjectZ.MapEdit
         void CollectHatchling()
         {
             var station = ViewedIncubator;
-            if (station == null || !station.Ready(herd.Store.Now)) return;
+            if (station == null || !station.Occupied) return;
+            if (!station.Ready(herd.Store.Now)) { ChooseNurseryKeeper(null); return; }
             if (!herd.Store.HatchEgg(selectedIncubator, out var animal)) { OfficeNote(SaveError); return; }
             CloseIncubator();
             ReturnWithHatchling(animal);

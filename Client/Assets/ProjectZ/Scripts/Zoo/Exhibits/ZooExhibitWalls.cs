@@ -38,9 +38,9 @@ namespace ProjectZ.MapEdit
             };
         }
 
-        internal void Edge(ZooCircuit.Bay bay, int seed)
+        internal void Edge(ZooCircuit.Bay bay, int seed, bool staffGate)
         {
-            if (!bay.gate && !bay.lookout && bay.normal.z > .5f)
+            if (!staffGate && !bay.gate && !bay.lookout && bay.normal.z > .5f)
             {
                 Escarpment(seed);
                 return;
@@ -48,6 +48,11 @@ namespace ProjectZ.MapEdit
 
             Post(1.3f, bay.start);
             Post(-1.3f, bay.end);
+            if (staffGate)
+            {
+                KeeperEntry();
+                return;
+            }
             if (level == 1)
             {
                 StarterWall(bay.gate || bay.lookout);
@@ -97,6 +102,42 @@ namespace ProjectZ.MapEdit
             // for the extended deck, bench and sign at the neighbouring window.
             else if (bay.normal.x < 0 && (bay.Centre+bay.normal*.35f-deck).sqrMagnitude > 2.2f*2.2f)
                 Border(seed);
+        }
+
+        // Split sliding doors run in front of the fixed side panels. Leave a
+        // real opening so the keeper never walks through a wall or glass.
+        void KeeperEntry()
+        {
+            for (int sign=-1; sign<=1; sign+=2)
+            {
+                float x = sign * .855f;
+                b.Box(new V(x,.14f,0),new V(.59f,.28f,.21f),face);
+                b.Box(new V(x,(top+.28f)/2,0),new V(.60f,top-.28f,.092f),design.timber);
+                b.Box(new V(x,top,0),new V(.63f,.07f,.14f),Ivory);
+                b.Box(new V(sign*.57f,.895f,0),new V(.132f,1.79f,.155f),Dark);
+                b.Box(new V(sign*.57f,1.71f,0),new V(.155f,.09f,.19f),Brass);
+            }
+            b.Box(new V(0,1.84f,.08f),new V(1.77f,.145f,.425f),Jade);
+            b.Box(new V(0,1.926f,.08f),new V(1.82f,.05f,.45f),Ivory);
+            // Amber service stripes on the lintel and a matching sill.
+            for (int i=-1; i<=1; i++)
+                b.Box(new V(i*.176f,1.84f,.302f),new V(.105f,.122f,.021f),Brass,Quaternion.Euler(0,0,-22));
+            b.Box(new V(0,.024f,.03f),new V(1.04f,.048f,1.15f),Dark);
+            b.Box(new V(0,.052f,.50f),new V(.97f,.012f,.071f),Brass);
+            b.Box(new V(0,.024f,.87f),new V(1.04f,.05f,.55f),ledge);
+        }
+
+        internal static void SlidingPanel(ExhibitMesh leaf)
+        {
+            leaf.Box(new V(0,.43f,0),new V(.51f,.78f,.085f),Jade);
+            for (int sign=-1; sign<=1; sign+=2)
+                leaf.Box(new V(sign*.226f,.89f,0),new V(.054f,1.68f,.084f),Dark);
+            for (int i=-1; i<=1; ++i)
+                leaf.Box(new V(i*.119f,1.23f,0),new V(.029f,.87f,.042f),Dark);
+            leaf.Box(new V(0,1.69f,0),new V(.508f,.075f,.092f),Jade);
+            leaf.Box(new V(0,.808f,0),new V(.508f,.054f,.105f),Brass);
+            leaf.Box(new V(0,.457f,.055f),new V(.318f,.435f,.023f),Ivory);
+            leaf.Box(new V(0,.455f,.073f),new V(.244f,.365f,.022f),Jade);
         }
 
         // The four active viewing bays have low sills from day one. Elsewhere a

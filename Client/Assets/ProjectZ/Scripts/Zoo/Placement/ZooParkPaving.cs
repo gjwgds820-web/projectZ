@@ -81,12 +81,22 @@ namespace ProjectZ.MapEdit
 
         // Build the seamless tile once per map. Mipmaps let the fine mortar
         // and bevels blend into an even, warm tone in the island overview.
-        internal static Material MakeStone(Material park)
+        internal static Material MakeStone(Material park, ZooPathStyle style = ZooPathStyle.Sandstone)
         {
             const int size = 256, rise = 32;
             var pixels = new Color32[size * size];
             var random = new System.Random(827);
-            var tones = new[] { 0xE9B87A, 0xEABF85, 0xF2C489, 0xEBB677, 0xF1BE80, 0xF6C887 };
+            var tones = style switch
+            {
+                ZooPathStyle.Terracotta => new[] { 0xCD7150, 0xDB8461, 0xD47A56, 0xCB704D, 0xDF8762, 0xCF754D },
+                ZooPathStyle.Staff => new[] { 0x698BA0, 0x7596A7, 0x7696AA, 0x6C8CA2, 0x708EA3, 0x7D9BAD },
+                _ => new[] { 0xE9B87A, 0xEABF85, 0xF2C489, 0xEBB677, 0xF1BE80, 0xF6C887 }
+            };
+            var mortar = ExhibitPaint.Tint(style switch
+            {
+                ZooPathStyle.Terracotta => 0xA95339, ZooPathStyle.Staff => 0x4B657C, _ => 0xCF965C
+            });
+            var light = ExhibitPaint.Tint(style == ZooPathStyle.Staff ? 0xC6E2E9 : 0xFFF1BF);
             for (int row = 0; row < size/rise; row++)
             {
                 int start = row % 2 == 0 ? 0 : 26;
@@ -94,9 +104,8 @@ namespace ProjectZ.MapEdit
                 {
                     int end = block == 4 ? size + (row % 2 == 0 ? 0 : 26) : start + random.Next(46, 56);
                     Color32 stone = ExhibitPaint.Tint(tones[random.Next(tones.Length)]);
-                    var mortar = ExhibitPaint.Tint(0xCF965C);
                     var shade = Color32.Lerp(stone, mortar, .55f);
-                    var bevel = Color32.Lerp(stone, ExhibitPaint.Tint(0xFFF1BF), .5f);
+                    var bevel = Color32.Lerp(stone, light, .5f);
                     int width = end-start;
                     for (int v = 0; v < rise; v++)
                     for (int u = 0; u < width; u++)
@@ -111,11 +120,11 @@ namespace ProjectZ.MapEdit
             }
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
             {
-                name = "Buff sandstone", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear
+                name = "Park paving " + style, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear
             };
             texture.SetPixels32(pixels);
             texture.Apply(true, true);
-            var material = new Material(park) { name = "Garden flagstones" };
+            var material = new Material(park) { name = "Garden flagstones " + style };
             material.SetTexture("_BaseMap", texture);
             return material;
         }

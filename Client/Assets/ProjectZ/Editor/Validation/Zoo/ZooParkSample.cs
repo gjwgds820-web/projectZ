@@ -75,7 +75,7 @@ namespace ProjectZ.MapEdit.Editor
             var data = store.Data;
             data.firstHuntRewarded = true;
             data.parkOpened = true;
-            data.goldUnits = 3200 * 36000L;
+            data.goldUnits = (3200L + ZooExpansion.Price(0) + ZooExpansion.Price(1)) * 36000L;
             data.visits.port = 3;
             var herd = new ZooHerd(store, catalog, map);
             var plan = new ZooPlacement(map);
@@ -92,7 +92,7 @@ namespace ProjectZ.MapEdit.Editor
                 var item = plan.Items.Single(i => i.habitat == pen.Region);
                 Check(herd.PurchaseLand(pen), "land order " + model);
                 Check(plan.SuggestLand(item, Site(x, z), out var cell) &&
-                      plan.Install(item, cell, 0) == Problem.None, "install " + model);
+                      plan.InstallFinished(store, item, cell, 0) == Problem.None, "install " + model);
                 plan.SetExhibits(herd);
                 data.Care(pen.Region.habitatId).exhibitUpgrades = level - 1;
                 int id = profiles.Where(p => p.VisualPrefabKey == model)
@@ -117,7 +117,7 @@ namespace ProjectZ.MapEdit.Editor
                 foreach (var cell in tiles.OrderBy(c => (plan.Centre(c) - goal).sqrMagnitude))
                 {
                     if (!plan.Preview(item, cell, 0).valid) continue;
-                    Check(plan.Install(item,cell,0) == Problem.None, "install " + item.root.name);
+                    Check(plan.InstallFinished(store, item, cell, 0) == Problem.None, "install " + item.root.name);
                     return cell;
                 }
                 throw new InvalidOperationException("Park sample has no space for " + item.root.name);
@@ -157,6 +157,8 @@ namespace ProjectZ.MapEdit.Editor
 
             Exhibit(Environment.Forest,    1, -20,  9, "Fox", 3, 3);
             Exhibit(Environment.Forest,    2,  20,  9, "Reindeer", 3, 2);
+            Check(plan.UnlockArea(0) && plan.UnlockArea(1) && data.HabitatCapacity == 6,
+                "expand to six habitats");
             Exhibit(Environment.Waterside, 1, -12, 26, "Flamingo", 5, 3);
             Exhibit(Environment.Waterside, 2,  12, 26, "Penguin", 3, 2);
 
@@ -170,7 +172,7 @@ namespace ProjectZ.MapEdit.Editor
                 var spot = roads.Sites.Where(c => plan.CanHostKiosk(c, roads))
                     .OrderBy(c => (roads.KioskPosition(c)-focus).sqrMagnitude)
                     .ThenBy(c => c.y).ThenBy(c => c.x).First();
-                Check(store.PurchaseKiosk(kind) && store.InstallKiosk(plan, roads, spot), "counter " + kind);
+                Check(store.PurchaseKiosk(kind) && store.InstallKioskFinished(plan, roads, spot), "counter " + kind);
             }
             Counter(ZooKioskKind.Juice, -7, 6);
             Counter(ZooKioskKind.Rest, 7, 9);

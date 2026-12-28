@@ -1,0 +1,16 @@
+{
+  "baseTicket": 1000,
+  "ticketPerLevel": 1,
+  "ticketPerAnimal": [10, 20, 40, 80, 150],
+  "ticketFeePercent": 10,
+  "shopFeePercent": 0,
+  "feedFeePercent": 5,
+  "ferryCost": [50, 100, 150],
+  "binCost": 50,
+  "litterReward": 10,
+  "litterChance": 18,
+  "nearBinChance": 1,
+  "binRange": 5.5,
+  "traderChance": 10,
+  "animalPrices": [0, 500, 1000, 2000, 4000]
+}

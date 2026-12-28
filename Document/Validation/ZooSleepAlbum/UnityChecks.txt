@@ -1,0 +1,6 @@
+ZL_ANIMAL_NEEDS PASS | feed costs, automatic care, shared bond cost, sleep, illness, saved piles, cleanup and rollback
+ZL_PLAYER_ALBUM PASS | missing, staged, published and removed player photos
+ZL_CARE PASS | two zebras, feeding, petting, deadlines, rollback, reload and migration
+ZL_OFFLINE PASS | opening, empty routes, night, meals, stress, rollback and duplicate protection
+Zoo life PASS | 142 profiles, 45 distinct species and models, new and legacy parks, placement, obstacles, save recovery, edits, income, shifts & hunt transfer
+ZL_SLEEP_ALBUM PASS | sleeping selection, position, reaction, care, 08:00 wake-up, 35 guest photos and empty player album

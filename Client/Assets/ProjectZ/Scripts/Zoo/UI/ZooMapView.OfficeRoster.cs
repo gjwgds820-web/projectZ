@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,7 +11,7 @@ namespace ProjectZ.MapEdit
         {
             public RectTransform Root;
             public ZooKeeperPortrait Face;
-            public Text Name, Role, State;
+            public Text Name, Role, State, Wellness, Wage;
             public ZooKeeper Keeper;
         }
 
@@ -20,6 +21,7 @@ namespace ProjectZ.MapEdit
         Text officeScore, officeBenefits, officeCount, officeReason;
         Text profileName, profileRole, profileJob, profileWork, profileShift, profileStress, profileSkills, profileSpecialty;
         ZooKeeperPortrait profileFace;
+        Text recruitCleaner, recruitStandby, profileLeave, profileFire, profileWage, profilePay;
 
         void CreateOfficeRoster()
         {
@@ -42,7 +44,13 @@ namespace ProjectZ.MapEdit
             Copy(officeEmpty, Word("아직 직원이 없어요", "No keepers yet"), 0, -31, 342, 45, 25, Ink, TextAnchor.MiddleCenter);
             Copy(officeEmpty, Word("첫 사육사를 채용해 보세요.", "Hire a keeper for your first habitat."),
                 0, -78, 355, 41, 20, Faded, TextAnchor.MiddleCenter, false);
-            var list = At(rail, "Employee list", Mid, 0, -107, 392, 361);
+            officeEmpty.sizeDelta = new Vector2(392, 282);
+            officeEmpty.anchoredPosition = new Vector2(0, -69);
+            var list = At(rail, "Employee list", Mid, 0, -69, 392, 284);
+            recruitStandby = ButtonAt(rail, "Recruit standby", Word("사육사 채용", "Hire keeper"), ZooIcon.Keeper,
+                -101, -252, 189, 57, Emerald, Color.white, () => RecruitAtOffice(false), 19);
+            recruitCleaner = ButtonAt(rail, "Recruit cleaner", Word("미화원 채용", "Hire cleaner"), ZooIcon.Leaf,
+                101, -252, 189, 57, Honey, Forest, () => RecruitAtOffice(true), 19);
             list.gameObject.AddComponent<Image>().color = Color.clear;
             list.gameObject.AddComponent<RectMask2D>();
             officeScroll = list.gameObject.AddComponent<ScrollRect>();
@@ -67,12 +75,19 @@ namespace ProjectZ.MapEdit
                 Copy(profile, label, -111, y, 108, 40, 19, Faded, TextAnchor.MiddleLeft, false);
                 return Copy(profile, "", 54, y, 222, 42, 20, Ink, TextAnchor.MiddleRight);
             }
-            profileJob = Line(Word("담당", "Habitat"), 38);
-            profileSpecialty = Line(Word("전문 분야", "Specialty"), -10);
-            profileWork = Line(Word("근무 상태", "Status"), -58);
-            profileShift = Line(Word("남은 시간", "Time left"), -106);
-            profileStress = Line(Word("스트레스", "Stress"), -154);
-            profileSkills = Copy(profile, "", 0, -225, 349, 78, 19, Emerald, TextAnchor.MiddleCenter);
+            profileJob = Line(Word("담당", "Duty"), 49);
+            profileSpecialty = Line(Word("전문 분야", "Specialty"), 16);
+            profileWork = Line(Word("근무 상태", "Status"), -17);
+            profileShift = Line(Word("남은 시간", "Time left"), -50);
+            profileStress = Line(Word("스트레스", "Stress"), -83);
+            profileWage = Line(Word("일당", "Daily pay"), -116);
+            profileSkills = Copy(profile, "", 0, -169, 351, 58, 18, Emerald, TextAnchor.MiddleCenter);
+            profileLeave = ButtonAt(profile, "Send on leave", "", ZooIcon.Clock,
+                -91, -236, 174, 56, Forest, Color.white, () => AskPersonnel(false), 18);
+            profileFire = ButtonAt(profile, "Dismiss", "", ZooIcon.Cross,
+                91, -236, 174, 56, Mist, Danger, () => AskPersonnel(true), 18);
+            profilePay = ButtonAt(profile, "Pay wage", "", ZooIcon.Coin, 0, -236, 356, 56, Honey, Ink,
+                () => { if (OfficeInputReady) PayStaffWage(officeFocus); }, 20);
         }
 
         void InspectKeeper(ZooKeeper keeper)
@@ -83,25 +98,91 @@ namespace ProjectZ.MapEdit
 
         EmployeeRow NewEmployeeRow(int index)
         {
-            var box = Panel(officeList, "Employee " + index, new Vector2(.5f,1), 0, -42 - 92 * index, 390, 81, Pale, 20, true);
+            var box = Panel(officeList, "Employee " + index, new Vector2(.5f,1), 0, -54 - 116 * index, 390, 107, Pale, 20, true);
             box.GetComponent<ZooPlate>().raycastTarget = true;
             var row = new EmployeeRow
             {
                 Root = box,
                 Face = At(box, "Portrait", Mid, -149, 0, 67, 67).gameObject.AddComponent<ZooKeeperPortrait>(),
-                Name = Copy(box, "", -22, 15, 171, 32, 22, Ink),
-                Role = Copy(box, "", -34, -16, 148, 29, 18, Faded),
-                State = Copy(box, "", 101, 0, 112, 35, 19, Forest, TextAnchor.MiddleCenter)
+                Name = Copy(box, "", -25, 29, 161, 31, 21, Ink),
+                Role = Copy(box, "", -28, 0, 155, 27, 17, Faded),
+                State = Copy(box, "", 100, 29, 108, 31, 18, Forest, TextAnchor.MiddleRight),
+                Wage = Copy(box, "", 100, 0, 108, 27, 16, Forest, TextAnchor.MiddleRight),
+                Wellness = Copy(box, "", 25, -30, 261, 27, 17, Forest)
             };
             Glyph(box, ZooIcon.Arrow, 169, 0, 20, Faded);
             Action(box, () => InspectKeeper(row.Keeper));
             return row;
         }
 
-        string OfficeStatus(ZooKeeper keeper, long now) => string.IsNullOrEmpty(keeper.habitatId)
-            ? Word("배정 대기", "Available") : keeper.OnDuty(now, herd.Data.RestSeconds)
-                ? herd.Data.FieldPhase(keeper, now) >= 0 ? Word("사육장 돌봄", "On rounds") : Word("사무 업무", "Office")
-                : Word("휴식 중", "Resting");
+        string OfficeStatus(ZooKeeper keeper, long now)
+        {
+            if (keeper.Unpaid) return Word("일당 미납", "Unpaid");
+            if (keeper.OnLeave(now)) return Word("휴가 중", "On leave");
+            if (!keeper.Assigned) return Word("배정 대기", "Available");
+            if (!keeper.OnDuty(now, herd.Data.RestSeconds)) return Word("휴식 중", "Resting");
+            if (keeper.IsJanitor) return Word("청소 중", "Cleaning");
+            if (keeper.IsIncubating) return herd.Data.visits.OpenNow ? Word("부화 돌봄", "Nursery") : Word("야간 대기", "Night");
+            return herd.Data.FieldPhase(keeper, now) >= 0 ? Word("사육장 돌봄", "On rounds") : Word("사무 업무", "Office");
+        }
+
+        void RecruitAtOffice(bool cleaner)
+        {
+            if (!OfficeInputReady || !officeInfo) return;
+            var data = herd.Data;
+            var vacancy = herd.Pens.FirstOrDefault(p => herd.IsOpen(p) && data.KeeperFor(p.Region.habitatId) == null);
+            BeginHire(cleaner ? ZooStore.JanitorPosting : vacancy?.Region.habitatId ?? ZooStore.StandbyPosting);
+        }
+
+        string WageButton(ZooKeeper keeper) => herd.Data.Gold >= keeper.wageDue
+            ? Word($"미납 일당 지급  ·  {keeper.wageDue:N0} G", $"Pay overdue wage  ·  {keeper.wageDue:N0} G")
+            : Word($"일당 지급  ·  {keeper.wageDue - herd.Data.Gold:N0} G 부족", $"Pay wage  ·  Need {keeper.wageDue - herd.Data.Gold:N0} G more");
+
+        void PayStaffWage(ZooKeeper keeper)
+        {
+            if (keeper == null || !keeper.Unpaid) return;
+            int due = keeper.wageDue;
+            bool enough = herd.Data.Gold >= due;
+            bool paid = enough && herd.Store.PayWage(keeper);
+            RefreshRecruitmentOwner();
+            Notify(paid ? Word($"{keeper.name} 일당 {due:N0} G 지급 완료", $"Paid {keeper.name} {due:N0} G")
+                : !enough ? Word("일당을 지급할 골드가 부족해요.", "Not enough gold for wages.") : SaveError);
+        }
+
+        void AskPersonnel(bool fire)
+        {
+            var person = officeFocus;
+            if (person == null || person.Unpaid || !OfficeInputReady || herd.Data.applicants.Count != 0) return;
+            if (fire && person.IsIncubating && herd.Data.HasIncubatingEggs)
+            {
+                OfficeNote(Word("부화기에서 먼저 담당 사육사를 변경해 주세요.", "Reassign the nursery first."));
+                return;
+            }
+            string title = fire ? Word("직원 해고", "Dismiss employee") : Word("휴가 보내기", "Grant leave");
+            string message = fire ? Word($"{person.name} 직원을 해고할까요?", $"Dismiss {person.name}?")
+                : Word($"{person.name} 직원에게 게임 시간으로 10분 휴가를 줄까요?", $"Grant {person.name} 10 in-game minutes off?");
+            string detail = fire ? Word("업무석은 회수되고 개인실의 가구는 유지돼요.", "The workstation is removed. Bedroom furniture stays.")
+                : Word("업무가 멈추고 스트레스가 0%로 회복돼요.", "Work pauses and stress resets to 0%.");
+            ConfirmRecruitment(title, message, detail, fire ? Word("해고 확정", "Dismiss") : title, () =>
+            {
+                if (person.Unpaid)
+                {
+                    HideRecruitment();
+                    OfficeNote(Word("미납 일당을 먼저 지급해 주세요.", "Pay the outstanding wage first."));
+                    return;
+                }
+                bool saved = fire ? herd.Store.DismissEmployee(person) : herd.Store.SendOnLeave(person);
+                if (saved && fire)
+                {
+                    officeFocus = null;
+                    waitingIndex = 0;
+                    savedOffice = herd.Data.OfficeLayout();
+                }
+                HideRecruitment();
+                OfficeNote(!saved ? SaveError : fire ? Word("직원을 해고했어요.", "Employee dismissed.") :
+                    Word("게임 시간으로 10분 후에 복귀해요.", "Returns in 10 in-game minutes."));
+            });
+        }
 
         void RefreshOfficeRoster(long now)
         {
@@ -110,6 +191,19 @@ namespace ProjectZ.MapEdit
             bool hiring = officeFocus == null && count == 0;
             string action = officeFocus != null ? Word("배정 관리", "Assignment") : hiring
                 ? Word("사육사 채용", "Hire a keeper") : Word("사육사 관리", "Manage keepers");
+            if (officeFocus != null && (officeFocus.Unpaid || officeFocus.IsJanitor || officeFocus.IsIncubating))
+                action = Word("직원 목록으로", "Back to staff");
+            bool pending = data.applicants.Count != 0;
+            bool full = count >= capacity;
+            bool expand = full && data.officeExpansion < ZooState.MaxOfficeExpansion;
+            bool available = pending || (!full || expand) && herd.Store.NextRecruitDraw < ZooStore.DailyDraws;
+            string blocked = full ? Word("정원 마감", "Staff full") : Word("오늘 모집 완료", "Daily limit");
+            Change(recruitStandby, pending ? Word("후보 보기", "Resume") : !available ? blocked : expand ?
+                Word("사무실 확장", "Expand") : Word("사육사 채용", "Hire keeper"), ZooIcon.Keeper,
+                available ? Emerald : Mist, available ? Color.white : Faded, available);
+            Change(recruitCleaner, pending ? Word("모집 중", "Hiring") : !available ? blocked : expand ?
+                Word("방 추가", "Add rooms") : Word("미화원 채용", "Hire cleaner"), ZooIcon.Leaf,
+                available && !pending ? Honey : Mist, available && !pending ? Ink : Faded, available && !pending);
             Change(teamManage, action, ZooIcon.Keeper, Forest, Color.white, capacity > 0);
             if (officeFocus != null)
             {
@@ -117,18 +211,48 @@ namespace ProjectZ.MapEdit
                 bool assigned = !string.IsNullOrEmpty(keeper.habitatId);
                 profileFace.Set(keeper.female, keeper.style, keeper.grade);
                 profileName.text = $"{keeper.name} ({KeeperGender(keeper)})";
-                profileRole.text = KeeperGrade(keeper.grade) + Word($" 사육사  ·  관리 +{keeper.Points}", $"  ·  +{keeper.Points} pts");
+                profileRole.text = KeeperGrade(keeper.grade) + (keeper.IsJanitor ? Word(" 환경미화원", " cleaner") : Word(" 사육사", " keeper"))
+                    + Word($"  ·  관리 +{keeper.Points}", $"  ·  +{keeper.Points} pts");
                 var pen = assigned ? herd.Pen(keeper.habitatId) : null;
-                profileJob.text = assigned ? RegionName(pen.Region) : Word("미배정", "Unassigned");
-                profileSpecialty.text = KeeperField(keeper.specialty);
+                profileJob.text = keeper.IsJanitor ? Word("동물원 청소", "Park cleaning") : keeper.IsIncubating ?
+                    Word("부화소", "Nursery") : assigned ? RegionName(pen.Region) : Word("미배정", "Unassigned");
+                profileSpecialty.text = keeper.IsJanitor ? Word("환경 미화", "Sanitation") : KeeperField(keeper.specialty);
                 profileWork.text = OfficeStatus(keeper, now);
-                profileShift.text = assigned ? ClockText(keeper.ShiftLeft(now, data.RestSeconds)) : "—";
-                profileStress.text = assigned ? $"{keeper.Stress(now, data.RestSeconds)}%" : "—";
-                profileSkills.text = KeeperTasks(keeper.grade);
+                profileWork.color = keeper.Unpaid ? Danger : Ink;
+                profileShift.text = !keeper.Unpaid && (keeper.Assigned || keeper.OnLeave(now)) ? GameClockText(keeper.ShiftLeft(now, data.RestSeconds)) : "—";
+                int stress = keeper.Stress(now, data.RestSeconds);
+                profileStress.text = Word($"{stress}%   ·   만족 {data.EmployeeSatisfaction(keeper, now)}%",
+                    $"{stress}%   ·   Happy {data.EmployeeSatisfaction(keeper, now)}%");
+                profileStress.color = stress >= 80 ? Danger : Forest;
+                profileWage.text = keeper.Unpaid ? Word($"{keeper.wageDue:N0} G 미납", $"{keeper.wageDue:N0} G due")
+                    : Word($"{keeper.DailyWage:N0} G  ·  매일 09시", $"{keeper.DailyWage:N0} G  ·  09:00");
+                profileWage.color = profileSkills.color = keeper.Unpaid ? Danger : Emerald;
+                Show(profileLeave, !keeper.Unpaid);
+                Show(profileFire, !keeper.Unpaid);
+                Show(profilePay, keeper.Unpaid);
+                if (keeper.Unpaid)
+                {
+                    bool enough = data.Gold >= keeper.wageDue;
+                    Change(profilePay, WageButton(keeper), ZooIcon.Coin, enough ? Honey : Mist, enough ? Ink : Faded, enough);
+                    profileSkills.text = Word("업무 중단 중에는 일당이 쌓이지 않아요.\n지급 후 업무 재개와 해고가 가능해요.",
+                        "No new wages accrue while suspended.\nPay to resume work or dismiss.");
+                    return;
+                }
+                bool canRest = !pending && !keeper.OnLeave(now);
+                Change(profileLeave, keeper.OnLeave(now) ? Word("휴가 중", "On leave") : Word("휴가 보내기", "Grant leave"),
+                    ZooIcon.Clock, canRest ? Forest : Mist, canRest ? Color.white : Faded, canRest);
+                Change(profileFire, Word("해고하기", "Dismiss"), ZooIcon.Cross, Mist, pending ? Faded : Danger, !pending);
+                profileSkills.text = keeper.IsJanitor ? Word("근무 중 길의 쓰레기를 치워요.", "Collects litter during shifts.")
+                    : keeper.IsIncubating ? Word("주간 근무 중 모든 부화기를 돌봐요.", "Tends all eggs during daytime shifts.") : KeeperTasks(keeper.grade);
+                if (keeper.IsIncubating && !data.HasDaylightShift(keeper, now))
+                    profileSkills.text = Word("주간 근무가 없어요. 오전 9시부터 오후 7시\n사이에 휴가를 보내면 10분 뒤 근무를 시작해요.",
+                        "Night shift. Grant leave between 09:00 and\n19:00 to restart work 10 minutes later.");
                 if (assigned)
                 {
                     int period = keeper.MinutesIn(pen.Region.environment, data.CareMinutesSaved);
-                    profileSkills.text += Word($"\n돌봄 간격 {period}분", $"\nCare every {period} min");
+                    profileSkills.text += keeper.Strained(now, data.RestSeconds) ?
+                        Word("\n스트레스 80% 이상  ·  돌봄 지연", "\nHigh stress slows care") :
+                        Word($"\n돌봄 간격 {period}분", $"\nCare every {period} min");
                 }
                 return;
             }
@@ -147,10 +271,13 @@ namespace ProjectZ.MapEdit
             };
             officeReason.text = count == 0 ? Word("직원을 채용하면 만족도를 볼 수 있어요.", "Hire a keeper to see satisfaction.")
                 : Word("배치한 가구와 직원 스트레스를 반영해요.", "Based on furnishings and staff stress.");
-            officeCount.text = Word($"{count} / {capacity}명", $"{count} / {capacity}");
+            int overdue = data.UnpaidStaff;
+            officeCount.color = overdue > 0 ? Danger : Forest;
+            officeCount.text = overdue > 0 ? Word($"미납 {overdue}명  ·  {count}/{capacity}", $"{overdue} unpaid  ·  {count}/{capacity}")
+                : Word($"{count} / {capacity}명", $"{count} / {capacity}");
             officeEmpty.gameObject.SetActive(count == 0);
             officeScroll.gameObject.SetActive(count > 0);
-            officeList.sizeDelta = new Vector2(392, Mathf.Max(0, count * 92 - 9));
+            officeList.sizeDelta = new Vector2(392, Mathf.Max(0, count * 116 - 9));
             while (officeRows.Count < count) officeRows.Add(NewEmployeeRow(officeRows.Count));
             for (int i = 0; i < officeRows.Count; ++i)
             {
@@ -160,9 +287,15 @@ namespace ProjectZ.MapEdit
                 var keeper = row.Keeper = data.keepers[i];
                 row.Face.Set(keeper.female, keeper.style, keeper.grade);
                 row.Name.text = keeper.name;
-                row.Role.text = KeeperGrade(keeper.grade) + Word(" 사육사", " keeper");
+                row.Role.text = KeeperGrade(keeper.grade) + (keeper.IsJanitor ? Word(" 환경미화원", " cleaner") : Word(" 사육사", " keeper"));
+                int stress = keeper.Stress(now, data.RestSeconds);
+                int mood = data.EmployeeSatisfaction(keeper, now);
+                row.Wellness.text = Word($"스트레스 {stress}%    ·    만족도 {mood}%", $"Stress {stress}%    ·    Happy {mood}%");
+                row.Wellness.color = stress >= 80 ? Danger : Forest;
                 row.State.text = OfficeStatus(keeper, now);
-                row.State.color = string.IsNullOrEmpty(keeper.habitatId) ? Faded :
+                row.Wage.text = keeper.Unpaid ? $"{keeper.wageDue:N0} G" : Word($"일당 {keeper.DailyWage:N0} G", $"{keeper.DailyWage:N0} G/day");
+                row.Wage.color = keeper.Unpaid ? Danger : Faded;
+                row.State.color = keeper.Unpaid ? Danger : !keeper.Assigned ? Faded :
                     keeper.OnDuty(now, data.RestSeconds) ? Emerald : new Color32(161,92,30,255);
             }
         }

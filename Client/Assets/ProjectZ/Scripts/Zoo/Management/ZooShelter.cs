@@ -144,8 +144,6 @@ namespace ProjectZ.MapEdit
 
     public sealed partial class ZooStore
     {
-        readonly Func<long> readTime;
-        public long Now => Math.Max(Data?.settledAt ?? 0, readTime());
 
         // V1 had no admission timestamp. Give each older shelter resident its full allowance at migration.
         void Resume()
@@ -254,6 +252,12 @@ namespace ProjectZ.MapEdit
                 foreach (var animal in Data.animals)
                     if (animal.Sheltered) animal.shelterBilledAt = start;
                 Data.version = 13;
+            }
+            if (Data.version == 13)
+            {
+                // The timers were converted before validation. Commit them once.
+                Data.version = ZooState.CurrentVersion;
+                AlignParkTime();
                 if (!Save()) throw new IOException(Error);
             }
             Data.MergeStaffBuildings();

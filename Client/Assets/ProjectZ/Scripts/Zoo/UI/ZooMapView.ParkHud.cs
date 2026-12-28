@@ -147,7 +147,7 @@ namespace ProjectZ.MapEdit
             float start=storage.anchoredPosition.x+(storage.sizeDelta.x*.5f+24)*storage.localScale.x;
             // Fit between the two top groups on wide displays. On narrower
             // screens, keep the full clock beside Storage on the second row.
-            float clockLeft = 20 + 584 * storage.localScale.x;
+            float clockLeft = 20 + (AccountSpan + 14) * storage.localScale.x;
             float clockRight = w - 20 - 384 * scale;
             bool top = clockRight - clockLeft >= clockPanel.sizeDelta.x * storage.localScale.x;
             clockPanel.localScale = storage.localScale;
@@ -157,7 +157,7 @@ namespace ProjectZ.MapEdit
             float end=w-20-(shelterFeesButton.transform.parent.gameObject.activeSelf ? 234*scale : 0);
             note.localScale=wallet.localScale;
             float width=note.sizeDelta.x*note.localScale.x;
-            note.anchoredPosition=start+width<=end
+            note.anchoredPosition=page == Page.Animal ? new Vector2(20 + (width-w)*.5f,rowY) : start+width<=end
                 ? new Vector2(Mathf.Clamp(0,start+(width-w)*.5f,end-(width+w)*.5f),rowY)
                 : new Vector2((w-width)*.5f-20,rowY-70*note.localScale.y);
             dock.localScale=Vector3.one*Mathf.Clamp((w-298)/390f,.66f,1);
@@ -229,7 +229,8 @@ namespace ProjectZ.MapEdit
                 int waiting=herd.Data.animals.Count(a=>a.pending), sheltered=herd.Data.animals.Count(a=>a.Sheltered);
                 Row(0,waiting>0?Word($"귀환한 동물  {waiting}마리",$"Arrivals  {waiting}"):Word("동물 도감","Animal records"),
                     ZooIcon.Paw,()=>{if(waiting>0) BrowseArrivals(false);else OpenRecords();});
-                Row(1,Word($"보관 중인 상품  {PendingOrders}개",$"In storage  {PendingOrders}"),ZooIcon.Storage,OpenStorage);
+                if (waiting > 0) Row(1,Word("동물 도감","Animal guide"), ZooIcon.Paw, OpenRecords);
+                else Row(1,Word($"보관 중인 상품  {PendingOrders}개",$"In storage  {PendingOrders}"),ZooIcon.Storage,OpenStorage);
                 Row(2,sheltered>0?Word($"보호 중인 동물  {sheltered}마리",$"Sheltered  {sheltered}"):Word("운영 현황","Park finances"),
                     ZooIcon.Chart,()=>{if(sheltered>0) OpenShelter();else Visit(Page.Income);});
             }

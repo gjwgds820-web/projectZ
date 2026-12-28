@@ -14,6 +14,10 @@
 
 ## 자주 보는 문서
 
+- [사육장 한도와 공사 시간](Design/ZooOpening.md#설치와-강화) · [공사와 수송선 검증](Validation/ZooConstruction/README.md)
+- [개발 콘솔과 시간 이동](Design/ZooConsole.md) · [길 편집과 직원 전용로](Design/ZooPaths.md)
+- [동물원 운영과 비용 설정](Design/ZooOperations.md) · [직원과 부화소](Design/ZooStaff.md) · [동물 돌봄](Design/ZooBond.md) · [오프라인 운영](Design/ZooOffline.md)
+
 - [Android 테스트 APK 빌드와 에셋 용량 확인](Guides/AndroidTestBuild.md)
 - [Android 셰이더 경고 처리와 게임 화면 검증](Validation/AndroidShaders_2026-12-21/README.md)
 - [첫 초원 구매부터 개장까지 · 상점, 직원, 방문객, 지도 변경과 검증](Validation/ZooProgression_2026-12-18/README.md)

@@ -6,16 +6,17 @@ namespace ProjectZ.MapEdit
 {
     public sealed partial class ZooState
     {
-        // The last wall-clock instant accounted for by the game clock. Independent
-        // from settledAt, which also changes for inventory and shelter operations.
-        public long onlineThrough;
+        // Simulation checkpoint and the matching device timestamp. A paused
+        // game must not gain timer progress just because the device clock ran.
+        public long onlineThrough, savedWallTime;
     }
 
     public struct ZooAwayReceipt
     {
         public long seconds, visitors, tickets, shops, feed, shelterPayment;
         public int hungry, stressed, cared;
-        public long Total => tickets + shops + feed;
+        public long commission, transport, kioskRent, wages;
+        public long Total => tickets + shops + feed - commission - transport - kioskRent - wages;
     }
 
     public sealed partial class ZooStore
@@ -25,7 +26,11 @@ namespace ProjectZ.MapEdit
 
         void RestoreOfflineClock()
         {
+            InitializeWages();
             awayFrom = Data.parkOpened ? Data.onlineThrough : 0;
+            AlignParkTime();
+            foreach (var kiosk in Data.visits.kiosks) kiosk.InitializeRetail(Data.visits.KioskDay);
+            foreach (var kiosk in Data.storedKiosks) kiosk.InitializeRetail(Data.visits.KioskDay);
             foreach (var animal in Data.animals)
             {
                 if (!animal.Exhibited || animal.lastMealAt != 0) continue;
@@ -33,6 +38,7 @@ namespace ProjectZ.MapEdit
                 // may save immediately, before the first simulation frame.
                 Data.Settle(Now);
                 animal.lastMealAt = Data.settledAt;
+                animal.SetFullness(Data.settledAt, ZooAnimal.MealSeconds);
             }
         }
 
@@ -41,6 +47,7 @@ namespace ProjectZ.MapEdit
             if (!Data.parkOpened || AwayPending) return;
             Data.Settle(Now);
             Data.onlineThrough = Data.settledAt;
+            Data.savedWallTime = WallNow;
         }
 
 #if UNITY_EDITOR
@@ -65,20 +72,22 @@ namespace ProjectZ.MapEdit
             long now = Now, from = awayFrom;
             if (now <= from || !Data.parkOpened) { awayFrom = 0; return true; }
             if (now > long.MaxValue - ZooCare.Duration * 2L || authoredLeg < 1 || dock < 1 || gap < 0) return false;
+            InitializeWages();
             var before = Data.visits.CopyTraffic();
-            var trip = new AwayBusiness(Data, canView, canVisit, authoredLeg, dock, gap, penFor);
-            if (!trip.Calculate(now - from)) return false;
-
+            var trip = new AwayBusiness(this, canView, canVisit, authoredLeg, dock, gap, penFor);
             var anchor = (Data.settledAt, Data.onlineThrough, Data.goldUnits);
-            bool saved = false;
-            Data.Settle(now);
-            StageCare(now);
-            trip.Post(1);
-            Data.visits.RestoreTraffic(trip.after);
-            Data.goldUnits += trip.report.Total * 36000L;
-            awayFrom = 0;
+            bool saved = false, posted = false;
+            CaptureAnimalNeeds();
             try
             {
+                StageCare(from);
+                if (!trip.Calculate(now - from)) return false;
+                Data.Settle(now);
+                trip.Post(1);
+                posted = true;
+                Data.visits.RestoreTraffic(trip.after);
+                Data.goldUnits += trip.report.Total * 36000L;
+                awayFrom = 0;
                 saved = SaveOperatingIncome(trip.report.Total, out long payment);
                 if (!saved) return false;
                 result = trip.report;
@@ -91,11 +100,13 @@ namespace ProjectZ.MapEdit
             finally
             {
                 FinishCare(saved);
+                FinishAnimalNeeds(saved);
                 if (!saved)
                 {
                     awayFrom = from;
+                    trip.RollbackRetail();
                     Data.visits.RestoreTraffic(before);
-                    trip.Post(-1);
+                    if (posted) trip.Post(-1);
                     (Data.settledAt, Data.onlineThrough, Data.goldUnits) = anchor;
                 }
             }
@@ -106,14 +117,21 @@ namespace ProjectZ.MapEdit
         // The saved passenger prefix and position remain valid when live play resumes.
         sealed class AwayBusiness
         {
+            readonly ZooStore store;
             readonly ZooState park;
+            readonly Payroll payroll;
             readonly ZooVisitorRules rules = ZooVisitorRules.Current;
-            readonly ZooManagement management;
+            ZooManagement management;
+            ZooWork completedWork;
             readonly (ZooAnimal[] residents, ZooSetEffects effects, int weight)[] exhibits;
             readonly int[][] routes;
             readonly int totalWeight;
+            readonly UnityEngine.Vector3[] gates;
+            readonly long departure;
+            readonly double startSeconds;
+            long through;
             readonly ZooKiosk[] kiosks;
-            readonly int[] rates;
+            readonly List<(ZooKiosk kiosk, int[] stock, ZooKiosk.KioskRent rent)> priorRetail = new();
             readonly Dictionary<ZooKiosk, (long orders, long sales)> shopOrders = new();
             readonly Dictionary<string, (long orders, long sales)> feedOrders = new();
             readonly int initialCare;
@@ -122,10 +140,14 @@ namespace ProjectZ.MapEdit
             public readonly ZooVisits after;
             public ZooAwayReceipt report;
 
-            public AwayBusiness(ZooState park, Func<string, bool> canView, Func<ZooKiosk, bool> canVisit,
+            public AwayBusiness(ZooStore store, Func<string, bool> canView, Func<ZooKiosk, bool> canVisit,
                 double leg, double dock, double gap, Func<string, ZooPen> penFor)
             {
-                this.park = park;
+                this.store = store;
+                park = store.Data;
+                payroll = new Payroll(park);
+                departure = through = store.awayFrom;
+                startSeconds = park.visits.playSeconds;
                 this.leg = leg;
                 this.dock = dock;
                 this.gap = gap;
@@ -137,7 +159,7 @@ namespace ProjectZ.MapEdit
                     .Where(g => canView(g.Key)).Select(g => (g.ToArray(), park.SetsAt(g.Key),
                         Math.Max(1, ZooPopularity.VisitWeight(park, g.Key, penFor?.Invoke(g.Key))))).ToArray();
                 totalWeight = exhibits.Sum(e => e.weight);
-                var gates = exhibits.Select(e => penFor?.Invoke(e.residents[0].habitatId)?.Gate.position ?? default).ToArray();
+                gates = exhibits.Select(e => penFor?.Invoke(e.residents[0].habitatId)?.Gate.position ?? default).ToArray();
                 routes = new int[exhibits.Length][];
                 for (int first = 0; first < routes.Length; ++first)
                 {
@@ -160,22 +182,42 @@ namespace ProjectZ.MapEdit
                     }
                 }
                 kiosks = park.visits.kiosks.Where(canVisit).ToArray();
-                rates = kiosks.Select(k => ZooPlacement.ServiceRate(park.visits.kiosks, k.cell, k.kind, k.level)).ToArray();
+            }
+
+            public void RollbackRetail()
+            {
+                payroll.Rollback();
+                if (completedWork.Active) store.ApplyCompletion(completedWork,-1);
+                foreach (var row in priorRetail)
+                    (row.kiosk.inventory, row.kiosk.rent) = (row.stock, row.rent);
             }
 
             public bool Calculate(long seconds)
             {
                 report.seconds = seconds;
+                if (startSeconds + seconds >= (int.MaxValue - 1d) * ZooVisits.SecondsPerDay) return false;
                 try
                 {
-                    if (exhibits.Length == 0) after.AdvanceClock(seconds);
+                    foreach (var kiosk in park.visits.kiosks)
+                    {
+                        if (kiosk.kind == ZooKioskKind.Rest) continue;
+                        priorRetail.Add((kiosk, kiosk.inventory, kiosk.rent));
+                        kiosk.InitializeRetail(park.visits.KioskDay);
+                        kiosk.inventory = (int[])kiosk.inventory.Clone();
+                    }
+                    BillOpening(startSeconds, departure);
+                    if (exhibits.Length == 0)
+                    {
+                        AdvanceServices(seconds);
+                        after.AdvanceClock(seconds);
+                    }
                     else
                     {
                         const int day = ZooVisits.SecondsPerDay;
                         double left = seconds;
                         double start = after.playSeconds % day;
                         double first = Math.Min(day - start, left);
-                        RunDay(start, first, 1);
+                        RunDay(start, first, 1, 0);
                         left -= first;
                         // Sample up to twelve full days (24 wall hours) so ordinary
                         // overnight sessions still use distinct VIP and sales rolls.
@@ -183,10 +225,11 @@ namespace ProjectZ.MapEdit
                         for (int groups = 12; left >= day; --groups)
                         {
                             long days = Math.Max(1, (long)(left / day) / groups);
-                            RunDay(0, day, days);
+                            RunDay(0, day, days, seconds - left);
                             left -= days * day;
                         }
-                        if (left > 0) RunDay(0, left, 1);
+                        if (left > 0) RunDay(0, left, 1, seconds - left);
+                        AdvanceServices(seconds);
                         after.AdvanceClock(seconds);
                         after.pendingOpening = after.playSeconds % day == 0;
                         after.sailingWhileAway = 0;
@@ -196,13 +239,13 @@ namespace ProjectZ.MapEdit
                         after.admissions += report.visitors;
                         after.ticketRevenue += report.tickets;
                         long room = (long.MaxValue - park.goldUnits) / 36000 - park.pendingHunt.Total;
-                        if (report.tickets + report.shops + report.feed > room ||
+                        if (report.Total < -park.Gold || report.tickets + report.shops + report.feed > room ||
                             park.FeedRevenue > long.MaxValue - report.feed ||
                             park.visits.ShopRevenue > long.MaxValue - report.shops) return false;
                         foreach (var pair in shopOrders)
                             if (pair.Key.orders > long.MaxValue - pair.Value.orders) return false;
                     }
-                    return after.Valid() && after.playSeconds > park.visits.playSeconds;
+                    return after.Valid() && after.playSeconds > startSeconds;
                 }
                 catch (OverflowException) { return false; }
             }
@@ -218,21 +261,101 @@ namespace ProjectZ.MapEdit
                 return t + 2 * (destinationLeg - sourceLeg);
             }
 
-            void Arrive(double at)
+            // A ferry already at sea keeps its passenger manifest. New departures
+            // and shop visits see a new level only after the recorded finish time.
+            void CompleteTradingWork(double elapsed)
             {
+                var job = park.work;
+                if (!job.AffectsTrading || job.finish - departure > elapsed) return;
+                completedWork = job;
+                store.ApplyCompletion(job,1);
+                after.port = park.visits.port;
+                management = park.Management(park.settledAt);
+            }
+
+            void Arrive(double at, double elapsed)
+            {
+                CompleteTradingWork(elapsed);
                 int minute = ZooVisits.Opens + (int)(at / ZooVisits.SecondsPerMinute);
-                int passengers = rules.Passengers(after.port, minute);
+                int passengers = after.ops.Passengers(after.port, minute);
                 long trip = checked(Math.Max(1, after.voyage + 1));
                 int roll = new Random(unchecked((int)trip * 347)).Next(100);
                 after.Arrive(trip, after.port, rules.VipSeatForPassengers(passengers, roll), passengers);
             }
 
-            void RunDay(double at, double seconds, long copies)
+            // Integrate the occupied part of each shift. Leave and sleep contribute zero,
+            // even when a compressed interval spans many complete shift cycles.
+            static long Worked(ZooKeeper person, long at, long rest)
+            {
+                long origin = Math.Max(person.leaveUntil, Math.Max(person.shiftOrigin, person.cycleStart));
+                long elapsed = Math.Max(0, at - origin);
+                long cycle = ZooKeeper.Shift + rest;
+                return elapsed / cycle * ZooKeeper.Shift + Math.Min(elapsed % cycle, ZooKeeper.Shift);
+            }
+
+            void BillOpening(double parkTime, long now)
+            {
+                int day = 1 + (int)(parkTime / ZooVisits.SecondsPerDay);
+                foreach (var row in priorRetail)
+                    report.kioskRent += row.kiosk.BillThrough(day, park.Gold + report.Total);
+                report.wages += payroll.Bill(day, now, park.Gold + report.Total);
+            }
+
+            void AdvanceServices(double elapsed)
+            {
+                long offset = Math.Min(report.seconds, (long)Math.Floor(elapsed));
+                CompleteTradingWork(offset);
+                if (departure + offset <= through) return;
+                // A ferry checkpoint can span the entire night. Keep all care
+                // earned before 09:00 and stop an unpaid employee at opening,
+                // before the first new ticket could fund that day's payroll.
+                double end = startSeconds + offset;
+                const int day = ZooVisits.SecondsPerDay;
+                double opening = (Math.Floor(park.visits.playSeconds / day) + 1) * day;
+                for (; opening <= end; opening += day)
+                {
+                    long at = departure + (long)Math.Ceiling(opening - startSeconds);
+                    AdvanceStaff(at - 1);
+                    double prior = park.visits.playSeconds;
+                    park.visits.playSeconds = opening;
+                    BillOpening(opening, at);
+                    park.visits.playSeconds = prior;
+                    AdvanceStaff(at);
+                }
+                AdvanceStaff(departure + offset);
+            }
+
+            void AdvanceStaff(long checkpoint)
+            {
+                if (checkpoint <= through) return;
+                if (after.ops.litter.Count > 0)
+                {
+                    long work = 0;
+                    if (park.IsInstalled(MapAuthoring.MapFacilityKind.StaffOffice))
+                    {
+                        long rest = park.RestSeconds;
+                        foreach (var keeper in park.keepers)
+                            if (keeper.IsJanitor && !keeper.Unpaid)
+                                work += Worked(keeper, checkpoint, rest) - Worked(keeper, through, rest);
+                    }
+                    after.ops.Sweep(work, work > 0 ? 1 : 0);
+                }
+                store.StageCare(checkpoint, continuing: true);
+                double current = startSeconds + (checkpoint - departure);
+                store.AdvanceAnimalNeeds(park.visits.playSeconds, current, checkpoint);
+                // GuestExperience reads the current park clock. Traffic is restored on
+                // every failed transaction, including a rejected simulation before posting.
+                park.visits.playSeconds = current;
+                through = checkpoint;
+            }
+
+            void RunDay(double at, double seconds, long copies, double elapsed)
             {
                 const int close = (ZooVisits.Closes - ZooVisits.Opens) * ZooVisits.SecondsPerMinute;
+                double start = at;
                 if (at >= close || seconds <= 0) return;
                 bool newDay = at == 0 || after.pendingOpening || after.voyage < 0;
-                if (newDay) Arrive(at);
+                if (newDay) Arrive(at,elapsed);
                 double end = Math.Min(close, at + seconds);
                 double sail = rules.SailingSeconds(after.ship);
                 double phase = newDay ? 0 : Phase((after.elapsed + leg) % cycle, leg, sail);
@@ -244,16 +367,49 @@ namespace ProjectZ.MapEdit
                     // Offline sales are attributed to docking. Never resell a
                     // ticket already recorded live for this same manifest.
                     if (phase < sail + dock && phase + step >= sail && at + sail - phase < close)
+                    {
+                        // Settle the site's opening bill before this ferry's fare and purchases.
+                        AdvanceServices(elapsed + (at - start + Math.Max(0, sail - phase)) * copies);
+                        if (!PaySailing(copies))
+                        {
+                            after.elapsed = after.voyage * cycle - leg + Phase(phase, sail, leg);
+                            return;
+                        }
+                        long tickets = report.tickets, food = report.feed, shop = report.shops;
                         Unload(copies);
+                        report.commission += after.ops.fees.Post(report.tickets - tickets,
+                            report.shops - shop, report.feed - food);
+                    }
                     phase += step;
                     at += step;
                     if (phase < interval - 1e-7) break;
                     phase = 0;
-                    Arrive(at);
+                    Arrive(at,elapsed+(at-start)*copies);
                     sail = rules.SailingSeconds(after.ship);
                 }
-                after.voyage = checked(after.voyage + (copies - 1) * (after.voyage - initial + 1));
+                long extraTrips = checked((copies - 1) * (after.voyage - initial + 1));
+                after.voyage = checked(after.voyage + extraTrips);
+                if (after.ops.lastPaidVoyage >= initial) after.ops.lastPaidVoyage += extraTrips;
                 after.elapsed = after.voyage * cycle - leg + Phase(phase, sail, leg);
+            }
+
+            bool PaySailing(long copies)
+            {
+                var ops = after.ops;
+                if (ops.Paid(after.voyage)) return true;
+                // Copies repeat identical days only after twelve complete simulated days.
+                long cost = checked(ops.Fare(after.ship) * copies);
+                if (cost > park.Gold + report.Total)
+                {
+                    ops.stopped = true;
+                    return false;
+                }
+                ops.stopped = false;
+                ops.lastPaidVoyage = after.voyage;
+                ops.sailings += copies;
+                ops.transport += cost;
+                report.transport += cost;
+                return true;
             }
 
             void Unload(long copies)
@@ -289,13 +445,20 @@ namespace ProjectZ.MapEdit
                         report.tickets += (fare + bonus) * copies;
                         after.setRevenue += bonus * copies;
                         if (vip) after.vipAdmissions += copies;
+                        var review = new Random(unchecked((int)after.voyage * 45217 + seat));
+                        var place = gates[first] + new UnityEngine.Vector3((float)review.NextDouble() - .5f,
+                            0, (float)review.NextDouble() - .5f);
+                        after.ops.Drop(place, review.Next(100));
+                        after.ops.Review(park.Conditions(through, after.ops),
+                            review.Next(100), copies);
                         if (kiosks.Length == 0) continue;
                         int destination = rng.Next(kiosks.Length);
                         var kiosk = kiosks[destination];
-                        if (!(vip && kiosk.UnitPrice > 0) && rng.Next(100) >= rates[destination]) continue;
+                        if (!kiosk.Serving || (!(vip && kiosk.kind != ZooKioskKind.Rest) &&
+                            rng.Next(100) >= ZooPlacement.ServiceRate(park.visits.kiosks, kiosk))) continue;
                         shopOrders.TryGetValue(kiosk, out var record);
-                        long sale = copies * kiosk.UnitPrice * factor;
-                        shopOrders[kiosk] = (record.orders + copies, record.sales + sale);
+                        long sale = kiosk.Fulfill(rng, copies, true, out long served) * factor;
+                        shopOrders[kiosk] = (record.orders + served, record.sales + sale);
                         report.shops += sale;
                     }
                 }

@@ -5,7 +5,7 @@ namespace ProjectZ.MapEdit
 {
     public sealed partial class ZooMapView
     {
-        // -1 is the nursery, 0 the common room, and 1..6 the private rooms.
+        // -1 is the nursery, 0 the common room, then one index per private room.
         int officeZone, cameraStation = -1;
         bool officeInfo;
         OfficePose[] editingBase;

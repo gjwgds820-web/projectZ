@@ -31,10 +31,11 @@ namespace ProjectZ.MapEdit
                 224, 70, Honey, Ink, StartOpeningShow, 25);
             Anchor(launchPark, Bottom, new Vector2(0,155));
             Show(launchPark, false);
-            gemBar = Panel(lifeUI, "Diamond wallet", TL, 514, -52, 152, 62, Ink, 29);
-            RewardArt(At(gemBar,"Diamond",Mid,-46,0,42,42).gameObject.AddComponent<RawImage>(),0,46);
-            gemBalance = Copy(gemBar,"",6,1,60,39,24,Cream,TextAnchor.MiddleCenter);
-            addGems = Copy(gemBar,"+",52,2,30,36,28,Mint,TextAnchor.MiddleCenter);
+            gemBar = Panel(lifeUI, "Diamond wallet", TL, 20 + AccountSpan - GemWidth / 2, -52, GemWidth, 62, Ink, 29);
+            RewardArt(At(gemBar,"Diamond",Mid,-50,0,42,42).gameObject.AddComponent<RawImage>(),0,46);
+            gemBalance = Copy(gemBar,"",6,1,71,39,24,Cream,TextAnchor.MiddleCenter);
+            gemBalance.resizeTextMinSize = 12;
+            addGems = Copy(gemBar,"+",56,2,30,36,28,Mint,TextAnchor.MiddleCenter);
             Action(gemBar, () => BrowseMarket("Diamonds30"));
             firstSteps = Panel(lifeUI,"First steps",Bottom,0,94,624,130,Cream,34);
             var emblem = Panel(firstSteps,"Expedition",Mid,-251,1,86,86,Mist,43,true);
@@ -55,7 +56,7 @@ namespace ProjectZ.MapEdit
             gemBar.GetComponent<Button>().interactable = !opening;
             addGems.gameObject.SetActive(!opening);
             gemBalance.rectTransform.anchoredPosition = new Vector2(opening ? 20 : 6, 1);
-            firstSteps.gameObject.SetActive(opening && free && !storageShade && !FirstReturnOpen);
+            firstSteps.gameObject.SetActive(opening && free && !data.HasWork && !storageShade && !FirstReturnOpen);
             if (!editing)
             {
                 Show(overview, !opening && homePage);

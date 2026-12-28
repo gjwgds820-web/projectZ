@@ -13,19 +13,45 @@ namespace ProjectZ.MapEdit
 
     public sealed partial class ZooState
     {
-        public const int MaxOfficeExpansion = 2;
+        public const int MaxOfficeExpansion = 4;
         public int officeExpansion;
         public int OfficeLevel => 1 + officeExpansion;
         public static int BedroomsAt(int expansion) => 2 * (expansion + 1);
         public int Bedrooms => BedroomsAt(officeExpansion);
         public StaffBedroom[] officeBedrooms;
         public bool bedroomSetupDone;
-        public static int OfficeExpansionCost(int stage) => stage switch { 1 => 300, 2 => 600, _ => -1 };
+        public static int OfficeExpansionCost(int stage) => stage switch { 1 => 300, 2 => 600, 3 => 900, 4 => 1200, _ => -1 };
 
-        // Room numbers follow the stable hiring slots. A replacement takes over the
-        // same room, and furniture is retained even when a room has no occupant.
-        public ZooKeeper RoomOwner(int number) =>
-            number >= 1 && number <= Bedrooms && number <= keepers.Count ? keepers[number - 1] : null;
+        // Old employees used their roster index. Freeze that mapping before a
+        // dismissal, so a colleague never takes over another person's bedroom.
+        public int EmployeeRoom(ZooKeeper employee)
+        {
+            if (employee == null || !keepers.Contains(employee)) return 0;
+            if (employee.bedroom > 0) return employee.bedroom <= Bedrooms ? employee.bedroom : 0;
+
+            // Old saves could have more staff than bedrooms. Assign old records
+            // to remaining rooms in order, without displacing explicit owners.
+            int remaining = 0, taken = 0;
+            bool found = false;
+            foreach (var colleague in keepers)
+            {
+                if (colleague == null) continue;
+                if (colleague.bedroom > 0) taken |= 1 << colleague.bedroom;
+                else if (colleague == employee) found = true;
+                else if (!found) remaining++;
+            }
+            for (int number = 1; number <= Bedrooms; number++)
+                if ((taken & (1 << number)) == 0 && remaining-- == 0) return number;
+            return 0;
+        }
+
+        public ZooKeeper RoomOwner(int number)
+        {
+            if (number < 1 || number > Bedrooms) return null;
+            foreach (var keeper in keepers)
+                if (EmployeeRoom(keeper) == number) return keeper;
+            return null;
+        }
 
         static readonly OfficePose[] emptyBedroom = new OfficePose[FurnitureCount];
 
@@ -42,7 +68,19 @@ namespace ProjectZ.MapEdit
         public int RecruitingRoom(string id)
         {
             var current = KeeperFor(id);
-            return current == null ? keepers.Count + 1 : keepers.IndexOf(current) + 1;
+            if (current != null)
+            {
+                int assigned = EmployeeRoom(current);
+                return assigned > 0 ? assigned : Bedrooms + 1;
+            }
+            int first = Bedrooms + 1;
+            for (int i = 1; i <= Bedrooms; ++i)
+            {
+                if (RoomOwner(i) != null) continue;
+                if (BedroomReady(i)) return i;
+                first = Math.Min(first, i);
+            }
+            return first;
         }
 
         public OfficePose[] RoomLayout(int number) =>
@@ -130,8 +168,7 @@ namespace ProjectZ.MapEdit
             int price = ZooState.OfficeExpansionCost(stage);
             if (stage != Data.officeExpansion + 1 || price < 1 || Data.Gold < price || Data.NeedsLand ||
                 !Data.IsInstalled(MapFacilityKind.StaffOffice)) return false;
-            int before = Data.officeExpansion;
-            return Trade(-price, () => Data.officeExpansion = stage, () => Data.officeExpansion = before);
+            return Book(price, Order(ZooWorkKind.OfficeExpansion, BuildingId(MapFacilityKind.StaffOffice)));
         }
 
         public bool SaveRoomLayout(int room, OfficePose[] layout)

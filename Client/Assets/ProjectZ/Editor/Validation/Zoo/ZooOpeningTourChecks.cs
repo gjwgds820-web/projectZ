@@ -57,7 +57,7 @@ namespace ProjectZ.MapEdit.Editor
                 Check(herd.PurchaseLand(pen), "meadow");
                 var trip = new HuntingCaptureArchive.Hunt { id = "first", animals = new() };
                 Check(store.Import(new HuntingCaptureArchive.Document { version = 1, hunts = new() { trip } }, out _), "return");
-                Check(layout.SuggestLand(item, Vector3.zero, out var cell) && layout.Install(item, cell, 0) == ZooPlacement.Problem.None, "automatic road");
+                Check(layout.SuggestLand(item, Vector3.zero, out var cell) && layout.InstallFinished(store, item, cell, 0) == ZooPlacement.Problem.None, "automatic road");
                 layout.SetExhibits(herd);
                 var rabbit = store.Data.animals.Single();
                 Check(herd.Place(rabbit, pen, herd.Suggest(rabbit, pen)) == ZooHerd.Reject.None, "rabbit placement");

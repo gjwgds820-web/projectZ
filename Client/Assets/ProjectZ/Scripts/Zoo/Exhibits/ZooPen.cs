@@ -30,6 +30,53 @@ namespace ProjectZ.MapEdit
         readonly float apothem;
         readonly Vector3[] normals;
 
+        // The staffed gate belongs to a plain fence bay, never the feeding
+        // window or a lookout. Choose a dry landing after loading obstacles.
+        int serviceIndex = -1;
+        public int KeeperBayIndex => serviceIndex < 0 ? serviceIndex = PickKeeperBay() : serviceIndex;
+        internal ZooCircuit.Bay KeeperBay => Circuit.Bays[KeeperBayIndex];
+        public Vector3 KeeperDoor => KeeperBay.Centre;
+        public Vector3 KeeperLanding => KeeperDoor - KeeperBay.normal * 1.36f;
+        internal bool KeeperCanStand(Vector3 local) => Fits(local, .30f) && !InWater(local, 0f);
+
+        int PickKeeperBay()
+        {
+            int best = -1;
+            float least = float.PositiveInfinity;
+            var bays = Circuit.Bays;
+            for (int i = 1; i < bays.Count; ++i)
+            {
+                var b = bays[i];
+                if (b.gate || b.lookout) continue;
+                float cost = Mathf.Min(i, bays.Count - i);
+                if (b.normal.z > .5f) cost += 12; // rear escarpment
+                if (cost < 2) cost += 4; // leave the public feed counter clear
+                for (int step=1; step<=4; ++step)
+                    if (!KeeperCanStand(b.Centre - b.normal * (.34f * step))) cost += 100;
+                if (cost < least) { best = i; least = cost; }
+            }
+            return best;
+        }
+
+        // Start at the visitor connection, follow the shortest side of the
+        // viewing loop and turn inward only at the private gate.
+        public void AppendKeeperEntry(List<Vector3> path)
+        {
+            var root = Region.transform;
+            var points = Circuit.Points;
+            int end = KeeperBayIndex * ZooCircuit.Samples;
+            int direction = end <= points.Length / 2 ? 1 : -1;
+            for (int i=0;; i=(i+direction+points.Length)%points.Length)
+            {
+                var point = root.TransformPoint(points[i] + Vector3.up * .071f);
+                if (path.Count == 0 || (path[^1] - point).sqrMagnitude > .0001f) path.Add(point);
+                if (i == end) break;
+            }
+            path.Add(root.TransformPoint(KeeperDoor + KeeperBay.normal * .73f + Vector3.up * .063f));
+            path.Add(root.TransformPoint(KeeperDoor + Vector3.up * .055f));
+            path.Add(root.TransformPoint(KeeperLanding + Vector3.up * .023f));
+        }
+
         // The terrain has only one authored set of tiles. Other copies inherit
         // its immutable local outline, never the template's active map cells.
         ZooPen(ZooPen source, HabitatRegion copy)
@@ -38,6 +85,7 @@ namespace ProjectZ.MapEdit
             Template = source.Region;
             Gate = copy.transform.Find("Gate");
             Circuit = source.Circuit;
+            serviceIndex = source.KeeperBayIndex;
             Centre = source.Centre;
             Cells.AddRange(source.Cells);
             edges.AddRange(source.edges);
@@ -196,7 +244,7 @@ namespace ProjectZ.MapEdit
         }
 
         public ZooPen Pen(string id) => Pens.Find(p => p.Region.habitatId == id);
-        public bool IsOpen(ZooPen pen) => pen != null && Data.IsOpen(pen.Region);
+        public bool IsOpen(ZooPen pen) => pen != null && Data.IsOpen(pen.Region) && !Data.Constructing(pen.Region.habitatId);
 
         public int Cost(ZooPen pen) => ZooStore.LandPrice(pen.Region.environment);
 
@@ -204,7 +252,7 @@ namespace ProjectZ.MapEdit
 
         public bool Renovate(ZooPen pen, int expectedLevel)
         {
-            if (Data.HasRenovation || !Pens.Contains(pen) || !IsOpen(pen)) return false;
+            if (Data.HasWork || !Pens.Contains(pen) || !IsOpen(pen)) return false;
             var care = Data.Care(pen.Region.habitatId);
             return care.ExhibitLevel == expectedLevel && Store.Renovate(care);
         }
@@ -254,6 +302,17 @@ namespace ProjectZ.MapEdit
         public Reject Check(ZooAnimal a, ZooPen p, Vector3 point)
         {
             if (a == null || !Data.animals.Contains(a)) return Reject.Ownership;
+            return CheckSite(a,p,point);
+        }
+
+        // Arrival offers are evaluated before ownership or payment, using exactly
+        // the same environment, species, capacity and geometry checks as placement.
+        public ZooPen TraderDestination(ZooAnimal animal) =>
+            animal == null ? null : Pens.FirstOrDefault(p => IsOpen(p) && animal.allowed.Contains(p.Region.environment) &&
+                CheckSite(animal,p,Suggest(animal,p)) == Reject.None);
+
+        Reject CheckSite(ZooAnimal a, ZooPen p, Vector3 point)
+        {
             if (a == Data.OpeningZebra) return Reject.Locked;
             if (p == null || !Pens.Contains(p) || !IsOpen(p)) return Reject.Locked;
             if (!a.allowed.Contains(p.Region.environment)) return Reject.Environment;
@@ -307,14 +366,20 @@ namespace ProjectZ.MapEdit
             long previousTime = Data.settledAt;
             Data.Settle(now);
             var before = (a.habitatId, a.x, a.z, a.yaw, a.pending, a.shelterSince, a.shelterBilledAt, a.autoCareFrom, a.lastMealAt);
+            var previousNeeds = a.needs;
             a.shelterSince = a.shelterBilledAt = 0;
             if (a.habitatId != p.Region.habitatId) a.autoCareFrom = now;
-            if (!a.Exhibited && a.lastMealAt == 0) a.lastMealAt = now;
+            if (!a.Exhibited && a.lastMealAt == 0)
+            {
+                a.lastMealAt = now;
+                a.SetFullness(now, ZooAnimal.MealSeconds);
+            }
             a.pending = false;
             a.habitatId = p.Region.habitatId;
             a.x = point.x; a.z = point.z; a.yaw = 205;
             if (Store.Save()) return Reject.None;
             Data.settledAt = previousTime;
+            a.needs = previousNeeds;
             (a.habitatId, a.x, a.z, a.yaw, a.pending, a.shelterSince, a.shelterBilledAt, a.autoCareFrom, a.lastMealAt) = before;
             return Reject.Save;
         }

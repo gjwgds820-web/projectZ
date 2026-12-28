@@ -80,7 +80,8 @@ namespace ProjectZ.MapEdit
         ZooLanding landing;
 
         // Keep the gangway clear of the centre mooring post and the lifebuoy to its right.
-        Vector3 RampFoot => berth + new Vector3(-1f, .6f + .21f * (CurrentLevel - 1), -.54f);
+        internal Vector3 DockFace => landing == null ? berth : berth + Vector3.back * ZooLanding.Extension;
+        Vector3 RampFoot => DockFace + new Vector3(-1f, .6f + .21f * (CurrentLevel - 1), -.54f);
         public Vector3 Landing => transform.TransformPoint(RampFoot);
         public Vector3 TicketPoint => transform.TransformPoint(ZooLanding.Counter);
         public Vector3 BoothPosition => transform.TransformPoint(ZooLanding.Booth);
@@ -126,7 +127,7 @@ namespace ProjectZ.MapEdit
             {
                 // Lock seats at the start of the inbound leg. A return-only boat cannot bring new arrivals.
                 var rules = ZooVisitorRules.Current;
-                int count = rules.Passengers(CurrentLevel, visits.MinuteOfDay);
+                int count = visits.ops.Passengers(CurrentLevel, visits.MinuteOfDay);
                 int vip = rules.VipSeatForPassengers(count, random.Next(100));
                 visits.Arrive(VisitIndex, CurrentLevel, vip, count);
             }
@@ -148,8 +149,9 @@ namespace ProjectZ.MapEdit
             if (fleet == null || fleet.Length == 0) return;
             bool first = selectedLevel == 0;
             selectedLevel = Mathf.Clamp(level, 1, fleet.Length);
+            if (first && Application.isPlaying) landing = ZooLanding.Create(transform);
+            landing?.SetLevel(selectedLevel);
             if (!first) return;
-            if (Application.isPlaying) landing = ZooLanding.Create(transform);
             CurrentLevel = selectedLevel;
             SampleTraffic(lastSample);
         }
@@ -237,7 +239,7 @@ namespace ProjectZ.MapEdit
             if (!boat.root || !boat.hull) return;
 
             float direction = (visit & 1) == 0 ? 1 : -1;
-            Vector3 stop = berth - Vector3.forward * (boat.halfWidth + .34f);
+            Vector3 stop = DockFace - Vector3.forward * (boat.halfWidth + .34f);
             if (Docked)
             {
                 boat.Pose(stop, direction > 0 ? 0 : 180, elapsedSeconds, 0);
@@ -250,10 +252,12 @@ namespace ProjectZ.MapEdit
             float t = (float)((arriving ? -local : local - dockSeconds) / sailingSeconds);
             const float turnFraction = .42f;
             float u = Mathf.Clamp01(t / turnFraction);
-            float x = channelHalfWidth * u * u * (3 - 2 * u);
+            // Turn inside the breakwaters, with clearance for the stern of the largest ferry.
+            float width = landing == null ? channelHalfWidth : Mathf.Min(channelHalfWidth, 14f);
+            float x = width * u * u * (3 - 2 * u);
             float south = offshoreDistance * Mathf.Pow(t, 3.5f);
             Vector3 offset = new Vector3(direction * (arriving ? -x : x), 0, -south);
-            float dx = channelHalfWidth * 6 * u * (1 - u) / turnFraction;
+            float dx = width * 6 * u * (1 - u) / turnFraction;
             float dz = 3.5f * offshoreDistance * Mathf.Pow(t, 2.5f);
             float yaw = Mathf.Atan2(arriving ? -dz : dz, direction * dx) * Mathf.Rad2Deg;
             if (t == 0) yaw = direction > 0 ? 0 : 180;

@@ -10,7 +10,7 @@ namespace ProjectZ.MapEdit
     /// <summary>Runtime layout. Replay confirmed moves in order to preserve the generated path connections.</summary>
     public sealed partial class ZooPlacement
     {
-        public enum Problem { None, Outside, Fixed, Locked, Occupied, Road, Disconnected, NoChange, Storage }
+        public enum Problem { None, Outside, Fixed, Locked, Occupied, Road, Disconnected, NoChange, Storage, Restricted }
 
         public sealed class Item
         {
@@ -32,6 +32,7 @@ namespace ProjectZ.MapEdit
             internal int turns;
             internal bool sideOffice;
             internal bool Office => facility && facility.kind == MapFacilityKind.StaffOffice && facility.threshold;
+            public bool PrivateAccess => facility && facility.kind is MapFacilityKind.StaffOffice or MapFacilityKind.Shelter;
             public int Turns => turns;
             public bool CanRotate => facility != null || habitat != null;
             public bool IsDecoration => facility && facility.kind == MapFacilityKind.Decoration;
@@ -84,12 +85,14 @@ namespace ProjectZ.MapEdit
         readonly List<Item> items = new List<Item>();
         readonly Stack<(Action revert, Cell[] paving, Func<bool> blocked)> history = new();
         int undoFloor;
-        bool SupportsShop(Cell c) => store != null && store.Data.visits.kiosks.Any(k => k.cell == c);
+        bool SupportsService(Cell c) => store != null && (store.Data.visits.kiosks.Any(k => k.cell == c) ||
+            store.Data.visits.ops.bins.Exists(p => CellAt(p) == c));
         readonly List<(MeshRenderer renderer, Cell cell, Vector3 centre, float radius)> decorations = new();
         readonly List<MeshRenderer> masked = new();
         readonly List<ZooPen> circuits = new();
         public IReadOnlyList<Item> Items => items;
         internal IReadOnlyList<ZooKiosk> InstalledKiosks => store?.Data.visits.kiosks;
+        internal IReadOnlyList<Vector3> InstalledBins => store?.Data.visits.ops.bins;
         public IReadOnlyCollection<Cell> Roads => added;
         public bool HasAuthoredRoads { get; private set; } = true;
         public Cell EntryCell => CellAt(layout.entrance.position + map.transform.forward * (map.hexRadius * 1.5f));
@@ -99,7 +102,9 @@ namespace ProjectZ.MapEdit
             var gate = pen.Region.gates[0];
             return map.NeighbourAcrossEdge(gate.coordinate, gate.edge);
         }
-        public bool CanUndo => history.Count > undoFloor && !history.Peek().paving.Any(SupportsShop)
+        public bool CanUndo => history.Count > undoFloor &&
+            (store != null && store.Data.edits.Count > 0 && store.Data.edits[^1].paint ||
+             !history.Peek().paving.Any(SupportsService))
             && history.Peek().blocked?.Invoke() != true;
         public Cell CellAt(Vector3 world) => HexGrid.Cell(map.transform.InverseTransformPoint(world), map.hexRadius, map.orientation);
         public Vector3 Centre(Cell cell) => map.transform.TransformPoint(map.CellPosition(cell));
@@ -261,7 +266,7 @@ namespace ProjectZ.MapEdit
                 HasAuthoredRoads = !source.Data.customPark;
                 // Existing staff buildings must replay with their original clearance.
                 // New offices reserve the larger model's real bounds before placement.
-                if(source.Data.sharedOfficeLayout || !source.Data.IsInstalled(MapFacilityKind.StaffOffice))
+                if(source.Data.sharedOfficeLayout || !source.Data.Placed(MapFacilityKind.StaffOffice))
                 {
                     var office=items.Find(i=>i.facility && i.facility.kind==MapFacilityKind.StaffOffice);
                     var block=office?.root.Find("Model");
@@ -352,6 +357,11 @@ namespace ProjectZ.MapEdit
                         OpenGround(source.Data.expansions[expansionIndex++].id);
                     if (i == source.Data.edits.Count) break;
                     var edit = source.Data.edits[i];
+                    if (edit.paint)
+                    {
+                        RestoreStroke(source.Data.edits, ref i, legacy);
+                        continue;
+                    }
                     if (edit.roadCount != 0)
                     {
                         int length = edit.roadCount;
@@ -361,7 +371,7 @@ namespace ProjectZ.MapEdit
                         for (int j = 0; j < length; ++j)
                         {
                             var step = source.Data.edits[i+j];
-                            if (step.install || step.erase || !string.IsNullOrEmpty(step.objectId) ||
+                            if (step.install || step.erase || step.paint || !string.IsNullOrEmpty(step.objectId) ||
                                 j > 0 && step.roadCount != 0 || Road(step.Cell, false) != Problem.None)
                                 throw new System.IO.InvalidDataException("Invalid path segment");
                             cells[j] = step.Cell;
@@ -374,6 +384,7 @@ namespace ProjectZ.MapEdit
                     }
                     var item = items.Find(i => Key(i) == edit.objectId);
                     replaySideOffice = item != null && item.Office && !edit.frontSteps;
+                    replayStaffApproach = edit.pathStyle == ZooPathStyle.Staff;
                     if (i < legacy && item?.habitat && (edit.install || !item.habitat.initiallyUnlocked))
                         throw new System.IO.InvalidDataException("Invalid legacy habitat edit");
                     Problem result;
@@ -387,7 +398,7 @@ namespace ProjectZ.MapEdit
                         if (item == null || edit.erase || (item.habitat
                             ? !source.Data.IsOpen(item.habitat) || edit.turns < 0 || edit.turns >= 6
                             : !item.IsDecoration && item != oldTransport &&
-                              (!ShopBuilding(item) || !source.Data.IsInstalled(item.facility.kind))))
+                              (!ShopBuilding(item) || !source.Data.Placed(item.facility.kind))))
                             throw new System.IO.InvalidDataException("Invalid installation");
                         result = Install(item, edit.Cell, edit.turns);
                     }
@@ -626,7 +637,7 @@ namespace ProjectZ.MapEdit
         {
             // The roster is a snapshot of today's shops, not of the shops at
             // each historical edit. Apply these constraints to live edits only.
-            if (replaying || store == null || store.Data.visits.kiosks.Count == 0) return false;
+            if (replaying || store == null || InstalledKiosks.Count == 0 && InstalledBins.Count == 0) return false;
             var start = Centre(cell);
             foreach (var direction in HexGrid.Directions)
             {
@@ -638,11 +649,19 @@ namespace ProjectZ.MapEdit
 
         bool PavesOverKiosk(Vector3 start, Vector3 end)
         {
-            if (replaying || store == null || store.Data.visits.kiosks.Count == 0) return false;
-            kioskRoads ??= new ZooWalkways(map, this);
+            if (replaying || store == null || InstalledKiosks.Count == 0 && InstalledBins.Count == 0) return false;
             var span = end - start;
             span.y = 0;
             float length = Mathf.Max(.0001f, span.sqrMagnitude);
+            foreach (var bin in InstalledBins)
+            {
+                var offset = bin - start;
+                offset.y = 0;
+                float t = Mathf.Clamp01(Vector3.Dot(span, offset) / length);
+                if ((offset - span*t).sqrMagnitude < ZooWalkways.BinGap * ZooWalkways.BinGap) return true;
+            }
+            if (InstalledKiosks.Count == 0) return false;
+            kioskRoads ??= new ZooWalkways(map, this);
             foreach (var kiosk in store.Data.visits.kiosks)
             {
                 var offset = kioskRoads.KioskPosition(kiosk.cell) - start;
@@ -653,31 +672,35 @@ namespace ProjectZ.MapEdit
             return false;
         }
 
-        public Problem CheckRoad(Cell cell, bool erase)
+        public Problem CheckRoad(Cell cell, bool erase, ZooPathStyle style = ZooPathStyle.Sandstone)
         {
             if (erase)
             {
-                if (!added.Contains(cell) || SupportsShop(cell)) return Problem.Fixed;
+                if (!added.Contains(cell) || SupportsService(cell)) return Problem.Fixed;
                 if (!HasAuthoredRoads && cell == EntryCell && added.Count > 1) return Problem.Disconnected;
                 if (items.Any(i => i.Installed && !i.IsDecoration && (HasAuthoredRoads || i.facility) &&
                     DoorCell(i) == cell)) return Problem.Disconnected;
                 var remaining = new HashSet<Cell>(originalRoads);
                 remaining.UnionWith(added);
                 remaining.Remove(cell);
-                return remaining.Count == 0 || HexGrid.IsConnected(remaining) ? Problem.None : Problem.Disconnected;
+                if (remaining.Count > 0 && !HexGrid.IsConnected(remaining)) return Problem.Disconnected;
+                if (!replaying && (circuits.Any(p => PenAccess(p) == cell) || !PublicAfterErase(cell)))
+                    return Problem.Restricted;
+                return Problem.None;
             }
             var problem = CheckGround(cell);
             if (problem != Problem.None) return problem;
             if (PavesOverKiosk(cell)) return Problem.Occupied;
             if (!HasAuthoredRoads && added.Count == 0) return cell == EntryCell ? Problem.None : Problem.Disconnected;
-            return HexGrid.Directions.Any(d => IsRoad(cell + d)) ? Problem.None : Problem.Disconnected;
+            return HexGrid.Directions.Any(d => AccessAllowed(cell + d, style == ZooPathStyle.Staff))
+                ? Problem.None : Problem.Disconnected;
         }
 
         // Fixed neighbour order keeps the shortest connection identical during preview and placement.
-        public Problem PlanRoad(Cell target, List<Cell> route)
+        public Problem PlanRoad(Cell target, List<Cell> route, ZooPathStyle style = ZooPathStyle.Sandstone)
         {
             route.Clear();
-            var issue = CheckRoad(target, false);
+            var issue = CheckRoad(target, false, style);
             if (issue == Problem.None) { route.Add(target); return issue; }
             if (issue != Problem.Disconnected) return issue;
             var queue = new Queue<Cell>();
@@ -686,7 +709,7 @@ namespace ProjectZ.MapEdit
             while (queue.Count > 0)
             {
                 var cell = queue.Dequeue();
-                var status = CheckRoad(cell, false);
+                var status = CheckRoad(cell, false, style);
                 if (status == Problem.None)
                 {
                     for (;; cell = parent[cell])
@@ -730,15 +753,18 @@ namespace ProjectZ.MapEdit
             if (result != Problem.None) return result;
             if (store != null && !store.SaveEdit(new ZooEdit { q = cell.x, r = cell.y, erase = erase }, false))
                 return Problem.Storage;
+            var previous = Surface(cell);
             SetRoad(cell, !erase);
-            history.Push((() => SetRoad(cell, erase), erase ? Array.Empty<Cell>() : new[] { cell },
+            history.Push((() => SetRoad(cell, erase, previous), erase ? Array.Empty<Cell>() : new[] { cell },
                 () => erase && PavesOverKiosk(cell)));
             Refresh();
             return Problem.None;
         }
 
-        void SetRoad(Cell cell, bool add)
+        void SetRoad(Cell cell, bool add, ZooPathStyle style = ZooPathStyle.Sandstone)
         {
+            if (add && style != ZooPathStyle.Sandstone) finishes[cell] = style;
+            else finishes.Remove(cell);
             if (add) added.Add(cell);
             else added.Remove(cell);
             tiles[cell].kind = add ? MapTileKind.Path : MapTileKind.Decoration;
@@ -888,7 +914,8 @@ namespace ProjectZ.MapEdit
                 plan.problem = Problem.Occupied;
                 return plan;
             }
-            if (!Connect(plan)) plan.problem = Problem.Disconnected;
+            if (!UsePrivateRoad(item) && IsStaffPath(plan.access)) plan.problem = Problem.Restricted;
+            else if (!Connect(plan)) plan.problem = Problem.Disconnected;
             return plan;
         }
 
@@ -944,6 +971,9 @@ namespace ProjectZ.MapEdit
             if (moving != null && (moving.cell == cell || store == null || !store.Data.visits.kiosks.Contains(moving))) return false;
             var site = roads.KioskPosition(cell);
             if (OnCircuit(site, .85f)) return false;
+            if (InstalledBins != null)
+                foreach (var bin in InstalledBins)
+                    if ((bin - site).sqrMagnitude < ZooWalkways.BinToStand * ZooWalkways.BinToStand) return false;
             foreach (var item in items)
                 if (item.Installed && item.facility &&
                     (DoorCell(item) == cell || NearBuilding(site, item, item.Position, item.root.rotation))) return false;
@@ -971,9 +1001,14 @@ namespace ProjectZ.MapEdit
 
         bool BlocksKiosk(Item item, Vector3 position, Quaternion rotation, HashSet<Cell> cells = null, bool sideOffice = false)
         {
-            if (store == null || store.Data.visits.kiosks.Count == 0) return false;
+            if (store == null || InstalledKiosks.Count == 0 && InstalledBins.Count == 0) return false;
             cells ??= Footprint(item, position, rotation, sideOffice);
             var access = Access(item, position, rotation, sideOffice);
+            if (!replaying)
+                foreach (var bin in InstalledBins)
+                    if (cells.Contains(CellAt(bin)) || (item.habitat
+                        ? item.pen.Circuit.Overlaps(Quaternion.Inverse(rotation) * (bin - position), .55f)
+                        : NearBuilding(bin, item, position, rotation))) return true;
             foreach (var kiosk in store.Data.visits.kiosks)
             {
                 if (cells.Contains(kiosk.cell) || access == kiosk.cell) return true;
@@ -1049,7 +1084,7 @@ namespace ProjectZ.MapEdit
             // Building edits store their pose, not the route. Keep the BFS
             // deterministic for replay and reject a conflicting result rather
             // than silently computing a different path when the shop list changes.
-            if (IsRoad(plan.access)) return true;
+            if (IsRoad(plan.access)) return AccessAllowed(plan.access, UsePrivateRoad(plan.item));
             if (CheckGround(plan.access, plan.item, true) != Problem.None) return false;
             var queue = new Queue<Cell>();
             var parents = new Dictionary<Cell, Cell> { [plan.access] = plan.access };
@@ -1072,7 +1107,7 @@ namespace ProjectZ.MapEdit
                     int direction = front >= 0 && current == plan.access ? (front + FrontOrder[i]) % 6 : i;
                     var next = current + HexGrid.Directions[direction];
                     if (parents.ContainsKey(next) || plan.cells.Contains(next)) continue;
-                    if (IsRoad(next))
+                    if (AccessAllowed(next, UsePrivateRoad(plan.item)))
                     {
                         for (var c = current; ; c = parents[c])
                         {
@@ -1123,12 +1158,17 @@ namespace ProjectZ.MapEdit
 
         Problem Commit(Item item, Cell target, int turns, bool install)
         {
+            if (!replaying && store != null && !item.IsDecoration &&
+                (install && (store.Data.HasWork || item.habitat && !store.HabitatRoom) ||
+                store.Data.work.Active && store.Data.work.target == Key(item) ||
+                store.Data.renovationHabitat == Key(item))) return Problem.Locked;
             var proposal = Preview(item, target, turns);
             if (!proposal.valid) return proposal.problem;
             if (store != null)
             {
                 var edit = new ZooEdit { objectId = Key(item), q = target.x, r = target.y, turns = proposal.turns,
-                    install = install, frontSteps = item.Office };
+                    install = install, frontSteps = item.Office,
+                    pathStyle = item.PrivateAccess ? ZooPathStyle.Staff : ZooPathStyle.Sandstone };
                 bool saved = !install ? store.SaveEdit(edit, false) : item.habitat ?
                     store.InstallLand(item.habitat, edit) : item.IsDecoration ?
                     store.InstallDecoration(edit.objectId, edit) : store.InstallBuilding(item.facility.kind, edit);
@@ -1139,7 +1179,9 @@ namespace ProjectZ.MapEdit
             int previous = item.turns;
             bool previousSide = item.sideOffice;
             ApplyPose(item, proposal.position, proposal.turns, sideOffice: replaying && replaySideOffice);
-            foreach (var c in proposal.connection) SetRoad(c, true);
+            bool staffSpur = item.PrivateAccess && (!replaying || replayStaffApproach);
+            foreach (var c in proposal.connection)
+                SetRoad(c, true, staffSpur && c != EntryCell ? ZooPathStyle.Staff : ZooPathStyle.Sandstone);
             if (install)
             {
                 item.SetInstalled(true);

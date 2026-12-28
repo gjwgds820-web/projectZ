@@ -11,7 +11,7 @@ namespace ProjectZ.MapEdit
     // a shift, change stress or claim a second rest benefit.
     internal sealed class ZooOfficeStaff : IDisposable
     {
-        const int RestCapacity = 8;
+        static readonly int RestCapacity = ZooState.BedroomsAt(ZooState.MaxOfficeExpansion);
         enum Pose { Chair, Sofa, Bed, Stretch, Floor, Work, Visit }
 
         readonly Transform root;
@@ -44,10 +44,23 @@ namespace ProjectZ.MapEdit
             for (int i = 0; i < data.keepers.Count; ++i)
             {
                 var person = data.keepers[i];
-                if (string.IsNullOrEmpty(person.habitatId)) continue;
+                if (!person.Assigned || person.Unpaid || person.OnLeave(now)) continue;
+                int number = data.EmployeeRoom(person);
                 if (person.OnDuty(now, rest))
                 {
-                    if (data.FieldPhase(person, now) >= 0) continue;
+                    if (person.IsJanitor || data.FieldPhase(person, now) >= 0) continue;
+                    if (person.IsIncubating && data.visits.OpenNow)
+                    {
+                        int first = (int)(now / 10 % ZooIncubator.MaxCount);
+                        for (int slotId = 0; slotId < ZooIncubator.MaxCount; ++slotId)
+                        {
+                            int bay = (first + slotId) % ZooIncubator.MaxCount;
+                            if (data.IncubatorAt(bay)?.Occupied != true) continue;
+                            Show(i, Pose.Stretch, ZooOfficeRoom.IncubatorPosition(bay) + 1.37f * V.right, V.left);
+                            break;
+                        }
+                        continue;
+                    }
                     int slot = ZooState.WorkstationIndex(i);
                     if (slot < layout.Length && layout[slot].placed)
                     {
@@ -55,10 +68,10 @@ namespace ProjectZ.MapEdit
                         Show(i, Pose.Work, desk.Center + desk.Rotation * new V(0, .49f, ZooOfficeRoom.WorkChairZ),
                             desk.Rotation * V.forward);
                     }
-                    else if (i < data.Bedrooms)
+                    else if (number > 0)
                     {
                         // Before the PC is installed, use the keeper's own seat.
-                        var pieces = room == i + 1 && personal != null ? personal : data.Bedroom(i + 1);
+                        var pieces = room == number && personal != null ? personal : data.Bedroom(number);
                         var chair = pieces[(int)StaffFurniture.LoungeChair];
                         if (chair.placed)
                             Show(i, Pose.Work, chair.Center + V.up * ZooOfficeRoom.LoungeSeatY, chair.Rotation * V.forward);
@@ -68,8 +81,7 @@ namespace ProjectZ.MapEdit
 
                 // Personal beds are reserved for their owners. The live draft
                 // follows the furniture while editing, just like the common bed.
-                int number = i + 1;
-                if (person == data.RoomOwner(number))
+                if (number > 0)
                 {
                     var furniture = room == number && personal != null ? personal : data.Bedroom(number);
                     var personalBed = furniture[(int)StaffFurniture.Bed];
@@ -143,33 +155,65 @@ namespace ProjectZ.MapEdit
             public int phase = -1;
             public ZooKeeper staff;
             public string assignment;
-            public float length;
-            public void Update(ZooWalkways roads, ZooPen target, V office)
+            public float length, approach;
+            public bool tending;
+            public ZooAnimal subject;
+            long responded;
+            public void Update(ZooWalkways roads, ZooPen target, V office, ZooHerd herd, bool start)
             {
-                if (pen == target && network == roads) return;
+                if (!start && pen == target && network == roads && subject?.habitatId == assignment) return;
                 pen = target;
                 network = roads;
                 path.Clear();
                 if (roads.CanVisit(target))
                     roads.Route(roads.NearestReachable(office), roads.Approach(target), path);
-                // Disconnected exhibits still receive care, but nobody cuts across buildings.
+                target.AppendKeeperEntry(path);
+                // Pick a reachable resident once per round, rather than chasing
+                // a moving target across the pool or cutting through scenery.
                 var t = target.Region.transform;
-                var circuit = target.Circuit;
-                path.Add(t.TransformPoint(circuit.View(0) - circuit.Facing(0) * .85f));
-                path.Add(t.TransformPoint(circuit.View(0)));
+                var landing = target.KeeperLanding;
+                var work = landing;
+                float best = float.PositiveInfinity;
+                subject = null;
+                foreach (var animal in herd.Data.animals)
+                {
+                    if (animal.habitatId != assignment) continue;
+                    var delta = animal.Offset - landing;
+                    float distance = delta.magnitude;
+                    float range = Mathf.Min(3.4f, distance - herd.Radius(animal) - .38f);
+                    var direction = delta.normalized;
+                    var candidate = landing;
+                    for (float step=.16f; step <= range; step+=.16f)
+                    {
+                        var next = landing + direction * step;
+                        if (!target.KeeperCanStand(next)) break;
+                        candidate = next;
+                    }
+                    float score = distance + 2f * (candidate - animal.Offset).magnitude;
+                    if (score >= best) continue;
+                    subject = animal;
+                    work = candidate;
+                    best = score;
+                }
+                if (work != landing) path.Add(t.TransformPoint(work + V.up * .023f));
                 length = 0;
                 for (int i = 1; i < path.Count; i++) length += V.Distance(path[i-1], path[i]);
+                // Reserve time for the actual crossing even on a very long road.
+                approach = Mathf.Max(0, length - (work - landing).magnitude - 3.45f);
             }
 
             public void Sample(float phase, out V position, out V facing, out float speed)
             {
-                float duration = Mathf.Clamp(length / 2.4f, .4f, 12);
+                float outer = Mathf.Min(9, approach / 2.4f);
+                float inner = (length - approach) / 2.4f;
                 float travel = Mathf.Min(phase, 30 - phase);
-                float distance = length * Mathf.Clamp01(travel / duration);
+                float distance = travel < outer ? approach * travel / outer : approach + (travel - outer) * 2.4f;
                 speed = 0;
                 position = path[path.Count - 1];
-                facing = pen.Region.transform.TransformDirection(pen.Circuit.Facing(0));
-                if (travel >= duration) return;
+                facing = subject == null ? pen.Region.transform.TransformDirection(-pen.KeeperBay.normal) :
+                    pen.Region.transform.TransformPoint(subject.Offset) - position;
+                tending = travel >= outer + inner;
+                if (tending) return;
                 for (int i = 1; i < path.Count; i++)
                 {
                     var delta = path[i] - path[i-1];
@@ -178,14 +222,77 @@ namespace ProjectZ.MapEdit
                     {
                         position = path[i-1] + delta * (distance / segment);
                         facing = delta * (phase > 15 ? -1 : 1);
-                        speed = length / duration;
+                        speed = travel < outer ? approach / outer : 2.4f;
                         break;
                     }
                     distance -= segment;
                 }
             }
+
+            // The saved automatic care transaction remains the sole source
+            // of food and affection. Show one reaction to a real recent meal.
+            public void Respond(long now, IReadOnlyDictionary<ZooAnimal,ZooResident> residents, V at)
+            {
+                if (!tending || subject == null || subject.habitatId != assignment ||
+                    subject.needs.keeperMeal <= responded || now - subject.needs.keeperMeal > 5 ||
+                    !residents.TryGetValue(subject, out var actor) || actor.Paused) return;
+                actor.AcceptFeed(at);
+                responded = subject.needs.keeperMeal;
+            }
         }
 
+        // This projects cleaning onto the same connected roads guests use. Only
+        // zoo operations removes litter, so rendering never awards a second cleanup.
+        sealed class Patrol
+        {
+            readonly List<V> path = new();
+            ZooWalkways network;
+            ZooKeeper staff;
+            int next;
+            V position, facing = V.forward, goal;
+            bool sweeping;
+            long checkAt;
+
+            public void Move(ZooWalkways roads, V office, ZooKeeper keeper, long now, List<V> litter,
+                int number, out V at, out V direction, out float speed)
+            {
+                bool changed = network != roads || staff != keeper;
+                if (changed)
+                {
+                    network = roads;
+                    staff = keeper;
+                    position = roads.NearestReachable(office);
+                }
+                bool task = number < litter.Count;
+                if (changed || sweeping != task || task && goal != litter[number] ||
+                    !task && next >= path.Count && now >= checkAt)
+                {
+                    sweeping = task;
+                    goal = task ? litter[number] :
+                        changed || goal != roads.Gate ? roads.Gate : roads.NearestReachable(office);
+                    roads.Route(position, task ? roads.NearestReachable(goal) : goal, path);
+                    next = 0;
+                    checkAt = now + 8;
+                }
+                const float pace = 2.1f;
+                float step = pace * Time.deltaTime;
+                while (step > 0 && next < path.Count)
+                {
+                    var delta = path[next] - position;
+                    if (delta.sqrMagnitude > .0001f) facing = delta.normalized;
+                    float distance = delta.magnitude;
+                    if (distance > step) { position += facing * step; break; }
+                    position = path[next++];
+                    step -= distance;
+                    if (next == path.Count) checkAt = now + 3;
+                }
+                at = position;
+                direction = task && next == path.Count ? goal - at : facing;
+                speed = next < path.Count ? pace : 0;
+            }
+        }
+
+        Patrol[] patrols = Array.Empty<Patrol>();
         Round[] routes = Array.Empty<Round>();
         long sampledSecond = -1;
         float sampledAt;
@@ -194,7 +301,7 @@ namespace ProjectZ.MapEdit
             if (root.gameObject.activeSelf) root.gameObject.SetActive(false);
         }
 
-        public void Rounds(ZooHerd herd, ZooWalkways roads, V office)
+        public void Rounds(ZooHerd herd, ZooWalkways roads, V office, IReadOnlyDictionary<ZooAnimal,ZooResident> residents)
         {
             if (!root.gameObject.activeSelf) root.gameObject.SetActive(true);
             var data = herd.Data;
@@ -205,10 +312,21 @@ namespace ProjectZ.MapEdit
             {
                 Array.Resize(ref people, data.keepers.Count);
                 Array.Resize(ref routes, data.keepers.Count);
+                Array.Resize(ref patrols, data.keepers.Count);
             }
+            int janitors = 0;
             for (int i = 0; i < data.keepers.Count; ++i)
             {
                 var keeper = data.keepers[i];
+                if (keeper.IsJanitor)
+                {
+                    if (!keeper.OnDuty(now, data.RestSeconds) || !roads.HasEntrance) continue;
+                    var patrol = patrols[i] ??= new Patrol();
+                    patrol.Move(roads, office, keeper, now, data.visits.ops.litter, janitors++,
+                        out var place, out var heading, out float pace);
+                    Show(i, keeper, place, heading, pace);
+                    continue;
+                }
                 var route = routes[i] ??= new Round();
                 if (route.sample != now || route.staff != keeper || route.assignment != keeper.habitatId ||
                     route.phase >= 0 && route.network != roads)
@@ -216,23 +334,34 @@ namespace ProjectZ.MapEdit
                     route.sample = now;
                     route.staff = keeper;
                     route.assignment = keeper.habitatId;
+                    int previous = route.phase;
                     route.phase = data.FieldPhase(keeper, now);
                     if (route.phase >= 0)
                     {
                         var pen = herd.Pen(keeper.habitatId);
-                        if (herd.IsOpen(pen)) route.Update(roads, pen, office);
+                        if (herd.IsOpen(pen)) route.Update(roads, pen, office, herd, previous < 0 || previous > route.phase);
                         else route.phase = -1;
                     }
                 }
                 if (route.phase < 0) continue;
                 route.Sample(route.phase + Mathf.Clamp01(Time.unscaledTime - sampledAt), out var point, out var direction, out float speed);
-                var actor = people[i] ??= new Actor(this);
-                direction.y = 0;
-                actor.Visit(keeper, root.InverseTransformPoint(point), root.InverseTransformDirection(
-                    direction.sqrMagnitude < .001f ? V.forward : direction), speed, time);
+                if (!data.AnimalsAsleep) route.Respond(now, residents, point);
+                Show(i, keeper, point, direction, speed, route.tending);
             }
             foreach (var actor in people) actor?.EndRefresh();
+
+            void Show(int index, ZooKeeper person, V location, V forward, float pace, bool tending = false)
+            {
+                var actor = people[index] ??= new Actor(this);
+                forward.y = 0;
+                actor.Visit(person, root.InverseTransformPoint(location), root.InverseTransformDirection(
+                    forward.sqrMagnitude < .001f ? V.forward : forward), pace, time, tending);
+            }
         }
+
+        public Transform FieldActor(int index) => index < people.Length ? people[index]?.Visible : null;
+        public ZooPen FieldPen(int index) => routes[index]?.pen;
+        public bool Tending(int index) => routes[index]?.tending == true;
 
         public void Tick(float deltaTime)
         {
@@ -281,8 +410,10 @@ namespace ProjectZ.MapEdit
             Mesh shirt, face, arm;
             ZooKeeper keeper;
             Pose pose;
-            bool seated;
+            bool seated, tending;
             float offset, speed;
+
+            public Transform Visible => anchor.gameObject.activeInHierarchy ? anchor : null;
 
             public Actor(ZooOfficeStaff room)
             {
@@ -310,8 +441,9 @@ namespace ProjectZ.MapEdit
                 if (arm) Object.Destroy(arm);
             }
 
-            public void Visit(ZooKeeper person, V at, V forward, float speed, float time)
+            public void Visit(ZooKeeper person, V at, V forward, float speed, float time, bool care)
             {
+                tending = care;
                 pace = speed;
                 stride += Time.deltaTime * speed * 5.3f;
                 if (!leftLeg)
@@ -387,6 +519,17 @@ namespace ProjectZ.MapEdit
                         pitch = pace > 0 ? 4 : 8 + 16 * offer;
                         turn = 5 * breath;
                         tilt = swing * .1f;
+                        if (tending)
+                        {
+                            // Lean over a resident, bring one hand back to the
+                            // waist, then extend the palm at muzzle height.
+                            float stroke = Mathf.SmoothStep(0,1,.5f + .5f * Mathf.Sin(t * 3.3f));
+                            pitch = 18 + 22 * stroke;
+                            turn = Mathf.Lerp(-14, 7, stroke);
+                            tilt = -5 * stroke;
+                            left.transform.localRotation = Quaternion.Euler(-52,12,18);
+                            right.transform.localRotation = Quaternion.Euler(-40 - 66*stroke, -15, -9);
+                        }
                         break;
                     case Pose.Bed:
                         pitch = 1.3f * breath;

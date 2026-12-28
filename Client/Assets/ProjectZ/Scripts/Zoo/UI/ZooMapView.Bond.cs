@@ -7,7 +7,7 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooMapView
     {
         RectTransform bondShade, bondBox, bondRename;
-        Text bondName, bondLevel, bondPerk, bondTreat, bondBall, bondFollow;
+        Text bondName, bondLevel, bondPerk, bondTreat, bondBall, bondFollow, bondCost;
         Text renameBonus, renameHint, renameSave;
         int previewAffection;
         InputField bondInput;
@@ -44,14 +44,14 @@ namespace ProjectZ.MapEdit
                 () => PersonalCare(ZooBondAction.Snack), 19);
             bondBall = ButtonAt(bondBox, "Ball", "", ZooIcon.Star, 87, 41, 164, 58, Honey, Ink,
                 () => PersonalCare(ZooBondAction.Ball), 19);
-            Copy(bondBox, Word("포만감 회복  ·  친밀도 +2", "Full meal  ·  Bond +2"), -87, -7, 169, 29, 15, Faded, TextAnchor.MiddleCenter);
-            Copy(bondBox, Word("공을 쫓아요  ·  친밀도 +1", "Chase  ·  Bond +1"), 87, -7, 169, 29, 15, Faded, TextAnchor.MiddleCenter);
+            Copy(bondBox, Word("포만 +20% · 친밀도 +2", "Food +20% · Bond +2"), -87, -7, 169, 29, 15, Faded, TextAnchor.MiddleCenter);
+            Copy(bondBox, Word("공 쫓기 · 친밀도 +1", "Chase  ·  Bond +1"), 87, -7, 169, 29, 15, Faded, TextAnchor.MiddleCenter);
             ButtonAt(bondBox, "Rename", Word("이름 변경","Rename"), ZooIcon.Edit, -87, -67, 164, 53, Mist, Forest, BeginRename, 19);
             bondFollow = ButtonAt(bondBox, "Follow", "", ZooIcon.Focus, 87, -67, 164, 53, Mist, Forest, ToggleFollow, 19);
             ButtonAt(bondBox, "Snapshot", Word("사진 촬영","Take photo"), ZooIcon.Focus, -87, -139, 164, 58, Emerald, Color.white, StartBondPhoto, 19);
-            ButtonAt(bondBox, "Album", Word("사진첩","Album"), ZooIcon.Grid, 87, -139, 164, 58, Mist, Forest, OpenBondAlbum, 19);
-            Copy(bondBox, Word("사진은 이 기기의 게임 안에 보관돼요", "Photos stay in the game on this device."),
-                0, -206, 324, 36, 16, Faded, TextAnchor.MiddleCenter, false);
+            albumButton = ButtonAt(bondBox, "Album", "", ZooIcon.Grid, 87, -139, 164, 58, Mist, Forest, OpenBondAlbum, 18);
+            RefreshAlbumCaption();
+            bondCost = Copy(bondBox, "", 0, -206, 324, 36, 17, Faded, TextAnchor.MiddleCenter);
             RefreshBondPanel(herd.Store.Now);
         }
 
@@ -81,16 +81,26 @@ namespace ProjectZ.MapEdit
             bondLevel.text = Word($"친밀도 {bond} / 100    포만감 {bonded.Fullness(now)}%",
                 $"Bond {bond} / 100    Fullness {bonded.Fullness(now)}%");
             bondLevel.color = bonded.Hungry(now) ? Danger : Forest;
-            bondPerk.text = bond >= ZooAnimal.HappyBond ? Word("애교를 부리며 두 번 뛰어요", "Greets you with two happy hops") :
+            bool sleeping = herd.Data.AnimalsAsleep;
+            bondPerk.text = sleeping ? SleepStatus : bond >= ZooAnimal.HappyBond ? Word("애교를 부리며 두 번 뛰어요", "Greets you with two happy hops") :
                 bond >= ZooAnimal.ApproachBond ? Word("다가와요   ·   친밀도 60에 애교", "Comes closer   ·   Happy hops at 60") :
                 bond >= ZooAnimal.LookAtBond ? Word("눈을 맞춰요   ·   친밀도 30에 다가오기", "Faces you   ·   Comes closer at 30") :
                 Word("친밀도 10에 눈 맞추기 해금", "Eye contact unlocks at bond 10");
             long treat = bonded.BondRemaining(ZooBondAction.Snack, now);
             long play = bonded.BondRemaining(ZooBondAction.Ball, now);
-            Change(bondTreat, treat > 0 ? ClockText(treat) : Word("특별 간식", "Treat"),
-                treat > 0 ? ZooIcon.Clock : ZooIcon.Carrot, treat > 0 ? Mist : Honey, Ink, treat == 0);
-            Change(bondBall, play > 0 ? ClockText(play) : Word("공놀이", "Play ball"),
-                play > 0 ? ZooIcon.Clock : ZooIcon.Star, play > 0 ? Mist : Honey, Ink, play == 0);
+            bool funds = herd.Data.Gold >= ZooStore.BondCost;
+            bool canTreat = !sleeping && funds && treat == 0;
+            bool canPlay = !sleeping && funds && play == 0;
+            string fee = $"{ZooStore.BondCost:N0} G";
+            Change(bondTreat, Word("특별 간식", "Treat") + "\n" + fee,
+                ZooIcon.Carrot, canTreat ? Honey : Mist, canTreat ? Ink : Faded, canTreat);
+            Change(bondBall, Word("공놀이", "Play ball") + "\n" + fee,
+                ZooIcon.Star, canPlay ? Honey : Mist, canPlay ? Ink : Faded, canPlay);
+            bondCost.color = sleeping || treat > 0 || funds ? Forest : Danger;
+            bondCost.text = sleeping ? Word("일어나면 간식과 공놀이를 할 수 있어요", "Treats and play resume after sleep") :
+                treat > 0 ? Word("다음 교감까지  ", "Next activity in  ") + GameClockText(treat) :
+                funds ? Word("한 번에 한 가지 활동을 선택해 주세요", "Choose one activity at a time") :
+                Word($"교감하려면 {fee}가 필요해요", $"You need {fee} per activity");
             Change(bondFollow, following ? Word("추적 끄기","Unfollow") : Word("따라가기","Follow"), ZooIcon.Focus, Mist, Forest);
         }
 
@@ -220,7 +230,9 @@ namespace ProjectZ.MapEdit
 
         void PersonalCare(ZooBondAction action)
         {
-            if (Current != bonded || !resident || bonded.BondRemaining(action, herd.Store.Now) > 0) return;
+            if (!bondShade || herd.Data.AnimalsAsleep || bonded?.Exhibited != true || Current != bonded || !resident ||
+                bonded.BondRemaining(action, herd.Store.Now) > 0) return;
+            if (herd.Data.Gold < ZooStore.BondCost) { RefreshBondPanel(herd.Store.Now); return; }
             int previous = bonded.affection;
             if (!herd.Store.BondWith(bonded, action)) { BackFromBond(); Notify(SaveError); return; }
             int delta = bonded.affection - previous;
@@ -231,8 +243,9 @@ namespace ProjectZ.MapEdit
             Fly(actor.transform.position, navigation.minZoom);
             StartCoroutine(AnimatePersonalCare(actor, snack));
             Respond(snack ? ZooIcon.Carrot : ZooIcon.Heart);
-            string effect = snack ? Word("포만감 회복", "Full again") : Word("공놀이", "Play time");
-            Notify(effect + Word("   ·   친밀도 ", "   ·   Bond ") + (delta > 0 ? "+" + delta : "MAX"));
+            string effect = snack ? Word("특별 간식", "Special treat") : Word("공놀이", "Play time");
+            Notify(effect + Word("   ·   친밀도 ", "   ·   Bond ") + (delta > 0 ? "+" + delta : "MAX") +
+                $"   ·   −{ZooStore.BondCost:N0} G");
         }
 
         IEnumerator AnimatePersonalCare(ZooResident actor, bool snack)
@@ -250,7 +263,7 @@ namespace ProjectZ.MapEdit
             float life = snack ? 2.35f : 3.35f;
             try
             {
-                for (float t = 0; t < life && actor && actor.Pen.Region.transform == pen && prop; t += Time.deltaTime)
+                for (float t = 0; t < life && actor && !herd.Data.AnimalsAsleep && actor.Pen.Region.transform == pen && prop; t += Time.deltaTime)
                 {
                     float travel = Mathf.Clamp01(t / .85f);
                     float fade = Mathf.Clamp01((life - t) / .42f);

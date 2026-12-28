@@ -110,8 +110,7 @@ namespace ProjectZ.MapEdit
         {
             var row = LandRule(type);
             if (row == null) return 0;
-            int first = Math.Min(row.initial, row.limit);
-            return first + (row.limit - first) * Math.Clamp(opened, 0, ZooExpansion.Count) / ZooExpansion.Count;
+            return Math.Min(row.limit, row.initial + Math.Clamp(opened, 0, ZooExpansion.Count));
         }
         public int LandAvailable(HabitatEnvironment type) => LandAtExpansion(type, Data.expansions.Count);
         public int NextLandExpansion(HabitatEnvironment type)
@@ -184,15 +183,18 @@ namespace ProjectZ.MapEdit
 
         internal bool InstallLand(HabitatRegion region, ZooEdit edit)
         {
+            if (Data.HasWork || !HabitatRoom) return false;
             int index = Data.landOrders.IndexOf(region.habitatId);
             if (index < 0 || Data.FirstHunt && (!Data.NeedsLand ||
                 region.environment != HabitatEnvironment.Grassland || LandNumber(region.habitatId) != 1) || !edit.install || edit.erase || edit.roadCount != 0 || edit.turns < 0 || edit.turns >= 6 ||
                 edit.objectId != region.habitatId || Data.IsOpen(region)) return false;
             Data.landOrders.RemoveAt(index);
+            Data.work = Order(ZooWorkKind.Habitat, region.habitatId);
             Data.SetLandOpen(region, true);
             Data.edits.Add(edit);
             if (Save()) return true;
             Data.edits.RemoveAt(Data.edits.Count - 1);
+            Data.work = default;
             Data.SetLandOpen(region, false);
             Data.landOrders.Insert(index, region.habitatId);
             return false;

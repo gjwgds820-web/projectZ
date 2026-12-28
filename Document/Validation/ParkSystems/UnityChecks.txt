@@ -1,0 +1,87 @@
+[OfficeB]
+ZL_CIRCUITS PASS | closed paths, enclosure clearance and 12 viewing stations
+ZL_WALKWAYS PASS | habitat and facility round trips, fountain, 43 sites, road extension and undo
+ZL_LAGOON PASS | goldfish confined to the pool at full capacity in all waterside copies
+ZL_FIVE PASS | 45 species fit the feeding bonus threshold in their own exhibit
+ZL_SPECIES PASS | one species per pen, transfers, last departure, rollback and save recovery
+ZL_MODELS PASS | 45 distinct prefabs, 180 skinned meshes across LODs, grade scale and sheen, poses and visitor shadow
+ZL_GRADE_ECONOMY PASS | 142 profiles, 5 grades, pricing, purchase odds, VIP and sets
+ZL_ANIMAL_NEEDS PASS | feed costs, automatic care, shared bond cost, sleep, illness, saved piles, cleanup and rollback
+ZL_SETS PASS | 3/5 thresholds, party receipts, no rerolls, storage, rollback and reload
+ZL_OPENING_TRANSFER PASS | reversed capture order, roles, adoption rollback, retry and archive replay
+ZL_FIRST_PAIR PASS | free names, two placements, both fed and petted, resume, rollback, legacy transfer and paid renames
+ZL_TRANSPORT PASS | old order, installation, paving, footprint reuse, reload and undo
+ZL_OPEN PASS | empty park, first rabbit, duplicate plots, automatic paths, rollback, undo and reload
+ZL_OPERATIONS PASS | tariffs, commissions, sailings, bin proximity, ratings, cleanup and trader
+ZL_EXPANSIONS PASS | 9 areas, 373 cells, transactions, roads, undo, northern exhibit and replay
+ZL_DISTRICTS PASS | 45 connected enclosures, 9 expansions, shared roads, service pairs and reload
+ZL_SHOP PASS | payment, deferred placement, rollback, activation, save replay and undo
+ZL_STAFF_MIGRATION PASS | old orders, sole building, replay, duplicate refund and footprint
+ZL_HUNTING_SHOP PASS | 45 habitat-matched species, initial rope only, level gates, v7 migration, island order, ammo quantities 1–99, consumption and rollback
+ZL_CAPTURE_LIMIT PASS | two starting slots, levels 2–4, gold, rollback, persistence, five returns
+ZL_DECOR_XP PASS | 5 copies, place 2, recover 2, replace 2, 0 extra rewards, place remaining 3, saved total 5
+ZL_DECOR PASS | v6 migration, purchase, storage, rollback, installation, copies and replay
+ZL_HUNT_SETTLEMENT PASS | write failure, reload, retry, fractional balance and single payout
+ZL_AMENITIES PASS | 15 garden models, 4 services, free visits, upgrades, sales, moves, storage, rollback and reload
+ZL_INTEREST PASS | per-resident popularity, placement, dwell time and 500 reaction rolls
+ZL_TICKETS PASS 39
+ZL_VISITORS PASS | 90/60/45s sailing, upgraded voyage reload, dock, pause, VIP manifest, sales, rollback, replay, opening hours and passenger bands
+ZL_MANAGEMENT PASS | score thresholds, peak level, adoption, empty park, recovery and admission
+ZL_ANIMAL_SEX PASS | saved identities, transfer retry, capture order and poultry
+ZL_INCUBATION PASS | inventory, 1-3 bays, office level, recovery, legacy eggs, time OR taps, reload and claims
+ZL_CARE PASS | two zebras, feeding, petting, deadlines, rollback, reload and migration
+ZL_KEEPERS PASS | grade odds, hiring, slots, shifts, rollback, reassignment and migration
+ZL_SHELTER_INCOME PASS | odd sales, carry reload, offline sales, rollback and retry
+ZL_OFFLINE PASS | opening, empty routes, night, meals, stress, rollback and duplicate protection
+ZL_ROSTER PASS | 54 profiles, 1200 searches, stable identities and no overlaps
+ZL_RECRUIT PASS | three candidates, explicit hire, refresh, dismissal, currency, KST reset and rollback
+ZL_PERSONNEL PASS | janitor, shared slots, leave, recovery, dismissal and room ownership
+ZL_OFFICE_EXPANSION PASS | 2/4/6 bedrooms, independent staffing, rollback, saved layouts and migration
+ZL_STAFF_ROOM PASS | storage, free placement, rotation, collision, migration, rollback, satisfaction, offline care and rest
+ZL_AUTOCARE PASS | intervals, offline shifts, recruitment, cooldowns, rollback and migration
+ZL_HIRED_WORKSTATIONS PASS | six hires, editable desks, collision fallback, rollback, slot identity and migration
+ZL_FULL_OFFICE PASS | five levels, ten hired employees and desks, rollback and persistence
+ZL_FEED PASS | species prices, settlement, rollback, stale targets and persistence
+ZL_EXHIBITS PASS | three stages, single slot, timed and offline upgrades, rollback, migration and recovery
+ZL_SHELTER PASS 65 lifecycle checks
+ZL_OFFICE_SCENE PASS | active build entry, dedicated camera and shared park services
+ZL_ACCOUNT_RESET PASS | isolated archive, recovery files, unrelated settings and rollback
+ZL_OFFICE_FLOW PASS | bedroom setup, hire, desk, leave, dismissal and tenth room navigation
+
+[FirstB]
+ZL_GUIDE PASS | full screen veil, clear CTA and stable hand on two consecutive cards
+ZL_TUTORIAL PASS | rabbit and zebra, rabbit placed, zebra adopted, rabbit fed and petted
+ZL_TUTORIAL_RESUME PASS | shop, order, rabbit name, placement, zebra transfer, care and opening
+ZL_TUTORIAL_GUARDS PASS | modal taps, back, only required steps, highlights and opening
+ZL_FIRST_TICKET PASS | admission amount, party size and first visitors
+ZL_FIELD_GUIDE PASS | 45 species, card tap, details and exit
+ZL_CONSOLE_BOAT PASS | console input, status, animal carrier and decline
+ZL_OPERATIONS_UI PASS | first sailing, ticket charges, ratings and expenses
+ZL_PARK_HOURS PASS | 09:00–20:00 and countdown across midnight
+ZL_LIVE_SESSION PASS | no offline boundary on focus loss, pause or resume
+ZL_DROPPING_UI PASS | mesh at recorded position, tap cleanup, single reward
+ZL_FEED_UI PASS | meal and bonding are independent
+ZL_SHELTER_BUILD PASS | mandatory construction on next hunt, no duplicates
+ZL_LIVE_OPERATIONS PASS | real party exits, insufficient balance, resume and single docking fee
+ZL_CONSOLE PASS | wallet, time, ferry and double dispatch
+ZL_SECOND_HUNT PASS | ordinary hunt with shelter
+
+[ShelterC]
+ZL_GUIDE PASS | full screen veil, clear CTA and stable hand on two consecutive cards
+ZL_TUTORIAL PASS | rabbit and zebra, rabbit placed, zebra adopted, rabbit fed and petted
+ZL_TUTORIAL_GUARDS PASS | modal taps, back, only required steps, highlights and opening
+ZL_FIRST_TICKET PASS | admission amount, party size and first visitors
+ZL_FIELD_GUIDE PASS | 45 species, card tap, details and exit
+ZL_MARINA PASS | three breakwater stages and passenger gangway
+ZL_OPERATIONS_UI PASS | first sailing, ticket charges, ratings and expenses
+ZL_PARK_HOURS PASS | 09:00–20:00 and countdown across midnight
+ZL_LIVE_SESSION PASS | no offline boundary on focus loss, pause or resume
+ZL_DROPPING_UI PASS | mesh at recorded position, tap cleanup, single reward
+ZL_FEED_UI PASS | meal and bonding are independent
+ZL_SHELTER_BUILD PASS | mandatory construction on next hunt, no duplicates
+ZL_UPGRADE_LAYOUT PASS | three clear controls, timed refresh, back and cancel
+ZL_SHELTER_ADMIT PASS | return order, cancel, five confirmations, grade fees, name and bond
+ZL_SHELTER_DEPARTURE PASS | mixed locks, direct hunt, empty return, manual adoption and payout
+ZL_SHELTER_BILL PASS | automatic notice, two restrictions, partial and full settlement, placement, adoption
+ZL_EMPTY_ZOO PASS | last exhibit closes the park
+

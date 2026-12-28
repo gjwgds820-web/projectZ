@@ -34,13 +34,8 @@ namespace ProjectZ.MapEdit.Editor
             {
                 (G,3,-4), (W,5,-4), (G,0,-4), (G,0,-7), (G,-3,-3),
                 (W,9,-4), (F,-4,-7), (F,-5,0), (G,-7,-1), (F,-9,2),
-                (G,-7,-4), (F,-6,4), (F,-10,6), (G,-12,5), (G,-13,8),
-                (F,-12,10), (W,-4,7), (F,-8,8), (G,-2,4), (W,-5,11),
-                (G,-9,12), (W,-7,15), (F,-10,15), (G,-13,17), (F,-12,19),
-                (W,-9,19), (G,-13,14), (G,-16,15), (G,-16,18), (G,8,-8),
-                (G,11,-7), (G,2,4), (W,4,5), (G,1,7), (G,0,10),
-                (G,3,9), (G,2,12), (F,0,15), (F,-2,13), (F,-4,17),
-                (F,7,1), (F,4,0), (F,11,-1), (G,9,4), (W,-12,0),
+                (G,-7,-4), (F,-6,4), (F,-10,6),
+                (G,-12,5), // Geometrically legal fourteenth site, beyond the shared cap.
             };
             var map = freshMap();
             ZooPlacement.PrepareLand(map);
@@ -51,14 +46,17 @@ namespace ProjectZ.MapEdit.Editor
             layout.Restore(store);
             var plots = herd.Pens.GroupBy(p => p.Region.environment).ToDictionary(g => g.Key,
                 g => g.OrderBy(p => ZooStore.LandNumber(p.Region.habitatId)).ToArray());
-            Check(catalog.SpeciesCount == sites.Length && plots[G].Length == 22 && plots[F].Length == 15 &&
-                plots[W].Length == 8, "one slot per distinct species");
+            Check(catalog.SpeciesCount == 45 && plots[G].Length == 22 && plots[F].Length == 15 &&
+                plots[W].Length == 8, "the species catalogue remains independent from installed capacity");
             Check(herd.PurchaseLand(plots[G][0]) && store.Import(new HuntingCaptureArchive.Document { version = 1,
                 hunts = new() { new HuntingCaptureArchive.Hunt { id = "first", animals = new() } } }, out _), "first hunt");
             store.Data.zooLevel = 10;
             store.Data.goldUnits = 100000L * 36000;
-            Check(store.LandAvailable(G) == 3 && herd.PurchaseLand(plots[G][1]) && herd.PurchaseLand(plots[G][2]) &&
-                !herd.PurchaseLand(plots[G][3]) && store.NextLandExpansion(G) == 1, "stored plots use the current allowance");
+            Check(store.Data.HabitatCapacity == 4 && store.PlacedHabitats == 0 &&
+                store.LandAvailable(G) == 4 && store.LandAvailable(F) == 4 && store.LandAvailable(W) == 4 &&
+                herd.PurchaseLand(plots[G][1]) && herd.PurchaseLand(plots[G][2]) && herd.PurchaseLand(plots[G][3]) &&
+                !herd.PurchaseLand(plots[G][4]) && store.NextLandExpansion(G) == 1 && store.HabitatRoom,
+                "stored plots consume purchase allowance but no installed slots");
             int[] used = {0,0,0};
             foreach (var (kind, q, r) in sites)
             {
@@ -66,7 +64,23 @@ namespace ProjectZ.MapEdit.Editor
                 if (!store.Data.IsLandPurchased(pen.Region))
                     Check(herd.PurchaseLand(pen), "buy " + pen.Region.habitatId);
                 var item = layout.Items.Single(x => x.habitat == pen.Region);
-                var result = layout.Install(item,new Vector2Int(q,r),0);
+                var cell = new Vector2Int(q,r);
+                if (layout.OpenPens.Count == 4 || layout.OpenPens.Count == 13)
+                {
+                    int before = store.PlacedHabitats, edits = store.Data.edits.Count;
+                    long balance = store.Data.goldUnits;
+                    Check(before == store.Data.HabitatCapacity && !store.HabitatRoom &&
+                        layout.Preview(item,cell,0).valid && layout.Install(item,cell,0) == Problem.Locked &&
+                        !item.Installed && !store.Data.HasWork && store.Data.IsLandPurchased(pen.Region) &&
+                        store.PlacedHabitats == before && store.Data.edits.Count == edits && store.Data.goldUnits == balance,
+                        "shared capacity rejects installation " + (before + 1) + " and preserves the order");
+                    if (before == 13) break;
+                    for (int i = 0; i < ZooExpansion.Count; i++)
+                        Check(layout.UnlockArea(i) && store.HabitatRoom && store.Data.HabitatCapacity == 5+i &&
+                            store.LandAvailable(G) == 5+i && store.LandAvailable(F) == 5+i &&
+                            store.LandAvailable(W) == Math.Min(8,5+i), "unlock district " + i);
+                }
+                var result = layout.InstallFinished(store, item, cell, 0);
                 Check(result == Problem.None, $"install {pen.Region.habitatId} at {q},{r} ({result})");
                 if (layout.OpenPens.Count == 2)
                 {
@@ -94,9 +108,6 @@ namespace ProjectZ.MapEdit.Editor
                     Check((pen.District & (ZooDistrict.Garden | ZooDistrict.Pond)) == 0, "pond effects cleared");
                 }
                 if (layout.OpenPens.Count != 1) continue;
-                for (int i = 0; i < ZooExpansion.Count; i++)
-                    Check(layout.UnlockArea(i) && store.LandAvailable(G) == ZooStore.LandAtExpansion(G,i+1),
-                        "unlock district " + i);
                 Check(store.PurchaseHunting(HuntingShop.Ground(2).Key) &&
                     store.PurchaseHunting(HuntingShop.Ground(4).Key), "purchase the two hunting grounds");
             }
@@ -104,8 +115,9 @@ namespace ProjectZ.MapEdit.Editor
             void Verify()
             {
                 var walk = new ZooWalkways(map,layout);
-                Check(layout.OpenPens.Count == 45 && layout.OpenPens.All(walk.CanVisit), "all gates reachable");
-                Check(!store.CanBuyLand(G) && !store.CanBuyLand(F) && !store.CanBuyLand(W), "complete collection limit");
+                Check(layout.OpenPens.Count == 13 && layout.OpenPens.All(walk.CanVisit), "all gates reachable");
+                Check(store.Data.HabitatCapacity == 13 && store.PlacedHabitats == 13 && !store.HabitatRoom &&
+                    store.Data.landOrders.Count == 1 && !store.Data.HasWork, "full park and one stored plot");
                 var multi = ZooDistrict.Loop | ZooDistrict.Access;
                 Check(layout.PlazaCount > 0 && layout.OpenPens.Any(p => (p.District & multi) == multi),
                     "shared plazas and multi-sided paths");
@@ -128,7 +140,7 @@ namespace ProjectZ.MapEdit.Editor
                 ZooPlacement.ServiceRate(pair,stop.cell,stop.kind,1) == ZooKiosk.Rate(stop.kind,1)+10 &&
                 ZooPlacement.ServiceRate(pair,new Vector2Int(2,0),snack.kind,1,snack) == ZooKiosk.Rate(snack.kind,1),
                 "paired service bonus and removal");
-            Debug.Log("ZL_DISTRICTS PASS | 45 connected enclosures, 9 expansions, shared roads, service pairs and reload");
+            Debug.Log("ZL_DISTRICTS PASS | 4 to 13 habitats, blocked 5th/14th, 9 expansions, shared roads, service pairs and reload");
         }
     }
 }

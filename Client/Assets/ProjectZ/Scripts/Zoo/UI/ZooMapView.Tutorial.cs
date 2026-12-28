@@ -98,6 +98,7 @@ namespace ProjectZ.MapEdit
 
         void PrepareShelter()
         {
+            if (!ShelterOpen && herd.Data.HasWork) { ShowConstruction(); return; }
             if (herd.Data.IsPurchased(MapFacilityKind.Shelter))
             {
                 if (!ShelterOpen) BeginInstall(Building(MapFacilityKind.Shelter));
@@ -113,7 +114,7 @@ namespace ProjectZ.MapEdit
 
         void FocusParkLesson()
         {
-            if (editing || parkGuide || switchingScene || Shopping || FirstReturnOpen || storageShade) return;
+            if (workPanel || editing || parkGuide || switchingScene || Shopping || FirstReturnOpen || storageShade) return;
             if (GuidingOpening)
                 ZooSpotlight.Focus(canvas.transform, (RectTransform)launchPark.transform.parent);
             else if (GuidingCare && page == Page.Pen)
@@ -127,6 +128,7 @@ namespace ProjectZ.MapEdit
 
         void RequireShelterBeforeHunt()
         {
+            if (herd.Data.HasWork) { ShowConstruction(); return; }
             var data = herd.Data;
             bool owned = data.IsPurchased(MapFacilityKind.Shelter);
             int price = ZooStore.BuildingPrice(MapFacilityKind.Shelter);
@@ -167,6 +169,11 @@ namespace ProjectZ.MapEdit
         {
             var data = herd.Data;
             if (FirstStepsActive || importFailed || HuntReceiptOpen || parkGuide || editing || Shopping || switchingScene) return;
+            if (data.work.Blocks(MapFacilityKind.Shelter))
+            {
+                if (data.work.tutorial) ShowConstruction();
+                return;
+            }
             if (ShelterOpen)
             {
                 buildingFirstShelter = false;
@@ -191,8 +198,8 @@ namespace ProjectZ.MapEdit
                     $" and tap Admit to review the fee. You can shelter up to {shelterLimit} animals until you have room."),
                 NextGuide, () =>
             ExplainStep(Word("보호비와 재배치", "Fees and placement"),
-                Word("입소할 때 낸 금액을 [[실제 24시간마다]]\n다시 내요. 보호소를 눌러 동물을\n사육장에 배치하거나 분양하면\n다음 보호비부터 청구되지 않아요.",
-                    "The admission fee repeats every 24 real hours. Open the shelter to place or rehome an animal at any time. Future fees then stop."),
+                Word("입소할 때 낸 금액을 [[게임 24시간마다]]\n다시 내요. 보호소를 눌러 동물을\n사육장에 배치하거나 분양하면\n다음 보호비부터 청구되지 않아요.",
+                    "The admission fee repeats every 24 game hours. Open the shelter to place or rehome an animal at any time. Future fees then stop."),
                 arrivals ? Word("귀환 동물 보기", "View arrivals") : OkayGuide, () =>
                 {
                     data.shelterIntroSeen = true;

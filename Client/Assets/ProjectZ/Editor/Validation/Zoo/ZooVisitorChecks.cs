@@ -138,11 +138,11 @@ namespace ProjectZ.MapEdit.Editor
                 store.Issue(1, 2, 1, out int solo) && solo == fare, "ordinary fares unchanged");
             using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
                 Check(!store.Issue(1, 3, 1, out _, out _) && v.vipAdmissions == 0 && v.issued == 3 &&
-                    data.Gold == fare * 3, "rollback admission on I/O failure");
+                    data.Gold == fare * 3 - fare * 3 * ZooOperatingRules.Current.ticketFeePercent / 100, "rollback admission on I/O failure");
             Check(store.Issue(1, 3, 1, out int paid, out var pass) && pass.Vip &&
                 paid == fare * rate && v.vipAdmissions == 1 && v.admissions == 4 &&
                 !store.Issue(1, 3, 1, out _), "single VIP admission");
-            var kiosk = new ZooKiosk { kind = ZooKioskKind.Gift };
+            var kiosk = new ZooKiosk { kind = ZooKioskKind.Gift, menuBits = 1, inventory = new[] { 1, 0, 0, 0, 0 } };
             var shade = new ZooKiosk { kind = ZooKioskKind.Rest, cell = Vector2Int.right };
             v.kiosks.Add(kiosk);
             v.kiosks.Add(shade);
@@ -150,14 +150,15 @@ namespace ProjectZ.MapEdit.Editor
             Check(!v.IsVip(3) && pass.Vip, "spending rate follows the guest, not the next ferry");
             using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
                 Check(!store.Sell(kiosk, 1, pass, out _) && !store.SellFeed(grass, animal, out _, pass) &&
-                    kiosk.orders == 0 && v.ShopRevenue == 0 && data.FeedRevenue == 0, "rollback optional sales");
+                    kiosk.orders == 0 && kiosk.OnHand(0) == 1 && v.ShopRevenue == 0 && data.FeedRevenue == 0, "rollback optional sales");
             Check(store.Sell(shade, 1, pass, out int free) && free == 0 && shade.revenue == 0 &&
                 store.Sell(kiosk, 1, pass, out int item) && item == rate * kiosk.UnitPrice && kiosk.orders == 1,
                 "paid merchandise and free shade");
+            Check(!kiosk.Serving && !store.Sell(kiosk, 1, pass, out _) && kiosk.orders == 1, "VIP respects sold out status");
             Check(store.SellFeed(grass, animal, out int feed, pass) && feed == rate * animal.feedPrice &&
                 data.Care(grass).feedOrders == 1, "one premium feed purchase");
             long balance = data.Gold;
-            Check(balance == v.ticketRevenue + v.ShopRevenue + data.FeedRevenue, "one settlement per purchase");
+            Check(balance + v.ops.fees.Total == v.ticketRevenue + v.ShopRevenue + data.FeedRevenue, "one settlement per purchase");
             store.Load();
             var restored = store.Data;
             Check(!store.Recovered && restored.visits.vipAdmissions == 1 && restored.visits.admissions == 4 &&
@@ -167,11 +168,12 @@ namespace ProjectZ.MapEdit.Editor
             Check(v.PassengerLimit == ZooVisits.Capacity(v.ship), "legacy manifest defaults to full capacity");
             v.Arrive(3, 1, passengers: 3);
             v.AdvanceClock(602.5);
+            long ticketCharges = v.ops.fees.tickets;
             Check(store.Issue(3, 0, 2, out int pair), "family admission across a demand change");
             store.Load();
             v = store.Data.visits;
             Check(!store.Recovered && v.playSeconds == 602.5 && v.MinuteOfDay == 660 &&
-                v.PassengerLimit == 3 && v.issued == 2 && store.Data.Gold == balance + pair,
+                v.PassengerLimit == 3 && v.issued == 2 && store.Data.Gold == balance + pair - (v.ops.fees.tickets - ticketCharges),
                 "reload preserves time, partial manifest and paid seats");
             Check(!store.Issue(3, 2, 2, out _) && store.Issue(3, 2, 1, out _) &&
                 !store.Issue(3, 3, 1, out _), "no sale beyond passenger limit");
@@ -184,6 +186,7 @@ namespace ProjectZ.MapEdit.Editor
                 "no ticket revenue after closing");
             // A v10 park stored a second per game minute. A second load must not convert it again.
             store.Data.version = 10;
+            foreach (var resident in store.Data.animals) resident.needs = default;
             v.playSeconds = 1440 + 61.25;
             Check(store.Save(), "legacy clock fixture");
             store.Load();

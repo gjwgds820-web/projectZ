@@ -39,8 +39,9 @@ namespace ProjectZ.MapEdit
             }
         }
 
-        public bool IsPurchased(MapFacilityKind kind) => orders.Contains(kind) || IsInstalled(kind);
-        public bool IsInstalled(MapFacilityKind kind) => installed.Contains(kind) ||
+        public bool IsPurchased(MapFacilityKind kind) => orders.Contains(kind) || Placed(kind);
+        public bool IsInstalled(MapFacilityKind kind) => Placed(kind) && !work.Blocks(kind);
+        internal bool Placed(MapFacilityKind kind) => installed.Contains(kind) ||
             kind == MapFacilityKind.StaffOffice && installed.Contains(MapFacilityKind.RestRoom);
 
         internal void GrantOriginalBuildings()
@@ -119,7 +120,8 @@ namespace ProjectZ.MapEdit
             if (kind == MapFacilityKind.RestRoom || BuildingPrice(kind) < 0 || index < 0 || !install.install || install.erase || Data.IsInstalled(kind) ||
                 string.IsNullOrEmpty(install.objectId) || install.objectId != BuildingId(kind)) return false;
             bool previousOfficeLayout=Data.sharedOfficeLayout;
-            return Trade(0, () =>
+            var job = Order(kind == MapFacilityKind.StaffOffice ? ZooWorkKind.Office : ZooWorkKind.Shelter, install.objectId);
+            return Book(0, job, () =>
             {
                 if(kind==MapFacilityKind.StaffOffice) Data.sharedOfficeLayout=true;
                 Data.orders.RemoveAt(index);
@@ -155,16 +157,19 @@ namespace ProjectZ.MapEdit
             var kind = Data.pendingKioskKind;
             if (!Data.HasKioskOrder(kind) || placement == null || !placement.Uses(this) ||
                 !placement.CanHostKiosk(cell, roads)) return false;
-            var kiosk = new ZooKiosk { cell = cell, kind = kind };
+            int due = placement.SiteBalance(cell, kind);
+            var kiosk = new ZooKiosk { cell = cell, kind = kind, constructing = true,
+                siteCredit = kind == ZooKioskKind.Rest ? 0 : placement.SitePrice(cell, kind) };
+            kiosk.InitializeRetail(Data.visits.KioskDay);
             roads.RememberSite(kiosk);
             var all = Data.visits.kiosks;
-            return Trade(0, () => { all.Add(kiosk); Data.SetKioskOrder(kind, false); },
+            return Book(due, Order(ZooWorkKind.Kiosk, cell:cell), () => { all.Add(kiosk); Data.SetKioskOrder(kind, false); },
                 () => { all.Remove(kiosk); Data.SetKioskOrder(kind, true); });
         }
 
         public bool StoreKiosk(ZooKiosk kiosk)
         {
-            if (kiosk == null || !Data.visits.Valid()) return false;
+            if (kiosk == null || Data.work.AtKiosk(kiosk) || !Data.visits.Valid() || !SettleKioskRent() || kiosk.rent.debt != 0) return false;
             var active = Data.visits.kiosks;
             int index = active.IndexOf(kiosk);
             if (index < 0) return false;
@@ -193,22 +198,34 @@ namespace ProjectZ.MapEdit
         // site is committed, without consuming a separate unplaced purchase.
         bool PlaceKioskCopy(ZooPlacement placement, ZooWalkways roads, ZooKiosk kiosk, Vector2Int cell, bool restoring)
         {
-            if (kiosk == null || placement == null || !placement.Uses(this) || !Data.visits.Valid()) return false;
+            if (kiosk == null || Data.work.AtKiosk(kiosk) || restoring && Data.HasWork || placement == null || !placement.Uses(this) || !Data.visits.Valid()) return false;
             var active = Data.visits.kiosks;
             int index = (restoring ? Data.storedKiosks : active).IndexOf(kiosk);
             if (index < 0 || !placement.CanHostKiosk(cell, roads, restoring ? null : kiosk)) return false;
-            var before = (kiosk.cell, kiosk.counterOffset, kiosk.stopOffset);
-            return Trade(0, () =>
+            if (!SettleKioskRent() || kiosk.rent.debt != 0) return false;
+            var before = (kiosk.cell, kiosk.counterOffset, kiosk.stopOffset, kiosk.siteCredit, kiosk.gateBonus,
+                kiosk.rent, kiosk.currentSite);
+            int due = placement.SiteBalance(cell, kiosk.kind, kiosk);
+            return Trade(-due, () =>
             {
+                // Moving to a cheaper pitch never refunds gold or resets the paid allowance.
+                if (kiosk.kind != ZooKioskKind.Rest)
+                    kiosk.siteCredit = System.Math.Max(kiosk.siteCredit, placement.SitePrice(cell, kiosk.kind));
+                kiosk.Relocate(Data.visits.KioskDay, placement.SitePrice(cell, kiosk.kind));
                 kiosk.cell = cell;
                 roads.RememberSite(kiosk);
                 if (!restoring) return;
+                kiosk.constructing = true;
+                Data.work = Order(ZooWorkKind.Kiosk, cell:cell);
                 Data.storedKiosks.RemoveAt(index);
                 active.Add(kiosk);
             }, () =>
             {
-                (kiosk.cell, kiosk.counterOffset, kiosk.stopOffset) = before;
+                (kiosk.cell, kiosk.counterOffset, kiosk.stopOffset, kiosk.siteCredit, kiosk.gateBonus,
+                    kiosk.rent, kiosk.currentSite) = before;
                 if (!restoring) return;
+                Data.work = default;
+                kiosk.constructing = false;
                 active.Remove(kiosk);
                 Data.storedKiosks.Insert(index, kiosk);
             });

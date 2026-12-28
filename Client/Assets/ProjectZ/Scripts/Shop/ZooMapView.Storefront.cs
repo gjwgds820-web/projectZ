@@ -18,7 +18,7 @@ namespace ProjectZ.MapEdit
             readonly RectTransform root, top, sections, window, belt, previous, next, track, thumb, empty;
             readonly ZooShopRail rail;
             readonly Text zoo, field, office, premium, money, gems, emptyText;
-            static readonly Shelf[] zooShelves = { Shelf.All, Shelf.Land, Shelf.Buildings, Shelf.Decor, Shelf.Garden };
+            static readonly Shelf[] zooShelves = { Shelf.All, Shelf.Land, Shelf.Buildings, Shelf.Decor, Shelf.Garden, Shelf.Feed };
             static readonly Shelf[] openingShelves = { Shelf.Land };
             static readonly Shelf[] huntShelves = { Shelf.All, Shelf.Grounds, Shelf.Rope, Shelf.Ammo, Shelf.Lures,
                 Shelf.Traps, Shelf.Wire, Shelf.Upgrade };
@@ -43,6 +43,7 @@ namespace ProjectZ.MapEdit
             int columns, steps;
             float width, height, cardWidth, cardHeight;
             long balance = -1, diamonds = -1;
+            ZooWorkKind listedWork;
             bool returning;
             string T(string kr, string en) => park.Word(kr, en);
             static readonly Color Milk = new Color32(255,253,238,255);
@@ -188,6 +189,7 @@ namespace ProjectZ.MapEdit
                 Shelf.Buildings => T("건물","Buildings"),
                 Shelf.Decor or Shelf.Furniture => T("꾸미기","Decor"),
                 Shelf.Garden => T("조경","Garden"),
+                Shelf.Feed => T("사료","Feed"),
                 _ => T("전체","All")
             };
 
@@ -200,6 +202,7 @@ namespace ProjectZ.MapEdit
                 Shelf.Buildings => ZooIcon.Home,
                 Shelf.Decor or Shelf.Furniture => ZooIcon.Star,
                 Shelf.Garden => ZooIcon.Leaf,
+                Shelf.Feed => ZooIcon.Carrot,
                 _ => ZooIcon.Grid
             };
 
@@ -251,7 +254,8 @@ namespace ProjectZ.MapEdit
                 Arrange(0);
             }
 
-            static Color Tint(Product item) => item.Hunt != null ? (item.Hunt.Shelf switch
+            static Color Tint(Product item) => item.Feed != null ? FeedTint(item.Feed) :
+                item.Hunt != null ? (item.Hunt.Shelf switch
             {
                 HuntingShelf.Grounds => item.Hunt.Variant == 0 ? Sea : item.Hunt.Variant == 2 ? Apricot : Lavender,
                 HuntingShelf.Rope => (item.Hunt.Tile / 3) switch { 0 => Lime, 1 => Sea, 2 => Lavender, _ => Apricot },
@@ -303,7 +307,13 @@ namespace ProjectZ.MapEdit
                 Panel(sky,"Light",Mid,0,y+2,lamp?35:131,13,new Color32(65,105,72,32),7,true);
                 var picture = At(sky, "Model", Mid,0,low?-9:1,198,148.5f).gameObject.AddComponent<RawImage>();
                 Text badge = null;
-                if (item.Hunt != null)
+                if (item.Feed != null)
+                {
+                    FeedArt(picture, item.Feed);
+                    var tag = Panel(sky,"Stock",Mid,80,55,78,33,Forest,16,true);
+                    badge = park.Copy(tag,"",0,1,70,29,17,Milk,TextAnchor.MiddleCenter);
+                }
+                else if (item.Hunt != null)
                 {
                     item.Hunt.Art(picture);
                     var tag = Panel(sky,"Stock",Mid,80,55,78,33,Forest,16,true);
@@ -333,7 +343,7 @@ namespace ProjectZ.MapEdit
                     var bonus = item.ExpansionStage > 0 ? BedroomChange(item.ExpansionStage) : park.FurnitureBonus(item.Furniture.Value);
                     park.Copy(art,bonus,0,-88,242,25,19,Forest,TextAnchor.MiddleCenter);
                 }
-                bool wide=item.Special || item.Land || item.Prop || officeItem;
+                bool wide=item.Special || item.Land || item.Prop || officeItem || item.Feed != null;
                 var label = Panel(art,"Price",Mid,0,officeItem ? -130 : -103,wide ? 189 : 153,41,Lime,20,true);
                 var icon = Glyph(label,ZooIcon.Coin,wide ? -70 : -51,0,27,Forest);
                 var state = park.Copy(label,"",16,1,wide ? 137 : 103,34,21,Forest,TextAnchor.MiddleCenter);
@@ -345,14 +355,27 @@ namespace ProjectZ.MapEdit
 
             void Paint(Tile tile)
             {
+                if (tile.Item.Feed != null) { PaintFeed(tile); return; }
                 if (tile.Item.Incubator) { PaintIncubator(tile); return; }
                 if (tile.Item.ExpansionStage > 0) { PaintExpansion(tile); return; }
                 if (tile.Item.Furniture.HasValue) { PaintFurniture(tile); return; }
                 if (tile.Item.Special) { PaintSpecial(tile); return; }
                 if (tile.Item.Hunt != null) { PaintHunt(tile); return; }
+                if (park.BuildingInProgress(tile.Item))
+                {
+                    tile.State.text = T("공사 중","Building");
+                    tile.State.color = Ink;
+                    tile.Symbol.icon = ZooIcon.Clock;
+                    tile.Symbol.color = Forest;
+                    tile.Symbol.SetVerticesDirty();
+                    tile.Label.GetComponent<ZooPlate>().color = Honey;
+                    return;
+                }
                 bool stored = FromStorage(tile.Item, false), live = park.Operating(tile.Item);
                 bool locked = park.PlotLocked(tile.Item) && !stored;
                 tile.State.text = stored ? T("보관 중","Stored") : live ? T("운영 중","Open") : Cost(tile.Item);
+                if (tile.Item.Retail && !stored)
+                    tile.State.text = $"{ZooKiosk.BuildCost}–{ZooKiosk.TopSitePrice} G";
                 if (tile.Item.Land)
                 {
                     var type = tile.Item.Environment.Value;
@@ -491,7 +514,15 @@ namespace ProjectZ.MapEdit
 
             void RefreshBalance()
             {
-                if (balance==park.herd.Data.Gold && diamonds==park.herd.Data.diamonds) return;
+                // A building can finish while browsing without a change in either currency.
+                var work = park.herd.Data.work.kind;
+                bool changed = listedWork != work;
+                if (!FeedStockChanged() && !changed && balance==park.herd.Data.Gold && diamonds==park.herd.Data.diamonds) return;
+                if (changed)
+                {
+                    listedWork = work;
+                    foreach (var tile in shown) Paint(tile);
+                }
                 diamonds = park.herd.Data.diamonds;
                 gems.text = $"{diamonds:N0}";
                 balance = park.herd.Data.Gold;

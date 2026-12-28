@@ -30,7 +30,8 @@ namespace ProjectZ.MapEdit
         {
             const int Pine = 0x276D60, Timber = 0xC78753, Cream = 0xFFF1CC;
             const float aisle = OfficeFloor.Aisle, depth = OfficeFloor.OuterDepth;
-            int[] textiles = { 0x93CFC6, 0xF9BB90, 0xB6BDE4, 0xA6D69D, 0xE9ADBD, 0xA7CBDE };
+            int[] textiles = { 0x93CFC6, 0xF9BB90, 0xB6BDE4, 0xA6D69D, 0xE9ADBD, 0xA7CBDE,
+                0xF4D885, 0xA2D5AA, 0xE8B69C, 0xADB4E1 };
 
             void Screen(float x, float z, float length, bool alongZ, float h, int tone)
             {
@@ -58,7 +59,7 @@ namespace ProjectZ.MapEdit
                 float direction = rear ? 1 : -1;
                 var room = OfficeFloor.Bedroom(i);
                 float x = room.center.x, z = room.center.y;
-                int tone = textiles[i - 1];
+                int tone = textiles[(i - 1) % textiles.Length];
                 b.Box(new V(x,.002f,z),room.width-.05f,.006f,room.height-.04f,tone);
                 b.Box(new V(x,.006f,z),room.width-.34f,.004f,room.height-.33f,Cream);
                 for (int row=0;row<10;row++)

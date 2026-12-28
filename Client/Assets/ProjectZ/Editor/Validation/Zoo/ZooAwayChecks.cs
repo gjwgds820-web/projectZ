@@ -16,6 +16,7 @@ namespace ProjectZ.MapEdit.Editor
         public static void Run(ZooMap map, ZooSpecies species, string path)
         {
             const long origin = 1900000000;
+            const int hour = ZooVisits.SecondsPerHour;
             long now = origin;
             var store = new ZooStore(path, species, map.GetHabitats(), () => now);
             var herd = new ZooHerd(store, species, map);
@@ -30,19 +31,23 @@ namespace ProjectZ.MapEdit.Editor
                 var resident = species.Starter();
                 store.Data.animals.Add(resident);
                 Require(herd.Place(resident, pen, herd.Suggest(resident, pen)) == ZooHerd.Reject.None, "first placement");
+                // 44% at opening reaches the 33% hunger threshold after 11 game hours.
+                resident.needs.foodSeconds = 44 * ZooAnimal.SecondsPerPoint;
+                store.Data.feedStock[0] = 2; // Both grassland rations must survive sleep.
                 Require(store.BeginAbsence() && !store.AwayPending, "a new park waits for its opening");
                 store.Data.parkOpened = true;
                 store.Data.zooLevel = 2;
-                store.Data.visits.kiosks.Add(new ZooKiosk { level = 3 });
+                store.Data.visits.kiosks.Add(new ZooKiosk { level = 3, menuBits = 1,
+                    inventory = new[] { 1000, 0, 0, 0, 0 } });
                 Require(store.BeginAbsence(), "departure checkpoint");
                 long gold = store.Data.Gold;
-                now += 3300; // 09:00 through 20:00
+                now += 11 * hour; // 09:00 through 20:00
                 store.Load();
                 var before = JsonUtility.ToJson(store.Data);
                 using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
                     Require(!Settle(out var failed) && failed.Total == 0 && store.AwayPending &&
                         JsonUtility.ToJson(store.Data) == before, "failed write fully rolls back and retains interval");
-                Require(Settle(out var today) && today.seconds == 3300 && today.visitors > 0 && today.tickets > 0 &&
+                Require(Settle(out var today) && today.seconds == 11 * hour && today.visitors > 0 && today.tickets > 0 &&
                     today.feed > 0 && today.shops > 0 && today.hungry == 1 &&
                     store.Data.visits.MinuteOfDay == ZooVisits.Closes && store.Data.Gold == gold + today.Total &&
                     store.Data.visits.admissions == today.visitors && store.Data.visits.ticketRevenue == today.tickets &&
@@ -53,14 +58,24 @@ namespace ProjectZ.MapEdit.Editor
                 Require(!store.Recovered && Settle(out var again) && again.Total == 0 && store.Data.Gold == gold, "no repayment");
                 resident = store.Data.animals.Single();
                 int score = ZooPopularity.Score(store.Data, resident);
-                Require(resident.Hungry(now) && store.Tend(resident, true) && !resident.Hungry(now) &&
-                    ZooPopularity.Score(store.Data, resident) > score, "feeding restores appeal");
+                Require(resident.Fullness(now) == 33 && store.Data.AnimalsAsleep && !store.Tend(resident, true) &&
+                    !store.Tend(resident, false) && store.Data.feedStock[0] == 2 &&
+                    resident.Fullness(now) == 33 && ZooPopularity.Score(store.Data, resident) == score,
+                    "manual care cannot wake an animal or consume food at closing");
                 Require(store.BeginAbsence(), "night pause");
-                now += 3900;
-                Require(Settle(out var night) && night.Total == 0 && store.Data.visits.MinuteOfDay == ZooVisits.Opens &&
-                    store.Data.visits.DayNumber == 2 && store.Tend(resident, true), "night passes and an unpetted resident can eat again");
+                now += 13 * hour;
+                int rent = store.Data.visits.kiosks.Single().DailyRent;
+                gold -= rent;
+                Require(Settle(out var night) && night.kioskRent == rent && night.Total == -rent &&
+                    store.Data.visits.MinuteOfDay == ZooVisits.Opens &&
+                    store.Data.visits.DayNumber == 2, "night passes and rent is charged once");
+                Require(resident.Fullness(now) == 20 && store.Data.feedStock[0] == 2 && !store.Data.AnimalsAsleep &&
+                    store.Tend(resident, true) && resident.Fullness(now) == 25 && store.Data.feedStock[0] == 1 &&
+                    store.Tend(resident, true) && resident.Fullness(now) == 30 &&
+                    store.Data.feedStock[0] == 0 && !store.Tend(resident, true),
+                    "overnight decay continues and both saved rations can be used once awake");
                 Require(store.BeginAbsence(), "disconnected pause");
-                now += 600;
+                now += 2 * hour;
                 Require(Settle(out var cut, connected: false) && cut.Total == 0 && cut.visitors == 0 &&
                     store.Data.Gold == gold && store.Data.visits.MinuteOfDay == 11 * 60,
                     "no trade without a path");
@@ -94,45 +109,60 @@ namespace ProjectZ.MapEdit.Editor
                 var employee = store.Data.applicants[0];
                 employee.grade = 1;
                 employee.specialty = HabitatEnvironment.Forest;
+                store.Data.goldUnits += 100000L * 36000; // Keep payroll funded over the month-long absence.
+                store.Data.feedStock[2] = 100; // Grassland, prime.
+                store.Data.feedStock[5] = 20;  // Forest, prime. Never used for the grassland.
                 Require(store.HireCandidate(employee) && store.BeginAbsence(), "assign junior");
                 var shift = now;
-                now = shift + 10 * 3600;
+                now = shift + 10 * hour;
                 Require(Settle(out var working) && working.cared == 1 && !resident.Hungry(now) &&
                     employee.Stress(now, store.Data.RestSeconds) == 100 && working.stressed == 1 &&
                     resident.affection == 0 && resident.fed && !resident.petted &&
-                    resident.lastMealAt == shift + 9 * 3600 + 40 * 60, "stress delays feeding without creating bond");
-                now += 10 * 60;
-                Require(store.AutoCare(out var fed) && fed == 1 && resident.lastMealAt == now,
-                    "delayed round completes at 10:10");
+                    resident.lastMealAt == shift + 30 * ZooVisits.SecondsPerMinute &&
+                    resident.Fullness(now) == 91 && store.Data.feedStock[2] == 96 && store.Data.feedStock[5] == 20,
+                    "hungry junior round consumes four compatible portions, then waits for a whole portion to fit");
+                Require(store.BeginAbsence(), "working until the rest boundary");
+                now = shift + 12 * hour;
+                Require(Settle(out var handoff) && handoff.cared == 1 && !employee.OnDuty(now, store.Data.RestSeconds) &&
+                    resident.lastMealAt == now - 1 && resident.Fullness(now) == 100 && resident.affection == 0 &&
+                    store.Data.feedStock[2] == 95 && !employee.Unpaid && store.AutoCare(out var duplicateCare) && duplicateCare == 0,
+                    "junior tops up once just before resting, without earning bonus affection");
                 Require(store.BeginAbsence(), "rest pause");
-                now = shift + 18 * 3600;
-                Require(Settle(out var rested) && rested.hungry == 1 && rested.stressed == 0 &&
-                    employee.Stress(now, store.Data.RestSeconds) == 50 && rested.visitors > 0,
-                    "rest relieves stress, hungry animals remain viewable");
+                now = shift + 18 * hour;
+                Require(Settle(out var rested) && rested.hungry == 0 && rested.stressed == 0 &&
+                    employee.Stress(now, store.Data.RestSeconds) == 50 && rested.visitors == 0 &&
+                    store.Data.feedStock[2] == 95 && resident.Fullness(now) == 94,
+                    "six overnight hours relieve stress and cost six points without feeding during rest");
                 Require(store.BeginAbsence(), "long pause");
-                now += 30 * 86400L;
-                Require(Settle(out var month) && month.seconds == 30 * 86400L && month.visitors > 0, "whole days");
+                now += 30 * ZooVisits.SecondsPerDay;
+                long priorOrders = ferry.kiosks.Single().orders;
+                int priorStock = ferry.kiosks.Single().OnHand(0);
+                Require(Settle(out var month) && month.seconds == 30 * ZooVisits.SecondsPerDay && month.visitors > 0 &&
+                    month.kioskRent == 30L * rent &&
+                    ferry.kiosks.Single().orders - priorOrders == priorStock - ferry.kiosks.Single().OnHand(0),
+                    "whole days charge daily rent and never sell more than the available stock");
                 store.Load();
                 Require(!store.Recovered && Settle(out var final) && final.Total == 0, "long gap save can reload once");
                 // The daily invoice and revenue withholding are separate operations. Only
                 // business income is split. A failed publish must preserve the half-gold carry.
                 store.Data.shelterDebt = 1000000;
-                store.Data.visits.playSeconds = 0;
+                Require(store.BeginAbsence(), "wait for morning");
+                now += 4 * hour;
+                Require(Settle(out _) && store.Data.visits.OpenNow, "resume at the next opening without rewinding payroll");
                 store.Data.visits.pendingOpening = true;
-                ZooKiosk Shop() => store.Data.visits.kiosks.Single();
-                Shop().kind = ZooKioskKind.Snack;
-                Shop().level = 1;
+                bool SellMeal() => store.SellFeed(id, store.Data.animals.Single(), out _);
+                store.Data.visits.ops.fees.feedCarry = 0;
                 gold = store.Data.Gold;
-                Require(store.Sell(Shop()) && store.Data.Gold == gold + 1 && store.Data.shelterHalfGold, "first odd sale");
+                Require(SellMeal() && store.Data.Gold == gold + 1 && store.Data.shelterHalfGold, "first odd sale");
                 store.Load();
                 Require(!store.Recovered && Settle(out _) && store.Data.shelterHalfGold, "carry survives reload");
                 before = JsonUtility.ToJson(store.Data);
                 using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
-                    Require(!store.Sell(Shop()) && JsonUtility.ToJson(store.Data) == before, "failed shared revenue rollback");
-                Require(store.Sell(Shop()) && store.Data.Gold == gold + 1 && store.Data.shelterDebt == 999999 &&
-                    !store.Data.shelterHalfGold, "two single-gold sales pay one gold");
+                    Require(!SellMeal() && JsonUtility.ToJson(store.Data) == before, "failed shared revenue rollback");
+                Require(SellMeal() && store.Data.Gold == gold + 1 && store.Data.shelterDebt == 999999 &&
+                    !store.Data.shelterHalfGold, "two single-gold feed sales withhold one gold");
                 Require(store.BeginAbsence(), "withheld offline settlement");
-                now += 600;
+                now += 2 * hour;
                 gold = store.Data.Gold;
                 long debt = store.Data.shelterDebt;
                 before = JsonUtility.ToJson(store.Data);

@@ -82,7 +82,7 @@ namespace ProjectZ.MapEdit.Editor
                 {
                     var item = layout.Items.Single(i => i.habitat == pen.Region);
                     Require(herd.PurchaseLand(pen) && layout.SuggestLand(item, Vector3.zero, out var target)
-                        && layout.Install(item, target, 0) == ZooPlacement.Problem.None, "prepare grassland");
+                        && layout.InstallFinished(store, item, target, 0) == ZooPlacement.Problem.None, "prepare grassland");
                     layout.SetExhibits(herd);
                 }
                 var a = plots[0];

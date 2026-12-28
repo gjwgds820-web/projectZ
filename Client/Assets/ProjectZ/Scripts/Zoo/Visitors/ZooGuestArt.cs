@@ -55,6 +55,7 @@ namespace ProjectZ.MapEdit
 
         public void Dispose()
         {
+            ReleaseStreetArt();
             foreach (var rig in guests.Values)
                 foreach (var mesh in rig) UnityEngine.Object.Destroy(mesh);
             foreach (var mesh in booths.Values) UnityEngine.Object.Destroy(mesh);
@@ -424,10 +425,14 @@ namespace ProjectZ.MapEdit
 
         internal sealed class Builder
         {
-            public readonly Texture2D Palette = new Texture2D(8, 8, TextureFormat.RGBA32, false)
+            public readonly Texture2D Palette;
+            public Builder(int paletteWidth = 8)
             {
-                name = "Visitor palette", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
-            };
+                Palette = new Texture2D(paletteWidth, 8, TextureFormat.RGBA32, false)
+                {
+                    name = "Visitor palette", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
+                };
+            }
             readonly Dictionary<int, Vector2> colors = new();
             readonly List<V> points = new();
             readonly List<int> indices = new();
@@ -535,6 +540,7 @@ namespace ProjectZ.MapEdit
             {
                 if (dirty) { Palette.Apply(false, false); dirty = false; }
                 var mesh = new Mesh { name = name };
+                if (points.Count > ushort.MaxValue) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(points);
                 mesh.SetUVs(0, uv);
                 mesh.SetTriangles(indices, 0);

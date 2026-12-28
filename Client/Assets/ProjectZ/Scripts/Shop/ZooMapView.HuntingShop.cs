@@ -48,7 +48,12 @@ namespace ProjectZ.MapEdit
                 {
                     var button = Panel(quantity,id,Mid,x,0,48,41,Mist,17);
                     park.Copy(button,sign,0,1,44,40,28,Forest,TextAnchor.MiddleCenter);
-                    Action(button,()=> { orderCount = Mathf.Clamp(orderCount+delta,1,selected.Hunt.MaxPurchase); RefreshDetail(); });
+                    Action(button,() =>
+                    {
+                        int limit = selected.Feed != null ? FeedOrderLimit(selected.Feed) : selected.Hunt.MaxPurchase;
+                        orderCount = Mathf.Clamp(orderCount + delta, 1, Mathf.Max(1, limit));
+                        RefreshDetail();
+                    });
                     return button.GetComponent<Button>();
                 }
                 less = Step("Less",-72,"−",-1);
@@ -64,6 +69,11 @@ namespace ProjectZ.MapEdit
                 info.gameObject.SetActive(!equipment);
                 if (equipment) effectDescription.text = offer.Effect(park.ko);
                 bool stepper = offer != null && offer.MaxPurchase > 1 && !purchased && !Locked(offer);
+                ShowQuantity(stepper);
+            }
+
+            void ShowQuantity(bool stepper)
+            {
                 quantity.gameObject.SetActive(stepper);
                 effect.rectTransform.anchoredPosition = new Vector2(stepper ? -105 : 0,-88);
                 effect.rectTransform.sizeDelta = new Vector2(stepper ? 242 : 455,36);

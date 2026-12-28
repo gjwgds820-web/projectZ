@@ -112,7 +112,7 @@ namespace ProjectZ.MapEdit
                 skip.onClick.AddListener(() => Finish(onLater));
             }
             var action = Box(card,"Continue",choice ? 126 : 0,-104,318,72);
-            var fill = Plate(action,Gold,30,true);
+            var fill = Plate(action,Gold,30,choice);
             fill.raycastTarget = true;
             Label(Box(action,"Label",-13,0,246,56),button,25,true,TextAnchor.MiddleCenter);
             var arrow = Box(action,"Arrow",122,0,28,28).gameObject.AddComponent<ZooGlyph>();
@@ -121,6 +121,7 @@ namespace ProjectZ.MapEdit
             arrow.raycastTarget = false;
             var go = action.gameObject.AddComponent<Button>();
             go.targetGraphic = fill;
+            if (!choice) go.transition = Selectable.Transition.None;
             go.navigation = new Navigation { mode = Navigation.Mode.None };
             go.onClick.AddListener(() =>
             {

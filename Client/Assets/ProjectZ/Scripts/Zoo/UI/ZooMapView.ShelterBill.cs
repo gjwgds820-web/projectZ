@@ -113,8 +113,8 @@ namespace ProjectZ.MapEdit
             billExplanation.text = due
                 ? Word("미납 중에도 동물은 계속 보호해요.\n납부 전에는 추가 입소와 귀환 동물 배치가 제한돼요.\n동물원 영업 수익의 50%로 미납액을 자동 납부해요.",
                     "Animals remain safe. New admissions and placement of new catches are paused until paid.\n50% of zoo sales goes toward the balance.")
-                : Word("입소비에 첫날 보호비가 포함돼요.\n입소 후 실제 24시간이 지날 때마다\n각 동물의 입소비와 같은 금액이 청구돼요.",
-                    "The admission fee covers the first day.\nEach animal renews at its grade rate every 24 real hours.");
+                : Word("입소비에 첫날 보호비가 포함돼요.\n입소 후 게임 24시간이 지날 때마다\n각 동물의 입소비와 같은 금액이 청구돼요.",
+                    "The admission fee covers the first day.\nEach animal renews at its grade rate every 24 game hours.");
             billHint.color = Faded;
             billHint.text = !due ? Word("미납된 보호비가 없어요", "All fees paid")
                 : payment == 0 ? Word("골드가 생기면 직접 납부할 수도 있어요", "You can also pay directly when you have gold.")

@@ -89,7 +89,7 @@ namespace ProjectZ.MapEdit
         public bool ViewExhibit(ZooSetPass pass, string habitatId, out int paid)
         {
             paid = 0;
-            if (!Data.visits.OpenNow || pass == null || !habitats.TryGetValue(habitatId, out var region) || !Data.IsOpen(region)) return false;
+            if (!Data.visits.OpenNow || pass == null || !habitats.TryGetValue(habitatId, out var region) || !Data.IsOpen(region) || Data.Constructing(habitatId)) return false;
             var rules = ZooSetRules.Current;
             int fresh = Data.SetsAt(habitatId).Mask(rules.ticketThreshold) & ~pass.paidMask;
             if (fresh == 0) return true;

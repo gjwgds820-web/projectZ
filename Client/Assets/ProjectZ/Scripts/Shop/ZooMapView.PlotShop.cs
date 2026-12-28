@@ -118,8 +118,9 @@ namespace ProjectZ.MapEdit
                 }
                 info.text = T($"정원 {pen.Region.capacity}마리   ·   한 사육장에 한 종류",
                     $"Capacity {pen.Region.capacity}   ·   One species per habitat");
-                int max = ZooStore.LandLimit(item.Environment.Value);
-                effect.text = T($"지도 확장으로 최대 {max}개까지 구매할 수 있어요",$"Expand the park to unlock up to {max} habitats");
+                var store = park.herd.Store;
+                effect.text = T($"전체 사육장 배치 {store.PlacedHabitats}/{store.Data.HabitatCapacity}  ·  땅 해금마다 +1곳",
+                    $"All sites {store.PlacedHabitats}/{store.Data.HabitatCapacity}  ·  +1 per district");
             }
 
             // Payment is already committed. Interpolate only the displayed balance.

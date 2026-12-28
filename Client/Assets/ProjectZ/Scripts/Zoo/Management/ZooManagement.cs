@@ -7,22 +7,26 @@ namespace ProjectZ.MapEdit
     {
         public const int PerLevel = 20;
         public const int PerUpgrade = 10;
-        public const int BaseTicket = 100;
+        public static int BaseTicket => ZooOperatingRules.Current.baseTicket;
+        public readonly int AnimalTicket;
         public readonly int Animals, Bond, Staff, Facilities, Decorations, Level;
         public int Score => Animals + Bond + Staff + Facilities + Decorations;
         public int Next => Level * PerLevel;
         // Earned levels add one gold each after the initial admission price.
-        public int AdmissionPrice => BaseTicket + (Level - 1);
+        public int AdmissionPrice => BaseTicket + AnimalTicket + (Level - 1) * ZooOperatingRules.Current.ticketPerLevel;
         public int Ticket => Animals == 0 ? 0 : AdmissionPrice;
         public int FeedLimit => Level - 1;
 
         internal ZooManagement(ZooState park, ZooAnimal excluding)
         {
+            var tariff = ZooOperatingRules.Current;
+            AnimalTicket = 0;
             int animals = 0, bond = 0, staff = 0, upgrades = park.visits.port - 1;
             foreach (var a in park.animals)
             {
                 if (a == excluding || !a.Exhibited) continue;
                 animals += a.appeal;
+                AnimalTicket += tariff.Extra(a.rarity);
                 bond += a.affection;
             }
             foreach (var keeper in park.keepers) staff += keeper.Points;

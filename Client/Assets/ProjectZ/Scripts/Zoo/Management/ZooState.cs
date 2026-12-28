@@ -20,11 +20,6 @@ namespace ProjectZ.MapEdit
         // A meal is a need, while "fed" is a step in a two-action bond round.
         // Petting, transferring a resident and reloading must not refill this meter.
         public long lastMealAt;
-        public const int MealSeconds = 3600;
-        public int Fullness(long now) => !Exhibited || lastMealAt <= 0 || now <= lastMealAt ? 100 :
-            100 - (int)(Math.Min(MealSeconds, now - lastMealAt) * 100 / MealSeconds);
-        public bool Hungry(long now) => Fullness(now) <= 33;
-        public bool HasMeal(long now) => fed && !Hungry(now);
         public long CareRemaining(long now) => Math.Max(0, careUntil - now);
         // Rehydrate prices and management points from the catalog on every load.
         [NonSerialized] public int feedPrice, appeal;
@@ -59,7 +54,7 @@ namespace ProjectZ.MapEdit
         public bool IsCatch => IsCatchId(huntId);
         internal static bool IsCatchId(string id) =>
             !string.IsNullOrEmpty(id) && !id.StartsWith("starter-", StringComparison.Ordinal) &&
-            !id.StartsWith(HatchPrefix, StringComparison.Ordinal);
+            !id.StartsWith(HatchPrefix, StringComparison.Ordinal) && !id.StartsWith("ferry-", StringComparison.Ordinal);
         // Order by admission, but renew each resident from their own last 24-hour boundary.
         public long shelterSince, shelterBilledAt;
         public bool Sheltered => shelterSince > 0;
@@ -208,8 +203,8 @@ namespace ProjectZ.MapEdit
         public int ExhibitLevel => 1 + exhibitUpgrades;
         public const int MaxUpgrades = 2;
         public int RenovationCost => exhibitUpgrades switch { 0 => 25, 1 => 75, _ => 0 };
-        public int RenovationSeconds => exhibitUpgrades switch { 0 => 60, 1 => 300, _ => 0 };
-        public const int Duration = 600;
+        public int RenovationSeconds => (exhibitUpgrades switch { 0 => 1, 1 => 5, _ => 0 }) * ZooVisits.SecondsPerMinute;
+        public const int Duration = 10 * ZooVisits.SecondsPerMinute;
     }
 
     [Serializable]
@@ -222,13 +217,15 @@ namespace ProjectZ.MapEdit
         public bool erase, install;
         // Old office moves must replay the same roads used by later edits.
         public bool frontSteps;
+        public bool paint;
+        public ZooPathStyle pathStyle;
         public Vector2Int Cell => new Vector2Int(q, r);
     }
 
     [Serializable]
     public sealed partial class ZooState
     {
-        public const int CurrentVersion = 13;
+        public const int CurrentVersion = 14;
         public bool parkOpened;
         public HuntingInventory hunting = HuntingInventory.Starter();
         public int version = CurrentVersion;
@@ -262,6 +259,8 @@ namespace ProjectZ.MapEdit
         public bool NeedsLand => customPark && !meadowOpen && !forestOpen && !shoreOpen &&
             !edits.Exists(e => e.install && ZooStore.LandNumber(e.objectId) > 1);
         public long diamonds;
+        // Preserve the developer clock offset on saves shared with a non-test build.
+        public long testClockOffset;
         // Pre-v5 saves used one keeper without a roster.
         public string keeperHabitat = "";
         public long shiftOrigin, settledAt;
@@ -307,14 +306,30 @@ namespace ProjectZ.MapEdit
         // Time advances duty and shelter clocks, never admission revenue.
         public void Settle(long now) => settledAt = Math.Max(settledAt, now);
 
-        public bool Tend(ZooAnimal animal, bool feed, long now)
+        public bool Tend(ZooAnimal animal, bool feed, long now, HabitatEnvironment? environment = null)
         {
-            if (animal == null || !animal.Exhibited || !animals.Contains(animal) ||
-                animal.CareRemaining(now) > 0 || (feed ? animal.HasMeal(now) : animal.petted)) return false;
+            if (AnimalsAsleep || animal == null || !animal.Exhibited || !animals.Contains(animal) ||
+                animal.CareRemaining(now) > 0 || !feed && animal.petted) return false;
+            int grade = 0;
+            if (feed)
+            {
+                bool guided = !parkOpened && !string.IsNullOrEmpty(firstCareId) && animal.id == firstCareId;
+                if (guided)
+                {
+                    if (animal.fed) return false;
+                    grade = 1;
+                }
+                else
+                {
+                    if (!environment.HasValue || !animal.CanEat(now)) return false;
+                    grade = TakeFeed(environment.Value, now);
+                    if (grade == 0) return false;
+                }
+            }
             Settle(now);
             animal.autoCareFrom = settledAt;
             animal.careUntil = 0;
-            if (feed) { animal.fed = true; animal.lastMealAt = settledAt; }
+            if (feed) { animal.fed = true; animal.GiveMeal(settledAt, grade); }
             else { animal.fed = animal.HasMeal(settledAt); animal.petted = true; }
             if (animal.fed && animal.petted)
             {
@@ -336,9 +351,10 @@ namespace ProjectZ.MapEdit
         public bool Recovered { get; private set; }
         public string Error { get; private set; }
         public static string SavePath => Path.Combine(Application.persistentDataPath, "ProjectZ", "ZooMain.v1.json");
-        public ZooStore(string path, ZooSpecies species, IEnumerable<HabitatRegion> regions, Func<long> clock = null)
+        public ZooStore(string path, ZooSpecies species, IEnumerable<HabitatRegion> regions, Func<long> clock = null, Func<long> wallClock = null)
         {
-            readTime = clock ?? (() => ZooState.Now);
+            simulationClock = clock;
+            readTime = wallClock ?? clock ?? (() => ZooState.Now);
             this.path = path;
             this.species = species;
             habitats = regions.ToDictionary(r => r.habitatId);
@@ -349,15 +365,26 @@ namespace ProjectZ.MapEdit
             var s = JsonUtility.FromJson<ZooState>(File.ReadAllText(file, Encoding.UTF8));
             if (s != null && s.version > ZooState.CurrentVersion) throw new NotSupportedException("A newer version of the zoo save is present.");
             // Before kiosk storage, saves only recorded installed amenities and pending purchases.
-            if (s?.visits != null) s.visits.storedKiosks ??= new List<ZooKiosk>();
+            if (s?.visits != null)
+            {
+                s.visits.storedKiosks ??= new List<ZooKiosk>();
+                s.visits.ops ??= new ZooOperations();
+                // Existing parks already had a free first sailing. Preserve the current manifest.
+                if (s.visits.ops.sailings == 0 && s.visits.admissions > 0 && s.visits.voyage >= 0)
+                {
+                    s.visits.ops.sailings = 1;
+                    s.visits.ops.lastPaidVoyage = s.visits.voyage;
+                }
+            }
             if (s?.visits != null && s.version <= 10 && s.visits.playSeconds >= (int.MaxValue - 1d) * ZooVisits.MinutesPerDay)
                 throw new InvalidDataException("Invalid legacy park clock.");
+            if (s != null && s.version is > 0 and < 14) MigrateParkTime(s);
             if (s == null || s.version < 1 || !s.starterGranted || s.animals == null || s.care == null || s.edits == null ||
                 (s.version >= 2 && s.departures == null) || (s.version >= 3 && (s.visits == null || !s.visits.Valid())) || (!s.customPark && s.animals.Count == 0 && (s.version == 1 || s.departures.Count == 0)) ||
                 s.diamonds < 0 || (s.FirstHunt && (s.parkOpened || s.edits.Count > 1)) ||
-                s.goldUnits < 0 || s.shelterDebt < 0 || (s.shelterDebt == 0 && s.shelterHalfGold) ||
+                s.goldUnits < 0 || !s.ValidAnimalNeeds() || s.shelterDebt < 0 || (s.shelterDebt == 0 && s.shelterHalfGold) ||
                 s.settledAt <= 0 || s.shiftOrigin < 0 || s.shiftOrigin > s.settledAt ||
-                s.onlineThrough < 0 || s.onlineThrough > s.settledAt ||
+                s.onlineThrough < 0 || s.onlineThrough > s.settledAt || s.savedWallTime < 0 ||
                 (!string.IsNullOrEmpty(s.keeperHabitat) && (!habitats.ContainsKey(s.keeperHabitat) || s.shiftOrigin == 0)))
                 throw new InvalidDataException("Invalid zoo save");
             // Resolve grandfathered plots before validating animals, staff or jobs.
@@ -437,6 +464,16 @@ namespace ProjectZ.MapEdit
             s.expansions ??= new List<ZooExpansionReceipt>();
             if (!s.ValidExpansions())
                 throw new InvalidDataException("Invalid park expansion history");
+            s.heldOffers ??= new();
+            if (s.heldOffers.Count > 1) throw new InvalidDataException("Multiple reserved arrivals");
+            foreach (var cargo in s.heldOffers)
+            {
+                species.Check(cargo);
+                if (!cargo.pending || cargo.huntId != "ferry-" + cargo.id || cargo.rarity <= ZooRarity.Common ||
+                    cargo.rarity > ZooRarity.Legendary || s.animals.Exists(a=>a.id==cargo.id))
+                    throw new InvalidDataException("Invalid reserved arrival");
+            }
+            if (s.version >= 6 && !ValidWork(s)) throw new InvalidDataException("Invalid construction order");
             if (s.HasRenovation)
             {
                 var target = s.care.Find(c => c.habitatId == s.renovationHabitat);
@@ -454,6 +491,8 @@ namespace ProjectZ.MapEdit
         {
             Recovered = false;
             LoadSnapshot();
+            TraderAnimal = Data.heldOffers.FirstOrDefault();
+            TraderPresented = TraderAnimal != null;
             unsavedIncubatorTaps = 0;
             RestoreOfflineClock();
             // An unstarted park saved before the meadow tutorial had no funds.
@@ -466,6 +505,8 @@ namespace ProjectZ.MapEdit
             Data.zooLevel = Data.Management(Now).Level;
             // An unavailable writer does not invalidate a readable paid job.
             // On failure leave it due so the live clock can retry the same save.
+            if (Data.work.Active && Data.WorkRemaining(Now) == 0 &&
+                !(AwayPending && Data.work.AffectsTrading)) FinishWork();
             CompleteRenovation(out var finished);
             RenovatedOnLoad = finished;
         }
@@ -492,13 +533,17 @@ namespace ProjectZ.MapEdit
 
         public bool Tend(ZooAnimal animal, bool feed)
         {
-            if (animal == null) return false;
+            if (animal == null || Data.AnimalsAsleep) return false;
             var previous = (animal.fed, animal.petted, animal.careUntil, animal.affection, animal.autoCareFrom, animal.lastMealAt, Data.settledAt);
             var lesson = (Data.firstPairHuntId, Data.firstCareId);
             if (!string.IsNullOrEmpty(lesson.firstPairHuntId) && animal.huntId == lesson.firstPairHuntId &&
                 (animal.id != lesson.firstCareId || Data.animals.Exists(a => a.pending && a.huntId == lesson.firstPairHuntId)))
                 return false;
-            if (!Data.Tend(animal, feed, Now)) return false;
+            if (!animal.Exhibited || !habitats.TryGetValue(animal.habitatId, out var pen)) return false;
+            var previousNeeds = animal.needs;
+            int oldShared = Data.keeperFeed;
+            int[] previousStock = feed ? (int[])Data.feedStock.Clone() : null;
+            if (!Data.Tend(animal, feed, Now, pen.environment)) return false;
             if (animal.id == lesson.firstCareId && animal.careUntil > Data.settledAt)
             {
                 // Save the next target with the bond reward. Do not infer progress
@@ -509,6 +554,9 @@ namespace ProjectZ.MapEdit
             }
             if (Save()) return true;
             (Data.firstPairHuntId, Data.firstCareId) = lesson;
+            animal.needs = previousNeeds;
+            Data.keeperFeed = oldShared;
+            previousStock?.CopyTo(Data.feedStock, 0);
             (animal.fed, animal.petted, animal.careUntil, animal.affection, animal.autoCareFrom, animal.lastMealAt, Data.settledAt) = previous;
             return false;
         }
@@ -538,7 +586,7 @@ namespace ProjectZ.MapEdit
         public bool Save()
         {
             int previousLevel = Data.zooLevel;
-            var previousClock = (Data.onlineThrough, Data.settledAt);
+            var previousClock = (Data.onlineThrough, Data.settledAt, Data.savedWallTime);
             try
             {
                 StampOnlineClock();
@@ -552,7 +600,7 @@ namespace ProjectZ.MapEdit
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is NotSupportedException)
             {
                 Data.zooLevel = previousLevel;
-                (Data.onlineThrough, Data.settledAt) = previousClock;
+                (Data.onlineThrough, Data.settledAt, Data.savedWallTime) = previousClock;
                 Error = e.Message;
                 return false;
             }
@@ -627,13 +675,15 @@ namespace ProjectZ.MapEdit
             return false;
         }
 
-        internal bool SaveRoads(Vector2Int[] cells, bool undo)
+        internal bool SaveRoads(Vector2Int[] cells, bool undo, ZooPathStyle style = ZooPathStyle.Sandstone, bool paint = false)
         {
-            if (Data.NeedsLand || cells == null || cells.Length < 2) return false;
+            if (Data.NeedsLand || cells == null || cells.Length < 1) return false;
+            if (cells.Length == 1)
+                return paint && !undo && SaveEdit(new ZooEdit { q = cells[0].x, r = cells[0].y, pathStyle = style, paint = true }, false);
             var edits = Data.edits;
             int first = edits.Count - (undo ? cells.Length : 0);
             if (undo && first < Data.ExpansionUndoFloor) return false;
-            var steps = cells.Select(c => new ZooEdit { q = c.x, r = c.y }).ToArray();
+            var steps = cells.Select(c => new ZooEdit { q = c.x, r = c.y, paint = paint, pathStyle = style }).ToArray();
             steps[0].roadCount = cells.Length;
             if (undo)
             {
@@ -642,6 +692,7 @@ namespace ProjectZ.MapEdit
                     var edit = edits[first + i];
                     if (edit.Cell != cells[i] || edit.roadCount != steps[i].roadCount ||
                         !string.IsNullOrEmpty(edit.objectId) || edit.install || edit.erase) return false;
+                    steps[i] = edit; // Failed writes must restore the original style and stroke flags.
                 }
                 edits.RemoveRange(first, steps.Length);
             }

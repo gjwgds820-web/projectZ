@@ -98,7 +98,15 @@ namespace ProjectZ.MapEdit
             return true;
         }
 
-        // Informational only. Assignment, keeper grade and ticket progression stay independent.
+        public int EmployeeSatisfaction(ZooKeeper employee, long now)
+        {
+            if (employee == null || !keepers.Contains(employee)) return 0;
+            int score = 60;
+            for (int i = 0; i < PurchasedFurnitureCount; i++)
+                if (Furnished((StaffFurniture)i)) score += 10;
+            return score - (employee.Stress(now, RestSeconds) * 3 + 5) / 10;
+        }
+
         public int StaffSatisfaction(long now)
         {
             if (keepers.Count == 0) return 0;
@@ -129,7 +137,7 @@ namespace ProjectZ.MapEdit
                                        (Furnished(StaffFurniture.Sofa) ? RestBonus(StaffFurniture.Sofa) : 0);
         public int CareMinutesSaved => (Furnished(StaffFurniture.Desk) ? CareBonus(StaffFurniture.Desk) : 0) +
                                        (Furnished(StaffFurniture.Plants) ? CareBonus(StaffFurniture.Plants) : 0);
-        public long RestSeconds => ZooKeeper.Shift - RestMinutesSaved * 60L;
+        public long RestSeconds => ZooKeeper.Shift - RestMinutesSaved * ZooVisits.SecondsPerMinute;
 
         internal bool ValidStaffRoom()
         {
@@ -214,7 +222,7 @@ namespace ProjectZ.MapEdit
             int oldActive = Data.staffPlaced;
             long now = Now, oldRest = Data.RestSeconds;
             long[] anchors = Data.keepers.Select(k => k.cycleStart).ToArray();
-            return Trade(0, () =>
+            return ChangeStaffSchedule(now, () =>
             {
                 Data.officePoses = next;
                 Data.officeStaffLayout = true;
@@ -223,6 +231,7 @@ namespace ProjectZ.MapEdit
                 if (oldRest == Data.RestSeconds) return;
                 foreach (var k in Data.keepers)
                 {
+                    if (k.OnLeave(now)) continue;
                     long start = k.CycleAt(now, oldRest);
                     k.cycleStart = now - start >= ZooKeeper.Shift + Data.RestSeconds ? now : start;
                 }

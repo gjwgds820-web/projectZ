@@ -56,7 +56,7 @@ namespace ProjectZ.MapEdit.Editor
                 .OrderBy(p => ZooStore.LandNumber(p.Region.habitatId)).Take(2).ToArray();
             var first = plan.Items.Single(i => i.habitat == grass[0].Region);
             Check(herd.PurchaseLand(grass[0]) && !state.CanExpand(0) &&
-                plan.SuggestLand(first, Vector3.zero, out var start) && plan.Install(first, start, 0) == Problem.None,
+                plan.SuggestLand(first, Vector3.zero, out var start) && plan.InstallFinished(store, first, start, 0) == Problem.None,
                 "install first plot before expanding");
             plan.SetExhibits(herd);
             Check(locked.All(c => plan.CheckGround(c) != Problem.None), "locked terrain blocks placement");
@@ -131,7 +131,7 @@ namespace ProjectZ.MapEdit.Editor
             Check(herd.PurchaseLand(north), "buy second plot");
             var target = new[] { 8, 6, 7 }.SelectMany(plan.AreaCells).First(c => plan.Preview(next, c, 0).valid);
             var preview = plan.Preview(next, target, 0);
-            Check(preview.cells.Any(c => plan.AreaAt(c) >= 6) && plan.Install(next, target, 0) == Problem.None,
+            Check(preview.cells.Any(c => plan.AreaAt(c) >= 6) && plan.InstallFinished(store, next, target, 0) == Problem.None,
                 "install on lowered northern terrain");
             plan.SetExhibits(herd);
             void CheckVisit()

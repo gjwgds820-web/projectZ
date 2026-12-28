@@ -5,9 +5,10 @@ using UnityEngine;
 namespace ProjectZ.MapEdit
 {
     // Points are local to 01_Harbor. The quay is 20 cm high, the promenade 19 cm.
-    internal sealed class ZooLanding : IDisposable
+    internal sealed partial class ZooLanding : IDisposable
     {
-        internal static readonly Vector3 RampTop = new Vector3(-1f, .225f, -48.4f);
+        internal const float Extension = 3.2f;
+        internal static readonly Vector3 RampTop = new Vector3(-1f, .236f, -51.65f);
         internal static readonly Vector3 Approach = new Vector3(-.25f, .212f, -46.42f);
         internal static readonly Vector3 Counter = new Vector3(.08f, .215f, -44.25f);
         internal static readonly Vector3 Booth = new Vector3(1.39f, .192f, -44.25f);
@@ -43,6 +44,7 @@ namespace ProjectZ.MapEdit
             b.Arrow(new Vector3(-.55f, .218f, -47.30f), 1, Cream);
             b.Arrow(new Vector3(-.09f, .218f, -45.67f), 1, Cream);
             b.CentralWalk();
+            b.ArrivalApron();
 
             // Outbound passengers wait to the west, clear of the incoming ticket line.
             for (int i = 0; i < 10; ++i)
@@ -54,12 +56,18 @@ namespace ProjectZ.MapEdit
             b.BoardingSign(Queue + new Vector3(-.42f, 0, .92f));
             fixedMesh = b.Finish(harbor, material, "Ticket lane", out _);
 
+            for (int i = 0; i < docks.Length; i++)
+            {
+                b.Marina(i + 1);
+                docks[i] = b.Finish(harbor, material, "Breakwater " + (i + 1), out sections[i]);
+            }
+
             // A single hinged gangway fits all three deck heights and retracts at departure.
-            b.Box(new Vector3(0, -.062f, -.5f), 1.29f, .091f, 1, Navy);
+            b.Box(new Vector3(0, -.062f, -.5f), 1.54f, .091f, 1, Navy);
             for (int i = 0; i < 7; ++i)
-                b.Box(new Vector3(0, -.012f, -(i + .5f) / 7), 1.24f, .039f, .126f, i % 2 == 0 ? 0xFCC475 : 0xD39157);
+                b.Box(new Vector3(0, -.012f, -(i + .5f) / 7), 1.49f, .039f, .126f, i % 2 == 0 ? 0xFCC475 : 0xD39157);
             foreach (int side in new[] { -1, 1 })
-                b.Box(new Vector3(.599f * side, .029f, -.5f), .073f, .094f, 1, Gold);
+                b.Box(new Vector3(.724f * side, .029f, -.5f), .073f, .094f, 1, Gold);
             rampMesh = b.Finish(harbor, material, "Gangway", out ramp);
             ramp.localPosition = RampTop;
             ramp.gameObject.SetActive(false);
@@ -80,11 +88,12 @@ namespace ProjectZ.MapEdit
 
         public void Dispose()
         {
+            foreach (var mesh in docks) UnityEngine.Object.Destroy(mesh);
             UnityEngine.Object.Destroy(fixedMesh);
             UnityEngine.Object.Destroy(rampMesh);
         }
 
-        sealed class Builder
+        sealed partial class Builder
         {
             readonly List<Vector3> points = new List<Vector3>();
             readonly List<Vector2> uv = new List<Vector2>();

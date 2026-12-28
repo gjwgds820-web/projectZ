@@ -12,15 +12,25 @@ namespace ProjectZ.MapEdit
         const float PlazaRadius = 3.25f;
         internal const float KioskClearance = .84f;
         internal const float CounterGap = 1.27f;
+        internal const float BinGap = 1.72f, BinToStand = 2.25f;
         const int RingSteps = 40;
         readonly Vector3 plaza;
         readonly ZooPlacement placement;
+        readonly ZooMap map;
+        readonly bool staff;
+        ZooWalkways staffPaths;
+        // Rebuilds are per layout edit, never per worker or frame. Keep office
+        // steps and private shortcuts out of the visitor graph entirely.
+        public ZooWalkways Staff => staff ? this : staffPaths ??= new ZooWalkways(map, placement, true);
+        bool Usable(Cell cell) => staff || !placement.IsStaffPath(cell);
         readonly List<Vector3> points = new List<Vector3>();
         readonly List<List<int>> edges = new List<List<int>>();
         readonly Dictionary<Cell, int> nodes = new Dictionary<Cell, int>();
         readonly Dictionary<ZooPen, int> approaches = new();
         readonly bool[] reachable;
         readonly Dictionary<Cell, (int stop, Vector3 site)> sites = new Dictionary<Cell, (int, Vector3)>();
+        readonly HashSet<Cell> privateDoors = new();
+        readonly List<Bounds> roadsideProps = new();
         readonly int[] ring = new int[RingSteps];
         readonly float[] distance;
         readonly int[] previous;
@@ -49,8 +59,12 @@ namespace ProjectZ.MapEdit
         public Quaternion KioskRotation(Cell cell) => sites.TryGetValue(cell, out var site)
             ? Quaternion.LookRotation(Flat(points[site.stop] - site.site)) : Quaternion.identity;
 
-        public ZooWalkways(ZooMap map, ZooPlacement placement)
+        public ZooWalkways(ZooMap map, ZooPlacement placement) : this(map, placement, false) { }
+
+        ZooWalkways(ZooMap map, ZooPlacement placement, bool staff)
         {
+            this.staff = staff;
+            this.map = map;
             this.placement = placement;
             var layout = map.GetComponent<ZooLayout>();
             plaza = placement.HasAuthoredRoads ? layout.decorations.Find("Fountain").position : map.transform.position;
@@ -75,10 +89,10 @@ namespace ProjectZ.MapEdit
                 HasEntrance = true;
                 MarkConnected(entrance);
             }
-            IndexSites(layout);
+            if (!staff) IndexSites(layout);
             distance = new float[points.Count];
             previous = new int[points.Count];
-            placement.RegisterWalkways(this);
+            if (!staff) placement.RegisterWalkways(this);
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
@@ -158,12 +172,13 @@ namespace ProjectZ.MapEdit
             int authored = points.Count;
             foreach (var cell in placement.Roads)
             {
+                if (!Usable(cell)) continue;
                 var start = Raise(placement.Centre(cell), .085f);
                 int source = Node(start);
                 foreach (var direction in HexGrid.Directions)
                 {
                     var next = cell + direction;
-                    if (placement.IsAdded(next))
+                    if (placement.IsAdded(next) && Usable(next))
                         Link(source, Node(Raise(placement.RoadPoint(next), .085f)));
                 }
                 if (!placement.HasAuthoredRoads || !placement.TryTrailAnchor(cell, out var anchor)) continue;
@@ -174,7 +189,7 @@ namespace ProjectZ.MapEdit
             }
             foreach (var item in placement.Items)
             {
-                if (!item.habitat || !placement.Changed(item) || !placement.IsRoad(placement.DoorCell(item))) continue;
+                if (!item.habitat || !placement.Changed(item) || !placement.IsPublicPath(placement.DoorCell(item))) continue;
                 var door = item.root.Find("Gate");
                 if (!door) continue;
                 var point = placement.RoadPoint(placement.DoorCell(item));
@@ -187,7 +202,13 @@ namespace ProjectZ.MapEdit
             }
             foreach (var pen in placement.OpenPens)
             {
+                if (!staff)
+                {
+                    privateDoors.Add(Key(pen.Region.transform.TransformPoint(pen.KeeperDoor)));
+                    privateDoors.Add(Key(pen.Region.transform.TransformPoint(pen.KeeperLanding)));
+                }
                 var cell = placement.PenAccess(pen);
+                if (!Usable(cell)) continue;
                 var approach = pen.Region.transform.TransformPoint(pen.Circuit.Points[0] + Vector3.up * .071f);
                 int join;
                 if (placement.IsAdded(cell))
@@ -211,6 +232,11 @@ namespace ProjectZ.MapEdit
             foreach (var item in placement.Items)
             {
                 if (!item.Installed || !item.facility || item.IsDecoration) continue;
+                if (!staff && item.PrivateAccess)
+                {
+                    if (item.facility.threshold) privateDoors.Add(Key(item.facility.threshold.position));
+                    continue;
+                }
                 var access = placement.DoorCell(item);
                 bool original = placement.HasAuthoredRoads && !placement.Changed(item);
                 if (!original && !placement.IsRoad(access)) continue;
@@ -256,7 +282,7 @@ namespace ProjectZ.MapEdit
 
         void IndexSites(ZooLayout layout)
         {
-            var props = new List<Bounds>();
+            var props = roadsideProps;
             foreach (var renderer in layout.decorations.GetComponentsInChildren<MeshRenderer>())
             {
                 var box = renderer.bounds;
@@ -276,7 +302,7 @@ namespace ProjectZ.MapEdit
                 if (!reachable[i] || stop.z < Gate.z + 4 ||
                     placement.HasAuthoredRoads && Flat(stop - plaza).sqrMagnitude < 25) continue;
                 Cell cell = placement.CellAt(stop);
-                if (!placement.IsRoad(cell) || placement.ItemAt(cell) != null) continue;
+                if (!placement.IsPublicPath(cell) || placement.ItemAt(cell) != null) continue;
                 var centre = placement.Centre(cell);
                 if (placement.IsAdded(cell) && Flat(stop - centre).sqrMagnitude > .01f) continue;
                 foreach (int adjacent in edges[i])
@@ -300,7 +326,12 @@ namespace ProjectZ.MapEdit
             foreach (var kiosk in placement.InstalledKiosks)
             {
                 var cell = kiosk.cell;
-                if (!placement.IsRoad(cell)) continue;
+                kiosk.gateBonus = placement.GateBonus(cell, kiosk.kind);
+                if (kiosk.kind != ZooKioskKind.Rest) kiosk.currentSite = placement.SitePrice(cell, kiosk.kind);
+                // Grandfather the existing pitch on old saves. A stored counter keeps its paid tier.
+                if (kiosk.kind != ZooKioskKind.Rest && kiosk.siteCredit == 0)
+                    kiosk.siteCredit = placement.SitePrice(cell, kiosk.kind);
+                if (!placement.IsPublicPath(cell)) continue;
                 var centre = placement.Centre(cell);
                 var stop = centre + new Vector3(kiosk.stopOffset.x, 0, kiosk.stopOffset.y);
                 var site = Raise(centre + new Vector3(kiosk.counterOffset.x, 0, kiosk.counterOffset.y),
@@ -316,6 +347,8 @@ namespace ProjectZ.MapEdit
         internal void RememberSite(ZooKiosk kiosk)
         {
             var site = sites[kiosk.cell];
+            kiosk.gateBonus = placement.GateBonus(kiosk.cell, kiosk.kind);
+            if (kiosk.kind != ZooKioskKind.Rest) kiosk.currentSite = placement.SitePrice(kiosk.cell, kiosk.kind);
             var centre = placement.Centre(kiosk.cell);
             var stopDelta = points[site.stop] - centre;
             var counterDelta = site.site - centre;
@@ -328,6 +361,101 @@ namespace ProjectZ.MapEdit
             foreach (var box in props)
                 if (box.SqrDistance(new Vector3(site.x, box.center.y, site.z)) < KioskClearance * KioskClearance) return false;
             return !NearTrail(site, CounterGap);
+        }
+
+        // The bin is 0.85 m wide. Its centre must clear the 1.29 m kerb and
+        // every connecting segment, including private paths at intersections.
+        bool BinClear(Vector3 site, int moving)
+        {
+            var cell = placement.CellAt(site);
+            if (!placement.IsPublicPath(cell) || placement.ItemAt(cell) != null ||
+                site.z < Gate.z + 2.6f || placement.OnCircuit(site,.52f)) return false;
+            // Three-way and larger crossings flare out to the edges of the
+            // hex. Use the next straight section, never the widened plaza.
+            if (placement.IsAdded(cell) && nodes.TryGetValue(Key(placement.Centre(cell)),out int centre) &&
+                edges[centre].Count >= 3) return false;
+            var bins = placement.InstalledBins;
+            if (bins != null)
+                for (int i=0; i<bins.Count; ++i)
+                    if (i != moving && Flat(site - bins[i]).sqrMagnitude < 2.25f) return false;
+            if (placement.InstalledKiosks != null)
+                foreach (var kiosk in placement.InstalledKiosks)
+                    if (Flat(site - KioskPosition(kiosk.cell)).sqrMagnitude < BinToStand * BinToStand) return false;
+            foreach (var box in roadsideProps)
+                if (box.SqrDistance(new Vector3(site.x, box.center.y, site.z)) < .55f * .55f) return false;
+            return !Staff.NearTrail(site, BinGap);
+        }
+
+        // Project a tap onto a real public segment, then try both shoulders.
+        // A diagonal tap near a junction never puts the bin on the crossing.
+        public bool TryBinSpot(Vector3 tap, int moving, out Vector3 anchor)
+        {
+            anchor = default;
+            return !placement.IsStaffPath(placement.CellAt(tap)) && FindShoulder(tap, moving, 3.5f, out anchor);
+        }
+
+        bool FindShoulder(Vector3 tap, int moving, float radius, out Vector3 anchor)
+        {
+            anchor = default;
+            float best = radius * radius;
+            var entrance = placement.Centre(placement.EntryCell);
+            bool found = false;
+            for (int i = 0; i < points.Count; ++i)
+            {
+                if (!reachable[i]) continue;
+                foreach (int other in edges[i])
+                {
+                    if (other <= i) continue;
+                    var span = Flat(points[other] - points[i]);
+                    float length = span.magnitude;
+                    if (length < .01f) continue;
+                    var tangent = span / length;
+                    float closest = Mathf.Clamp(Vector3.Dot(tap - points[i], tangent), 0, length);
+                    if (Flat(points[i] + tangent*closest - tap).sqrMagnitude > (radius+2.3f)*(radius+2.3f)) continue;
+                    var normal = Vector3.Cross(Vector3.up, tangent);
+                    for (int j=0; j<=6; ++j)
+                    {
+                        float delta = (j%2 == 0 ? 1 : -1) * ((j+1)/2) * .65f;
+                        var foot = points[i] + tangent * Mathf.Clamp(closest+delta,0,length);
+                        var cell = placement.CellAt(foot);
+                        if (!placement.IsPublicPath(cell)) continue;
+                        float offset = 1.79f;
+                        if (!placement.HasAuthoredRoads)
+                            offset += Mathf.SmoothStep(.44f, 0, Mathf.InverseLerp(4f,16f,Flat(foot-entrance).magnitude));
+                        for (int side=-1; side<=1; side+=2)
+                        {
+                            var site = Raise(foot + normal * (side * offset), .015f);
+                            float cost = Flat(site - tap).sqrMagnitude;
+                            if (cost >= best || placement.CellAt(site) != cell || !BinClear(site, moving)) continue;
+                            best = cost;
+                            anchor = site;
+                            found = true;
+                        }
+                    }
+                }
+            }
+            return found;
+        }
+
+        // Earlier builds saved bins in the lane. Keep the paid item and its
+        // nearest available location; no charge and no change to the edit log.
+        internal void RehomeBins(ZooOperations ops)
+        {
+            if (!HasEntrance) return;
+            for (int i=0; i<ops.bins.Count; ++i)
+            {
+                var old = ops.bins[i];
+                if (BinClear(old,i)) continue;
+                if (TryBinSpot(old,i,out var spot) || FindShoulder(old,i,float.PositiveInfinity,out spot))
+                    ops.bins[i] = spot;
+                else
+                {
+                    // No valid shoulders on this legacy map. Keep the purchase
+                    // available for free placement after a path is extended.
+                    ops.bins.RemoveAt(i--);
+                    ++ops.storedBins;
+                }
+            }
         }
 
         internal bool NearTrail(Vector3 site, float clearance)
@@ -385,10 +513,14 @@ namespace ProjectZ.MapEdit
         internal List<Vector3> Route(Vector3 start, Vector3 end, List<Vector3> path)
         {
             path.Clear();
-            if (!HasEntrance || !Locate(start, out int first, out int second)) return path;
+            if (!HasEntrance || privateDoors.Contains(Key(end)) || !Locate(start, out int first, out int second)) return path;
             if (!nodes.TryGetValue(Key(end), out int target))
             {
                 if (!placement.HasAuthoredRoads) return path;
+                var cell = placement.CellAt(end);
+                // Legacy previews may pass a building centre instead of a node.
+                // Never snap a private destination onto a nearby public trail.
+                if (!Usable(cell) || !staff && placement.ItemAt(cell)?.PrivateAccess == true) return path;
                 target = Nearest(end);
             }
             if (!reachable[target]) return path;

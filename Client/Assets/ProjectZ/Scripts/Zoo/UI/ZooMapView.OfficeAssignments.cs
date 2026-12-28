@@ -66,6 +66,7 @@ namespace ProjectZ.MapEdit
 
             var data = herd.Data;
             if (herd.Store.KeeperSlots == 0) return;
+            if (officeFocus != null && (officeFocus.Unpaid || officeFocus.IsJanitor || officeFocus.IsIncubating)) { InspectKeeper(null); return; }
             // A saved candidate list is bound to its original pen until hired or dismissed.
             if (data.applicants.Count > 0 || data.keepers.Count == 0 && herd.Store.NextRecruitDraw < ZooStore.DailyDraws)
             {
@@ -118,8 +119,9 @@ namespace ProjectZ.MapEdit
                 bool selected = row.pen == assignmentPen;
                 row.tile.color = selected ? Forest : Pale;
                 row.title.color = selected ? Cream : Ink;
-                row.keeper.color = selected ? Honey : staff == null ? Faded : Emerald;
-                row.keeper.text = staff?.name ?? Word("미배정", "Vacant");
+                row.keeper.color = selected ? Honey : staff == null ? Faded : staff.Unpaid ? Danger : Emerald;
+                row.keeper.text = staff == null ? Word("미배정", "Vacant")
+                    : staff.name + (staff.Unpaid ? Word(" · 미납", " · Unpaid") : "");
             }
             assignmentCount.text = Word($"담당 {filled} / {assignmentRows.Count}", $"{filled} / {assignmentRows.Count} filled");
             var assigned = data.KeeperFor(assignmentPen.Region.habitatId);
@@ -141,8 +143,9 @@ namespace ProjectZ.MapEdit
             }
 
             bool pending = data.applicants.Count > 0;
-            bool canAssign = keeper != null && !pending;
-            string label = assigned != null ? Word("배정 해제", "Unassign") : keeper != null
+            bool canAssign = keeper != null && !keeper.Unpaid && !keeper.OnLeave(herd.Store.Now) && !pending;
+            string label = keeper?.Unpaid == true ? Word("직원 목록에서 일당을 지급해 주세요", "Pay overdue wages in Staff")
+                : assigned != null ? Word("배정 해제", "Unassign") : keeper != null
                 ? Word($"{keeper.name} 배정", $"Assign {keeper.name}") : Word("대기 직원 없음", "No available keepers");
             Change(assignmentAction, label, assigned != null ? ZooIcon.Cross : ZooIcon.Check, canAssign ? Emerald : Mist,
                 canAssign ? Color.white : Faded, canAssign);
@@ -170,7 +173,7 @@ namespace ProjectZ.MapEdit
             var assigned = herd.Data.KeeperFor(id);
             var waiting = AvailableKeepers();
             var keeper = assigned ?? (waiting.Length > 0 ? waiting[waitingIndex] : null);
-            if (keeper == null || herd.Data.applicants.Count != 0) return;
+            if (keeper == null || keeper.Unpaid || herd.Data.applicants.Count != 0) return;
             if (!herd.Store.AssignKeeper(keeper, assigned == null ? id : ""))
             {
                 OfficeNote(SaveError);

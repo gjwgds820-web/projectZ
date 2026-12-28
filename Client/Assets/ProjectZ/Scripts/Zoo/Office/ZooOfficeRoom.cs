@@ -12,6 +12,7 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooOfficeRoom : IDisposable
     {
         const int RoomLayer = 30;
+        internal Transform ConstructionRoot => root;
         readonly FurnitureArt furniture;
         readonly Transform root;
         readonly Camera camera;
@@ -106,7 +107,7 @@ namespace ProjectZ.MapEdit
             if (root.gameObject.scene != camera.gameObject.scene)
                 SceneManager.MoveGameObjectToScene(root.gameObject, camera.gameObject.scene);
             root.position = new V(0, 1200, 0);
-            var builder = new ZooGuestArt.Builder();
+            var builder = new ZooGuestArt.Builder(paletteWidth: 16);
             palette = builder.Palette;
             palette.name = "Office finishes";
             paint = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Office finishes" };

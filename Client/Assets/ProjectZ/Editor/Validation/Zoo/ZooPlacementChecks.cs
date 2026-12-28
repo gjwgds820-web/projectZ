@@ -109,6 +109,14 @@ namespace ProjectZ.MapEdit.Editor
                         var threshold = item.facility.threshold;
                         Require(threshold && threshold.IsChildOf(item.root.Find("Model")), "door follows the visible model");
                         var graph = new ZooWalkways(map, model);
+                        if (item.PrivateAccess)
+                        {
+                            Require(dest.connection.All(model.IsStaffPath), "new office or shelter spur is staff only");
+                            Require(graph.Route(graph.Gate, threshold.position).Count == 0, "visitors cannot enter a staff door");
+                            if (model.IsStaffPath(dest.access))
+                                Require(!graph.CanBuild(dest.access), "no shop on a private spur");
+                            graph = graph.Staff;
+                        }
                         var route = graph.Route(graph.Gate, threshold.position);
                         Require(route.Count > 1 && Vector3.ProjectOnPlane(route.Last() - threshold.position, Vector3.up).magnitude < .02f,
                             "road ends at the rotated door " + item.root.name + " " + turn);

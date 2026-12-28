@@ -114,7 +114,7 @@ namespace ProjectZ.MapEdit
             }
             foreach(var item in Catalogue)
             {
-                if(item.Hunt!=null || item.Special) continue;
+                if(item.Hunt!=null || item.Special || item.Feed!=null) continue;
                 if(!item.Land && !item.Prop && !item.Facility.HasValue)
                     foreach(var service in herd.Data.storedKiosks)
                         if(service.kind==item.Kiosk) AddRow(item,1,null,service);

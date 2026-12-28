@@ -91,6 +91,26 @@ namespace ProjectZ.MapEdit
             }
             float radius = Mathf.Min(Mathf.Min(edge.height * .48f, edge.width * .45f),
                 plateRadius > 0 ? plateRadius * scale + pad.x : 23 * k);
+            // Batch the entire dimmer before the rim. Interleaving veil triangles with
+            // rim strokes lets the next triangle darken the previous stroke at each corner.
+            const int arcSteps = 10;
+            if (shade)
+            {
+                for (int i = 0; i < 4; ++i)
+                {
+                    var sign = new Vector2(i == 0 || i == 3 ? 1 : -1, i < 2 ? 1 : -1);
+                    var corner = edge.center + Vector2.Scale(edge.size * .5f, sign);
+                    var center = corner - sign * radius;
+                    Vector2 previous = default;
+                    for (int j = 0; j <= arcSteps; ++j)
+                    {
+                        float angle = (i + j / (float)arcSteps) * Mathf.PI * .5f;
+                        var point = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+                        if (j > 0) Quad(vh, corner, previous, point, corner, veil);
+                        previous = point;
+                    }
+                }
+            }
             Vector2 start = default, last = default, startOut = default, lastOut = default;
             for (int i = 0; i < 4; ++i)
             {
@@ -98,17 +118,18 @@ namespace ProjectZ.MapEdit
                 Vector2 corner = edge.center + Vector2.Scale(edge.size * .5f, sign);
                 Vector2 center = corner - sign * radius;
                 // Match the plate tessellation so the button rim and cutout share an edge.
-                const int arcSteps = 10;
                 for (int j = 0; j <= arcSteps; ++j)
                 {
                     float angle = (i + j / (float)arcSteps) * Mathf.PI * .5f;
                     var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                     var a = center + radius * dir;
+                    // Overlap the guide face by one pixel so no dimmed seam appears
+                    // during sub-pixel movement of the dialogue card.
                     var b = a + dir * ((3.5f + pulse * 2.3f) * k);
+                    if (dialogue) a -= dir * Mathf.Max(1f, k);
                     if (i == 0 && j == 0) { start = a; startOut = b; }
                     else
                     {
-                        if (shade && j > 0) Quad(vh, corner, last, a, corner, veil);
                         Quad(vh, last, lastOut, b, a, Gold);
                     }
                     last = a;

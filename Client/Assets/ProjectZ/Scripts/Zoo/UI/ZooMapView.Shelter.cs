@@ -19,7 +19,6 @@ namespace ProjectZ.MapEdit
         RectTransform journalBody, roster;
         Text rosterTitle, rosterCount, rosterSummary, rosterHint, transferAction, adoptAction;
         ShelterRow[] beds;
-        int recordIndex;
 
         string ShelterStatus(ZooAnimal a) =>
             Word($"보호비 {herd.Store.DailyShelterFee(a):N0} G/일", $"Fee {herd.Store.DailyShelterFee(a):N0} G/day") +
@@ -41,6 +40,8 @@ namespace ProjectZ.MapEdit
             }
             transferAction = ButtonAt(card, "Transfer", "", ZooIcon.Home, -85, -202, 158, 52, Mist, Forest, Transfer, 18);
             adoptAction = ButtonAt(card, "Adoption", "", ZooIcon.Coin, 85, -202, 158, 52, Honey, Ink, ReviewOffer, 18);
+            keeperFeedOrder = ButtonAt(card, "Keeper feed", "", ZooIcon.Carrot, 0, -265, 328, 50,
+                Mist, Forest, OrderKeeperFeed, 18);
 
             roster = Panel(lifeUI, "Shelter roster", new Vector2(0, .5f), 196, 0, 346, 502, Cream, 30);
             var top = new Vector2(.5f, 1);
@@ -87,11 +88,13 @@ namespace ProjectZ.MapEdit
             bool careRow = page == Page.Animal && Current?.Exhibited == true;
             Show(animalFeed, careRow);
             Show(animalPet, careRow);
+            Show(keeperFeedOrder, careRow);
             journalClose.gameObject.SetActive(!lesson || page is not (Page.Place or Page.Pen));
-            Show(secondAction, page != Page.Service && !placingFirstAnimals);
+            Show(secondAction, page != Page.Service && !placingFirstAnimals && !PenOverview);
             int careSpace = careRow ? 66 : 0;
+            int supplySpace = careRow ? 60 : 0;
             int h = extended || page == Page.Pen && !lesson || page == Page.Renovate ? 502 : 436;
-            h += careSpace;
+            h += careSpace + supplySpace;
             card.sizeDelta = new Vector2(374, h);
             journalBody.anchoredPosition = new Vector2(0, (h - 436) / 2);
             card.localScale = Vector3.one * Mathf.Clamp((lastHeight - 200) / h, .6f, 1f);
@@ -108,7 +111,7 @@ namespace ProjectZ.MapEdit
             ((RectTransform)primary.transform.parent).anchoredPosition = new Vector2(0, arrivals ? -98 : -164 - extraRow);
             ((RectTransform)firstAction.transform.parent).anchoredPosition = new Vector2(placingFirstAnimals ? 0 : -85, arrivals ? -235 : -94 - extraRow);
             ((RectTransform)secondAction.transform.parent).anchoredPosition = arrivals ? new Vector2(-85, -168) : new Vector2(85, -94 - extraRow);
-            int footerY = -202 - careSpace / 2;
+            int footerY = -202 - careSpace / 2 + supplySpace / 2;
             ((RectTransform)adoptAction.transform.parent).anchoredPosition = new Vector2(85, arrivals ? -135 : footerY);
             ((RectTransform)transferAction.transform.parent).anchoredPosition = new Vector2(arrivals ? 85 : -85, footerY);
             dialog.localScale = Vector3.one * Mathf.Clamp(Mathf.Min((lastHeight - 44) / 486, (lastWidth - 32) / 468), .55f, 1);
@@ -195,50 +198,6 @@ namespace ProjectZ.MapEdit
             else Admit();
         }
 
-        void OpenRecords()
-        {
-            var ids = herd.Data.RecordedSpecies.ToArray();
-            if (ids.Length == 0) { CloseJournal(); Notify(Word("아직 도감 기록이 없어요", "No records yet")); return; }
-            int index = Array.IndexOf(ids, Current == null ? -1 : ZooSpecies.CollectionId(Current.speciesId));
-            recordIndex = Mathf.Max(index, 0);
-            Visit(Page.Records);
-        }
-
-        void CycleRecord(int delta)
-        {
-            int count = herd.Data.RecordedSpecies.Count();
-            recordIndex = (recordIndex + delta + count) % count;
-            UpdateLifeUI();
-        }
-
-        void RecordCard()
-        {
-            var ids = herd.Data.RecordedSpecies.ToArray();
-            int id = ids[recordIndex];
-            var info = herd.Data.RecordFor(id);
-            string key = herd.Catalog.Key(id);
-            int females = herd.Data.animals.Count(a => a.prefabKey == key && a.Female);
-            int males = info.owned - females;
-            string first = DateTimeOffset.TryParse(info.firstDate, out var date) ? date.ToLocalTime().ToString("yyyy.MM.dd") : "—";
-            var best = herd.Data.animals.Where(a => a.IsCatch && a.prefabKey == key).Select(a => a.rarity)
-                .Concat(herd.Data.departures.Where(d => d.IsCatch && herd.Catalog.Key(d.speciesId) == key).Select(d => d.rarity))
-                .DefaultIfEmpty(ZooRarity.Legacy).Max();
-            Summary(Word($"동물 도감   {recordIndex + 1} / {ids.Length}    최고 {Grade(best)}", $"COLLECTION   {recordIndex + 1} / {ids.Length}    Best {Grade(best)}"),
-                Word("포획 기록","History"), SpeciesName(key),
-                $"No. {ZooPortraits.Number(key):D3}  ·  " + Word($"{ids.Length}/{herd.Catalog.SpeciesCount}종 발견", $"{ids.Length}/{herd.Catalog.SpeciesCount} found"),
-                Word($"누적 포획 {info.caught}  ·  보유 {info.owned} (암컷 {females} · 수컷 {males})",
-                    $"Caught {info.caught}  ·  Own {info.owned} ({females} female, {males} male)"),
-                Word($"첫 포획 {first}    분양 {info.adopted}   탈출 {info.escaped}", $"First {first}    Adopted {info.adopted}   Escaped {info.escaped}"), ZooIcon.Tag);
-            portraitIcon.gameObject.SetActive(false);
-            portrait.gameObject.SetActive(true);
-            portraitRing.color = ZooGrades.ColorFor(best);
-            ZooPortraits.Set(portrait, key, rabbitPicture);
-            Change(firstAction, Word("이전 종","Previous"), ZooIcon.Map, Mist, Forest, ids.Length > 1);
-            Change(secondAction, Word("다음 종","Next"), ZooIcon.Arrow, Mist, Forest, ids.Length > 1);
-            Change(primary, Current == null ? Word("사냥 가기","Hunt") : Word("동물 수첩","Animals"),
-                Current == null ? ZooIcon.Map : ZooIcon.Paw, Emerald, Color.white);
-        }
-
         RectTransform shield, dialog;
         RawImage offerImage;
         Image offerRing;
@@ -308,8 +267,8 @@ namespace ProjectZ.MapEdit
             impact.text = Word($"보호소  {Sheltered} / {shelterLimit}마리   ·   입소 시 첫날 비용 결제",
                 $"Shelter  {Sheltered} / {shelterLimit}   ·   First day paid on admission");
             int daily = herd.Store.DailyShelterFee(animal);
-            warning.text = Word($"실제 24시간마다 보호비 {daily:N0} G가 들어요.\n직접 배치하거나 분양할 때까지 보호해요.",
-                $"Care costs {daily:N0} G every 24 real hours until you place or adopt out this animal.");
+            warning.text = Word($"게임 24시간마다 보호비 {daily:N0} G가 들어요.\n직접 배치하거나 분양할 때까지 보호해요.",
+                $"Care costs {daily:N0} G every 24 game hours until you place or adopt out this animal.");
             caution.text = retry ? SaveError : debt ? Word("미납 보호비를 먼저 납부해 주세요", "Pay outstanding fees before admission.") :
                 Word("사육장에 다시 배치할 때는 무료예요", "Returning to a habitat is free.");
             caution.color = retry || debt ? Danger : Faded;
@@ -360,8 +319,10 @@ namespace ProjectZ.MapEdit
             string label = string.Join("  ·  ", new[] { special, origin }.Where(s => s.Length > 0));
             warning.text = (label.Length == 0 ? Word("다른 동물원으로 떠나요.", "This animal will leave your zoo.") : label)
                 + "\n" + Word("분양한 동물은 다시 데려올 수 없어요.", "You cannot undo this adoption.");
-            caution.text = retry ? SaveError : Word("분양 후에도 도감 기록은 남아요", "Collection records will be kept");
-            caution.color = retry ? Danger : Faded;
+            bool lastExhibit = data.parkOpened && a.Exhibited && !data.animals.Exists(other => other != a && other.Exhibited);
+            caution.text = retry ? SaveError : lastExhibit ? Word("마지막 관람 동물이에요. 분양하면 임시 폐장해요", "Last exhibit. Adoption closes the zoo.") :
+                Word("분양 후에도 도감 기록은 남아요", "Collection records will be kept");
+            caution.color = retry || lastExhibit ? Danger : Faded;
             Change(acceptButton, extra ? Word("한 번 더 확인", "Review again") : Word($"{offer.Rule.Gold} G에 분양", $"Adopt for {offer.Rule.Gold} G"),
                 extra ? ZooIcon.Arrow : ZooIcon.Check, reviewed ? Danger : Forest, Color.white);
         }
@@ -395,7 +356,13 @@ namespace ProjectZ.MapEdit
                     CancelOffer();
                     RetireActor(a);
                     AfterDeparture(a);
-                    Notify(Word($"{NameOf(a)} 분양 완료    +{payout} G", $"{NameOf(a)} adopted    +{payout} G"), animal: a);
+                    if (ClosedForAnimals && Pending == 0 && Sheltered > 0)
+                        Notify(Word($"분양 +{payout} G  ·  관람 동물이 없어 폐장했어요\n보호소의 동물을 사육장에 배치해 주세요",
+                            $"+{payout} G  ·  Zoo closed\nPlace a sheltered animal in an exhibit."), 6f);
+                    else if (ClosedForAnimals && Pending == 0)
+                        Notify(Word($"분양 +{payout} G  ·  동물이 없어 폐장했어요\n사냥이나 소환으로 동물을 구해 배치해 주세요",
+                            $"+{payout} G  ·  Zoo closed\nHunt or summon an animal and place it."), 6f);
+                    else Notify(Word($"{NameOf(a)} 분양 완료    +{payout} G", $"{NameOf(a)} adopted    +{payout} G"), animal: a);
                     return;
                 default:
                     CancelOffer();
@@ -423,7 +390,7 @@ namespace ProjectZ.MapEdit
             CloseJournal();
             if ((a.pending || a.Sheltered) && Pending > 0) NextArrival();
             else if (a.Sheltered && Sheltered > 0) OpenShelter();
-            else if (!a.pending && Current == null && previous != Page.Home) OpenRecords();
+            else if (!a.pending && Current == null && previous != Page.Home && !ClosedForAnimals) OpenRecords();
         }
 
     }

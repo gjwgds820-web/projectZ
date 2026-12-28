@@ -266,7 +266,7 @@ namespace ProjectZ.MapEdit
             if (prepared)
             {
                 if (firstSetup) ShowStaffInfo();
-                OfficeNote(Word("개인실 준비 완료! 이제 사육사를 채용할 수 있어요.", "Room ready. You can now hire a keeper."));
+                OfficeNote(Word("개인실 준비 완료! 이제 직원을 채용할 수 있어요.", "Room ready. You can now hire an employee."));
             }
             else if (save) OfficeNote(Word("사무실 배치를 저장했어요", "Office layout saved"));
         }

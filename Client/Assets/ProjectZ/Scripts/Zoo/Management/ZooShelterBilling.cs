@@ -12,7 +12,7 @@ namespace ProjectZ.MapEdit
 
     public sealed partial class ZooStore
     {
-        const long ShelterDay = 24 * 60 * 60;
+        const long ShelterDay = ZooVisits.SecondsPerDay;
         long nextShelterCharge;
 
         public int DailyShelterFee(ZooAnimal animal) => ShelterFee(animal);
@@ -28,8 +28,10 @@ namespace ProjectZ.MapEdit
         }
 
         // Called on load, resume and the live clock, and before changing residence.
-        // Charge complete wall days only. A later check must not shift the next renewal.
-        public bool SettleShelterFees()
+        // Each admission renews every 24 game hours, independent of the opening time.
+        public bool SettleShelterFees() => BillShelter(true);
+
+        bool BillShelter(bool publish)
         {
             long now = Now;
             if (now < nextShelterCharge) return true;
@@ -60,7 +62,7 @@ namespace ProjectZ.MapEdit
             Data.Settle(now);
             Data.goldUnits -= paid * 36000L;
             Data.shelterDebt += due - paid;
-            if (Save())
+            if (!publish || Save())
             {
                 nextShelterCharge = next;
                 return true;
@@ -83,7 +85,7 @@ namespace ProjectZ.MapEdit
         bool SaveOperatingIncome(long gross, out long withheld)
         {
             withheld = 0;
-            if (Data.shelterDebt == 0 || gross == 0) return Save();
+            if (Data.shelterDebt == 0 || gross <= 0) return Save();
             long split = gross + (Data.shelterHalfGold ? 1 : 0);
             long payment = Math.Min(Data.shelterDebt, split / 2);
             if (!SaveWithShelterPayment(payment, (split & 1) != 0)) return false;

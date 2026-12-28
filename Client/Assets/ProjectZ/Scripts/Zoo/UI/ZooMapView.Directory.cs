@@ -35,8 +35,12 @@ namespace ProjectZ.MapEdit
             }
             choices.Clear();
             careRows.Clear();
+            title.transform.parent.gameObject.SetActive(!PenOverview);
+            prompt.gameObject.SetActive(!PenOverview);
+            hint.gameObject.SetActive(!PenOverview);
             bool animals = page == Page.Roster;
             journalBody.gameObject.SetActive(!animals && page != Page.Regions && page != Page.Sets);
+            if (PenOverview) { BuildHabitatOverview(); return; }
             if (page == Page.Sets) { BuildSetCard(); return; }
             if (page == Page.ChoosePen) { BuildChoices(); return; }
             if (!animals && page != Page.Regions) return;
@@ -139,9 +143,9 @@ namespace ProjectZ.MapEdit
                     Word("사육장에 빈자리가 없어요", "No available space in this habitat"));
                 return;
             }
+            if (animal.habitatId == pen.Region.habitatId) { SelectAnimal(animal); return; }
             SetCurrent(animal);
-            if (animal.habitatId == pen.Region.habitatId) ShowPen(pen);
-            else StartPlacementIn(pen);
+            StartPlacementIn(pen);
         }
 
         void ChooseDestination()

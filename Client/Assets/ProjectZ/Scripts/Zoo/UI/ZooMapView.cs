@@ -262,7 +262,7 @@ namespace ProjectZ.MapEdit
 
         public void SelectAt(Vector2 point)
         {
-            if (page == Page.Team || ShelterBillOpen) return;
+            if (page == Page.Team || ShelterBillOpen || OperationsOpen || GuidebookOpen) return;
             if (hudMenu && hudMenu.gameObject.activeSelf) { HideParkMenu(); return; }
             if (Shopping || parkGuide || FirstReturnOpen || GuidingOpening) return;
             if (editing) { EditTap(point); return; }
@@ -270,6 +270,8 @@ namespace ProjectZ.MapEdit
             if (page == Page.ChoosePen) { PickAt(point); return; }
             if (page == Page.Place) { PlacementTap(point); return; }
             if (page == Page.Site) { ChooseShop(point); return; }
+            if (savingEnabled && TryCleanDropping(point)) return;
+            if (savingEnabled && TapStreet(point)) return;
             if (savingEnabled && (page is Page.Home or Page.ExpansionMap or Page.Expansion) && TryAreaTap(point)) return;
             if (page == Page.ExpansionMap) return;
             if (Physics.Raycast(view.ScreenPointToRay(point), out var hit, view.farClipPlane))
@@ -369,16 +371,24 @@ namespace ProjectZ.MapEdit
             skyTint.enabled = true;
         }
 
-        void OnDestroy() { DisposeOffice(); SaveLife(); fieldKeepers?.Dispose(); guests?.Dispose(); overlay?.Dispose(); exhibits?.Dispose(); paving?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
-        void OnDisable() { StopOpeningShow(false); CloseBondPanel(); RestoreParkLight(); tracking = draggingPlacement = grabbedPlacement = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
+        void OnDestroy() { ClearSite(); DisposeOffice(); SaveLife(); fieldKeepers?.Dispose(); guests?.Dispose(); overlay?.Dispose(); exhibits?.Dispose(); paving?.Dispose(); if (canvas) Destroy(canvas.gameObject); }
+        void OnDisable() { StopOpeningShow(false); CloseBondPanel(); RestoreParkLight(); CancelStroke(); tracking = draggingPlacement = grabbedPlacement = false; overlay?.Clear(); if (canvas) canvas.enabled = false; }
         void OnEnable() { if (canvas && !Shopping) canvas.enabled = true; }
-        void OnApplicationFocus(bool focus) { OfflineFocus(focus); if (!focus) { tracking = draggingPlacement = grabbedPlacement = false; SaveLife(); } }
+        void OnApplicationFocus(bool focus) { OfflineFocus(focus); if (!focus) { CancelStroke(); tracking = draggingPlacement = grabbedPlacement = false; SaveLife(); } }
 
         void LateUpdate()
         {
             FitSafeArea();
-            if (officeTransition || TickOffline()) return;
-            if (InOffice)
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTZ_TEST_TOPUPS
+            if (UpdateCheatConsole()) return;
+#endif
+            if (officeTransition) return;
+            if (TickOffline())
+            {
+                if (!awayWriteFailed && !herd.Store.AwayPending) TickLife();
+                return;
+            }
+            if (InOffice || workPanel)
             {
                 TickLife();
                 return;
@@ -412,7 +422,14 @@ namespace ProjectZ.MapEdit
             UpdateParkLight();
             PlacePins();
             if (savingEnabled) PositionTradeUI();
-            if (savingEnabled) TickShelterBill();
+            if (savingEnabled)
+            {
+                if (GuidebookOpen) { TickGuidebook(); return; }
+                if (!OperationsOpen) TickShelterBill();
+                TickAnimalNeeds();
+                TickParkOperations();
+                if (OperationsOpen) return;
+            }
             if (parkGuide || FirstReturnOpen || HuntReceiptOpen || BondPanelOpen || ShelterBillOpen) return;
             if (savingEnabled) FocusParkLesson();
             if (GuidingOpening) return;
@@ -498,7 +515,7 @@ namespace ProjectZ.MapEdit
                 int count = 0;
                 foreach (var t in touch.touches) if (t.press.isPressed) count++;
                 var t0 = touch.primaryTouch;
-                if (count > 1 || t0.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled) { tracking = draggingPlacement = grabbedPlacement = false; return; }
+                if (count > 1 || t0.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled) { CancelStroke(); tracking = draggingPlacement = grabbedPlacement = false; return; }
                 Track(t0.position.ReadValue(), t0.press.wasPressedThisFrame, t0.press.wasReleasedThisFrame, t0.touchId.ReadValue());
             }
             else if (Mouse.current != null)
@@ -514,6 +531,10 @@ namespace ProjectZ.MapEdit
             {
                 tracking = !EventSystem.current || !EventSystem.current.IsPointerOverGameObject(id);
                 finger = id; down = point;
+            }
+            if (TrackPath(point, pressed, released, id)) return;
+            if (pressed)
+            {
                 grabbedPlacement=tracking && OverPlacement(point);
                 draggingPlacement=false;
                 if(grabbedPlacement)

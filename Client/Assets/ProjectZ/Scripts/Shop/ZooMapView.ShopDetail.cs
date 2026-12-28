@@ -76,9 +76,9 @@ namespace ProjectZ.MapEdit
                 money.color = Milk;
                 money.rectTransform.localScale = Vector3.one;
                 money.text = $"{balance:N0} G";
-                space = !item.OfficeItem && !item.Special && item.Hunt == null && park.CanPlace(item);
-                modelBackground.color = item.OfficeItem ? Tint(item) : Sea;
-                backdrop.gameObject.SetActive(!item.OfficeItem);
+                space = item.Feed == null && !item.OfficeItem && !item.Special && item.Hunt == null && park.CanPlace(item);
+                modelBackground.color = item.OfficeItem || item.Feed != null ? Tint(item) : Sea;
+                backdrop.gameObject.SetActive(!item.OfficeItem && item.Feed == null);
                 if (expansionOverlay) expansionOverlay.gameObject.SetActive(item.ExpansionStage > 0);
                 paymentSymbol.icon = item.Gems > 0 ? ZooIcon.Diamond : ZooIcon.Coin;
                 paymentSymbol.SetVerticesDirty();
@@ -86,6 +86,14 @@ namespace ProjectZ.MapEdit
                 model.rectTransform.sizeDelta = new Vector2(271,203);
                 model.uvRect = new Rect(0,0,1,1);
                 model.rectTransform.anchoredPosition = new Vector2(0,92);
+                FeedArt(model, item.Feed);
+                if (item.Feed != null)
+                {
+                    orderCount = 1;
+                    dialog.gameObject.SetActive(true);
+                    RefreshDetail();
+                    return;
+                }
                 if (item.Hunt != null)
                 {
                     orderCount = 1;
@@ -137,15 +145,15 @@ namespace ProjectZ.MapEdit
                 effect.text = item.Facility switch
                 {
                     Kind.StaffOffice => T("가구 배치 후 저장하면 돌봄·휴식이 빨라져요","Save your office layout for faster care and rest."),
-                    Kind.Shelter => T("기간 제한 없이 보호해요. 입소 시와 이후 24시간마다 등급별 보호비가 들어요.",
-                        "Keep animals indefinitely. Pay by grade on entry and every 24 hours."),
+                    Kind.Shelter => T("입소 시와 이후 게임 24시간마다 등급별 보호비가 들어요.",
+                        "Pay by grade on admission and every 24 game hours thereafter."),
                     _ => item.Prop ? T($"개당 첫 배치 시 동물원 경험치 +{ZooDecoration.FirstPlacementXp}  ·  회수해도 유지",
                         $"+{ZooDecoration.FirstPlacementXp} zoo XP per copy on first placement. Keep XP after storage.") :
                         item.Kiosk == ZooKioskKind.Rest ?
                         T($"이용률 {ZooKiosk.Rate(item.Kiosk,1)}%  ·  무료 이용  ·  강화 시 이용률 증가",
                           $"{ZooKiosk.Rate(item.Kiosk,1)}% chance  ·  Free  ·  Upgrade to increase visits") :
-                        T($"구매율 {ZooKiosk.Rate(item.Kiosk,1)}%  ·  1건당 {ZooKiosk.Price(item.Kiosk,1)} G  ·  여러 곳에 설치 가능",
-                          $"{ZooKiosk.Rate(item.Kiosk,1)}% chance  ·  {ZooKiosk.Price(item.Kiosk,1)} G each  ·  Repeatable")
+                        T("재료 구매 후 진열 · 다음 날부터 매일 09시 입점가의 10%",
+                          "Stock the display · 10% site rent daily from tomorrow at 09:00")
                 };
                 dialog.gameObject.SetActive(true);
                 RefreshDetail();
@@ -162,20 +170,23 @@ namespace ProjectZ.MapEdit
             void RefreshDetail()
             {
                 var item = selected;
+                if (item.Feed != null) { FeedDetail(item.Feed); return; }
                 if (item.Incubator) { IncubatorDetail(); return; }
                 if (item.ExpansionStage > 0) { ExpansionDetail(item); return; }
                 if (item.Furniture.HasValue) { FurnitureDetail(item); return; }
                 if (item.Special) { SpecialDetail(item); return; }
                 if (item.Hunt != null) { HuntDetail(item.Hunt); return; }
+                bool building = park.BuildingInProgress(item);
                 bool live = park.Operating(item), stored = FromStorage(item);
                 bool locked = park.PlotLocked(item) && !stored;
                 bool capped = item.Prop && !stored && park.herd.Data.DecorationCount(item.Sku)>=ZooDecoration.Limit;
-                string status = purchased ? T("구매 완료","Purchased") : stored ? T("보관 중","In storage") :
+                string status = building ? T("공사 중","Building") :
+                    purchased ? T("구매 완료","Purchased") : stored ? T("보관 중","In storage") :
                     live ? T("운영 중","Open") : T("상품 상세","Details");
                 category.text = (department==Department.Zoo?T("동물원","Zoo"):T("사냥터","Hunting")) +
                     "   /   " + Name(item.Section) + "   ·   " + status;
                 long remaining = balance-item.Price;
-                bool buy = !live && !stored;
+                bool buy = !live && !stored && !building;
                 bool shortfall = buy && remaining<0;
                 bool allowed = !locked && !capped && !shortfall && !(stored && !space);
                 cost.text = buy || purchased ? Cost(item) : status;
@@ -188,10 +199,26 @@ namespace ProjectZ.MapEdit
                     !space ? T("설치할 자리가 없어 보관만 가능해요","No free site. You can still store this item.") :
                     stored ? T("보관 중에는 효과가 없어요","Stored items have no effect until placed") :
                     T("구매 후 보관하거나 바로 배치할 수 있어요","Store it or place it after purchase");
-                if (shelterOrder)
+                if (building)
+                    warning.text = T("이미 구매한 건물입니다. 완공 후 이용할 수 있어요.",
+                        "Already purchased. This building opens when construction finishes.");
+                else if (shelterOrder && !live)
                     warning.text = stored
                         ? T("배치하기를 눌러 보호소 자리를 골라 주세요","Tap Place to choose a site for your shelter.")
-                        : T("보호소를 배치하면 동물을 맡길 수 있어요","Place a shelter to house extra animals.");
+                        : T("보호소가 완공되면 동물을 맡길 수 있어요","House animals once construction is complete.");
+                else if (item.Facility.HasValue && !live)
+                {
+                    string duration = park.WorkTime(item.Facility == Kind.StaffOffice ? ZooWorkKind.Office : ZooWorkKind.Shelter);
+                    warning.text = T($"배치 후 공사 시간  ·  게임 {duration}", $"Construction after placement  ·  {duration}");
+                }
+                if (item.Retail)
+                {
+                    cost.text = buy ? T($"선결제 {item.Price} G", $"Deposit {item.Price} G") :
+                        T($"납부 {item.Price} G", $"Paid {item.Price} G");
+                    warning.text = T($"총 {item.Price}~{ZooKiosk.TopSitePrice} G · ", $"Total {item.Price}–{ZooKiosk.TopSitePrice} G · ") +
+                        (space ? T("위치에 따른 차액은 배치할 때 내요", "Pay the site difference on placement") :
+                            T("자리가 없어 지금은 보관만 가능해요", "No free sites. Storage only for now."));
+                }
                 if (item.Land)
                 {
                     var type = item.Environment.Value;
@@ -240,9 +267,10 @@ namespace ProjectZ.MapEdit
                     Change(confirm,T("닫기","Close"),ZooIcon.Check,Emerald,Color.white);
                     return;
                 }
-                if (GuidedOrder && allowed)
+                if (building) label = T("공사 확인","View construction");
+                else if (GuidedOrder && allowed && !live)
                     label = stored ? T("배치하기","Place") : T("구매 확정","Confirm purchase");
-                Change(confirm,label,!allowed?ZooIcon.Lock:live?ZooIcon.Focus:
+                Change(confirm,label,!allowed?ZooIcon.Lock:building?ZooIcon.Clock:live?ZooIcon.Focus:
                     stored && item.Prop && !purchased ? ZooIcon.Storage : stored?ZooIcon.Move:ZooIcon.Shop,
                     allowed?Emerald:Mist,allowed?Color.white:Faded,allowed);
             }
@@ -253,6 +281,7 @@ namespace ProjectZ.MapEdit
                 if (returning || !dialog.gameObject.activeSelf || ExplainingPlot ||
                     firstOrder && !StarterPlot(selected) || purchased && Time.unscaledTime-lastPurchase<.28f) return;
                 if (selected.Incubator) { ConfirmIncubatorPurchase(); return; }
+                if (selected.Feed != null) { ConfirmFeedPurchase(); return; }
                 if (selected.ExpansionStage > 0) { ConfirmExpansion(); return; }
                 if (selected.Furniture.HasValue) { ConfirmFurniture(); return; }
                 if (selected.Special) { BuySpecial(); return; }
@@ -262,7 +291,7 @@ namespace ProjectZ.MapEdit
                     Purchased();
                     return;
                 }
-                if (park.Operating(selected)) { Return(ShopReturn.Locate); return; }
+                if (park.BuildingInProgress(selected) || park.Operating(selected)) { Return(ShopReturn.Locate); return; }
                 if (FromStorage(selected))
                 {
                     if (firstOrder) { Return(ShopReturn.Back); return; }

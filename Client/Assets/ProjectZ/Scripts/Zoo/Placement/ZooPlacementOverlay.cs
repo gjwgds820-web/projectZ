@@ -16,7 +16,8 @@ namespace ProjectZ.MapEdit
         readonly Mesh roads;
         readonly Mesh hint;
         readonly MeshRenderer roadSurface;
-        readonly Material ownedStone;
+        readonly Material ownedStone, terracotta, staffStone;
+        ZooPathStyle surface, brush;
         ZooTerrain landscape;
         bool editing;
 
@@ -37,7 +38,7 @@ namespace ProjectZ.MapEdit
         readonly List<Vector3> vertices = new List<Vector3>();
         readonly List<Vector3> normals = new();
         readonly List<Vector2> uv = new();
-        readonly List<int>[] faces = { new(), new(), new(), new(), new() };
+        readonly List<int>[] faces = { new(), new(), new(), new(), new(), new(), new() };
         readonly HashSet<Cell> proposed = new();
         readonly List<Vector3> branches = new(7);
         readonly List<(Vector3 start, Vector3 end)> spans = new();
@@ -66,8 +67,10 @@ namespace ProjectZ.MapEdit
             var paving = layout.paths.Find("Walkway").GetComponent<MeshRenderer>().sharedMaterial;
             if (finish == null) ownedStone = ZooParkPaving.MakeStone(paving);
             var stone = finish?.Stone ?? ownedStone;
-            roads = MakeSurface("Visitor extensions", out roadSurface, paving, stone);
-            hint = MakeSurface("Placement guide", out _, paving, stone, layout.allowed, layout.blocked, layout.route);
+            terracotta = ZooParkPaving.MakeStone(paving, ZooPathStyle.Terracotta);
+            staffStone = ZooParkPaving.MakeStone(paving, ZooPathStyle.Staff);
+            roads = MakeSurface("Visitor extensions", out roadSurface, paving, stone, terracotta, staffStone);
+            hint = MakeSurface("Placement guide", out _, paving, stone, terracotta, staffStone, layout.allowed, layout.blocked, layout.route);
         }
 
         Mesh MakeSurface(string name, out MeshRenderer renderer, params Material[] materials)
@@ -90,7 +93,7 @@ namespace ProjectZ.MapEdit
             if (vertices.Count == 0) return;
             mesh.SetVertices(vertices);
             mesh.SetUVs(0, uv);
-            mesh.subMeshCount = mesh == roads ? 2 : faces.Length;
+            mesh.subMeshCount = mesh == roads ? 4 : faces.Length;
             for (int i = 0; i < mesh.subMeshCount; i++)
             {
                 mesh.SetTriangles(faces[i], i, false);
@@ -108,12 +111,16 @@ namespace ProjectZ.MapEdit
         // Borders use the park palette. The walk itself is one projected stone surface.
         void Vertex(int color, Vector3 point)
         {
+            // A promenade, entrance apron and road may share part of a junction.
+            // Separate unlike finishes slightly to avoid coplanar flicker there.
+            if (color == Stone) point.y += (int)surface * .003f;
             vertices.Add(point);
             uv.Add(color == Stone ? ZooParkPaving.StoneUV(point) :
                 new Vector2((color % 16 + .5f) / 16f, (color / 16 + .5f) / 16f));
         }
 
-        List<int> Indices(int color) => faces[color is >= Stone and <= Gold ? color - Stone + 1 : 0];
+        List<int> Indices(int color) => faces[color == Stone ? 1 + (int)surface :
+            color is >= Mint and <= Gold ? 4 + color - Mint : 0];
 
         void Quad(int color, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
         {
@@ -174,9 +181,11 @@ namespace ProjectZ.MapEdit
         void Network(int guide, ZooPlacement.Plan moving = null)
         {
             spans.Clear();
-            foreach (var cell in model.Roads) Pave(cell, 0);
+            foreach (var cell in model.Roads)
+                if (!proposed.Contains(cell)) Pave(cell, 0);
             if (proposed.Count > 0) model.MaskRoute(proposed);
             foreach (var cell in proposed) Pave(cell, guide);
+            surface = ZooPathStyle.Sandstone;
             if (!model.HasAuthoredRoads && Paved(model.EntryCell))
             {
                 var gate = Local(layout.entrance.position);
@@ -187,7 +196,12 @@ namespace ProjectZ.MapEdit
                 int color = proposed.Contains(model.EntryCell) ? guide : 0;
                 branches.Clear();
                 branches.Add(quay);
+                surface = Finish(model.EntryCell);
                 Paint(gate, color);
+                // Carry the wider entrance avenue through the arch in the same
+                // projected bond. Taper back to the pier's width before the ramp.
+                Forecourt(gate, color);
+                surface = ZooPathStyle.Sandstone;
             }
             foreach (var pen in model.OpenPens)
                 Promenade(pen, pen.Region == moving?.item.habitat ? moving : null);
@@ -198,7 +212,9 @@ namespace ProjectZ.MapEdit
                 if (item == moving?.item || !item.Installed || !item.facility || item.IsDecoration) continue;
                 var access = model.DoorCell(item);
                 if (!Paved(access) && !(model.HasAuthoredRoads && !model.Changed(item))) continue;
+                surface = item.PrivateAccess ? ZooPathStyle.Staff : Finish(access);
                 Approach(model.Entrance(item, access, item.Position, item.root.rotation), proposed.Contains(access) ? guide : 0);
+                surface = ZooPathStyle.Sandstone;
             }
         }
 
@@ -336,8 +352,15 @@ namespace ProjectZ.MapEdit
 
         // Every tile owns half of each shared link. Both ends meet at the
         // same cross-section even if one has a curve and the other a fork.
+        ZooPathStyle Finish(Cell cell)
+        {
+            if (!proposed.Contains(cell)) return model.Surface(cell);
+            return brush == ZooPathStyle.Staff && cell == model.EntryCell ? ZooPathStyle.Sandstone : brush;
+        }
+
         void Pave(Cell cell, int guide)
         {
+            surface = Finish(cell);
             branches.Clear();
             var start = map.CellPosition(cell);
             bool anchored = model.TryTrailAnchor(cell, out var anchor);
@@ -352,6 +375,8 @@ namespace ProjectZ.MapEdit
                 {
                     var end = map.CellPosition(next);
                     branches.Add((start + end) * .5f);
+                    if (surface == ZooPathStyle.Staff && Finish(next) != surface)
+                        StaffThreshold(start, (start + end) * .5f);
                     if (First(dir)) spans.Add((start, end));
                     if (First(dir) && anchored && model.TryTrailAnchor(next, out var otherAnchor))
                         CloseSeam(start, end, join, Local(otherAnchor));
@@ -360,15 +385,51 @@ namespace ProjectZ.MapEdit
                     var other = directions[(i + 1) % directions.Length];
                     if (First(dir) && First(other) && Extension(cell + other))
                     {
-                        PavingTriangle(start, map.CellPosition(cell + other), end);
+                        var third = map.CellPosition(cell + other);
+                        if (surface == Finish(next) && surface == Finish(cell + other)) PavingTriangle(start, third, end);
+                        else
+                        {
+                            var centre = (start + end + third) / 3f;
+                            Sector(start, third, end, surface);
+                            Sector(third, end, start, Finish(cell + other));
+                            Sector(end, start, third, Finish(next));
+                            surface = Finish(cell);
+
+                            void Sector(Vector3 a, Vector3 b, Vector3 c, ZooPathStyle style)
+                            {
+                                surface = style;
+                                PavingTriangle(a, (a + b) * .5f, centre);
+                                PavingTriangle(a, centre, (a + c) * .5f);
+                            }
+                        }
                     }
                 }
             }
             if (!model.HasAuthoredRoads && cell == model.EntryCell)
                 branches.Add(Local(layout.entrance.position));
-            if (anchored) branches.Add(join);
+            if (anchored)
+            {
+                branches.Add(join);
+                if (surface == ZooPathStyle.Staff) StaffThreshold(start, (start + join) * .5f);
+            }
             Paint(start, guide, anchored);
             if (!anchored) Forecourt(start, guide);
+        }
+
+        // A short inset sill marks each public-to-staff boundary. The dashes
+        // remain legible without colour and leave the walking lane unobstructed.
+        void StaffThreshold(Vector3 inside, Vector3 edge)
+        {
+            var direction = (edge - inside).normalized;
+            var side = Vector3.Cross(Vector3.up, direction);
+            var mid = edge - direction * .22f;
+            Stripe(Pine, mid - side * .88f, mid + side * .88f, .17f, .065f);
+            for (int i = -2; i <= 2; i++)
+            {
+                var centre = mid + side * (i * .33f);
+                var slash = side * .078f + direction * .102f;
+                Stripe(Ivory, centre - slash, centre + slash, .057f, .075f);
+            }
         }
 
         // Same world-aligned bond as the regular path. The entrance widens into
@@ -378,8 +439,10 @@ namespace ProjectZ.MapEdit
         {
             if (branches.Count == 0) return;
             var entry = map.CellPosition(model.EntryCell);
+            float archZ = Local(layout.entrance.position).z;
             float Extra(Vector3 p) => model.HasAuthoredRoads ? 0 :
-                Mathf.SmoothStep(.44f,0,Mathf.InverseLerp(4f,16f,Vector3.Distance(entry,p)));
+                Mathf.SmoothStep(.44f,0,Mathf.InverseLerp(4f,16f,Vector3.Distance(entry,p))) *
+                Mathf.InverseLerp(-6f, 0f, p.z - archZ);
             float extra = Extra(centre);
             bool square = branches.Count >= 3;
             bool shared = square && model.IsPlaza(HexGrid.Cell(centre, map.hexRadius, map.orientation));
@@ -625,9 +688,10 @@ namespace ProjectZ.MapEdit
             Flush(hint);
         }
 
-        public void ShowRoute(IReadOnlyList<Cell> cells)
+        public void ShowRoute(IReadOnlyList<Cell> cells, ZooPathStyle style = ZooPathStyle.Sandstone)
         {
             Clear();
+            brush = style;
             if (cells.Count > 0)
             {
                 for (int i = 0; i < cells.Count; ++i) proposed.Add(cells[i]);
@@ -650,6 +714,7 @@ namespace ProjectZ.MapEdit
                 if (erase) Marker(cell, Gold);
                 else
                 {
+                    brush = ZooPathStyle.Sandstone;
                     proposed.Add(cell);
                     roadSurface.enabled = false;
                     Network(Mint);
@@ -667,6 +732,7 @@ namespace ProjectZ.MapEdit
             foreach (var c in plan.cells) Marker(c, color);
             if (plan.valid && !plan.item.IsDecoration)
             {
+                brush = plan.item.PrivateAccess ? ZooPathStyle.Staff : ZooPathStyle.Sandstone;
                 proposed.UnionWith(plan.connection);
                 roadSurface.enabled = false;
                 Network(Gold, plan);
@@ -677,7 +743,11 @@ namespace ProjectZ.MapEdit
                     foreach (var cell in plan.cells)
                         if (!entry.initialCells.Contains(cell)) model.MaskPaving(cell);
                 if (entry.facility)
+                {
+                    surface = entry.PrivateAccess ? ZooPathStyle.Staff : model.Surface(plan.access);
                     Approach(model.Entrance(entry, plan.access, plan.position, plan.rotation), Gold);
+                    surface = ZooPathStyle.Sandstone;
+                }
             }
             Flush(hint);
 
@@ -747,6 +817,8 @@ namespace ProjectZ.MapEdit
             Object.Destroy(roads);
             landscape?.Dispose();
             ZooParkPaving.ReleaseStone(ownedStone);
+            ZooParkPaving.ReleaseStone(terracotta);
+            ZooParkPaving.ReleaseStone(staffStone);
         }
     }
 }

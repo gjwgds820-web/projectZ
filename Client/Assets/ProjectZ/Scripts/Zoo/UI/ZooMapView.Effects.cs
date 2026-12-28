@@ -24,7 +24,7 @@ namespace ProjectZ.MapEdit
                 spendStart = Time.unscaledTime;
                 spend = walletValue - current;
                 if (!spentText)
-                    spentText = Copy(wallet, "", -102, 0, 138, 38, 21, Honey, TextAnchor.MiddleCenter);
+                    spentText = Copy(goldText.transform.parent, "", 20, 1, 116, 38, 21, Honey, TextAnchor.MiddleCenter);
                 spentText.text = $"-{spend:N0} G";
                 spentText.gameObject.SetActive(true);
             }
@@ -85,6 +85,7 @@ namespace ProjectZ.MapEdit
 
         void Respond(ZooIcon symbol)
         {
+            if (herd.Data.AnimalsAsleep) return;
             // The next care step can select a different animal during this animation.
             reactionOwner = resident;
             reactionStart = Time.unscaledTime;
@@ -98,7 +99,7 @@ namespace ProjectZ.MapEdit
         {
             if (!reaction.gameObject.activeSelf) return;
             float t = (Time.unscaledTime - reactionStart) / 1.75f;
-            if (t >= 1 || !reactionOwner || !reactionOwner.gameObject.activeSelf || page == Page.Home || page == Page.ChoosePen || editing)
+            if (t >= 1 || herd.Data.AnimalsAsleep || !reactionOwner || !reactionOwner.gameObject.activeSelf || page == Page.Home || page == Page.ChoosePen || editing)
             {
                 reactionOwner = null;
                 reaction.gameObject.SetActive(false);

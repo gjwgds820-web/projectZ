@@ -34,7 +34,7 @@ namespace ProjectZ.MapEdit.Editor
             using (File.Open(path + ".catch.tmp",FileMode.Create,FileAccess.Write,FileShare.None))
                 Require(firstLayout.Install(firstItem,origin,0) == Problem.Storage && !caught.Data.meadowOpen &&
                     caught.Data.landOrders.Count == 1 && caught.Data.FirstHunt, "failed first installation");
-            Require(firstLayout.Install(firstItem,origin,0) == Problem.None && firstLayout.Roads.Count > 0,
+            Require(firstLayout.InstallFinished(caught, firstItem, origin, 0) == Problem.None && firstLayout.Roads.Count > 0,
                 "meadow and road before hunt");
             caught.Load();
             Require(!caught.Recovered && caught.Data.meadowOpen && caught.Data.FirstHunt &&
@@ -142,6 +142,9 @@ namespace ProjectZ.MapEdit.Editor
                         "stored duplicate survives reload");
                 }
                 int orientation = pen == grass[1] ? 1 : 0;
+                if (gates.Count == 4)
+                    Require(!store.HabitatRoom && plan.UnlockArea(0) && store.HabitatRoom,
+                        "one expansion unlocks the fifth habitat");
                 Require(plan.SuggestLand(item, Vector3.zero, out var target, orientation), "suggest " + id);
                 var preview = plan.Preview(item, target, orientation);
                 Require(preview.valid && preview.cells.Count == pen.Cells.Count && !occupied.Overlaps(preview.cells) &&
@@ -155,7 +158,7 @@ namespace ProjectZ.MapEdit.Editor
                             "failed installation preserves purchase");
                 }
                 long paid = state.Gold;
-                Require(plan.Install(item, target, orientation) == Problem.None && item.Turns == orientation && state.Gold == paid && herd.IsOpen(pen) &&
+                Require(plan.InstallFinished(store, item, target, orientation) == Problem.None && item.Turns == orientation && state.Gold == paid && herd.IsOpen(pen) &&
                     item.Installed && !plan.CanUndo && !plan.Undo(), "paid placement is a permanent undo boundary " + id);
                 plan.SetExhibits(herd);
                 occupied.UnionWith(preview.cells);
@@ -174,6 +177,20 @@ namespace ProjectZ.MapEdit.Editor
             Require(plan.LayRoute(branch) == Problem.None && plan.CanUndo, "additional road outside the paid footprint");
             var cells = plan.Roads.ToHashSet();
             int lastBatch = state.edits.FindLastIndex(e=>e.roadCount > 0);
+            Require(plan.PaintPath(new[] { plan.EntryCell }, ZooPathStyle.Staff) == Problem.Restricted &&
+                gates.Values.All(c => plan.PaintPath(new[] { c }, ZooPathStyle.Staff) == Problem.Restricted),
+                "entry and every habitat door retain public access");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(plan.PaintPath(batch, ZooPathStyle.Staff) == Problem.Storage &&
+                    batch.All(plan.IsPublicPath) && state.edits.Count == lastBatch + batch.Count,
+                    "failed paving write preserves the entire public batch");
+            Require(plan.PaintPath(batch, ZooPathStyle.Staff) == Problem.None &&
+                batch.All(plan.IsStaffPath), "reserve a whole branch for staff");
+            var restricted = new ZooWalkways(map, plan);
+            Require(restricted.Route(restricted.Gate, plan.Centre(branch)).Count == 0 &&
+                restricted.Staff.Route(restricted.Gate, plan.Centre(branch)).Count > 0 &&
+                gates.All(g => restricted.CanVisit(herd.Pen(g.Key))), "staff branch preserves every exhibit route");
+            Require(plan.PaintPath(batch, ZooPathStyle.Terracotta) == Problem.None, "paint public brick branch");
             long gold = state.Gold;
             Require(ZooStore.TestTopUps && !store.TestDiamonds(1) && store.TestDiamonds(30) && store.TestDiamonds(100) &&
                 store.TestDiamonds(300) && state.Gold == gold && state.diamonds == 430,"development diamond wallet");
@@ -197,6 +214,13 @@ namespace ProjectZ.MapEdit.Editor
                 gates.All(g => copy.PenAccess(herd.Pen(g.Key)) == g.Value && routes.CanVisit(herd.Pen(g.Key))) &&
                 occupied.SetEquals(map.GetSurfaceTiles().Where(t => t.habitat).Select(t => t.coordinate)),
                 "restore independent footprints and routes");
+            Require(batch.All(c => copy.Surface(c) == ZooPathStyle.Terracotta) &&
+                routes.Route(routes.Gate, copy.Centre(branch)).Count > 0, "replay alternate surface and public access");
+            using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                Require(!copy.Undo() && store.Data.edits.Last().pathStyle == ZooPathStyle.Terracotta &&
+                    batch.All(c => copy.Surface(c) == ZooPathStyle.Terracotta), "rollback failed multi-cell undo");
+            Require(copy.Undo() && batch.All(copy.IsStaffPath) && copy.Undo() &&
+                batch.All(c => copy.Surface(c) == ZooPathStyle.Sandstone), "each stroke undoes as a unit");
             Require(lastBatch >= 0 && copy.Undo() && store.Data.edits.Count == lastBatch &&
                 permanent.SetEquals(copy.Roads) && !copy.CanUndo, "preserve paid roads across undo and reload");
             AssertKiosk(store, copy, map);
@@ -380,8 +404,8 @@ namespace ProjectZ.MapEdit.Editor
                 plan.Road(counter, false) == Problem.None && plan.Move(item, moved, 0) == Problem.None &&
                 plan.CanUndo, "move away from a road beside the old circuit");
             var roads = new ZooWalkways(map, plan);
-            store.Data.goldUnits = ZooKiosk.BuildCost * 36000L;
-            Require(store.PurchaseKiosk() && store.InstallKiosk(plan, roads, counter), "build on the former viewing loop");
+            store.Data.goldUnits = plan.SitePrice(counter, ZooKioskKind.Snack) * 36000L;
+            Require(store.PurchaseKiosk() && store.InstallKioskFinished(plan, roads, counter), "build on the former viewing loop");
             int count = store.Data.edits.Count;
             Require(!plan.CanUndo && !plan.Undo() && store.Data.edits.Count == count &&
                 plan.ItemAt(moved) == item && roads.CanVisit(pen), "undo cannot move a loop across a paid counter");
@@ -503,8 +527,13 @@ namespace ProjectZ.MapEdit.Editor
                     var target = cell + dir;
                     if (Vector3.Dot(side, (plan.Centre(target)-plan.Centre(cell)).normalized) < .8f ||
                         plan.CheckRoad(target,false) != Problem.None) continue;
-                    store.Data.goldUnits = ZooKiosk.BuildCost * 36000L;
-                    Require(store.PurchaseKiosk() && store.InstallKiosk(plan,roads,cell),"install on a custom path");
+                    store.Data.goldUnits = plan.SitePrice(cell, ZooKioskKind.Snack) * 36000L;
+                    Require(store.PurchaseKiosk() && store.InstallKioskFinished(plan,roads,cell),"install on a custom path");
+                    Require(!roads.TryBinSpot(counter,-1,out var bin) ||
+                        Vector3.ProjectOnPlane(counter-bin,Vector3.up).magnitude >= 2.25f,
+                        "placing a bin after a kiosk never overlaps its counter");
+                    Require(plan.PaintPath(new[] { cell }, ZooPathStyle.Staff) == Problem.Restricted,
+                        "a paid kiosk cannot be isolated on a private tile");
                     Require(plan.CheckRoad(target,false) == Problem.Occupied && plan.LayRoute(target) == Problem.Occupied &&
                         new ZooWalkways(map,plan).KioskPosition(cell) == counter, "protect the kiosk side");
                     return;

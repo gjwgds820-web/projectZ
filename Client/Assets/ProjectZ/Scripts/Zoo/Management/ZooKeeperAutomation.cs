@@ -7,7 +7,8 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooStore
     {
         readonly List<ZooKeeper> startingKeepers = new();
-        readonly List<(ZooAnimal animal, bool fed, bool petted, int bond, long until, long from, long meal)> priorCare = new();
+        readonly List<(ZooAnimal animal, bool fed, bool petted, int bond, long until, long from,
+            long meal, ZooAnimalNeeds needs)> priorCare = new();
 
         // Missed rounds during rest do not accumulate. A job already due resumes
         // at the next work shift, unless a chief's relief team covers that shift.
@@ -24,48 +25,137 @@ namespace ProjectZ.MapEdit
             return true;
         }
 
-        bool AdvanceCare(ZooAnimal animal, ZooKeeper keeper, HabitatEnvironment habitat, long now)
-        {
-            if (!keeper.CanPet && animal.fed && !Data.parkOpened) return false;
-            long start = Math.Max(keeper.careFrom, animal.autoCareFrom);
-            int interval = keeper.MinutesIn(habitat, Data.CareMinutesSaved) * 60;
-            long rest = Data.RestSeconds, served = 0;
-            Dictionary<long, (long at, long count)> phases = null;
-            while (TryRound(keeper, interval, start, animal.careUntil, now, out long due))
-            {
-                // Hunger or a full stress meter adds half an interval, once per round.
-                // Test the scheduled instant, not login time. Crossing into rest
-                // defers the job to the next shift unless a relief keeper covers it.
-                if (Data.parkOpened && (keeper.Strained(due, rest) || animal.Hungry(due)) &&
-                    !TryRound(keeper, interval, start, due + interval / 2, now, out due)) break;
-                ++served;
-                bool completed = keeper.CanPet || animal.petted;
-                if (completed) animal.affection = Math.Min(100, animal.affection + 1);
-                animal.fed = !completed;
-                animal.petted = false;
+        readonly SortedSet<(long due, int index, bool topUp)> careQueue = new();
+        readonly List<(int index, bool topUp)> currentRound = new();
+        readonly SortedSet<(int fullness, long lastMeal, int index, bool finish)> mealQueue = new();
+        readonly HashSet<int> servedThisRound = new();
+        readonly HashSet<int> fedNow = new();
+        int feedBeforeCare;
+        readonly int[] regionalFeedBeforeCare = new int[ZooKeeperFeed.Types];
 
-                // Once a feeding lands on a previously visited shift phase the
-                // following rounds repeat exactly. Skip entire cycles on long absences.
-                if (now - due > ZooKeeper.Shift + rest && (keeper.CanPet || !completed))
-                {
-                    phases ??= new();
-                    long phase = due - keeper.CycleAt(due, rest);
-                    if (phases.TryGetValue(phase, out var previous))
-                    {
-                        long length = due - previous.at;
-                        long cycles = (now - due) / length;
-                        if (keeper.CanPet)
-                            animal.affection = (int)Math.Min(100L, animal.affection + cycles * (served - previous.count));
-                        due += length * cycles;
-                        phases.Clear();
-                    }
-                    else phases.Add(phase, (due, served));
-                }
-                animal.lastMealAt = animal.autoCareFrom = start = due;
-                animal.careUntil = completed ? due + Math.Min(interval, ZooCare.Duration) : 0;
-                if (!keeper.CanPet && animal.fed && !Data.parkOpened) break;
+        static bool CanPetWithoutMeal(ZooAnimal animal, ZooKeeper keeper, long stockAt, long due) =>
+            keeper.CanPet && !animal.petted && (animal.fed || stockAt <= due ||
+                animal.Fullness(due) > 100 - ZooKeeperFeed.Gain(1));
+
+        long NextRound(ZooAnimal animal, ZooKeeper keeper, int interval, long start,
+            long canEatAt, long stockAt, long now)
+        {
+            if (!keeper.CanPet && animal.fed && !Data.parkOpened) return long.MaxValue;
+            long earliest = keeper.CanPet && !animal.petted ? animal.careUntil : Math.Max(canEatAt, animal.careUntil);
+            if (!TryRound(keeper, interval, start, earliest, now, out long due)) return long.MaxValue;
+            if (Data.parkOpened && (keeper.Strained(due, Data.RestSeconds) || animal.Hungry(due)) &&
+                !TryRound(keeper, interval, start, due + interval / 2, now, out due)) return long.MaxValue;
+            if (due < canEatAt && !CanPetWithoutMeal(animal, keeper, stockAt, due) &&
+                !TryRound(keeper, interval, start, stockAt, now, out due)) return long.MaxValue;
+            return due;
+        }
+
+        // A final food-only check on the last second of each staffed shift.
+        // Anchor it to the keeper's cycle, never the time the app reopened.
+        long BeforeRest(ZooKeeper keeper, long start, long canEatAt, long now)
+        {
+            if (keeper.HasRelief || canEatAt > now || start >= now) return long.MaxValue;
+            long first = Math.Max(start + 1, canEatAt);
+            long rest = Data.RestSeconds;
+            long cycle = keeper.CycleAt(first, rest);
+            if (now - cycle < ZooKeeper.Shift - 1) return long.MaxValue;
+            long due = cycle + ZooKeeper.Shift - 1;
+            if (due < first)
+            {
+                if (now - due < ZooKeeper.Shift + rest) return long.MaxValue;
+                due += ZooKeeper.Shift + rest;
             }
-            return served != 0;
+            return due;
+        }
+
+        void ScheduleCare(int index, ZooKeeper keeper, long now)
+        {
+            var animal = Data.animals[index];
+            if (keeper == null || keeper.Unpaid || keeper.OnLeave(now)) return;
+            long start = Math.Max(Math.Max(keeper.careFrom, keeper.leaveUntil), animal.autoCareFrom);
+            var habitat = habitats[animal.habitatId].environment;
+            int interval = keeper.MinutesIn(habitat, Data.CareMinutesSaved) * ZooVisits.SecondsPerMinute;
+            long stockAt = Data.EarliestFeed(habitat);
+            long regular = NextRound(animal, keeper, interval, start, Data.NextKeeperPortion(animal, habitat), stockAt, now);
+            long last = BeforeRest(keeper, start, Math.Max(stockAt, animal.MissingPointsAt(1)), now);
+            long due = Math.Min(regular, last);
+            if (due <= now) careQueue.Add((due, index, last < regular));
+        }
+
+        void RememberCare(int index, ZooAnimal animal)
+        {
+            if (servedThisRound.Add(index))
+                priorCare.Add((animal, animal.fed, animal.petted, animal.affection, animal.careUntil,
+                    animal.autoCareFrom, animal.lastMealAt, animal.needs));
+        }
+
+        void RunRounds(long now)
+        {
+            while (careQueue.Count > 0)
+            {
+                long due = careQueue.Min.due;
+                currentRound.Clear();
+                fedNow.Clear();
+                while (careQueue.Count > 0 && careQueue.Min.due == due)
+                {
+                    var round = careQueue.Min;
+                    careQueue.Remove(round);
+                    var animal = Data.animals[round.index];
+                    var keeper = Data.KeeperFor(animal.habitatId);
+                    if (keeper == null || keeper.Unpaid) continue;
+                    currentRound.Add((round.index, round.topUp));
+                    if (animal.CanEat(due))
+                    {
+                        bool handoff = round.topUp || !keeper.HasRelief && keeper.ShiftLeft(due, Data.RestSeconds) == 1;
+                        mealQueue.Add((animal.Fullness(due), animal.lastMealAt, round.index, handoff));
+                    }
+                }
+
+                // When supplies run low, always feed the hungriest resident
+                // first. Re-rank after every portion and break ties by age
+                // of the previous meal, then the stable saved list order.
+                while (mealQueue.Count > 0)
+                {
+                    var next = mealQueue.Min;
+                    mealQueue.Remove(next);
+                    var animal = Data.animals[next.index];
+                    var habitat = habitats[animal.habitatId].environment;
+                    if (!next.finish && Data.NextKeeperPortion(animal, habitat) > due) continue;
+                    int grade = Data.TakeKeeperPortion(habitat, due, 100 - next.fullness);
+                    if (grade == 0) continue;
+                    RememberCare(next.index, animal);
+                    animal.GiveMeal(due, grade, true);
+                    fedNow.Add(next.index);
+                    int fullness = animal.Fullness(due);
+                    if (fullness < 100) mealQueue.Add((fullness, due, next.index, true));
+                }
+
+                foreach (var (index, topUp) in currentRound)
+                {
+                    var animal = Data.animals[index];
+                    var keeper = Data.KeeperFor(animal.habitatId);
+                    if (!fedNow.Contains(index) && (topUp || !CanPetWithoutMeal(animal, keeper,
+                        Data.EarliestFeed(habitats[animal.habitatId].environment), due)))
+                    {
+                        // A peer took the last portion. Re-evaluate against the updated stock.
+                        ScheduleCare(index, keeper, now);
+                        continue;
+                    }
+                    RememberCare(index, animal);
+                    animal.autoCareFrom = due;
+                    if (!topUp)
+                    {
+                        // Completing care earns one point regardless of the
+                        // number of rations. Extra food never resets a pet.
+                        bool completed = keeper.CanPet || animal.petted;
+                        if (completed) animal.affection = Math.Min(100, animal.affection + 1);
+                        animal.fed = !completed;
+                        animal.petted = false;
+                        animal.careUntil = completed ? due + ZooCare.Duration : 0;
+                    }
+                    ScheduleCare(index, keeper, now);
+                }
+            }
         }
 
         // Publish one snapshot for every affected habitat. No writes on idle ticks.
@@ -73,7 +163,7 @@ namespace ProjectZ.MapEdit
         {
             cared = 0;
             long now = Now;
-            if (now > long.MaxValue - ZooCare.Duration * 2L) return false;
+            if (now > long.MaxValue - ZooAnimal.MealSeconds) return false;
             StageCare(now);
             if (priorCare.Count == 0 && startingKeepers.Count == 0) return true;
             long previous = Data.settledAt;
@@ -85,34 +175,44 @@ namespace ProjectZ.MapEdit
             return saved;
         }
 
-        void StageCare(long now)
+        // Offline ferry checkpoints share a single rollback journal and feed balance.
+        void StageCare(long now, bool continuing = false)
         {
+            if (!continuing)
+            {
+                feedBeforeCare = Data.keeperFeed;
+                Data.feedStock.CopyTo(regionalFeedBeforeCare, 0);
+                servedThisRound.Clear();
+            }
             if (Data.keepers.Count == 0 || !Data.IsInstalled(MapFacilityKind.StaffOffice)) return;
             foreach (var keeper in Data.keepers)
             {
-                if (keeper.careFrom != 0 || string.IsNullOrEmpty(keeper.habitatId)) continue;
+                if (keeper.Unpaid || keeper.careFrom != 0 || string.IsNullOrEmpty(keeper.habitatId)) continue;
                 // Earlier versions had shifts but no automated care. Start today.
                 keeper.careFrom = now;
                 startingKeepers.Add(keeper);
             }
-            foreach (var animal in Data.animals)
+            for (int i = 0; i < Data.animals.Count; i++)
             {
-                if (!animal.Exhibited || animal.careUntil > now) continue;
+                var animal = Data.animals[i];
+                if (!animal.Exhibited) continue;
                 var keeper = Data.KeeperFor(animal.habitatId);
-                if (keeper == null) continue;
-                var before = (animal, animal.fed, animal.petted, animal.affection, animal.careUntil, animal.autoCareFrom, animal.lastMealAt);
-                if (AdvanceCare(animal, keeper, habitats[animal.habitatId].environment, now)) priorCare.Add(before);
+                ScheduleCare(i, keeper, now);
             }
+            RunRounds(now);
         }
 
         void FinishCare(bool saved)
         {
             if (!saved)
             {
+                Data.keeperFeed = feedBeforeCare;
                 foreach (var keeper in startingKeepers) keeper.careFrom = 0;
-                foreach (var (animal, fed, petted, bond, until, from, meal) in priorCare)
-                    (animal.fed, animal.petted, animal.affection, animal.careUntil, animal.autoCareFrom, animal.lastMealAt) =
-                        (fed, petted, bond, until, from, meal);
+                regionalFeedBeforeCare.CopyTo(Data.feedStock, 0);
+                foreach (var (animal, fed, petted, bond, until, from, meal, needs) in priorCare)
+                    (animal.fed, animal.petted, animal.affection, animal.careUntil, animal.autoCareFrom,
+                        animal.lastMealAt, animal.needs) =
+                        (fed, petted, bond, until, from, meal, needs);
             }
             startingKeepers.Clear();
             priorCare.Clear();

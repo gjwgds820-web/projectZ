@@ -48,16 +48,40 @@ namespace ProjectZ.MapEdit
         {
             public readonly Mesh solid, panes;
             public readonly Transform root;
+            readonly Transform left, right;
             public int level, site, sharedWindows;
             public ZooDistrict scenery;
             public bool reinforced, epic;
 
-            public Display(Transform parent, ExhibitPaint paint)
+            public Display(ZooPen pen, ExhibitPaint paint, Mesh shutter)
             {
                 root = new GameObject("Wildlife exhibit").transform;
-                root.SetParent(parent, false);
+                root.SetParent(pen.Region.transform, false);
                 solid = Surface("Habitat", paint.Solid, false);
                 panes = Surface("Viewing windows", paint.Glass, true);
+                var door = new GameObject("Keeper gate").transform;
+                door.SetParent(root, false);
+                door.localPosition = pen.KeeperDoor;
+                door.localRotation = Quaternion.LookRotation(pen.KeeperBay.normal);
+                left = Leaf("Left");
+                right = Leaf("Right");
+                Open(0);
+
+                Transform Leaf(string name)
+                {
+                    var leaf = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+                    leaf.transform.SetParent(door, false);
+                    leaf.GetComponent<MeshFilter>().sharedMesh = shutter;
+                    leaf.GetComponent<MeshRenderer>().sharedMaterial = paint.Solid;
+                    return leaf.transform;
+                }
+            }
+
+            public void Open(float progress)
+            {
+                float x = .256f + .505f * progress;
+                left.localPosition = new V(-x, 0, .182f);
+                right.localPosition = new V(x, 0, .182f);
             }
 
             Mesh Surface(string name, Material material, bool transparent)
@@ -84,12 +108,17 @@ namespace ProjectZ.MapEdit
         readonly ExhibitPaint paint = new();
         readonly ExhibitMesh solid, panes;
         readonly Dictionary<ZooPen, Display> displays = new();
+        readonly Mesh shutter = new() { name = "Keeper door leaf" };
+        readonly List<Display> opened = new();
 
         public ZooExhibits(ZooHerd herd, ZooMap map)
         {
             this.herd = herd;
             solid = new ExhibitMesh(paint);
             panes = new ExhibitMesh(paint, true);
+            solid.Frame(V.zero, Quaternion.identity);
+            ZooExhibitWalls.SlidingPanel(solid);
+            solid.Upload(shutter);
             // Keep authored transforms, gates and obstacle bounds for editing, routes and old saves.
             // The editor's original rails still serve as layout markers, including after relocation.
             var fences = map.GetComponentInChildren<GeneratedMapFences>();
@@ -116,7 +145,7 @@ namespace ProjectZ.MapEdit
                     var lagoon = pen.Template.transform.Find("AfterClearing");
                     if (lagoon) Object.Instantiate(lagoon, region.transform, false).name = "AfterClearing";
                 }
-                display = new Display(region.transform,paint);
+                display = new Display(pen,paint,shutter);
                 displays.Add(pen,display);
                 var gate = region.transform.Find(id + "_Gate");
                 if (gate) foreach (var r in gate.GetComponentsInChildren<MeshRenderer>(true)) r.enabled = false;
@@ -154,13 +183,33 @@ namespace ProjectZ.MapEdit
                 panes.Frame(centre,rotation);
                 // Seed in local space so moving a habitat never re-rolls the scenery.
                 int seed = Mathf.Abs(Mathf.RoundToInt(centre.x*317 + centre.z*137)) + 41*bay.index;
-                walls.Edge(bay,seed + design.seed);
+                walls.Edge(bay,seed + design.seed, bay == pen.KeeperBay);
             }
+        }
+
+        // Only the assigned worker actuates the door. Clear the previous frame's
+        // gates when entering the office, editing, going on leave or reassigning.
+        public void CloseKeeperDoors()
+        {
+            foreach (var display in opened) display.Open(0);
+            opened.Clear();
+        }
+
+        public void PassKeeper(ZooPen pen, Vector3 position)
+        {
+            if (pen == null || !displays.TryGetValue(pen, out var display)) return;
+            var delta = pen.Region.transform.InverseTransformPoint(position) - pen.KeeperDoor;
+            delta.y = 0;
+            float amount = 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(.59f,1.23f,delta.magnitude));
+            if (amount <= 0) return;
+            display.Open(amount);
+            opened.Add(display);
         }
 
         public void Dispose()
         {
             foreach (var d in displays.Values) d.Release();
+            Object.Destroy(shutter);
             paint.Dispose();
         }
     }

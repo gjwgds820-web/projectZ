@@ -101,6 +101,7 @@ namespace ProjectZ.MapEdit
         void Notify(string message, float seconds = 2.55f, ZooAnimal animal = null)
         {
             if (InOffice && !Shopping && officeMessage) { OfficeNote(message); return; }
+            if (lastWidth > 0 && storageButton) FitParkHud(lastWidth);
             toast.text = message;
             ZooPortraits.ShowSex(toast, animal?.Female);
             noteUntil = Time.unscaledTime + seconds;
@@ -160,7 +161,7 @@ namespace ProjectZ.MapEdit
                 return;
             }
             if (next == Page.Team) { OpenOffice(); return; }
-            if (next == Page.Animal && Current == null) next = Page.Records;
+            if (next == Page.Animal && Current == null) { OpenRecords(); return; }
             if (next != Page.Renovate) EndRenovation();
             if (next != Page.Place) CancelPreview();
             if (next != Page.Site) ClearShopPreview();
@@ -177,8 +178,11 @@ namespace ProjectZ.MapEdit
                 Fly(activePen.Region.transform.TransformPoint(activePen.Centre), PenZoom(page == Page.Place));
             if (page == Page.Animal && resident)
             {
-                if (!OpeningShowActive) resident.GreetOwner(-view.transform.forward);
-                Respond(ZooIcon.Heart);
+                if (!OpeningShowActive && !herd.Data.AnimalsAsleep)
+                {
+                    resident.GreetOwner(-view.transform.forward);
+                    Respond(ZooIcon.Heart);
+                }
                 Fly(resident.transform.position, navigation.minZoom);
                 following = true;
             }
@@ -338,9 +342,26 @@ namespace ProjectZ.MapEdit
             Notify(moving ? Word(PenName + "에 배치했어요", "Placed in " + PenName) : Word(PenName + "에 도착했어요!", "Welcome home!"));
         }
 
+        void AdvanceFlight(float now)
+        {
+            float t = Mathf.Clamp01((now - flightStart) / .45f);
+            float eased = t * t * (3 - 2 * t);
+            navigation.focus = Vector3.Lerp(initialFocus, finalFocus, eased);
+            view.orthographicSize = Mathf.Lerp(initialZoom, finalZoom, eased);
+            navigation.ApplyView();
+            if (t >= 1) flying = false;
+        }
+
+        int lastUnpaidCount;
+
         void TickLife()
         {
             if (!savingEnabled) return;
+            if (workFromMarket && !Shopping && !officeTransition && !switchingScene)
+            {
+                workFromMarket = false;
+                WorkStarted();
+            }
             TickFieldKeepers();
             LayoutLife();
             if (FirstReturnOpen) FitFirstReturn();
@@ -351,9 +372,16 @@ namespace ProjectZ.MapEdit
             float now = Time.unscaledTime;
             if (second != lastSecond)
             {
-                if (!herd.Store.AutoCare(out _)) Notify(SaveError);
+                // Also retry a failed write at opening before another care round.
+                if (!herd.Store.SettleWages() || !herd.Store.AutoCare(out _)) Notify(SaveError);
+                int unpaid = herd.Data.UnpaidStaff;
+                if (unpaid > lastUnpaidCount)
+                    Notify(Word($"일당 미납으로 {unpaid}명이 업무를 멈췄어요. 사무실에서 지급해 주세요.",
+                        $"{unpaid} staff stopped working. Pay their wages in the office."), 5);
+                lastUnpaidCount = unpaid;
                 if (page == Page.Roster) RefreshCareRows(second);
                 TickRenovation(second);
+                SyncSite();
             }
             foreach (var actor in actors.Values) actor.Advance(Time.deltaTime);
             if (page == Page.Place && actors.Count > 0 && preview)
@@ -375,8 +403,13 @@ namespace ProjectZ.MapEdit
                 market?.Tick();
                 return;
             }
+            if (workPanel)
+            {
+                if (flying && !InOffice) AdvanceFlight(now);
+                return;
+            }
             if (HuntReceiptOpen) return;
-            if (!parkGuide && !FirstStepsActive && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (!GuidebookOpen && !parkGuide && !FirstStepsActive && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (ShelterBillOpen) CloseShelterBill();
                 else if (BondPanelOpen) BackFromBond();
@@ -405,15 +438,7 @@ namespace ProjectZ.MapEdit
                 var p = narrow ? new Vector2(0, 108 + card.sizeDelta.y * card.localScale.y / 2) : -210 * side;
                 card.anchoredPosition = p + (narrow ? Vector2.down : side) * (28f * (1-t) * (1-t));
             }
-            if (flying)
-            {
-                float t = Mathf.Clamp01((now - flightStart) / .45f);
-                float eased = t * t * (3 - 2 * t);
-                navigation.focus = Vector3.Lerp(initialFocus, finalFocus, eased);
-                view.orthographicSize = Mathf.Lerp(initialZoom, finalZoom, eased);
-                navigation.ApplyView();
-                if (t >= 1) flying = false;
-            }
+            if (flying) AdvanceFlight(now);
             else if (following && resident)
             {
                 var target = resident.transform.position + FrameOffset(view.orthographicSize);

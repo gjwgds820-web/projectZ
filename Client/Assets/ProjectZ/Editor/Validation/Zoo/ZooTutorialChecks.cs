@@ -130,7 +130,47 @@ namespace ProjectZ.MapEdit.Editor
             var hits = new System.Collections.Generic.List<RaycastResult>();
             EventSystem.current.RaycastAll(pointer, hits);
             Check(hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(expected),
-                "tap on " + button.name + " should reach " + expected.name + ", hit " + hits.FirstOrDefault().gameObject);
+                "tap on " + button.name + " at " + pointer.position + " should reach " + expected.name + ", hit " + hits.FirstOrDefault().gameObject);
+        }
+
+        static void CaptureOperations(string view)
+        {
+            if (!Environment.GetCommandLineArgs().Contains("-projectZOperationsShots")) return;
+            string dir = Path.GetFullPath("Builds/References/ZooOperations");
+            Directory.CreateDirectory(dir);
+            // Batch editors have no Game view backbuffer. Draw the same HUD over the
+            // park into a private target, then restore the live overlay before input.
+            var park = Find<ZooMapView>();
+            var camera = Field<Camera>(park, "view");
+            var ui = view switch
+            {
+                "Care" => GameObject.Find("Shop canvas").GetComponent<Canvas>(),
+                "Console" => Field<RectTransform>(park,"consoleRoot").GetComponent<Canvas>(),
+                _ => Field<Canvas>(park, "canvas")
+            };
+            var previous = (camera.targetTexture, RenderTexture.active, ui.worldCamera, ui.planeDistance, ui.renderMode);
+            var target = RenderTexture.GetTemporary(UnityEngine.Screen.width, UnityEngine.Screen.height, 24);
+            var pixels = new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+            try
+            {
+                camera.targetTexture = target;
+                ui.renderMode = RenderMode.ScreenSpaceCamera;
+                ui.worldCamera = camera;
+                ui.planeDistance = Mathf.Max(1, camera.nearClipPlane + 1);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                RenderTexture.active = target;
+                pixels.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
+                pixels.Apply();
+                File.WriteAllBytes(Path.Combine(dir,view + ".png"), pixels.EncodeToPNG());
+            }
+            finally
+            {
+                (camera.targetTexture, RenderTexture.active, ui.worldCamera, ui.planeDistance, ui.renderMode) = previous;
+                Canvas.ForceUpdateCanvases();
+                RenderTexture.ReleaseTemporary(target);
+                Object.Destroy(pixels);
+            }
         }
 
         static void Tick()
@@ -211,6 +251,68 @@ namespace ProjectZ.MapEdit.Editor
             return animal.GetComponent<HuntingCaptureTarget>();
         }
 
+        // The batch editor runs with its own temporary park. Simulate the guest
+        // counter independently from player files and exercise the real detail UI.
+        static IEnumerator SleepAndAlbum(ZooMapView park, ZooHerd herd)
+        {
+            var data = herd.Data;
+            var animal = data.animals.First(a=>a.Exhibited);
+            var guests = Field<ZooVisitors>(park,"guests");
+            var counts = Field<System.Collections.Generic.Dictionary<string,int>>(guests,"photos");
+            counts[animal.id] = 35;
+            var select = typeof(ZooMapView).GetMethod("SelectAnimal",Private);
+            var refresh = typeof(ZooMapView).GetMethod("UpdateLifeUI",Private);
+            Check(data.AnimalsAsleep, "night fixture");
+            select.Invoke(park,new object[]{ animal });
+            var actor = Field<ZooResident>(park,"resident");
+            float ready = Time.unscaledTime + .65f;
+            while (Time.unscaledTime < ready) yield return null;
+            Vector3 pos = actor.transform.position;
+            float yaw = animal.yaw;
+            for (int i=0; i<3; ++i)
+            {
+                select.Invoke(park,new object[]{animal});
+                actor.GreetOwner(Vector3.forward,true);
+                actor.React(true);
+                yield return null;
+                Check(actor.Current==ZooResident.Activity.Sleep && actor.transform.position==pos && yaw==animal.yaw &&
+                    !Field<RectTransform>(park,"reaction").gameObject.activeSelf,"selection leaves sleeping animal at rest");
+            }
+            Check(!Visible("Journal body","Feed animal") && !Visible("Journal body","Pet animal") &&
+                Visible("Care journal","Keeper feed") && Field<Text>(park,"hint").text.Contains("35"),
+                "no direct care, guest counter remains visible");
+            CaptureOperations("Sleeping");
+            yield return "Journal body/First";
+            yield return null;
+            Check(!Visible("Time together","Snack") && !Visible("Time together","Ball") &&
+                Visible("Time together","Snapshot") && Visible("Time together","Album") &&
+                Field<Text>(park,"albumButton").text.Contains("0"),"sleep still allows photos and browsing");
+            CaptureOperations("SleepingActions");
+            yield return "Time together/Album";
+            yield return null;
+            Check(Visible("Photo album","Take first photo") && guests.Photos(animal)==35,
+                "guest count does not create a player photograph");
+            CaptureOperations("EmptyAlbum");
+            yield return "Photo album/Close album";
+            yield return null;
+            // Check the same panel across the wake-up boundary in a single
+            // frame, without advancing ferry traffic or starting a new day.
+            double night = data.visits.playSeconds;
+            data.visits.playSeconds = 23*60*ZooVisits.SecondsPerMinute;
+            actor.Advance(.01f);
+            refresh.Invoke(park,null);
+            Check(!data.AnimalsAsleep && actor.Current!=ZooResident.Activity.Sleep &&
+                Visible("Time together","Snack") && Visible("Time together","Ball"),"08:00 restores interactions");
+            data.visits.playSeconds = night;
+            actor.Advance(.01f);
+            refresh.Invoke(park,null);
+            Check(actor.Current==ZooResident.Activity.Sleep && !Visible("Time together","Snack") &&
+                !Visible("Time together","Ball"),"sleep locks an open panel again");
+            yield return "Time together/Close";
+            yield return "Journal body/Close";
+            Debug.Log("ZL_SLEEP_ALBUM PASS | sleeping selection, position, reaction, care, 08:00 wake-up, 35 guest photos and empty player album");
+        }
+
         static IEnumerator FirstDay()
         {
             const string Guide = "Welcome/Continue", Next = "SessionPanel/Continue";
@@ -245,6 +347,8 @@ namespace ProjectZ.MapEdit.Editor
             CheckDialogue();
             yield return Guide;
             CheckDialogue();
+            Check(Visible("Welcome","Continue").GetComponent<ZooPlate>().flat,"guide has no grey edge shadow");
+            CaptureOperations("Guide");
             Debug.Log("ZL_GUIDE PASS | full screen veil, clear CTA and stable hand on two consecutive cards");
             yield return Guide;
             yield return Guide;
@@ -309,7 +413,15 @@ namespace ProjectZ.MapEdit.Editor
             }
             CheckCue(accept);
             Press(accept);
+            var job = Snapshot();
+            Check(job.work.kind == ZooWorkKind.Habitat && job.work.tutorial && job.RushPrice(job.work.start) == 0,
+                "first habitat is a free guided build");
+            float framed = Time.unscaledTime + .6f;
+            while (Time.unscaledTime < framed) yield return null;
+            CaptureOperations("Construction");
+            yield return "Work order/Finish construction";
             var saved = Snapshot();
+            Check(!saved.HasWork && saved.diamonds == job.diamonds,"meadow became available without premium currency");
             Check(saved.FirstHunt && !saved.NeedsFirstPurchase && saved.meadowOpen && saved.edits.Count == 1 &&
                 saved.landOrders.Count == 0 && saved.Gold == 0 && !saved.parkOpened,"meadow before hunt");
             yield return Guide;
@@ -575,6 +687,111 @@ namespace ProjectZ.MapEdit.Editor
                 data.Gold > price, "first ticket receipt is additional to the adoption payout");
             yield return "Safe frame/Skip tour";
             Debug.Log("ZL_FIRST_TICKET PASS | admission amount, party size and first visitors");
+            yield return null;
+            Check(data.visits.ops.sailings == 1 && data.visits.ops.transport == 0 &&
+                data.visits.ops.fees.tickets == data.visits.ticketRevenue * ZooOperatingRules.Current.ticketFeePercent / 100,
+                "free first voyage and ticket commission");
+            var feedback = Visible("Zoo life", "Guest satisfaction");
+            CheckTap(feedback, feedback.transform);
+            Press(feedback);
+            yield return null;
+            CaptureOperations("GuestFeedback");
+            yield return null;
+            Check(Visible("Guest feedback","Buy litter bin") &&
+                Field<Text>(park,"accountsText").text.Contains("매점 관리비"), "live operations panel");
+            Press(Visible("Guest feedback","Close feedback"));
+            yield return null;
+            Attempt(park,"OpenRecords");
+            yield return null;
+            var rabbit = Visible("Species rows","Species 1");
+            Check(rabbit && rabbit.transform.parent.childCount == 45 && Visible("Species rows","Species 2"),"species list");
+            CheckTap(rabbit,rabbit.transform);
+            CaptureOperations("Species");
+            Press(rabbit);
+            yield return null;
+            Press(Visible("Species detail","Close details"));
+            yield return null;
+            Press(Visible("Species catalogue","Grade filter 5"));
+            yield return null;
+            CaptureOperations("Legendary");
+            Press(Visible("Species catalogue","Close guide"));
+            yield return null;
+            Debug.Log("ZL_FIELD_GUIDE PASS | 45 species, card tap, details and exit");
+            if (withShelter)
+            {
+                var harbor = Field<ZooVisitors>(park,"guests").Harbor;
+                park.ShowHarbor();
+                yield return null;
+                for (int i=1; i<=3; i++)
+                {
+                    harbor.SetLevel(i);
+                    Check(harbor.transform.Find("Breakwater " + i).gameObject.activeInHierarchy &&
+                        (i==3 || !harbor.transform.Find("Breakwater " + (i+1)).gameObject.activeInHierarchy), "port tier " + i);
+                    var ramp = harbor.transform.Find("Gangway");
+                    Check(ramp && Mathf.Abs(ramp.localPosition.z + 51.65f) < .01f, "gangway fixed end");
+                    if(harbor.Docked) Check(Vector3.Distance(ramp.TransformPoint(Vector3.back),harbor.Landing) < .01f, "ship gangway joint");
+                    if(i != 2) CaptureOperations("Harbor"+i);
+                }
+                harbor.SetLevel(data.visits.port);
+                Debug.Log("ZL_MARINA PASS | three breakwater stages and passenger gangway");
+                double start = data.visits.playSeconds;
+                var beforeBoat = (data.settledAt, data.onlineThrough, data.savedWallTime);
+                int priorChance = ZooOperatingRules.Current.traderChance;
+                try
+                {
+                    ZooOperatingRules.Current.traderChance = 100;
+                    data.visits.playSeconds = 23 * 60 * ZooVisits.SecondsPerMinute;
+                    Check(herd.Store.RollTradingBoat(), "day two transport");
+                }
+                finally
+                {
+                    data.visits.playSeconds = start;
+                    // The forced offer publishes a save. Undo the simulated clock
+                    // jump together with the temporary change to the calendar.
+                    (data.settledAt, data.onlineThrough, data.savedWallTime) = beforeBoat;
+                    ZooOperatingRules.Current.traderChance = priorChance;
+                }
+                yield return null;
+                yield return null;
+                Check(Field<Transform>(park,"merchantBoat") && herd.Store.TraderAnimal != null &&
+                    herd.Store.TraderAnimal.rarity > ZooRarity.Common, "animal transport on water");
+                float moored = Time.unscaledTime + 2.5f;
+                while (Time.unscaledTime < moored) yield return null;
+                if (herd.TraderDestination(herd.Store.TraderAnimal) == null)
+                    Check(Field<bool>(park,"needsShelter") && !herd.Store.OfferHeld, "build before payment");
+                CaptureOperations("Transport");
+                yield return null;
+                var decline = Visible("Animal transport offer", "Decline animal");
+                CheckTap(decline, decline.transform);
+                Press(decline);
+                yield return null;
+                Check(herd.Store.TraderAnimal == null && data.animals.Count == 1, "decline leaves park intact");
+            }
+            else
+            {
+                Attempt(park,"CreateConsole");
+                var inputField = Field<InputField>(park,"consoleCommand");
+                inputField.text = "status";
+                Attempt(park,"ExecuteConsole");
+                Check(Field<Text>(park,"consoleResponse").text.Contains("일차"),"development console status");
+                Field<RectTransform>(park,"consoleBox").localScale = Vector3.one*Mathf.Min(1,
+                    (Field<RectTransform>(park,"consoleRoot").rect.width-36)/908,
+                    (Field<RectTransform>(park,"consoleRoot").rect.height-36)/478);
+                CaptureOperations("Console");
+                inputField.text = "boat";
+                Attempt(park,"ExecuteConsole");
+                Check(herd.Store.TraderAnimal != null && herd.Store.TraderAnimal.rarity > ZooRarity.Common &&
+                    !Field<RectTransform>(park,"consoleRoot").gameObject.activeSelf,"command forces a premium animal boat");
+                yield return null;
+                yield return null;
+                var untilDock = Time.unscaledTime + 2.5f;
+                while (Time.unscaledTime < untilDock) yield return null;
+                Press(Visible("Animal transport offer", "Decline animal"));
+                yield return null;
+                Check(herd.Store.TraderAnimal == null,"test boat dismiss");
+                Debug.Log("ZL_CONSOLE_BOAT PASS | console input, status, animal carrier and decline");
+            }
+            Debug.Log("ZL_OPERATIONS_UI PASS | first sailing, ticket charges, ratings and expenses");
             var hours = Field<RectTransform>(park, "clockPanel");
             var refreshTrade = typeof(ZooMapView).GetMethod("RefreshTradeUI", Private);
             var liveTime = data.visits.playSeconds;
@@ -616,7 +833,57 @@ namespace ProjectZ.MapEdit.Editor
 
             typeof(ZooMapView).GetMethod("SelectAnimal", Private).Invoke(park, new object[] { data.animals[0] });
             var meal = GameObject.Find("Journal body/Feed animal").GetComponent<Button>();
-            Check(meal && !meal.IsInteractable() && Visible("Journal body","First"), "care cooldown independent of bonding");
+            var resident = data.animals[0];
+            long gameNow = herd.Store.Now;
+            bool readyForFood = resident.CareRemaining(gameNow) == 0 && resident.CanEat(gameNow);
+            Check(meal && meal.IsInteractable() == readyForFood && Visible("Journal body","First"),
+                "meal follows game-time cooldown and hunger independently of bonding");
+            float settled = Time.unscaledTime + .6f;
+            while (Time.unscaledTime < settled) yield return null;
+            var feedButton = Visible("Care journal", "Keeper feed");
+            CaptureOperations("Resident");
+            CheckTap(feedButton,feedButton.transform);
+            // Keep this time jump local to the test account. The regular visitor tick
+            // records the position, and the same world-space picker performs the cleanup.
+            var animalAtPen = data.animals[0];
+            animalAtPen.needs.nextPile = data.visits.playSeconds;
+            for (int frameTick=0; frameTick<6; ++frameTick) Field<ZooVisitors>(park,"guests").Tick(.2f);
+            Attempt(park,"TickAnimalNeeds");
+            var pile = GameObject.Find("Habitat droppings/Dropping");
+            Check(animalAtPen.HasDung && pile && pile.GetComponent<MeshFilter>().sharedMesh.vertexCount > 100, "physical dropping model");
+            var pilePos = pile.transform.position;
+            yield return null;
+            Check(pile && Vector3.Distance(pile.transform.position,pilePos)<.001f,"dropping holds its ground");
+            long cleanup = data.Gold;
+            Vector2 tapPoint = Field<Camera>(park,"view").WorldToScreenPoint(pilePos + Vector3.up*.18f);
+            var hit = typeof(ZooMapView).GetMethod("TryCleanDropping",Private);
+            Check((bool)hit.Invoke(park,new object[]{tapPoint}) && !animalAtPen.HasDung &&
+                !pile.activeSelf && data.Gold == cleanup + 10 && !(bool)hit.Invoke(park,new object[]{tapPoint}),"one tap and one reward");
+            Debug.Log("ZL_DROPPING_UI PASS | mesh at recorded position, tap cleanup, single reward");
+            var grassFeed = ZooKeeperFeed.For(HabitatEnvironment.Grassland, 1);
+            int supplyBefore = data.FeedCount(grassFeed);
+            long supplyBalance = data.Gold;
+            Press(feedButton);
+            Check(data.Gold == supplyBalance && data.FeedCount(grassFeed) == supplyBefore,
+                "a shortcut never purchases food");
+            while (!Visible("Goods", grassFeed.Sku)) yield return null;
+            Check(!Visible("Product details","Confirm") && !Visible("Goods","LandGrassland") &&
+                ZooKeeperFeed.All.All(f => Visible("Goods",f.Sku)), "all nine feed cards on the feed shelf");
+            yield return null;
+            CaptureOperations("Care");
+            yield return null;
+            yield return "Goods/" + grassFeed.Sku;
+            yield return "Quantity/More";
+            var supplyConfirm = Visible("Product details","Confirm");
+            CheckTap(supplyConfirm,supplyConfirm.transform);
+            supplyBalance = data.Gold;
+            Press(supplyConfirm);
+            Check(data.FeedCount(grassFeed) == supplyBefore + 2 && data.Gold == supplyBalance - 2 * grassFeed.Price,
+                "two keeper meals charged once at the quoted price");
+            yield return "Product details/Close details";
+            yield return "Departments/Back to zoo";
+            while (Field<bool>(park,"Shopping") || !Visible("Care journal","Keeper feed")) yield return null;
+            Check(Field<ZooResident>(park,"resident")?.Animal == data.animals[0], "feed shop restores the selected animal");
             yield return "Journal body/First";
             yield return "Time together/Close";
             yield return "Journal body/Close";
@@ -648,6 +915,10 @@ namespace ProjectZ.MapEdit.Editor
             CheckCue(accept);
             Press(accept);
             saved = Snapshot();
+            Check(!saved.IsInstalled(MapFacilityKind.Shelter) && saved.work.kind == ZooWorkKind.Shelter &&
+                saved.work.tutorial && saved.RushPrice(saved.work.start) == 0, "shelter tutorial offers a free finish");
+            yield return "Work order/Finish construction";
+            saved = Snapshot();
             Check(saved.IsInstalled(MapFacilityKind.Shelter) && !saved.IsPurchased(MapFacilityKind.Transport) &&
                 saved.parkOpened && saved.shelterGuideSeen, "build shelter without depot");
             Check(!saved.shelterIntroSeen && GameObject.Find("Welcome/Continue"), "shelter lesson after placing");
@@ -661,6 +932,42 @@ namespace ProjectZ.MapEdit.Editor
             Debug.Log("ZL_SHELTER_BUILD PASS | mandatory construction on next hunt, no duplicates");
             if (!withShelter)
             {
+                // No changes to the player's save. Drive the same first-day party to the exit,
+                // exhaust the test wallet, then fund one crossing and check the actual dock.
+                var visitors = Field<ZooVisitors>(park,"guests");
+                var ops = data.visits.ops;
+                for (int i=0; i<1200 && ops.Reviews == 0; ++i) visitors.Tick(.15f);
+                Check(ops.Reviews > 0 && ops.Reviews + ops.pendingReviews == data.visits.admissions,
+                    "reviews and paid guests match");
+                data.goldUnits = 0;
+                for (int i=0; i<2200 && !ops.stopped; ++i) visitors.Tick(.15f);
+                Check(ops.stopped && !visitors.Harbor.enabled && data.Gold == 0, "service paused");
+                long paidTrips = ops.sailings, transport = ops.transport;
+                int cost = ops.Fare(data.visits.ship);
+                data.goldUnits = 20000 * 36000L;
+                for (int i=0; i<1500 && ops.sailings == paidTrips; ++i) visitors.Tick(.15f);
+                Check(!ops.stopped && visitors.Harbor.enabled && ops.sailings == paidTrips + 1 &&
+                    ops.transport == transport + cost && data.Gold == 20000 - cost, "one fare at the resumed dock");
+                Debug.Log("ZL_LIVE_OPERATIONS PASS | real party exits, insufficient balance, resume and single docking fee");
+                string Cheat(string command) => (string)typeof(ZooMapView).GetMethod("RunCheat",Private).Invoke(park,new object[]{command});
+                string added = Cheat("gold 2000");
+                Check(data.Gold >= 2000,"test gold " + added);
+                long gems = data.diamonds;
+                Cheat("dia 10");
+                Check(data.diamonds == gems + 10,"test diamonds");
+                var startClock = data.visits.playSeconds;
+                Cheat("skip -20");
+                Check(startClock == data.visits.playSeconds, "invalid time ignored");
+                Cheat("skip 60s");
+                Check(data.visits.playSeconds == startClock + ZooVisits.SecondsPerMinute,
+                    "console seconds follow the park clock");
+                startClock = data.visits.playSeconds;
+                var skipped = Cheat("skip 5m");
+                Check(data.visits.playSeconds >= startClock + 5 * ZooVisits.SecondsPerMinute, "test time " + skipped);
+                var passengers = Cheat("guests");
+                Check(passengers=="여객선 입항" && visitors.Harbor.Docked,"test ferry " + passengers);
+                Check(Cheat("guests")!="여객선 입항","do not discard a party awaiting tickets");
+                Debug.Log("ZL_CONSOLE PASS | wallet, time, ferry and double dispatch");
                 yield return "Zoo life/GoHunting";
                 yield return Next;
                 var nextHunt = Find<HuntingSession>();
@@ -675,12 +982,17 @@ namespace ProjectZ.MapEdit.Editor
             data.visits.playSeconds = (ZooVisits.Closes - ZooVisits.Opens + 1) * ZooVisits.SecondsPerMinute;
             yield return null;
             Check(data.parkOpened && !data.visits.OpenNow, "after-hours wallet checks");
+            var sleepAndAlbum = SleepAndAlbum(park, herd);
+            while (sleepAndAlbum.MoveNext()) yield return sleepAndAlbum.Current;
             Check(herd.Store.Save(), "prepare wallet checks");
             saved = Snapshot();
 
             // The per-second journal refresh used to reset both actions over the design tabs.
             var meadow = herd.Pens.First(p => herd.IsOpen(p));
             typeof(ZooMapView).GetMethod("ShowPen", Private).Invoke(park, new object[] { meadow });
+            float penReady=Time.unscaledTime+.65f;
+            while(Time.unscaledTime<penReady) yield return null;
+            CaptureOperations("Enclosure");
             yield return "Care journal/Upgrade habitat";
             var refreshed = Time.unscaledTime + 1.15f;
             while (Time.unscaledTime < refreshed) yield return null;
@@ -700,6 +1012,16 @@ namespace ProjectZ.MapEdit.Editor
             Debug.Log("ZL_UPGRADE_LAYOUT PASS | three clear controls, timed refresh, back and cancel");
             var shelterRoute = HuntingShelterChecks.AfterFirstDay(park);
             while (shelterRoute.MoveNext()) yield return shelterRoute.Current;
+            var business = Field<ZooVisitors>(park,"guests");
+            foreach (var last in data.animals.Where(a=>a.Exhibited).ToArray())
+            {
+                Check(herd.Store.Adopt(herd.Store.Offer(last),true)==ZooAdoptionResult.Completed,"last exhibit adopted");
+                typeof(ZooMapView).GetMethod("RetireActor",Private).Invoke(park,new object[]{last});
+            }
+            refreshTrade.Invoke(park, new object[]{true});
+            Check(!business.Operating && !business.Harbor.enabled && Field<Text>(park,"timeToChange").text.Contains("임시 폐장"),
+                "empty zoo stops all arrivals");
+            Debug.Log("ZL_EMPTY_ZOO PASS | last exhibit closes the park");
         }
     }
 }

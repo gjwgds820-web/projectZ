@@ -45,15 +45,15 @@ namespace ProjectZ.MapEdit
             crewFill = WorkFill(track, Honey);
             Action(crew, () =>
             {
-                if (herd.Data.HasRenovation) ShowPen(herd.Pen(herd.Data.renovationHabitat));
+                ShowConstruction();
             });
+        }
 
-            static RectTransform WorkFill(RectTransform parent, Color color)
-            {
-                var bar = Panel(parent, "Fill", new Vector2(0,.5f), 0, 0, 0, parent.sizeDelta.y, color, 4, true);
-                bar.pivot = new Vector2(0,.5f);
-                return bar;
-            }
+        static RectTransform WorkFill(RectTransform parent, Color color)
+        {
+            var bar = Panel(parent, "Fill", new Vector2(0,.5f), 0, 0, 0, parent.sizeDelta.y, color, 4, true);
+            bar.pivot = new Vector2(0,.5f);
+            return bar;
         }
 
         void LayoutRenovation()
@@ -66,30 +66,30 @@ namespace ProjectZ.MapEdit
         void RefreshRenovation(bool home, long now)
         {
             var data = herd.Data;
-            crew.gameObject.SetActive(home && data.HasRenovation);
+            crew.gameObject.SetActive(home && data.HasWork);
             if (!crew.gameObject.activeSelf) return;
             crewName.text = ConstructionLabel();
-            crewTime.text = ClockText(data.RenovationRemaining(now));
+            crewTime.text = GameClockText(data.WorkRemaining(now));
             SetWorkProgress(crewFill, now);
         }
 
         void SetWorkProgress(RectTransform bar, long now)
         {
             var data = herd.Data;
-            float duration = data.renovationUntil - data.renovationStarted;
-            float fraction = Mathf.Clamp01(1 - data.RenovationRemaining(now) / duration);
+            float duration = data.work.Active ? data.work.finish-data.work.start : data.renovationUntil - data.renovationStarted;
+            float fraction = Mathf.Clamp01(1 - data.WorkRemaining(now) / duration);
             float width = ((RectTransform)bar.parent).sizeDelta.x;
             bar.sizeDelta = new Vector2(width * fraction, bar.sizeDelta.y);
         }
 
-        string ConstructionLabel() =>
+        string ConstructionLabel() => herd.Data.work.Active ? WorkName(herd.Data.work) :
             RegionName(herd.Pen(herd.Data.renovationHabitat).Region) + Word(" 공사 중", " upgrade");
-        string CrewStatus(long now) => ConstructionLabel() + "   ·   " + ClockText(herd.Data.RenovationRemaining(now));
+        string CrewStatus(long now) => ConstructionLabel() + "   ·   " + GameClockText(herd.Data.WorkRemaining(now));
 
         void RenovationAction(ZooCare care, long now)
         {
             bool max = care.RenovationCost == 0;
-            bool busy = !max && herd.Data.HasRenovation;
+            bool busy = !max && herd.Data.HasWork;
             actionTrack.gameObject.SetActive(busy);
             renovateAction.rectTransform.anchoredPosition = new Vector2(17, busy ? 6 : 1);
             renovateAction.rectTransform.sizeDelta = new Vector2(279, busy ? 32 : 44);
@@ -97,8 +97,8 @@ namespace ProjectZ.MapEdit
             {
                 bool here = PenId == herd.Data.renovationHabitat;
                 string label = here ? Word($"업그레이드 {care.exhibitUpgrades + 1} 공사 중", $"Building upgrade {care.exhibitUpgrades + 1}") +
-                    "  ·  " + ClockText(herd.Data.RenovationRemaining(now)) : CrewStatus(now);
-                Change(renovateAction, label, here ? ZooIcon.Clock : ZooIcon.Lock, Pale, Ink, false);
+                    "  ·  " + GameClockText(herd.Data.WorkRemaining(now)) : CrewStatus(now);
+                Change(renovateAction, label, ZooIcon.Clock, Pale, Ink, true);
                 SetWorkProgress(actionFill, now);
             }
             else if (max)
@@ -107,21 +107,13 @@ namespace ProjectZ.MapEdit
                 Change(renovateAction, Word("업그레이드", "Upgrade") + $"   ·   {care.RenovationCost} G",
                     ZooIcon.Upgrade, Honey, Ink);
         }
-
         void TickRenovation(long now)
         {
-            if (!herd.Data.HasRenovation || herd.Data.RenovationRemaining(now) > 0) return;
-            if (!herd.Store.CompleteRenovation(out var id))
-            {
-                if (!completionRetry) Notify(SaveError);
-                completionRetry = true;
-                return;
-            }
-            completionRetry = false;
-            if (id == null) return;
-            exhibits.Refresh(herd.Pen(id));
-            completedExhibit = id;
+            if (!herd.Data.HasWork) return;
+            if (herd.Data.WorkRemaining(now) == 0) CompleteWork(false);
+            else UpdateWorkPanel(now);
         }
+
 
         void AnnounceRenovation(string id)
         {
@@ -132,7 +124,8 @@ namespace ProjectZ.MapEdit
 
         void BeginRenovation()
         {
-            if (page != Page.Pen || !herd.IsOpen(activePen) || herd.Data.HasRenovation) return;
+            if (page != Page.Pen || !herd.IsOpen(activePen)) return;
+            if (herd.Data.HasWork) { ShowConstruction(); return; }
             var care = herd.Data.Care(PenId);
             if (care.RenovationCost == 0) return;
             originalLevel = care.ExhibitLevel;
@@ -163,7 +156,7 @@ namespace ProjectZ.MapEdit
         {
             if (page != Page.Renovate || renovating != activePen || !PreviewingNext) return;
             var care = herd.Data.Care(PenId);
-            if (herd.Data.HasRenovation || originalLevel != care.ExhibitLevel || care.RenovationCost == 0)
+            if (herd.Data.HasWork || originalLevel != care.ExhibitLevel || care.RenovationCost == 0)
             {
                 Visit(Page.Pen);
                 return;
@@ -180,7 +173,7 @@ namespace ProjectZ.MapEdit
                 return;
             }
             Visit(Page.Pen);
-            Notify(Word($"{PenName} 공사를 시작했어요", $"Work started at {PenName}"));
+            WorkStarted();
         }
 
         void RenovationCard(ZooCare care)
@@ -207,11 +200,11 @@ namespace ProjectZ.MapEdit
             int cost = care.RenovationCost;
             long gold = herd.Data.Gold;
             bool affordable = gold >= cost;
-            int minutes = care.RenovationSeconds / 60;
+            int minutes = care.RenovationSeconds / ZooVisits.SecondsPerMinute;
             string mode = previewLevel == originalLevel ? Word("현재 모습", "CURRENT DESIGN") :
                 previewLevel < originalLevel ? Word("이전 모습", "PREVIOUS DESIGN") : Word("완성 모습 미리보기", "DESIGN PREVIEW");
-            string duration = Word($"공사 {minutes}분  ·  1곳씩  ·  관리 +{ZooManagement.PerUpgrade}점",
-                $"{minutes} min   ·   One at a time   ·   +{ZooManagement.PerUpgrade} pts");
+            string duration = Word($"게임 {minutes}분  ·  한 곳씩  ·  관리 +{ZooManagement.PerUpgrade}점",
+                $"{minutes} game min  ·  One at a time  ·  +{ZooManagement.PerUpgrade} pts");
             string balance = affordable ? Word($"공사 시작 후 잔액   {gold-cost:N0} G", $"Balance after payment   {gold-cost:N0} G") :
                 Word($"{cost-gold:N0} G 더 필요해요", $"{cost-gold:N0} G more needed");
             string next = DesignName(care.exhibitUpgrades + 1);

@@ -65,7 +65,7 @@ namespace ProjectZ.MapEdit.Editor
                 Check(!store.ViewExhibit(null, grass, out int noTicket) && noTicket == 0 && sales.setRevenue == 0 &&
                     sales.ticketRevenue == 0 && park.Gold == 0, "no revenue before admission");
                 Check(store.Issue(1, 0, 2, out int fare, out var pass) && fare == park.Ticket * 2 &&
-                    sales.setRevenue == 0 && park.Gold == fare, "issue base admission only");
+                    sales.setRevenue == 0 && park.Gold + sales.ops.fees.tickets == fare, "issue base admission only");
                 Check(store.ViewExhibit(pass, grass, out int paid) && paid == 0, "two residents below threshold");
 
                 Add(herd[0], grass);
@@ -75,7 +75,7 @@ namespace ProjectZ.MapEdit.Editor
                 park.zooLevel += 20;
                 Check(store.Save() && park.Ticket > fare / 2, "raise the price after admission");
                 using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
-                    Check(!store.ViewExhibit(pass, grass, out paid) && paid == 0 && park.Gold == fare &&
+                    Check(!store.ViewExhibit(pass, grass, out paid) && paid == 0 && park.Gold + sales.ops.fees.tickets == fare &&
                         sales.setRevenue == 0 && sales.ticketRevenue == fare, "failed payment leaves pass and ledger intact");
                 Check(store.ViewExhibit(pass, grass, out paid) && paid == oneSet &&
                     store.ViewExhibit(pass, grass, out paid) && paid == 0 && sales.setRevenue == oneSet,
@@ -111,7 +111,7 @@ namespace ProjectZ.MapEdit.Editor
                     "another party collects both bonuses together");
                 long total = sales.setRevenue;
                 Check(total == 2 * oneSet + paid && sales.ticketRevenue == fare + nextFare + total &&
-                    park.Gold == sales.ticketRevenue, "set income is included exactly once in ticket sales");
+                    park.Gold + sales.ops.fees.tickets == sales.ticketRevenue, "set income is included exactly once in ticket sales");
 
                 long balance = park.Gold + store.AdoptionGold(first);
                 park.goldUnits += store.ShelterFee(fifth) * 36000L;

@@ -32,7 +32,7 @@ namespace ProjectZ.MapEdit
             void SetExpansionArt(RawImage image, int stage, bool detail)
             {
                 float scale = detail ? 1.38f : 1;
-                image.texture = Resources.Load<Texture2D>("StaffRoom/OfficeExpansion" + stage);
+                image.texture = Resources.Load<Texture2D>("StaffRoom/OfficeExpansion" + Mathf.Min(2,stage));
                 image.rectTransform.sizeDelta = new Vector2(234, 135.72f) * scale;
                 var count = detail ? expansionCapacity : null;
                 if (!count)
@@ -52,8 +52,9 @@ namespace ProjectZ.MapEdit
                 int stage = tile.Item.ExpansionStage;
                 int level = park.herd.Data.officeExpansion;
                 bool owned = level >= stage, locked = !OfficeReady || stage > level + 1;
+                bool busy = !owned && !locked && park.herd.Data.HasWork;
                 tile.State.text = !OfficeReady ? T("사무실 필요", "Office required") :
-                    locked ? T($"{stage - 1}차 확장 필요", $"Stage {stage - 1} required") :
+                    busy ? T("공사 진행 중", "Crew busy") : locked ? T($"{stage - 1}차 확장 필요", $"Stage {stage - 1} required") :
                     owned ? T("확장 완료", "Expanded") : Cost(tile.Item);
                 tile.State.color = locked ? Faded : owned ? Color.white : Ink;
                 tile.Symbol.icon = locked ? ZooIcon.Lock : owned ? ZooIcon.Check : ZooIcon.Coin;
@@ -70,7 +71,7 @@ namespace ProjectZ.MapEdit
                 string status = owned ? T("확장 완료", "Expanded") : T("상품 상세", "Details");
                 category.text = T("사무실   /   휴게실 확장", "Office   /   Lounge expansion") + "   ·   " + status;
                 info.text = T($"사무실 Lv.{stage + 1}   ·   ", $"Office Lv.{stage + 1}   ·   ") + BedroomChange(stage);
-                effect.text = T($"공용 공간 확장  ·  부화기 최대 {stage + 1}대", $"More shared space  ·  up to {stage + 1} incubators");
+                effect.text = T($"공용 공간 확장  ·  부화기 최대 {ZooState.IncubatorCapacity(stage + 1)}대", $"More shared space  ·  up to {ZooState.IncubatorCapacity(stage + 1)} incubators");
                 warning.text = owned ? T($"현재 개인실 {data.Bedrooms}개 · 사무실에서 확인할 수 있어요", $"Your office now has {data.Bedrooms} private rooms.") :
                     T("새 방은 비어 있어요. 채용 전에 침대와 책상, 의자를 놓아 주세요.", "Place a bed, desk and chair in each new room before hiring.");
                 OfficePurchaseOptions(item, owned, status);
@@ -95,11 +96,15 @@ namespace ProjectZ.MapEdit
                 else if (locked) warning.text = T($"{stage - 1}차 확장을 먼저 구매해 주세요", $"Buy expansion {stage - 1} first.");
                 Change(secondary, purchased ? T("계속 쇼핑", "Keep shopping") : T("닫기", "Close"),
                     purchased ? ZooIcon.Shop : ZooIcon.Cross, Mist, Forest);
-                bool enabled = !locked && !shortfall;
+                bool busy = !owned && !locked && park.herd.Data.HasWork;
+                bool enabled = !locked && !shortfall && !busy;
+                if (busy)
+                    warning.text = T("공사는 한 번에 한 곳만 진행할 수 있어요.", "Only one construction project can run at a time.");
                 string label = !OfficeReady ? T("사무실 필요", "Office required") :
-                    locked ? T($"{stage - 1}차 확장 필요", $"Stage {stage - 1} required") :
+                    busy ? T("공사 진행 중", "Crew busy") : locked ? T($"{stage - 1}차 확장 필요", $"Stage {stage - 1} required") :
                     CanPreviewNextExpansion(stage) ? T($"{stage + 1}차 확장 보기", $"View expansion {stage + 1}") :
-                    owned ? T("사무실로", "Go to office") : shortfall ? T("골드 부족", "Not enough gold") : T("구매하기", "Buy");
+                    owned ? T("사무실로", "Go to office") : shortfall ? T("골드 부족", "Not enough gold") :
+                    T("확장 공사  ·  게임 ", "Expand  ·  ") + park.WorkTime(ZooWorkKind.OfficeExpansion);
                 Change(confirm, label, !enabled ? ZooIcon.Lock : owned ? ZooIcon.Arrow : ZooIcon.Shop,
                     enabled ? Emerald : Mist, enabled ? Color.white : Faded, enabled);
             }
@@ -120,13 +125,19 @@ namespace ProjectZ.MapEdit
                     return;
                 }
                 if (park.herd.Data.Gold < selected.Price) { RefreshBalance(); RefreshDetail(); return; }
+                if (park.herd.Data.HasWork)
+                {
+                    warning.text = T("다른 공사가 진행 중이에요. 완공 후 다시 시도해 주세요.", "Finish the current project first.");
+                    return;
+                }
                 if (!park.herd.Store.ExpandOffice(stage))
                 {
                     warning.text = park.SaveError;
                     warning.color = Danger;
                     return;
                 }
-                Purchased();
+                park.workFromMarket = true;
+                Return(ShopReturn.Office);
             }
 
             static void SetIncubatorArt(RawImage image, int size)
@@ -161,10 +172,10 @@ namespace ProjectZ.MapEdit
                     (purchased ? T("   ·   구매 완료", "   ·   Purchased") : "");
                 info.text = T($"보유 {data.OwnedIncubators}/{ZooIncubator.MaxCount}대   ·   배치 {data.PlacedIncubators}/{data.IncubatorLimit}대   ·   보관 {data.StoredIncubators}대",
                     $"Owned {data.OwnedIncubators}/{ZooIncubator.MaxCount}   ·   Placed {data.PlacedIncubators}/{data.IncubatorLimit}   ·   Stored {data.StoredIncubators}");
-                effect.text = T("알 1개 부화   ·   1시간 경과 또는 10,000회 터치", "One egg  ·  1 hour or 10,000 taps");
+                effect.text = T("게임 주간 돌봄 1시간 또는 10,000회 터치", "1 in-game hour of daytime care or 10,000 taps");
                 warning.text = !OfficeReady ? T("동물원에 직원 사무실을 먼저 배치해 주세요", "Place the staff office first.") :
                     full && data.IncubatorLimit < ZooIncubator.MaxCount ?
-                        T("휴게실을 확장하면 부화기를 더 놓을 수 있어요", "Expand the lounge to place more incubators.") :
+                        T($"사무실 Lv.{data.IncubatorLimit * 2 + 1}부터 부화기를 한 대 더 놓을 수 있어요", $"One more incubator at office Lv.{data.IncubatorLimit * 2 + 1}.") :
                     full ? T("부화기 3대가 모두 배치되어 있어요", "All three incubators are in place.") :
                     data.StoredIncubators > 0 ? T("부화소의 빈자리를 눌러 보관 중인 부화기를 놓으세요", "Tap an empty hatchery space to place a stored incubator.") :
                     T("구매 후 부화소의 빈자리를 눌러 배치하세요", "Tap an empty hatchery space to place your purchase.");

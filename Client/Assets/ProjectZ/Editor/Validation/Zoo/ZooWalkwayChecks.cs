@@ -55,6 +55,15 @@ namespace ProjectZ.MapEdit.Editor
                 RoundTrip(paths, habitat.transform.TransformPoint(pen.Centre), pen.Gate.position);
                 var loop = pen.Circuit;
                 Require(loop.Stops.Length == 4 && loop.Stops[0] == 0, "four viewing stops starting at the gate");
+                var service = new System.Collections.Generic.List<Vector3>();
+                pen.AppendKeeperEntry(service);
+                Require(service.Count > 3 && !loop.Stops.Contains(pen.KeeperBayIndex * 8) &&
+                    Flat(habitat.transform.InverseTransformPoint(service[^2]) - pen.KeeperDoor).magnitude < .01f &&
+                    Flat(habitat.transform.InverseTransformPoint(service[^1]) - pen.KeeperLanding).magnitude < .01f &&
+                    pen.Fits(pen.KeeperLanding, .30f) && !pen.InWater(pen.KeeperLanding, 0),
+                    "service gate leads to a dry interior spot away from all public windows " + habitat.name);
+                Require((service[^2]-service[^3]).magnitude < 1 && (service[^1]-service[^2]).magnitude < 1.5f,
+                    "walk through the private threshold without teleporting");
                 for (int i = 0; i < loop.Points.Length; i++)
                 {
                     var a = loop.Points[i];
@@ -73,9 +82,12 @@ namespace ProjectZ.MapEdit.Editor
             Debug.Log("ZL_CIRCUITS PASS | closed paths, enclosure clearance and 12 viewing stations");
             foreach (var item in placement.Items.Where(i => i.facility))
             {
-                RoundTrip(paths, item.facility.accessPoint.position, item.facility.accessPoint.position);
+                var network = item.PrivateAccess ? paths.Staff : paths;
+                RoundTrip(network, item.facility.accessPoint.position, item.facility.accessPoint.position);
                 Require(item.facility.threshold, "missing threshold on " + item.root.name);
-                RoundTrip(paths, item.facility.threshold.position, item.facility.threshold.position);
+                if (item.PrivateAccess)
+                    Require(paths.Route(paths.Gate, item.facility.threshold.position).Count == 0, "no visitor access to " + item.root.name);
+                RoundTrip(network, item.facility.threshold.position, item.facility.threshold.position);
             }
 
             void CheckSite(ZooWalkways graph, Cell cell, bool extension)
@@ -94,6 +106,10 @@ namespace ProjectZ.MapEdit.Editor
             var sites = paths.Sites.ToHashSet();
             Require(sites.Count > 0, "buildable stands");
             foreach (var cell in sites) CheckSite(paths, cell, false);
+            Require(sites.Any(c => paths.TryBinSpot(paths.Spot(c), -1, out var site) &&
+                placement.IsPublicPath(placement.CellAt(site)) && Flat(site - paths.Spot(c)).magnitude > 1.7f),
+                "a direct centreline tap resolves to a free shoulder");
+            Require(!paths.TryBinSpot(paths.Gate + Vector3.back * 10, -1, out _), "no roadside bin at sea");
 
             // Find a legal extension with a free shoulder. Test the first suitable
             // cell and undo even when an assertion fails, keeping the fixture pristine.
@@ -112,6 +128,21 @@ namespace ProjectZ.MapEdit.Editor
                     if (!extended.CanBuild(cell)) continue;
                     CheckSite(extended, cell, true);
                     Require(Flat(extended.Spot(cell) - placement.Centre(cell)).magnitude < .1f, "added road stop");
+                    var tile = new[] { cell };
+                    if (placement.CheckPaint(tile, ZooPathStyle.Staff) != ZooPlacement.Problem.None) continue;
+                    Require(placement.PaintPath(tile, ZooPathStyle.Staff) == ZooPlacement.Problem.None,
+                        "turn a spur into a staff path");
+                    var restricted = new ZooWalkways(map, placement);
+                    var centre = placement.Centre(cell);
+                    Require(!restricted.CanBuild(cell) && restricted.Route(restricted.Gate, centre).Count == 0,
+                        "no visitor route or sales pitch on a staff-only spur");
+                    RoundTrip(restricted.Staff, centre, centre, true);
+                    Require(placement.Road(cell, true) == ZooPlacement.Problem.None && placement.Undo() &&
+                        placement.IsStaffPath(cell), "erase and restore private access");
+                    Require(placement.PaintPath(tile, ZooPathStyle.Terracotta) == ZooPlacement.Problem.None &&
+                        new ZooWalkways(map, placement).CanBuild(cell), "reopen a public brick spur");
+                    Require(placement.Undo() && placement.IsStaffPath(cell) && placement.Undo() &&
+                        placement.Surface(cell) == ZooPathStyle.Sandstone, "restore both paving colours in order");
                     tested = true;
                     break;
                 }

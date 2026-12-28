@@ -9,13 +9,14 @@ namespace ProjectZ.MapEdit
     [Serializable]
     public struct ZooHuntProceeds
     {
-        public long Admissions, Tickets, Shops, Feed;
+        public long Admissions, Tickets, Shops, Feed, Commission;
+        public long Net => Total - Commission;
         [NonSerialized] public long ShelterPayment;
         public long Total => Tickets + Shops + Feed;
 
         internal bool Valid(ZooState data, long feedRevenue)
         {
-            if (Admissions < 0 || Tickets < Admissions || Shops < 0 || Feed < 0) return false;
+            if (Admissions < 0 || Tickets < Admissions || Shops < 0 || Feed < 0 || Commission < 0 || Commission > Total) return false;
             if (Tickets == 0 && Shops == 0 && Feed == 0) return true;
             long capacity = (long.MaxValue - data.goldUnits) / 36000;
             return Tickets <= capacity && Shops <= capacity - Tickets && Feed <= capacity - Tickets - Shops &&
@@ -28,7 +29,7 @@ namespace ProjectZ.MapEdit
     public enum ZooKioskKind { Snack, Juice, Gift, Rest }
 
     [Serializable]
-    public sealed class ZooKiosk
+    public sealed partial class ZooKiosk
     {
         public Vector2Int cell;
         public ZooKioskKind kind;
@@ -36,15 +37,15 @@ namespace ProjectZ.MapEdit
         public Vector2 counterOffset, stopOffset;
         public int level = 1;
         public long orders, revenue;
-        public const int BuildCost = 12;
+        public const int BuildCost = 100;
         public static int UpgradeCost(int level) => level == 1 ? 35 : level == 2 ? 90 : 0;
-        public static int Chance(int level) => 25 + 20 * (level - 1);
-        public static int Price(int level) => level;
+        public static int Chance(int level) => 5 + 3 * (level - 1);
+        public static int Price(int level) => Price(ZooKioskKind.Snack, level);
         public static int Cost(ZooKioskKind type) => type switch
         {
             ZooKioskKind.Snack => BuildCost,
-            ZooKioskKind.Juice => 18,
-            ZooKioskKind.Gift => 30,
+            ZooKioskKind.Juice => BuildCost,
+            ZooKioskKind.Gift => BuildCost,
             ZooKioskKind.Rest => 10,
             _ => -1
         };
@@ -57,21 +58,10 @@ namespace ProjectZ.MapEdit
             _ => ko ? "간식 매점" : "Snack kiosk"
         };
         public string Title => NameOf(kind);
-        public static int Rate(ZooKioskKind type, int level) => Chance(level) + (type switch
-        {
-            ZooKioskKind.Juice => 10,
-            ZooKioskKind.Gift => -10,
-            ZooKioskKind.Rest => 20,
-            _ => 0
-        });
-        public static int Price(ZooKioskKind type, int level) => type switch
-        {
-            ZooKioskKind.Rest => 0,
-            ZooKioskKind.Juice => level + 1,
-            ZooKioskKind.Gift => level * 3 + 2,
-            _ => Price(level)
-        };
-        public int UnitPrice => Price(kind, level);
+        public static int Rate(ZooKioskKind type, int level) =>
+            type == ZooKioskKind.Rest ? 45 + 20 * (level - 1) : Chance(level);
+        public static int Price(ZooKioskKind type, int level) => ProductPrice(type, 0, level);
+        public int UnitPrice => SalePrice(0);
         public bool WillBuy(int roll) => roll >= 0 && roll < Rate(kind, level);
     }
 
@@ -80,9 +70,16 @@ namespace ProjectZ.MapEdit
     {
         // The offline simulation changes only the itinerary and aggregate counters
         // on this copy. Service records are posted separately at commit.
-        internal ZooVisits CopyTraffic() => (ZooVisits)MemberwiseClone();
+        public ZooOperations ops = new();
+        internal ZooVisits CopyTraffic()
+        {
+            var copy = (ZooVisits)MemberwiseClone();
+            copy.ops = ops.Copy();
+            return copy;
+        }
         internal void RestoreTraffic(ZooVisits v)
         {
+            ops = v.ops;
             playSeconds = v.playSeconds;
             pendingOpening = v.pendingOpening;
             sailingWhileAway = v.sailingWhileAway;
@@ -97,16 +94,19 @@ namespace ProjectZ.MapEdit
             ticketRevenue = v.ticketRevenue;
             setRevenue = v.setRevenue;
         }
-        // The park calendar is independent of the scaled ferry path and the UTC care timers.
+        // Simulation ticks are shared by park services, staff, animals and construction.
         // The first day starts at 09:00. Both scenes share the same active-play clock.
         public const int Opens = 9 * 60, Closes = 20 * 60, MinutesPerDay = 24 * 60;
         public const int SecondsPerMinute = HuntingSessionTimeline.SecondsPerMinute;
+        public const int SecondsPerHour = 60 * SecondsPerMinute;
         public const int SecondsPerDay = SecondsPerMinute * MinutesPerDay;
         public double playSeconds;
         public bool pendingOpening;
         public double sailingWhileAway;
         public double TotalMinutes => Opens + playSeconds / SecondsPerMinute;
         public int DayNumber => 1 + (int)(TotalMinutes / MinutesPerDay);
+        // A kiosk's billing day starts at opening (09:00), not calendar midnight.
+        public int KioskDay => 1 + (int)(playSeconds / SecondsPerDay);
         public int MinuteOfDay => (int)(TotalMinutes % MinutesPerDay);
         public static bool IsOpen(int minute) => minute >= Opens && minute < Closes;
         public bool OpenNow => IsOpen(MinuteOfDay);
@@ -157,7 +157,7 @@ namespace ProjectZ.MapEdit
 
         public bool Valid()
         {
-            if (port < 1 || port > 3 || ship < 1 || ship > port || voyage < -1 ||
+            if (ops == null || !ops.Valid() || port < 1 || port > 3 || ship < 1 || ship > port || voyage < -1 ||
                 !(playSeconds >= 0 && playSeconds < (int.MaxValue - 1d) * SecondsPerDay) ||
                 !(sailingWhileAway >= 0 && sailingWhileAway < SecondsPerDay) ||
                 !ValidManifest(ship, PassengerLimit, vipSeat) || vipAdmissions < 0 || vipAdmissions > admissions ||
@@ -171,6 +171,7 @@ namespace ProjectZ.MapEdit
             bool Accept(ZooKiosk k)
             {
                 if (k == null || !copies.Add(k) || ZooKiosk.Cost(k.kind) < 0 || k.level < 1 || k.level > 3 || k.orders < 0 ||
+                    !k.ValidRetail() || !k.ValidStock() ||
                     (k.kind == ZooKioskKind.Rest ? k.revenue != 0 : k.revenue < k.orders) ||
                     k.orders == 0 && k.revenue != 0 || k.revenue > long.MaxValue - total)
                     return false;
@@ -203,13 +204,22 @@ namespace ProjectZ.MapEdit
 
         bool Sale(ZooHuntProceeds amount, Action apply, Action revert)
         {
-            if (!DeferHuntSales) return SettleShelterFees() && Trade((int)amount.Total, apply, revert, operatingIncome: true);
+            if (!DeferHuntSales && !SettleShelterFees()) return false;
+            var op = Data.visits.ops;
+            var before = op.fees;
+            var posted = before;
+            amount.Commission = posted.Post(amount.Tickets, amount.Shops, amount.Feed);
+            if (!DeferHuntSales)
+                return Trade((int)amount.Net, () => { op.fees = posted; apply(); },
+                    () => { revert(); op.fees = before; }, operatingIncome: true);
             ref var due = ref Data.pendingHunt;
             if (Data.NeedsLand || amount.Total > (long.MaxValue - Data.goldUnits) / 36000 - due.Total)
                 return false;
             // Batch the order and its unpaid proceeds into the same hunt checkpoint.
             // Do not write a full save or increase spendable gold for each visitor.
             apply();
+            op.fees = posted;
+            due.Commission += amount.Commission;
             due.Admissions += amount.Admissions;
             due.Tickets += amount.Tickets;
             due.Shops += amount.Shops;
@@ -224,11 +234,11 @@ namespace ProjectZ.MapEdit
             var due = Data.pendingHunt;
             if (DeferHuntSales || !SettleShelterFees() || !due.Valid(Data, Data.FeedRevenue)) return false;
             if (due.Total == 0) return true;
-            long units = due.Total * 36000L;
+            long units = due.Net * 36000L;
             Data.goldUnits += units;
             Data.pendingHunt = default;
             // Both changes must be published together, including on recovery after a quit.
-            if (SaveOperatingIncome(due.Total, out var payment))
+            if (SaveOperatingIncome(due.Net, out var payment))
             {
                 receipt = due;
                 receipt.ShelterPayment = payment;
@@ -269,8 +279,8 @@ namespace ProjectZ.MapEdit
             int total = (int)price;
             if (v.ticketRevenue > long.MaxValue - total || v.admissions > long.MaxValue - count) return false;
             if (!Sale(new ZooHuntProceeds { Admissions = count, Tickets = total },
-                () => { v.issued += count; v.admissions += count; v.vipAdmissions += vip; v.ticketRevenue += total; },
-                () => { v.issued -= count; v.admissions -= count; v.vipAdmissions -= vip; v.ticketRevenue -= total; })) return false;
+                () => { v.issued += count; v.admissions += count; v.ops.pendingReviews += count; v.vipAdmissions += vip; v.ticketRevenue += total; },
+                () => { v.issued -= count; v.admissions -= count; v.ops.pendingReviews -= count; v.vipAdmissions -= vip; v.ticketRevenue -= total; })) return false;
             paid = total;
             return true;
         }
@@ -301,7 +311,7 @@ namespace ProjectZ.MapEdit
         internal bool Renovate(ZooCare care)
         {
             int cost = care.RenovationCost;
-            if (cost <= 0 || Data.HasRenovation || !Data.care.Contains(care) || Data.Gold < cost) return false;
+            if (cost <= 0 || Data.HasWork || !Data.care.Contains(care) || Data.Gold < cost) return false;
             long started = Now;
             if (started > long.MaxValue - care.RenovationSeconds) return false;
             long previous = Data.settledAt;
@@ -349,14 +359,14 @@ namespace ProjectZ.MapEdit
         {
             var v = Data.visits;
             int cost = ZooVisits.UpgradeCost(v.port);
-            return cost > 0 && Trade(-cost, () => v.port++, () => v.port--);
+            return cost > 0 && Book(cost, Order(ZooWorkKind.PortUpgrade));
         }
 
         public bool UpgradeKiosk(ZooKiosk kiosk)
         {
-            if (!Data.visits.kiosks.Contains(kiosk)) return false;
+            if (kiosk == null || !Data.visits.kiosks.Contains(kiosk) || kiosk.rent.debt != 0) return false;
             int cost = ZooKiosk.UpgradeCost(kiosk.level);
-            return cost > 0 && Trade(-cost, () => kiosk.level++, () => kiosk.level--);
+            return cost > 0 && Book(cost, Order(ZooWorkKind.KioskUpgrade,cell:kiosk.cell));
         }
 
         public bool Sell(ZooKiosk kiosk, int buyers = 1) => Sell(kiosk, buyers, null, out _);
@@ -366,10 +376,18 @@ namespace ProjectZ.MapEdit
             paid = 0;
             if (!Data.visits.OpenNow || kiosk == null || !Data.visits.kiosks.Contains(kiosk) || buyers < 1 || buyers > 2) return false;
             if (pass != null && buyers > pass.guests) return false;
-            long price = (long)kiosk.UnitPrice * buyers * (pass?.Multiplier ?? 1);
-            if (price > int.MaxValue || kiosk.orders > long.MaxValue - buyers || Data.visits.ShopRevenue > long.MaxValue - price) return false;
-            if (!Sale(new ZooHuntProceeds { Shops = price }, () => { kiosk.orders += buyers; kiosk.revenue += price; },
-                () => { kiosk.orders -= buyers; kiosk.revenue -= price; })) return false;
+            if (kiosk.kind != ZooKioskKind.Rest && kiosk.rent.day < Data.visits.KioskDay && !SettleKioskRent()) return false;
+            if (kiosk.Servings < buyers) return false;
+            var original = kiosk.inventory;
+            if (kiosk.kind != ZooKioskKind.Rest) kiosk.inventory = (int[])original.Clone();
+            long price = kiosk.Fulfill(retailRandom, buyers, false, out long served) * (pass?.Multiplier ?? 1);
+            var remaining = kiosk.inventory;
+            kiosk.inventory = original;
+            if (served != buyers || price > int.MaxValue || kiosk.orders > long.MaxValue - buyers ||
+                Data.visits.ShopRevenue > long.MaxValue - price) return false;
+            if (!Sale(new ZooHuntProceeds { Shops = price },
+                () => { kiosk.inventory = remaining; kiosk.orders += buyers; kiosk.revenue += price; },
+                () => { kiosk.inventory = original; kiosk.orders -= buyers; kiosk.revenue -= price; })) return false;
             paid = (int)price;
             return true;
         }

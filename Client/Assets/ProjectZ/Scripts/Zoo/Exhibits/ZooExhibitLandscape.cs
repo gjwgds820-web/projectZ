@@ -116,7 +116,7 @@ namespace ProjectZ.MapEdit
             foreach (var edge in pen.Circuit.Bays)
             {
                 ++seed;
-                if (edge.gate) continue;
+                if (edge.gate || edge == pen.KeeperBay) continue;
                 V start = edge.start + Up * .0045f, end = edge.end + Up * .0045f;
                 float width = edge.normal.z > .5f ? .6f : .29f;
                 V a = V.Lerp(start, end, .23f) - edge.normal * (width * (.83f + seed % 5 * .12f));

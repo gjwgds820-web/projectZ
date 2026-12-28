@@ -180,10 +180,9 @@ namespace ProjectZ.MapEdit
             Row(3, ZooIcon.Carrot, Word("먹이 판매", "Feed sales"), $"{receipt.Feed:N0} G");
             var total = Panel(box, "Total", Mid, 0, -95, 492, 62, Honey, 18, true);
             Glyph(total, ZooIcon.Coin, -210, 0, 36, Color.white);
-            bool repaid = receipt.ShelterPayment > 0;
-            Copy(total, repaid ? Word($"보호비  −{receipt.ShelterPayment:N0} G", $"Shelter  −{receipt.ShelterPayment:N0} G")
-                : Word("지급 완료", "Paid"), -77, 0, 210, 42, repaid ? 19 : 22, Ink);
-            Copy(total, $"+{receipt.Total - receipt.ShelterPayment:N0} G", 126, 0, 194, 44, 27, Ink, TextAnchor.MiddleRight);
+            Copy(total, Word($"수수료 −{receipt.Commission:N0} G\n보호비 −{receipt.ShelterPayment:N0} G",
+                $"Fees −{receipt.Commission:N0} G\nCare −{receipt.ShelterPayment:N0} G"), -77, 0, 216, 54, 16, Ink);
+            Copy(total, $"+{receipt.Net - receipt.ShelterPayment:N0} G", 126, 0, 194, 44, 27, Ink, TextAnchor.MiddleRight);
             ButtonAt(box, "Dismiss receipt", Word("확인", "OK"), ZooIcon.Check, 0, -173, 244, 58, Emerald, Color.white, () =>
             {
                 huntReceipt.gameObject.SetActive(false);
@@ -224,6 +223,7 @@ namespace ProjectZ.MapEdit
                     if (!herd.Data.welcomed) WelcomeOwner();
                     else OpenLandMarket();
                 }
+                else if (herd.Data.work.Active) ShowConstruction();
                 else if (!herd.Data.NeedsLand) ExplainHunt();
             }
             else if (GuidingCare) ResumeFirstReturn(first);
@@ -241,6 +241,7 @@ namespace ProjectZ.MapEdit
         {
             if (!savingEnabled || editing || switchingScene || Shopping || parkGuide || HuntReceiptOpen) return;
             if (importFailed) { ImportReturns(); return; }
+            if (herd.Data.work.tutorial || herd.Data.work.Blocks(MapFacilityKind.Shelter)) { ShowConstruction(); return; }
             if (herd.Data.NeedsFirstPurchase) { OpenLandMarket(); return; }
             if (herd.Data.FirstHunt && herd.Data.NeedsLand) { PlaceFirstPlot(); return; }
             if (FirstReturnOpen || GuidingOpening || OpeningShowActive) return;
@@ -251,7 +252,10 @@ namespace ProjectZ.MapEdit
                 Notify(Word("귀환 동물의 배치, 분양 또는 입소를 마쳐 주세요", "Place, adopt out or shelter your arrivals first."), 4);
                 return;
             }
-            if (!herd.Data.FirstHunt && !ShelterOpen)
+            // Without exhibits there is no admission income to pay for a first shelter.
+            bool stranded = ClosedForAnimals && herd.Data.animals.Count == 0 &&
+                !herd.Data.IsPurchased(MapFacilityKind.Shelter) && herd.Data.Gold < ZooStore.BuildingPrice(MapFacilityKind.Shelter);
+            if (!herd.Data.FirstHunt && !ShelterOpen && !stranded)
             {
                 RequireShelterBeforeHunt();
                 return;
@@ -421,9 +425,12 @@ namespace ProjectZ.MapEdit
             }
             else if (storedList && herd.Data.shelterDebt > 0)
                 help = UnpaidShelterFees + Word("  ·  배치·분양 가능", "  ·  Can place or adopt");
-            Summary((storedList ? Word("보호소","SHELTER") : Current.Hatched ? Word("알에서 깨어났어요","HATCHED") :
+            bool ferry = Current.huntId?.StartsWith("ferry-",StringComparison.Ordinal)==true;
+            if (!storedList && FullTransport)
+                help = Word("이 동물을 분양하거나 보호소에서 자리를 비워 주세요", "Rehome this arrival or make space in the shelter.");
+            Summary((storedList ? Word("보호소","SHELTER") : ferry ? Word("동물 수송선","TRANSPORT") : Current.Hatched ? Word("알에서 깨어났어요","HATCHED") :
                 Word("사냥에서 돌아왔어요","ARRIVALS")) + pageNo + "   " + Grade(Current.rarity),
-                storedList ? Word("보호 중","Sheltered") : Current.Hatched ? Word("부화 동물","Hatchling") :
+                storedList ? Word("보호 중","Sheltered") : ferry ? Word("수송선 동물","New arrival") : Current.Hatched ? Word("부화 동물","Hatchling") :
                     Word("귀환 동물","Arrivals"), AnimalName + AppealText(Current),
                 storedList ? ShelterStatus(Current) : PenName + "   ·   " + AnimalRef, reason, help, ZooIcon.Paw);
             if (!available || paymentRequired) prompt.color = Danger;
@@ -434,13 +441,16 @@ namespace ProjectZ.MapEdit
                 Change(firstAction, Word("다음 동물","Next"), ZooIcon.Arrow, Mist, Forest, group.Length > 1);
             Change(secondAction, storedList ? Word("상세 보기","Details") : ShelterAction,
                 storedList ? ZooIcon.Info : paymentRequired ? ZooIcon.Lock : ZooIcon.Home, Mist, Forest, !paymentRequired);
-            if (paymentRequired) Change(primary, PayShelterFees, ZooIcon.Coin, Emerald, Color.white);
+            if (!storedList && FullTransport)
+                Change(primary,Word("이 동물 분양하기","Rehome this arrival"),ZooIcon.Coin,Honey,Ink,!Current.locked);
+            else if (paymentRequired) Change(primary, PayShelterFees, ZooIcon.Coin, Emerald, Color.white);
             else Change(primary, stored ? Word("보관한 땅 배치", "Place plot") : locked ? Word("새 사육장 보기", "View plots") :
                 Word("사육장 선택", "Choose habitat"), locked && !stored ? ZooIcon.Shop : ZooIcon.Move, Emerald, Color.white);
         }
 
         void ShowPen(ZooPen pen)
         {
+            if (herd.Data.Constructing(pen.Region.habitatId)) { ShowConstruction(); return; }
             if (!herd.IsOpen(pen)) { BrowseMarket(PlotSku(pen)); return; }
             if (Current?.habitatId != pen.Region.habitatId)
             {

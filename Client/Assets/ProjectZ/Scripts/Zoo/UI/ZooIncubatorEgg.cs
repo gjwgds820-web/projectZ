@@ -8,17 +8,15 @@ namespace ProjectZ.MapEdit
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ZooIncubatorEgg : MaskableGraphic
     {
-        Color shell;
+        static readonly Color shell = new Color32(254, 188, 71, 255);
         int cracks;
         bool hatched;
         float pulse;
 
-        public void Show(ZooRarity grade, float progress, bool ready)
+        public void Show(float progress, bool ready)
         {
-            Color tint = grade == ZooRarity.Common ? new Color32(254, 188, 71, 255) : ZooGrades.ColorFor(grade);
             int stage = Mathf.FloorToInt(4 * progress);
-            if (stage == cracks && hatched == ready && tint == shell) return;
-            shell = tint;
+            if (stage == cracks && hatched == ready) return;
             cracks = stage;
             hatched = ready;
             SetVerticesDirty();

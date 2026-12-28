@@ -9,21 +9,67 @@ namespace ProjectZ.MapEdit
     {
         ZooOfficeStaff fieldKeepers;
         Transform staffEntrance;
+        RectTransform staffMarkers;
+        readonly System.Collections.Generic.List<(RectTransform root, Text label)> staffPins = new();
+
+        void RefreshFieldRoles()
+        {
+            if (!lifeUI || !lifeUI.gameObject.activeInHierarchy) return;
+            if (!staffMarkers)
+            {
+                staffPins.Clear();
+                staffMarkers = At(lifeUI, "Staff on rounds", Mid, 0, 0, 0, 0);
+                staffMarkers.anchorMin = BL;
+                staffMarkers.anchorMax = TR;
+                staffMarkers.SetAsFirstSibling();
+            }
+            if (!staffMarkers.gameObject.activeSelf) staffMarkers.gameObject.SetActive(true);
+            int visible = 0;
+            long now = herd.Store.Now;
+            for (int i = 0; i < herd.Data.keepers.Count; ++i)
+            {
+                var actor = fieldKeepers.FieldActor(i);
+                if (!actor) continue;
+                var person = herd.Data.keepers[i];
+                if (!person.IsJanitor) exhibits.PassKeeper(fieldKeepers.FieldPen(i), actor.position);
+                Vector3 screen = view.WorldToScreenPoint(actor.position + Vector3.up * 1.4f);
+                screen.y += 10 * canvas.scaleFactor;
+                if (screen.z < 0 || !lastSafeArea.Contains(screen)) continue;
+                if (visible == staffPins.Count)
+                {
+                    var badge = Panel(staffMarkers, "Employee duty", Mid, 0, 0, 84, 28, Forest, 14, true);
+                    var text = Copy(badge, "", 0, 0, 79, 25, 16, Cream, TextAnchor.MiddleCenter);
+                    staffPins.Add((badge, text));
+                }
+                var pin = staffPins[visible++];
+                pin.label.text = person.IsJanitor ? Word("미화원", "Cleaner") :
+                    fieldKeepers.Tending(i) ? Word("돌봄 중", "Caring") : Word("사육사", "Keeper");
+                pin.label.color = person.Strained(now, herd.Data.RestSeconds) ? Honey : Cream;
+                if (!pin.root.gameObject.activeSelf) pin.root.gameObject.SetActive(true);
+                SetMapPin(pin.root, screen);
+            }
+            for (int i = visible; i < staffPins.Count; ++i)
+                if (staffPins[i].root.gameObject.activeSelf) staffPins[i].root.gameObject.SetActive(false);
+        }
         void TickFieldKeepers()
         {
+            exhibits.CloseKeeperDoors();
             if (editing || InOffice || Shopping || herd.Data.keepers.Count == 0 ||
                 !herd.Data.IsInstalled(MapFacilityKind.StaffOffice))
             {
                 fieldKeepers?.HideRounds();
+                if (staffMarkers && staffMarkers.gameObject.activeSelf) staffMarkers.gameObject.SetActive(false);
                 return;
             }
             if (!staffEntrance)
             {
                 var building = map.GetFacilities().FirstOrDefault(f => f.kind == MapFacilityKind.StaffOffice);
-                if (building) staffEntrance = building.accessPoint ? building.accessPoint : building.transform;
+                if (building) staffEntrance = building.threshold ? building.threshold :
+                    building.accessPoint ? building.accessPoint : building.transform;
             }
             fieldKeepers ??= new ZooOfficeStaff(map.transform);
-            fieldKeepers.Rounds(herd, guests.Roads, staffEntrance ? staffEntrance.position : guests.Roads.Gate);
+            fieldKeepers.Rounds(herd, guests.Roads.Staff, staffEntrance ? staffEntrance.position : guests.Roads.Gate, actors);
+            RefreshFieldRoles();
         }
 
         ZooPen KeeperPen => herd.IsOpen(activePen) ? activePen : herd.Pens.First(herd.IsOpen);
@@ -48,7 +94,7 @@ namespace ProjectZ.MapEdit
 
         ZooKeeper[] AvailableKeepers()
         {
-            var waiting = herd.Data.keepers.Where(k => k.habitatId == "").ToArray();
+            var waiting = herd.Data.keepers.Where(k => !k.Assigned && !k.Unpaid && !k.OnLeave(herd.Store.Now)).ToArray();
             if (waitingIndex < 0 || waitingIndex >= waiting.Length) waitingIndex = 0;
             return waiting;
         }
@@ -91,7 +137,7 @@ namespace ProjectZ.MapEdit
             int count = data.keepers.Count, capacity = herd.Store.KeeperSlots;
             long now = herd.Store.Now;
             int level = data.Management(now).Level;
-            string office = Word($"직원   ·   사육사 {count} / {capacity}명", $"STAFF   ·   {count} / {capacity} keepers");
+            string office = Word($"직원   ·   {count} / {capacity}명", $"STAFF   ·   {count} / {capacity}");
             string visit = Word(pen + " 보기", "Visit " + pen);
             Change(firstAction, Word("사육장 목록", "Habitats"), ZooIcon.Map, Mist, Forest);
             var waiting = AvailableKeepers();
@@ -105,7 +151,7 @@ namespace ProjectZ.MapEdit
                     Word($"오늘 모집 {draw} / {ZooStore.DailyDraws}회", $"Today {draw} / {ZooStore.DailyDraws}"),
                     Word($"신입 {100-skilled-chief}%   숙련 {skilled}%   수석 {chief}%",
                         $"Junior {100-skilled-chief}%   Skilled {skilled}%   Chief {chief}%"),
-                    Word("매일 자정에 무료 모집 1회가 생겨요", "One free search at midnight KST"), ZooIcon.Keeper);
+                    Word("게임 내 자정마다 무료 모집 1회", "One free search at in-game midnight"), ZooIcon.Keeper);
                 Change(secondAction, visit, ZooIcon.Leaf, Mist, Forest);
                 RecruitmentButton(false);
                 return;
@@ -114,7 +160,8 @@ namespace ProjectZ.MapEdit
             bool working = employee.OnDuty(now, data.RestSeconds);
             long remaining = employee.ShiftLeft(now, data.RestSeconds);
             string grade = KeeperGrade(employee.grade);
-            string status = !working && assigned != null && employee.HasRelief ? Word("교대 돌봄 중", "Relief on duty") :
+            string status = employee.OnLeave(now) ? Word("휴가 중", "On leave") :
+                !working && assigned != null && employee.HasRelief ? Word("교대 돌봄 중", "Relief on duty") :
                 !working ? Word("휴식 중", "Resting") :
                 assigned == null ? Word("근무 가능", "Available") : OfficeStatus(employee, now);
             int minutes = employee.MinutesIn(region.environment, data.CareMinutesSaved);
@@ -124,18 +171,20 @@ namespace ProjectZ.MapEdit
                     Word(pen + " 배정 대기", "For " + pen),
                 $"{employee.name} ({KeeperGender(employee)})  ·  {grade}",
                 Word($"{field} 전문  ·  관리 +{employee.Points}점", $"{field}  ·  +{employee.Points} pts"),
-                status + "  " + ClockText(remaining) + Word($"  ·  스트레스 {employee.Stress(now, data.RestSeconds)}%", $"  ·  Stress {employee.Stress(now, data.RestSeconds)}%"),
-                employee.Strained(now, data.RestSeconds) && data.parkOpened
+                employee.Unpaid ? Word($"일당 {employee.wageDue:N0} G 미납  ·  업무 중단", $"Wage due {employee.wageDue:N0} G  ·  Suspended")
+                    : status + "  " + GameClockText(remaining) + Word($"  ·  스트레스 {employee.Stress(now, data.RestSeconds)}%", $"  ·  Stress {employee.Stress(now, data.RestSeconds)}%"),
+                employee.Unpaid ? Word("사무실 직원 목록에서 일당을 지급해 주세요.", "Pay in the office staff list.")
+                    : employee.Strained(now, data.RestSeconds) && data.parkOpened
                     ? Word("스트레스 한계  ·  돌봄 지연 및 인기 감소", "High stress  ·  Slower care, lower appeal")
                     : KeeperTasks(employee.grade) + Word($"  ·  {minutes}분", $"  ·  {minutes} min") + match, ZooIcon.Keeper);
             portraitIcon.gameObject.SetActive(false);
             if (!staffPortrait) staffPortrait = At(portraitBox,"Keeper face",Mid,0,0,90,90).gameObject.AddComponent<ZooKeeperPortrait>();
             staffPortrait.gameObject.SetActive(true);
             staffPortrait.Set(employee.female, employee.style, employee.grade);
-            Progress(remaining / (float)(working ? ZooKeeper.Shift : data.RestSeconds), working ? Emerald : Honey);
+            Progress(employee.Unpaid ? 0 : remaining / (float)(working ? ZooKeeper.Shift : data.RestSeconds), working ? Emerald : Honey);
             if (assigned != null)
             {
-                Change(secondAction, Word("배정 해제", "Unassign"), ZooIcon.Cross, Mist, Forest);
+                Change(secondAction, Word("배정 해제", "Unassign"), ZooIcon.Cross, Mist, Forest, !employee.Unpaid && !employee.OnLeave(now));
                 if (herd.Store.CanRecruit(employee) || data.applicants.Count > 0) RecruitmentButton(true);
                 else Change(primary, visit, ZooIcon.Leaf, Emerald, Color.white);
                 return;
@@ -155,6 +204,7 @@ namespace ProjectZ.MapEdit
             var assigned = data.KeeperFor(KeeperPen.Region.habitatId);
             if (assigned != null)
             {
+                if (assigned.Unpaid) return;
                 if (!herd.Store.AssignKeeper(assigned, "")) { Notify(SaveError); return; }
                 waitingIndex = System.Array.IndexOf(AvailableKeepers(), assigned);
                 UpdateLifeUI();

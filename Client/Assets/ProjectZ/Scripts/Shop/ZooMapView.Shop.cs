@@ -8,7 +8,7 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooMapView
     {
         enum Department { Zoo, Hunting, Office, Premium }
-        enum Shelf { All, Land, Buildings, Decor, Garden, Grounds, Rope, Ammo, Lures, Traps, Wire, Upgrade, Furniture, Diamonds, OfficeExpansion, Incubators }
+        enum Shelf { All, Land, Buildings, Decor, Garden, Grounds, Rope, Ammo, Lures, Traps, Wire, Upgrade, Furniture, Diamonds, OfficeExpansion, Incubators, Feed }
         enum ShopReturn { Back, Place, Locate, Depart, Storage, Office }
         sealed class Product
         {
@@ -21,6 +21,7 @@ namespace ProjectZ.MapEdit
             internal readonly Habitat? Environment;
             internal bool Land => Environment.HasValue;
             internal readonly HuntingOffer Hunt;
+            internal readonly ZooKeeperFeed Feed;
             internal readonly Shelf Section;
             internal readonly int Gems;
             internal bool Special => Gems > 0 || Section == Shelf.Upgrade;
@@ -28,9 +29,10 @@ namespace ProjectZ.MapEdit
                 Section == Shelf.Upgrade || Hunt != null ? Department.Hunting : Department.Zoo;
             internal bool Prop => Section is Shelf.Decor or Shelf.Garden;
             internal readonly ZooKioskKind Kiosk;
-            internal bool HasParkModel => Prop ? ZooDecoration.DesignOf(Sku).price > 0 : !OfficeItem && Kiosk != ZooKioskKind.Snack;
+            internal bool Retail => Section == Shelf.Buildings && !Facility.HasValue && Kiosk != ZooKioskKind.Rest;
+            internal bool HasParkModel => Prop ? ZooDecoration.DesignOf(Sku).price > 0 : Feed == null && !OfficeItem && Kiosk != ZooKioskKind.Snack;
             // The catalogue holds the starting price. The hatchery quotes the next unit from the park's inventory.
-            internal int Price => Incubator ? ZooState.IncubatorCost(1) :
+            internal int Price => Feed != null ? Feed.Price : Incubator ? ZooState.IncubatorCost(1) :
                 ExpansionStage > 0 ? ZooState.OfficeExpansionCost(ExpansionStage) :
                 Furniture.HasValue ? ZooState.FurnitureCost(Furniture.Value) :
                 Land ? ZooStore.LandPrice(Environment.Value) : Hunt != null ? Hunt.Price : Prop ? ZooStore.DecorationPrice(Sku) :
@@ -45,6 +47,7 @@ namespace ProjectZ.MapEdit
             internal Product(StaffFurniture piece) : this(FurnitureSku(piece), Shelf.Furniture) => Furniture = piece;
             internal Product(Shelf section, int stage) : this("OfficeExpansion" + stage, section) => ExpansionStage = stage;
             internal Product(Habitat type) : this("Land" + type, Shelf.Land) => Environment = type;
+            internal Product(ZooKeeperFeed feed) : this(feed.Sku, Shelf.Feed) => Feed = feed;
             internal Product(ZooKioskKind type) : this(ZooAmenityArt.Sku(type), Shelf.Buildings) => Kiosk = type;
             internal Product(int gems) : this("Diamonds" + gems, Shelf.Diamonds) => Gems = gems;
             internal Product(Kind kind, Shelf section) : this(kind.ToString(), section) => Facility = kind;
@@ -73,6 +76,7 @@ namespace ProjectZ.MapEdit
             new("Bench"), new("StreetLight"), new("FlowerBed_01"), new("FlowerBed_02"), new("FlowerBed_03"),
             new("FlowerBed_09"), new("FlowerBed_12")
         }.Concat(ZooDecoration.Designs.Select(d=>new Product(d.sku, d.garden ? Shelf.Garden : Shelf.Decor)))
+         .Concat(ZooKeeperFeed.All.Select(feed => new Product(feed)))
          .Concat(HuntingShop.Offers.Where(h=>h.Ground).Select(h=>new Product(h)))
          .Append(new Product("CaptureLimit", Shelf.Upgrade))
          .Concat(new[] { new Product(30), new Product(100), new Product(300) })
@@ -81,6 +85,7 @@ namespace ProjectZ.MapEdit
         bool Shopping;
         Storefront market;
         Product requested;
+        ZooAnimal feedShopOrigin;
         ShopReturn returnAction;
         int PendingOrders => herd.Data.landOrders.Count + herd.Data.orders.Count + herd.Data.KioskStock + herd.Data.decorations.Count(d => !d.installed);
         ZooPlacement.Item Building(Kind kind)
@@ -124,13 +129,14 @@ namespace ProjectZ.MapEdit
         }
         static string PlotSku(ZooPen p) => "Land" + p.Region.environment;
         string ProductName(Product p) => p.Land ? RegionName(Plot(p).Region) + Word(" 사육장"," habitat") : p.Gems > 0 ? Word($"다이아 {p.Gems}개",$"{p.Gems} diamonds") :
+            p.Feed != null ? p.Feed.Name(ko) :
             p.Incubator ? Word("알 부화기", "Egg incubator") :
             p.ExpansionStage > 0 ? Word($"휴게실 {p.ExpansionStage}차 확장", $"Lounge expansion {p.ExpansionStage}") :
             p.Furniture.HasValue ? FurnitureTitle(p.Furniture.Value) :
             p.Special ? Word("포획 한도", "Capture limit") : p.Hunt != null ? p.Hunt.Name(ko) : p.Prop ? DecorName(p.Sku) :
             p.Facility.HasValue ? FacilityName(Building(p.Facility.Value).facility) : ZooKiosk.NameOf(p.Kiosk, ko);
 
-        bool Stored(Product p) => p.Land ? InStorage(p) != null : p.Special || p.OfficeItem ? false : p.Hunt != null ? !p.Hunt.Ground && herd.Data.hunting.Count(p.Hunt) > 0 :
+        bool Stored(Product p) => p.Land ? InStorage(p) != null : p.Feed != null || p.Special || p.OfficeItem ? false : p.Hunt != null ? !p.Hunt.Ground && herd.Data.hunting.Count(p.Hunt) > 0 :
             p.Prop ? herd.Data.decorations.Exists(d => !d.installed && d.sku == p.Sku) :
             p.Facility.HasValue ? herd.Data.orders.Contains(p.Facility.Value) : herd.Data.HasKioskOrder(p.Kiosk);
 
@@ -138,6 +144,7 @@ namespace ProjectZ.MapEdit
             herd.Store.LandOwned(p.Environment.Value) >= herd.Store.LandAvailable(p.Environment.Value) &&
             herd.Store.LandOwned(p.Environment.Value) < ZooStore.LandLimit(p.Environment.Value);
         bool PlotLocked(Product p) => p.Land && (!herd.Data.hunting.HasHabitat(p.Environment.Value) || NeedsExpansion(p));
+        bool BuildingInProgress(Product p) => p.Facility.HasValue && herd.Data.work.Blocks(p.Facility.Value);
         bool Operating(Product p) => p.Land ? !Stored(p) && herd.Store.LandOwned(p.Environment.Value)>=ZooStore.LandLimit(p.Environment.Value) : p.Facility.HasValue && herd.Data.IsInstalled(p.Facility.Value);
         bool BuyProduct(Product p) => p.Land ? BuyPlot(p) : p.Prop ? herd.Store.PurchaseDecoration(p.Sku) :
             p.Facility.HasValue ? herd.Store.PurchaseBuilding(p.Facility.Value) : herd.Store.PurchaseKiosk(p.Kiosk);
@@ -174,6 +181,7 @@ namespace ProjectZ.MapEdit
                 Notify(Word("상점을 열 수 없습니다", "Cannot open shop"));
                 return;
             }
+            feedShopOrigin = requested?.Feed != null && page == Page.Animal ? Current : null;
             if (InOffice)
             {
                 CloseOfficeAssignments();
@@ -216,6 +224,8 @@ namespace ProjectZ.MapEdit
             }
             var item = requested;
             var action = returnAction;
+            var resumeAnimal = feedShopOrigin;
+            feedShopOrigin = null;
             requested = null;
             returnAction = ShopReturn.Back;
             landShelf = false;
@@ -240,6 +250,11 @@ namespace ProjectZ.MapEdit
             UpdateLifeUI();
             // First-time owners learn how to place a stored habitat from the park.
             if (herd.Data.FirstHunt) return;
+            if (action == ShopReturn.Back && resumeAnimal?.Exhibited == true && herd.Data.animals.Contains(resumeAnimal))
+            {
+                SelectAnimal(resumeAnimal);
+                return;
+            }
             if (action == ShopReturn.Office) { Visit(Page.Team); return; }
             if (action == ShopReturn.Storage) { OpenStorage(); return; }
             if (action == ShopReturn.Depart && item?.Hunt?.Ground == true)
@@ -260,6 +275,11 @@ namespace ProjectZ.MapEdit
                 if (action == ShopReturn.Locate) Visit(Page.Regions);
                 else if (action == ShopReturn.Place && Stored(item))
                     BeginInstall(placement.Items.First(i => i.habitat == pen.Region));
+                return;
+            }
+            if (action == ShopReturn.Locate && BuildingInProgress(item))
+            {
+                ShowConstruction();
                 return;
             }
             if (action == ShopReturn.Locate && Operating(item))

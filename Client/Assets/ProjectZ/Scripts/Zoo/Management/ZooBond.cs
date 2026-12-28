@@ -16,9 +16,11 @@ namespace ProjectZ.MapEdit
 
         public long BondRemaining(ZooBondAction action, long now)
         {
-            bool treat = action == ZooBondAction.Snack;
-            long last = treat ? lastSnackAt : lastPlayAt;
-            return last <= 0 ? 0 : Math.Max(0L, (treat ? 30L : 20L) * 60 - (now - last));
+            // Choose one activity per visit. A choice starts the same cooldown on
+            // both buttons, including on parks with separate legacy timestamps.
+            long snack = lastSnackAt <= 0 ? 0 : 30L * ZooVisits.SecondsPerMinute - (now - lastSnackAt);
+            long ball = lastPlayAt <= 0 ? 0 : 20L * ZooVisits.SecondsPerMinute - (now - lastPlayAt);
+            return Math.Max(0L, Math.Max(snack, ball));
         }
 
         public static string CleanNickname(string input)
@@ -43,6 +45,7 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooStore
     {
         public const int RenameGems = 10;
+        public const int BondCost = 500;
 
         internal bool ChooseFirstAnimal(ZooAnimal animal)
         {
@@ -87,24 +90,24 @@ namespace ProjectZ.MapEdit
         public bool BondWith(ZooAnimal animal, ZooBondAction action)
         {
             long now = Now;
-            if (animal == null || !animal.Exhibited || !Data.animals.Contains(animal) ||
+            if (Data.AnimalsAsleep || animal == null || !animal.Exhibited || !Data.animals.Contains(animal) ||
                 (action != ZooBondAction.Snack && action != ZooBondAction.Ball) ||
                 animal.BondRemaining(action, now) > 0) return false;
-            var previous = (animal.affection, animal.lastSnackAt, animal.lastPlayAt, animal.lastMealAt, Data.settledAt);
-            Data.Settle(now);
-            if (action == ZooBondAction.Snack)
+            var previous = (animal.affection, animal.lastSnackAt, animal.lastPlayAt, animal.lastMealAt, animal.needs);
+            return Trade(-BondCost, () =>
             {
-                animal.lastSnackAt = animal.lastMealAt = now;
-                animal.affection = Math.Min(100, animal.affection + 2);
-            }
-            else
-            {
-                animal.lastPlayAt = now;
-                animal.affection = Math.Min(100, animal.affection + 1);
-            }
-            if (Save()) return true;
-            (animal.affection, animal.lastSnackAt, animal.lastPlayAt, animal.lastMealAt, Data.settledAt) = previous;
-            return false;
+                if (action == ZooBondAction.Snack)
+                {
+                    animal.lastSnackAt = now;
+                    animal.GiveMeal(now, 3);
+                    animal.affection = Math.Min(100, animal.affection + 2);
+                }
+                else
+                {
+                    animal.lastPlayAt = now;
+                    animal.affection = Math.Min(100, animal.affection + 1);
+                }
+            }, () => (animal.affection, animal.lastSnackAt, animal.lastPlayAt, animal.lastMealAt, animal.needs) = previous);
         }
     }
 }
