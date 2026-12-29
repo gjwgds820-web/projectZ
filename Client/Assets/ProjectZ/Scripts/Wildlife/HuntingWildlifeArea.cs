@@ -11,6 +11,7 @@ namespace ProjectZ.MapEdit
     public sealed class HuntingWildlifeArea : MonoBehaviour
     {
         public ZooMap map;
+        internal HuntingLandscape Landscape { get; set; }
         [Tooltip("Tree/cave clearance including the largest animal's body.")]
         [Min(.5f)] public float obstacleClearance = 1.4f;
         [Min(.05f)] public float maxStepHeight = .3f;
@@ -60,6 +61,7 @@ namespace ProjectZ.MapEdit
         int refugeGridWidth, refugeGridHeight;
         bool[] refugeCells = System.Array.Empty<bool>();
         float waterHeight;
+        internal float SeaLevel => waterHeight;
         HuntingFieldGear fieldGear;
         HuntingRopeCapture ropeCapture;
         HuntingCaptureInput captureInput;
@@ -128,7 +130,8 @@ namespace ProjectZ.MapEdit
             built = true;
             if (map == null) return;
             var treeRoot = map.transform.Find("Decorations/Trees_Pass01");
-            if (treeRoot != null)
+            if (Landscape != null) trunks.AddRange(Landscape.Trunks);
+            else if (treeRoot != null)
                 foreach (var renderer in treeRoot.GetComponentsInChildren<Renderer>())
                     trunks.Add(renderer.transform.position);
             var cave = map.transform.Find("Cave_Natural");
@@ -159,9 +162,15 @@ namespace ProjectZ.MapEdit
                 if (renderer == null) continue;
                 var p = tile.transform.position;
                 p.y = FlatBounds(renderer).max.y;
+                // Use the same hexes for the physical habitat, bait, pathing and the visible shore.
+                if (Landscape != null && name != "hex_water")
+                {
+                    Landscape.Sample(tile.coordinate, ref p, out bool flooded);
+                    if (flooded) { name = "hex_water"; coast = false; }
+                }
                 if (name == "hex_water") waterHeight = Mathf.Max(waterHeight, p.y);
                 surfaces[tile.coordinate] = new Node { cell = tile.coordinate, point = p,
-                    coast = coast, surface = coast ? tile.GetComponentInChildren<Collider>() : null,
+                    coast = coast, surface = coast && Landscape == null ? tile.GetComponentInChildren<Collider>() : null,
                     habitat = name == "hex_water" ? WildlifeHabitat.Sea : WildlifeHabitat.Land };
             }
             OriginalMapBounds = mapBounds;
@@ -197,7 +206,7 @@ namespace ProjectZ.MapEdit
         }
 
         // Curved World changes Renderer.bounds for culling; navigation must stay unbent.
-        static Bounds FlatBounds(Renderer renderer)
+        internal static Bounds FlatBounds(Renderer renderer)
         {
             var local = renderer.localBounds;
             var result = new Bounds(renderer.transform.TransformPoint(local.center), Vector3.zero);
@@ -502,6 +511,16 @@ namespace ProjectZ.MapEdit
         public List<Vector3> GetSpawnPoints(WildlifeHabitat habitat)
         {
             if (!built) Rebuild();
+            if (habitat == WildlifeHabitat.Sea && Landscape?.HasLake == true)
+            {
+                // Open-sea cells outnumber lake cells. Keep only actual inland water
+                // connected to the playable graph, never the surrounding ocean.
+                var lake = new List<Vector3>();
+                foreach (var n in nodes)
+                    if (n.mainComponent && n.habitat == habitat && !n.exterior && n.neighbours.Count > 0 &&
+                        Landscape.InLake(n.cell)) lake.Add(n.point);
+                return lake;
+            }
             var visited = new HashSet<int>();
             var largest = new List<int>();
             var queue = new Queue<int>();

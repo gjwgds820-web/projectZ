@@ -44,9 +44,9 @@ namespace ProjectZ.MapEdit
         {
             HuntingShelf.Grounds => Variant switch
             {
-                0 => ko ? "초원 동물만 만날 수 있는 첫 사냥터" : "Your first hunting ground for grassland animals",
-                2 => ko ? "숲 동물만 출현하며 숲 사육장을 구매할 수 있어요" : "Find forest animals and unlock forest habitat purchases",
-                _ => ko ? "수변 동물만 출현하며 수변 사육장을 구매할 수 있어요" : "Find waterside animals and unlock waterside habitat purchases"
+                0 => ko ? "탁 트인 들판에서 첫 사냥을 시작해요" : "Start hunting on the open plains",
+                2 => ko ? "단풍숲을 탐색하고 숲 사육장을 구매할 수 있어요" : "Explore Maple Forest and unlock forest habitats",
+                _ => ko ? "노을 호수를 탐색하고 수변 사육장을 구매할 수 있어요" : "Explore Sunset Lake and unlock waterside habitats"
             },
             HuntingShelf.Rope => HuntingItemText.RopeEffect((NdsRopeGrade)Variant,ko),
             HuntingShelf.Ammo => HuntingItemText.AmmoEffect((HuntingGunId)Variant,ko),
@@ -104,6 +104,7 @@ namespace ProjectZ.MapEdit
         public static HuntingOffer Find(string key) => key != null && keys.TryGetValue(key,out var item) ? item : null;
         public static HuntingOffer Item(Tool tool, int variant) => items.TryGetValue((tool,variant),out var item) ? item : null;
         public static HuntingOffer Ground(int variant) => islands.TryGetValue(variant,out var island) ? island : null;
+        // Shop progression only. This does not restrict where a species can spawn.
         public static int GroundFor(HabitatEnvironment environment) => environment switch
         {
             HabitatEnvironment.Grassland => 0,

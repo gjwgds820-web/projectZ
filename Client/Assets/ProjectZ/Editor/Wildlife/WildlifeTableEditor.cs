@@ -208,7 +208,7 @@ namespace ProjectZ.MapEdit.Editor
 
         }
 
-        internal T[] Rows<T>(string name, bool requireAllColumns = false) where T : new()
+        internal T[] Rows<T>(string name, bool requireAllColumns = false, bool requireAllValues = false) where T : new()
         {
             var node = sheets.Elements(Sheet + "sheet").SingleOrDefault(s => (string)s.Attribute("name") == name);
             var id = (string)node?.Attribute(DocumentLinks + "id");
@@ -238,16 +238,25 @@ namespace ProjectZ.MapEdit.Editor
             foreach (var row in rows.Skip(1))
             {
                 var item = new T();
-                bool populated = false;
+                int populated = 0;
                 foreach (var cell in row.Elements(Sheet + "c"))
                 {
                     if (!mapped.TryGetValue(Column(cell), out var field)) continue;
                     var value = ReadCell(cell, name, strings);
                     if (string.IsNullOrWhiteSpace(value)) continue;
-                    field.SetValue(item, value);
-                    populated = true;
+                    if (field.FieldType == typeof(int))
+                    {
+                        if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number))
+                            throw new InvalidDataException($"{name}!{(string)cell.Attribute("r")}에 정수를 입력해 주세요.");
+                        field.SetValue(item, number);
+                    }
+                    else field.SetValue(item, value);
+                    populated++;
                 }
-                if (populated) result.Add(item);
+                if (populated == 0) continue;
+                if (requireAllValues && populated != mapped.Count)
+                    throw new InvalidDataException($"{name} 시트 {(string)row.Attribute("r")}행에 빈칸이 있습니다. 미출현은 0으로 입력해 주세요.");
+                result.Add(item);
             }
             return result.ToArray();
         }

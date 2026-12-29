@@ -100,6 +100,7 @@ namespace ProjectZ.MapEdit.Editor
             var residents = data.ShelterQueue.Select(a => (a.id, a.locked)).ToArray();
             Check(residents.Length == 5 && residents.Count(a => a.locked) == 1, "mixed locks");
             yield return huntButton;
+            yield return "Survey/Confirm";
             yield return "SessionPanel/Continue";
             var session = Object.FindFirstObjectByType<HuntingSession>();
             Check(session && !session.IsFirstHunt && session.Phase == HuntingSessionPhase.Hunting,

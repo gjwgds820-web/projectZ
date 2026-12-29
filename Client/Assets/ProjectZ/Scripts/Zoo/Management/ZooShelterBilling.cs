@@ -29,47 +29,64 @@ namespace ProjectZ.MapEdit
 
         // Called on load, resume and the live clock, and before changing residence.
         // Each admission renews every 24 game hours, independent of the opening time.
-        public bool SettleShelterFees() => BillShelter(true);
-
-        bool BillShelter(bool publish)
+        public bool SettleShelterFees()
         {
             long now = Now;
             if (now < nextShelterCharge) return true;
-            long next = long.MaxValue, due = 0;
-            List<(ZooAnimal resident, long prior)> renewals = null;
+            if (!TryShelterBill(now, out var bill)) return false;
+            if (bill.due == 0) { nextShelterCharge = bill.next; return true; }
+            long paid = Math.Min(bill.due, Data.Gold);
+            if (bill.due - paid > long.MaxValue - Data.shelterDebt) return false;
+            var before = (Data.goldUnits, Data.shelterDebt, Data.settledAt);
+            bill.Stamp(true);
+            Data.Settle(now);
+            Data.goldUnits -= paid * 36000L;
+            Data.shelterDebt += bill.due - paid;
+            if (Save())
+            {
+                nextShelterCharge = bill.next;
+                return true;
+            }
+            bill.Stamp(false);
+            (Data.goldUnits, Data.shelterDebt, Data.settledAt) = before;
+            return false;
+        }
+
+        // Reading the invoice cannot move a billing boundary. An offline receipt
+        // commits all renewals together with its revenue, payroll and clock.
+        struct ShelterBill
+        {
+            public long due, next;
+            public List<(ZooAnimal animal, long prior, long boundary)> renewals;
+
+            public void Stamp(bool apply)
+            {
+                if (renewals == null) return;
+                foreach (var row in renewals)
+                    row.animal.shelterBilledAt = apply ? row.boundary : row.prior;
+            }
+        }
+
+        bool TryShelterBill(long now, out ShelterBill bill)
+        {
+            bill = new ShelterBill { next = long.MaxValue };
             foreach (var a in Data.animals)
             {
                 if (!a.Sheltered) continue;
                 long elapsed = now - a.shelterBilledAt;
                 long days = elapsed / ShelterDay;
+                long boundary = a.shelterBilledAt + days * ShelterDay;
                 if (days > 0)
                 {
                     int fee = DailyShelterFee(a);
-                    if (days > (long.MaxValue - due) / fee) return false;
-                    due += days * fee;
-                    renewals ??= new();
-                    renewals.Add((a, a.shelterBilledAt));
+                    if (days > (long.MaxValue - bill.due) / fee) return false;
+                    bill.due += days * fee;
+                    bill.renewals ??= new();
+                    bill.renewals.Add((a, a.shelterBilledAt, boundary));
                 }
-                long boundary = a.shelterBilledAt + days * ShelterDay;
-                if (boundary <= long.MaxValue - ShelterDay) next = Math.Min(next, boundary + ShelterDay);
+                if (boundary <= long.MaxValue - ShelterDay) bill.next = Math.Min(bill.next, boundary + ShelterDay);
             }
-            if (renewals == null) { nextShelterCharge = next; return true; }
-            long paid = Math.Min(due, Data.Gold);
-            if (due - paid > long.MaxValue - Data.shelterDebt) return false;
-            var before = (Data.goldUnits, Data.shelterDebt, Data.settledAt);
-            foreach (var (animal, prior) in renewals)
-                animal.shelterBilledAt = prior + (now - prior) / ShelterDay * ShelterDay;
-            Data.Settle(now);
-            Data.goldUnits -= paid * 36000L;
-            Data.shelterDebt += due - paid;
-            if (!publish || Save())
-            {
-                nextShelterCharge = next;
-                return true;
-            }
-            foreach (var (animal, prior) in renewals) animal.shelterBilledAt = prior;
-            (Data.goldUnits, Data.shelterDebt, Data.settledAt) = before;
-            return false;
+            return true;
         }
 
         public bool PayShelterDebt()

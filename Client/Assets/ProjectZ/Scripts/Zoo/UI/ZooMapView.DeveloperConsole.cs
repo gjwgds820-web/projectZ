@@ -76,7 +76,7 @@ namespace ProjectZ.MapEdit
                     lastSecond = -1;
                     UpdateLifeUI();
                     if (InOffice) RefreshTeam();
-                    return $"{clock.DayNumber}일차 {clock.MinuteOfDay/60:00}:{clock.MinuteOfDay%60:00}  ·  손님 {income.visitors}명  ·  영업 수입 {income.Total-income.shelterPayment:N0} G  ·  돌봄 {income.cared}마리";
+                    return $"{clock.DayNumber}일차 {clock.MinuteOfDay/60:00}:{clock.MinuteOfDay%60:00}  ·  손님 {income.visitors}명  ·  골드 변동 {income.Total:+#,0;-#,0;0} G  ·  돌봄 {income.cared}마리";
                 case "guests" when noArgument: case "ferry" when noArgument:
                     if (InOffice || page != Page.Home) return "동물원 메인 화면에서 실행해 주세요.";
                     if (!clock.OpenNow) return "폐장 시간입니다. morning으로 다음 개장까지 이동할 수 있습니다.";

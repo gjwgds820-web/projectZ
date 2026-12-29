@@ -86,6 +86,7 @@ namespace ProjectZ.MapEdit
         public float RopeFleeSpeedMultiplier { get; private set; } = 1;
         public float Hp { get; private set; }
         public ZooRarity Rarity { get; private set; } = ZooRarity.Common;
+        public ZooPersonality Personality { get; private set; }
         // Ropes, field gear and poison normally scale with HP. Derive their rates
         // from the original profile so they cannot cancel out the extra capture HP.
         float profileHp;
@@ -132,6 +133,7 @@ namespace ProjectZ.MapEdit
             maxHp = InitialHp(profileHp, rarity);
             NativeSpeciesId = data.NativeSpeciesId;
             NativeAttribute = data.NativeAttribute;
+            Personality = NativeSpeciesId < 0 ? ZooPersonality.Unset : (ZooPersonality)(data.NativeTrait + 1);
             FoodFirstFrameTicks = data.FoodFirstFrameTicks;
             FoodSecondFrameTicks = data.FoodSecondFrameTicks;
             MarkedFoodFirstFrameTicks = data.MarkedFoodFirstFrameTicks;
@@ -376,10 +378,15 @@ namespace ProjectZ.MapEdit
         public bool Collect()
         {
             if (!Application.isPlaying || Time.timeScale <= 0 || !IsAvailableForCapture || !IsReadyForCollection) return false;
+            MarkCollected();
+            return true;
+        }
+
+        internal void MarkCollected()
+        {
             IsCollected = true;
             Release();
             gameObject.SetActive(false);
-            return true;
         }
     }
 }

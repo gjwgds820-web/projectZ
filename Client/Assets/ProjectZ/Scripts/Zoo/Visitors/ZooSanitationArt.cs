@@ -35,13 +35,22 @@ namespace ProjectZ.MapEdit
                         b.Disc(new V(side*2.08f,1.44f,z),.12f,.12f,.08f,Honey);
                     }
                     b.Box(new V(side*2.08f,1.29f,0),.1f,.1f,2.51f,Cream);
-                    b.Box(new V(0,side > 0 ? 1.25f : .99f,side*1.24f),4.17f,.08f,.08f,Cream);
+                    // The quay-facing side is open for the hinged cargo ramp.
+                    if (side > 0)
+                    {
+                        foreach (int end in new[] { -1, 1 })
+                        {
+                            b.Box(new V(end*1.49f,1.25f,1.24f),1.19f,.08f,.08f,Cream);
+                            b.Disc(new V(end*.9f,.82f,1.24f),.075f,.075f,.48f,Pine);
+                        }
+                    }
+                    else b.Box(new V(0,.99f,-1.24f),4.17f,.08f,.08f,Cream);
                     b.Box(new V(0,.68f,side*1.34f),4.26f,.075f,.04f,Honey);
                 }
-                // Supply crate at the stern.
-                b.Box(new V(-1.73f,1.14f,.56f),.60f,.55f,.68f,Wood);
-                b.Box(new V(-1.73f,1.44f,.56f),.66f,.09f,.75f,Honey);
-                b.Box(new V(-1.73f,1.18f,.56f),.14f,.62f,.7f,Cream);
+                // Field supplies sit behind the hero, clear of the gangway and the animal.
+                b.Box(new V(-1.62f,1.12f,.81f),.60f,.50f,.59f,Wood);
+                b.Box(new V(-1.62f,1.39f,.81f),.66f,.09f,.61f,Honey);
+                b.Box(new V(-1.62f,1.18f,.81f),.14f,.59f,.61f,Cream);
                 cargoDeck = b.Bake("Animal carrier deck");
             }
             Part(parent, cargoDeck, V.zero);
@@ -50,19 +59,19 @@ namespace ProjectZ.MapEdit
                 if (!fishTank)
                 {
                     var b = builder;
-                    b.Disc(new V(.18f,.86f,0),1.54f,.98f,.57f,Pine,20,1.06f);
-                    b.Disc(new V(.18f,1.36f,0),1.69f,1.095f,.13f,Cream,20);
-                    b.Disc(new V(.18f,1.49f,0),1.55f,.98f,.02f,Aqua,20);
-                    b.Disc(new V(.18f,1.512f,0),1.29f,.78f,0,Teal,20);
-                    b.Orb(new V(1.3f,1.54f,.31f),.13f,.04f,.07f,Snow);
-                    b.Orb(new V(1.46f,1.55f,.09f),.07f,.05f,.06f,Snow);
+                    b.Disc(new V(0,.86f,0),1.12f,.85f,.57f,Pine,20,1.06f);
+                    b.Disc(new V(0,1.36f,0),1.25f,.97f,.13f,Cream,20);
+                    b.Disc(new V(0,1.49f,0),1.15f,.86f,.02f,Aqua,20);
+                    b.Disc(new V(0,1.512f,0),1.03f,.72f,0,Teal,20);
+                    b.Orb(new V(.84f,1.54f,.30f),.10f,.04f,.07f,Snow);
+                    b.Orb(new V(.98f,1.55f,.08f),.065f,.04f,.06f,Snow);
                     fishTank = b.Bake("Transport pool");
                 }
-                Part(parent, fishTank, V.zero);
+                Part(parent, fishTank, ZooAnimalCarrier.Pad);
                 return;
             }
-            var shade = Part(parent, footprint, new V(0,.88f,0), true);
-            shade.localScale = new V(1.55f,1,1.31f);
+            var shade = Part(parent, footprint, ZooAnimalCarrier.Pad + .87f * V.up, true);
+            shade.localScale = new V(3.32f,1,2.66f);
         }
         internal Transform StreetObject(Transform parent, bool bin)
         {
@@ -95,6 +104,7 @@ namespace ProjectZ.MapEdit
 
         internal void ReleaseStreetArt()
         {
+            ReleaseExpeditionArt();
             if (recycling) Object.Destroy(recycling);
             if (droppedCup) Object.Destroy(droppedCup);
             if (cargoDeck) Object.Destroy(cargoDeck);

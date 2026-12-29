@@ -218,7 +218,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b81bd2ccb71bed54f9194abd00bbdfb3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectZ.MapEdit.ZooHarbor
-  berth: {x: 0, y: -0.73, z: -49.39}
+  berth: {x: -9, y: -0.73, z: -49.39}
   dockSeconds: 30
   sailingSeconds: 15
   gapSeconds: 2
@@ -541,7 +541,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5294951002962876415, guid: 4895c914ef285a84cb51a93f734fdbe0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -9
       objectReference: {fileID: 0}
     - target: {fileID: 5294951002962876415, guid: 4895c914ef285a84cb51a93f734fdbe0, type: 3}
       propertyPath: m_LocalPosition.y

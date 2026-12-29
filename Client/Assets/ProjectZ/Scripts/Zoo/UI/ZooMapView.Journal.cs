@@ -426,7 +426,8 @@ namespace ProjectZ.MapEdit
                         ? ZooFeedPass.ChanceFor(Current.rarity, data.SetsAt(Current.habitatId)) : 0;
                     float growth = Current.Growth(now);
                     string identity = growth < 1 ? Word($"{species}  ·  아기  ·  성장 {(int)(growth * 100)}%",
-                        $"{species}  ·  Baby  ·  {(int)(growth * 100)}% grown") : name == species ? species + "  ·  " + AnimalRef : species;
+                        $"{species}  ·  Baby  ·  {(int)(growth * 100)}% grown") :
+                        (name == species ? AnimalRef : species) + "  ·  " + PersonalityOf(Current);
                     Summary(Word("동물 수첩","ANIMALS") + (data.animals.Count > 1 ? $"  {selectedIndex+1}/{data.animals.Count}" : "") + "    " + Grade(Current.rarity) + AppealText(Current), name, identity,
                         placed ? PenName + "   ·   " + ActivityText() + "\n" + AnimalNeedsLabel(Current, now) :
                             Current.pending ? Word("귀환   ·   배치 대기","Awaiting placement") : Current.Sheltered ? ShelterStatus(Current) : Word("첫 친구   ·   배치 대기","First friend   ·   Waiting"),

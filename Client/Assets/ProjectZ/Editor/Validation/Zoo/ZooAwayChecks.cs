@@ -15,6 +15,7 @@ namespace ProjectZ.MapEdit.Editor
 
         public static void Run(ZooMap map, ZooSpecies species, string path)
         {
+            CheckPriority(map, species, path + ".ledger");
             const long origin = 1900000000;
             const int hour = ZooVisits.SecondsPerHour;
             long now = origin;
@@ -168,9 +169,9 @@ namespace ProjectZ.MapEdit.Editor
                 before = JsonUtility.ToJson(store.Data);
                 using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
                     Require(!Settle(out _) && JsonUtility.ToJson(store.Data) == before, "net offline income rollback");
-                Require(Settle(out var income) && income.Total > 0 && income.shelterPayment == income.Total / 2 &&
-                    store.Data.Gold == gold + income.Total - income.shelterPayment &&
-                    store.Data.shelterDebt == debt - income.shelterPayment, "withhold half of actual offline sales");
+                Require(Settle(out var income) && income.Total > 0 && income.shelterPayment == income.Gross / 2 &&
+                    store.Data.Gold == gold + income.Total &&
+                    store.Data.shelterDebt == debt - income.shelterPayment, "withhold half of offline sales before costs");
                 Require(Settle(out var repeat) && repeat.Total == 0 && repeat.shelterPayment == 0, "no second withholding");
                 Debug.Log("ZL_SHELTER_INCOME PASS | odd sales, carry reload, offline sales, rollback and retry");
                 Debug.Log("ZL_OFFLINE PASS | opening, empty routes, night, meals, stress, rollback and duplicate protection");
@@ -179,6 +180,102 @@ namespace ProjectZ.MapEdit.Editor
             {
                 foreach (var suffix in new[] { "", ".tmp", ".bak", ".damaged" }) File.Delete(path + suffix);
             }
+        }
+
+        static void CheckPriority(ZooMap map, ZooSpecies species, string path)
+        {
+            const int minute = ZooVisits.SecondsPerMinute, day = ZooVisits.SecondsPerDay;
+            const long unit = 36000;
+            // From 08:50 to 10:01, one wage and one rent are due at 09:00.
+            // A common shelter resident renews later at 10:00.
+            void Scenario(int gold, bool connected, bool skip, bool kiosk)
+            {
+                const long start = 1900000000;
+                long now = start;
+                var store = new ZooStore(path, species, map.GetHabitats(), () => now);
+                var herd = new ZooHerd(store, species, map);
+                var pen = herd.Pens.Single(p => p.Region.initiallyUnlocked);
+                var suffixes = new[] { "", ".tmp", ".bak", ".damaged" };
+                Require(!suffixes.Any(s => File.Exists(path + s)), "isolated ledger fixture");
+                try
+                {
+                    store.Load();
+                    var park = store.Data;
+                    park.customPark = false;
+                    park.installed.Add(MapFacilityKind.StaffOffice);
+                    park.installed.Add(MapFacilityKind.Shelter);
+                    park.goldUnits = 1000 * unit;
+                    var rabbit = species.Starter();
+                    park.animals.Add(rabbit);
+                    Require(herd.Place(rabbit, pen, herd.Suggest(rabbit, pen)) == ZooHerd.Reject.None, "ledger exhibit");
+                    park.parkOpened = true;
+                    park.visits.playSeconds = 60 * minute;
+                    Require(store.SaveRoomLayout(1, OfficeFloor.InitialBedroom(1)) &&
+                        store.OpenRecruitment(pen.Region.habitatId, 0), "ledger recruitment");
+                    var junior = park.applicants[1];
+                    junior.grade = 1;
+                    Require(store.HireCandidate(junior), "ledger hire");
+                    var boarder = species.Starter();
+                    park.animals.Add(boarder);
+                    Require(store.Admit(boarder, 5), "ledger admission");
+                    if (kiosk) park.visits.kiosks.Add(new ZooKiosk { menuBits = 1, rent = new ZooKiosk.KioskRent { day = 1 } });
+                    now += day - 70 * minute;
+                    park.visits.playSeconds = day - 10 * minute;
+                    park.goldUnits = gold * unit + 17;
+                    if (connected) park.shelterDebt = 30;
+                    var beforeGold = park.goldUnits;
+                    ZooAwayReceipt r;
+                    if (skip)
+                        Require(store.TestSkip(71 * minute, _ => connected, _ => connected, out r), "skip ledger");
+                    else
+                    {
+                        Require(store.BeginAbsence(), "ledger departure");
+                        now += 71 * minute;
+                        store.Load();
+                        park = store.Data;
+                        Require(!store.Recovered && store.AwayPending && store.SettleHunt(out _) &&
+                            park.goldUnits == beforeGold && park.ShelterQueue.Single().shelterBilledAt == start,
+                            "cold load and hunt import do not precharge offline shelter fees");
+                        string before = JsonUtility.ToJson(park);
+                        using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                            Require(!store.SettleAbsence(_ => connected, _ => connected, out _) &&
+                                store.AwayPending && JsonUtility.ToJson(park) == before, "ledger rollback");
+                        Require(store.SettleAbsence(_ => connected, _ => connected, out r), "ledger retry");
+                    }
+                    Require(r.seconds == 71 * minute && park.visits.MinuteOfDay == 601 &&
+                        r.shelterBilled == 100 && park.ShelterQueue.Single().shelterBilledAt == start + day &&
+                        park.goldUnits == beforeGold + r.Total * unit && r.balance == park.Gold,
+                        "receipt matches exact wallet delta and renewal boundary");
+                    if (connected)
+                        Require(r.Gross > 0 && r.commission > 0 && r.shelterPaid == 100 && r.shelterPayment == 30 &&
+                            r.wages == 100 && r.kioskRent == 10 && r.shelterDebt + r.wageDebt + r.rentDebt == 0 &&
+                            r.Total == r.Gross - 230 - r.Fees, "sales finance protection, prior debt, wages and fees");
+                    else
+                    {
+                        long paid = Math.Min(100, gold);
+                        Require(r.Gross == 0 && r.shelterPaid == paid && r.shelterDebt == 100 - paid &&
+                            r.wages == (gold >= 200 ? 100 : 0) && r.wageDebt == 100 - r.wages &&
+                            r.rentDebt == (kiosk ? 10 : 0) && r.kioskRent == 0, "animal before wage before rent");
+                    }
+                    long ending = park.goldUnits;
+                    store.Load();
+                    Require(!store.Recovered && store.SettleAbsence(_ => connected, _ => connected, out var repeated) &&
+                        repeated.Total == 0 && store.Data.goldUnits == ending && store.Data.shelterDebt == r.shelterDebt,
+                        "reloading a committed ledger cannot charge twice");
+                }
+                finally
+                {
+                    foreach (string suffix in suffixes) File.Delete(path + suffix);
+                }
+            }
+            foreach (bool skip in new[] { false, true })
+            {
+                Scenario(50, false, skip, false);
+                Scenario(100, false, skip, false);
+                Scenario(200, false, skip, true);
+                Scenario(0, true, skip, true);
+            }
+            Debug.Log("ZL_LEDGER PASS | 8 return/skip cases, income, protection, arrears, payroll, fees, rollback and reload");
         }
     }
 }

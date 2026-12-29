@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ProjectZ.MapEdit
 {
-    /// <summary>One berth. A ferry leaves to the south before the next one enters the harbour.</summary>
+    /// <summary>Passenger ferries call at the west berth. The east berth remains available for animal transports.</summary>
     [DisallowMultipleComponent]
     public sealed class ZooHarbor : MonoBehaviour
     {
@@ -41,8 +41,8 @@ namespace ProjectZ.MapEdit
             }
         }
 
-        [Tooltip("Centre of the outer face of the quay at water level, in local space.")]
-        public Vector3 berth = new Vector3(0, -.73f, -49.39f);
+        [Tooltip("West passenger lane on the original quay at water level, in local space.")]
+        public Vector3 berth = new Vector3(ZooLanding.PassengerX, -.73f, -49.39f);
         [Min(1)] public float dockSeconds = 30f;
         [Min(1)] public float sailingSeconds = 15f;
         [Min(0)] public float gapSeconds = 2f;
@@ -79,16 +79,20 @@ namespace ProjectZ.MapEdit
         int selectedLevel;
         ZooLanding landing;
 
-        // Keep the gangway clear of the centre mooring post and the lifebuoy to its right.
-        internal Vector3 DockFace => landing == null ? berth : berth + Vector3.back * ZooLanding.Extension;
-        Vector3 RampFoot => DockFace + new Vector3(-1f, .6f + .21f * (CurrentLevel - 1), -.54f);
+        internal Vector3 DockFace => new Vector3(ZooLanding.PassengerX, berth.y, ZooLanding.DockZ);
+        Vector3 RampFoot => DockFace + new Vector3(0, .6f + .21f * (CurrentLevel - 1), -.54f);
+        public Vector3 CarrierStop => new Vector3(ZooLanding.CargoX, berth.y, ZooLanding.DockZ - 1.81f);
+        internal void SetCargoGangway(bool lowered, float swell) =>
+            landing?.SetCargoGangway(lowered, CarrierStop + new Vector3(0, .88f + swell, 1.1f));
         public Vector3 Landing => transform.TransformPoint(RampFoot);
         public Vector3 TicketPoint => transform.TransformPoint(ZooLanding.Counter);
         public Vector3 BoothPosition => transform.TransformPoint(ZooLanding.Booth);
         public Quaternion BoothRotation => transform.rotation * Quaternion.Euler(0, -90, 0);
         public Vector3 ExitQueue => transform.TransformPoint(ZooLanding.Queue);
         internal Vector3 ExitShore => transform.TransformPoint(-ZooLanding.LaneX, .197f, ZooLanding.ShoreEnd);
-        internal Vector3 ExitApproach => transform.TransformPoint(-ZooLanding.LaneX, ZooLanding.Queue.y, ZooLanding.Queue.z + 1.3f);
+        internal Vector3 ExitApproach => transform.TransformPoint(ZooLanding.ExitTurn);
+        internal Vector3 WaitingSpot(int row) => transform.TransformPoint(ZooLanding.Queue +
+            new Vector3(ZooLanding.QueueStep * (row % 10), 0, ZooLanding.QueueDepth * (row / 10)));
         internal Vector3 GatePoint(int index) => index switch
         {
             0 => Landing,
@@ -246,22 +250,25 @@ namespace ProjectZ.MapEdit
                 return;
             }
 
-            // The tangent starts parallel to the quay and turns south. The entire ship clears
-            // even the portrait overview before it is hidden. No route circles the island.
             bool arriving = local < 0;
             float t = (float)((arriving ? -local : local - dockSeconds) / sailingSeconds);
-            const float turnFraction = .42f;
-            float u = Mathf.Clamp01(t / turnFraction);
-            // Turn inside the breakwaters, with clearance for the stern of the largest ferry.
-            float width = landing == null ? channelHalfWidth : Mathf.Min(channelHalfWidth, 14f);
-            float x = width * u * u * (3 - 2 * u);
-            float south = offshoreDistance * Mathf.Pow(t, 3.5f);
-            Vector3 offset = new Vector3(direction * (arriving ? -x : x), 0, -south);
-            float dx = width * 6 * u * (1 - u) / turnFraction;
-            float dz = 3.5f * offshoreDistance * Mathf.Pow(t, 2.5f);
-            float yaw = Mathf.Atan2(arriving ? -dz : dz, direction * dx) * Mathf.Rad2Deg;
-            if (t == 0) yaw = direction > 0 ? 0 : 180;
-            boat.Pose(stop + offset, yaw, elapsedSeconds, south);
+            var pose = Approach(stop, arriving ? -t : t, direction, offshoreDistance);
+            boat.Pose(pose.position, pose.yaw, elapsedSeconds, stop.z - pose.position.z);
+        }
+
+        // Each boat turns within its own half of the harbour. Keep the full clipper
+        // parallel until it clears the fenders, then turn its long bow out to sea.
+        internal (Vector3 position, float yaw) Approach(Vector3 stop, float signedProgress, float direction, float distance)
+        {
+            float t = Mathf.Clamp01(Mathf.Abs(signedProgress));
+            float south = distance * Mathf.Pow(t, 2.5f);
+            float u = Mathf.Clamp01(t * Mathf.Pow(distance / 8f, .4f));
+            float x = Mathf.Min(channelHalfWidth, 2.55f) * (2 - u) * u;
+            float turn = Mathf.SmoothStep(0, 1, south / 8f);
+            float sense = signedProgress < 0 ? -1 : 1;
+            var position = stop + new Vector3(sense * direction * x, 0, -south);
+            float yaw = (direction < 0 ? 180 : 0) + sense * direction * 90 * turn;
+            return (position, yaw);
         }
     }
 }

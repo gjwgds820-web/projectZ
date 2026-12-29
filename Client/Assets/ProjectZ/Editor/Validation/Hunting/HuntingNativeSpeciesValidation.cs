@@ -21,7 +21,7 @@ namespace ProjectZ.MapEdit.Editor
             Check(encounters.Rows.SelectMany(row=>row.Entries).Select(e=>e.SpeciesId).Distinct().OrderBy(id=>id)
                 .SequenceEqual(species.Profiles.Keys.OrderBy(id=>id)), "Native species coverage must equal all encounter IDs.");
             var zoo = new ZooSpecies(source.catalog, source.tableJson);
-            var available = new HashSet<string>();
+            // Pre-table saves still resolve the original seasonal profiles.
             foreach (var ground in HuntingShop.Offers.Where(x => x.Ground))
             foreach (var row in encounters.Rows.Where(x => (x.MapVariantId & ~1) == ground.Variant))
             foreach (var ticket in row.Entries.Where(x => x.BaseWeight > 0))
@@ -31,12 +31,27 @@ namespace ProjectZ.MapEdit.Editor
                 var after = zoo.Rule(resolved.SpeciesId);
                 Check(before.Gold == after.Gold && before.Rarity == after.Rarity && before.FeedPrice == after.FeedPrice,
                     "A seasonal model change must preserve rarity, adoption and feed values");
-                Check(HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(resolved.VisualPrefabKey)) == ground.Variant,
-                    $"Spawned {resolved.VisualPrefabKey} on the wrong ground {ground.Variant}");
-                Check(visuals.Groups.Values.Any(g => g.Enabled && g.Scene == source.gameObject.scene.name &&
-                    g.Habitat == zoo.Visual(resolved.VisualPrefabKey).Habitat),
-                    $"No valid spawn surface on this map for {resolved.VisualPrefabKey}");
-                available.Add(resolved.VisualPrefabKey);
+            }
+            var available = new HashSet<string>();
+            var grounds = HuntingGroundTable.Load();
+            foreach (var ground in HuntingShop.Offers.Where(x => x.Ground))
+            for (int season = 0; season < NdsEncounterRules.SeasonsPerYear; season++)
+            for (int night = 0; night < 2; night++)
+            {
+                long minute = (long)season * NdsEncounterRules.DaysPerSeason * NdsEncounterRules.MinutesPerDay
+                    + (night == 0 ? 12 : 22) * 60;
+                var window = grounds.For(ground.Variant + night, minute);
+                Check(window.Limits.Enabled == 1 && window.Limits.GroundId == ground.Variant,
+                    $"Unexpected hunting ground for {ground.Variant}, season {season}, night {night}");
+                foreach (var entry in window.Entries)
+                {
+                    Check(entry.Chance > 0 && entry.Chance <= 100 && zoo.Key(entry.ProfileId) == entry.Model,
+                        $"Invalid profile or probability for {entry.Model} on ground {ground.Variant}");
+                    Check(visuals.Groups.Values.Any(g => g.Enabled && g.Scene == source.gameObject.scene.name &&
+                        g.Habitat == zoo.Visual(entry.Model).Habitat),
+                        $"No valid spawn surface on this map for {entry.Model}");
+                    available.Add(entry.Model);
+                }
             }
             Check(available.Count == 45 && available.SetEquals(visuals.Animals.Values.Where(a=>a.Enabled).Select(a=>a.PrefabKey)),
                 "Every distinct catalog animal must be available after the first hunt on a playable island");

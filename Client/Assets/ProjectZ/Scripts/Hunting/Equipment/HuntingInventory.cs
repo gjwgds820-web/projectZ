@@ -28,6 +28,48 @@ namespace ProjectZ.MapEdit
         [NonSerialized] double unsavedSeconds, queuedSeconds;
         [SerializeField] long calendarOffsetDays;
         [SerializeField] bool firstBaitGranted;
+        [SerializeField] List<HuntingSign> signs = new();
+        [NonSerialized] bool signsChanged;
+        [NonSerialized] internal string requestedModel;
+        internal double Forecast(ZooVisits clock) => clock.TotalMinutes + calendarOffsetDays * (double)ZooVisits.MinutesPerDay;
+        internal HuntingSign LatestSign(int ground, TrailKind kind) =>
+            signs?.Find(s => s != null && s.ground == ground && s.kind == kind);
+
+        // One sighting per ground and sign type. Share the trip's normal write
+        // boundaries instead of flushing the player's whole park on a marker tap.
+        internal void InspectSign(int ground, TrailKind kind, string model, double minutes)
+        {
+            var sign = LatestSign(ground, kind);
+            if (sign == null)
+            {
+                sign = new HuntingSign { ground = ground, kind = kind };
+                (signs ??= new()).Add(sign);
+            }
+            sign.model = model;
+            sign.minutes = (long)Math.Floor(minutes);
+            signsChanged = true;
+        }
+        // Stored with the park wallet and stock, never imported as a completed hunt.
+        [SerializeField] HuntingTrip activeHunt;
+        internal HuntingTrip Trip => string.IsNullOrEmpty(activeHunt?.id) ? null : activeHunt;
+
+        internal bool SaveTrip(HuntingTrip value)
+        {
+            var prior = activeHunt;
+            activeHunt = value;
+            if (Persist()) return true;
+            activeHunt = prior;
+            return false;
+        }
+
+        internal bool CloseArchivedTrip(ZooStore store)
+        {
+            var prior = activeHunt;
+            activeHunt = null;
+            if (store.Save()) return true;
+            activeHunt = prior;
+            return false;
+        }
 
         // The opening hunt can be interrupted by closing the app after placing food.
         // Keep the saved remainder on retry. Only refill a missing mandatory portion.
@@ -100,13 +142,16 @@ namespace ProjectZ.MapEdit
             queuedSeconds -= seconds;
         }
 
-        internal bool SaveParkClock() => unsavedSeconds <= 0 || Persist();
+        // A capture or equipment payment already flushed the field and park together.
+        internal bool ClockSaveDue => unsavedSeconds >= 20;
+        internal bool SaveParkClock() => (unsavedSeconds <= 0 && !signsChanged) || Persist();
 
         bool Persist()
         {
             // Include the fractional step on an early return, checkpoint or gear purchase.
             if (queuedSeconds > 0) RunPark(queuedSeconds);
             if (persist == null || !persist()) return false;
+            signsChanged = false;
             unsavedSeconds = 0;
             return true;
         }
@@ -147,6 +192,7 @@ namespace ProjectZ.MapEdit
         internal bool Valid()
         {
             if (stock == null || HuntingShop.Ground(latestGround) == null || calendarOffsetDays < 0 ||
+                (Trip != null && !Trip.Valid(this)) ||
                 captureUpgrades < 0 || captureUpgrades > ZooState.MaxCaptureLimit - ZooState.BaseCaptureLimit) return false;
             var seen = new HashSet<string>();
             foreach (var entry in stock)

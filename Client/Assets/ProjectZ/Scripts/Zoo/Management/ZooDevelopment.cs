@@ -13,15 +13,12 @@ namespace ProjectZ.MapEdit
             receipt = default;
             if (seconds is < 1 or > 604800 || !Data.parkOpened || AwayPending || DeferHuntSales ||
                 Data.testClockOffset < 0 || Data.testClockOffset > 315360000 - seconds || !Save()) return false;
-            var prior = (Data.testClockOffset,Data.goldUnits,Data.settledAt,Data.shelterDebt,nextShelterCharge);
-            var bills = Data.animals.Where(a=>a.Sheltered).Select(a=>(a,a.shelterBilledAt)).ToArray();
+            long prior = Data.testClockOffset;
             awayFrom = Data.onlineThrough;
             Data.testClockOffset += seconds;
             bool saved = false;
             try
             {
-                // Stage any charges with the advance and publish exactly one future snapshot.
-                if (!BillShelter(false)) return false;
                 saved = SettleAbsence(canView, canVisit, out receipt, harbor ? harbor.sailingSeconds : 15,
                     harbor ? harbor.dockSeconds : 30, harbor ? harbor.gapSeconds : 2, pen);
                 return saved;
@@ -30,8 +27,7 @@ namespace ProjectZ.MapEdit
             {
                 if (!saved)
                 {
-                    (Data.testClockOffset,Data.goldUnits,Data.settledAt,Data.shelterDebt,nextShelterCharge) = prior;
-                    foreach (var (animal, stamp) in bills) animal.shelterBilledAt = stamp;
+                    Data.testClockOffset = prior;
                     awayFrom = 0;
                 }
             }

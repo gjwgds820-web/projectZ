@@ -18,6 +18,7 @@ Shader "ProjectZ/Curved World/Water"
         [HideInInspector] _HexEdgeStrength ("Hex Edge Strength", Float) = 0.5
         [HideInInspector] _HexRadius ("Hex Radius", Float) = 1
         [HideInInspector] _HexPointy ("Pointy Top", Float) = 0
+        [HideInInspector] _LakeReflection ("Lake Reflection", Float) = 0
     }
     SubShader
     {
@@ -48,6 +49,7 @@ Shader "ProjectZ/Curved World/Water"
                 float _ReflectionStrength, _SpecularStrength, _FoamWidth, _FoamStrength;
                 float _Opacity, _EdgeFade;
                 float _HexGridEnabled, _HexEdgeWidth, _HexEdgeStrength, _HexRadius, _HexPointy;
+                float _LakeReflection;
                 float4x4 _WaterWorldToGrid;
             CBUFFER_END
 
@@ -92,9 +94,10 @@ Shader "ProjectZ/Curved World/Water"
                 float2 p = input.flatPositionWS.xz * _RippleScale;
                 float time = _Time.y * _RippleSpeed;
                 // World-space phases prevent tile/chunk seams and UV repetition on individual hexes.
-                float a = dot(p, float2(1.35, 0.8)) + time * 1.15;
-                float b = dot(p, float2(-0.65, 1.65)) - time * 0.83;
-                float c = dot(p, float2(3.7, -2.15)) + time * 1.7;
+                float2 drift = sin(float2(.43 * p.y + .17 * p.x, .27 * p.x - .13 * p.y) + time * .18);
+                float a = dot(p, float2(1.35, 0.8)) + time * 1.15 + 1.9 * drift.x;
+                float b = dot(p, float2(-0.65, 1.65)) - time * 0.83 + 2.3 * drift.y;
+                float c = dot(p, float2(3.7, -2.15)) + time * 1.7 + drift.x - drift.y;
                 float2 slope = float2(1.35, .8) * cos(a) * .55
                     + float2(-.65, 1.65) * cos(b) * .35
                     + float2(3.7, -2.15) * cos(c) * .08;
@@ -132,7 +135,21 @@ Shader "ProjectZ/Curved World/Water"
                     saturate(_ReflectionStrength * (.12h + fresnel)));
                 half3 halfDirection = SafeNormalize(sun.direction + viewWS);
                 half glint = pow(saturate(dot(normalWS, halfDirection)), 96);
-                color += sun.color * glint * _SpecularStrength * sun.shadowAttenuation;
+                half sparkle = smoothstep(.4h, .95h, .5h * (drift.x + drift.y));
+                color += sun.color * glint * (.06h + sparkle * .48h) * _SpecularStrength * sun.shadowAttenuation;
+                if (_LakeReflection > .5)
+                {
+                    // Broad sky gradient and a broken amber reflection along the inlet.
+                    // The source is the live sun so the reflection dies away at night.
+                    float2 lake = input.flatPositionWS.xz;
+                    half horizon = 1 - smoothstep(-18, 14, lake.x + .7 * drift.y);
+                    half band = 1 - smoothstep(0, 6, abs(lake.y - 4 + drift.x + slope.y * 2 + lake.x * .16));
+                    half crest = smoothstep(.44h, 1.h, cos(c + a + 1.65 * sin(b)) * .58h + slope.x * .74h);
+                    half light = saturate(sun.color.r + ambient.b * .55h);
+                    color = lerp(color, half3(.24h, .32h, .68h) * light, horizon * .53h);
+                    color += half3(1.h, .48h, .15h) * sun.color.r * band *
+                        (.07h + .23h * horizon + .28h * crest) * sun.shadowAttenuation;
+                }
                 if (_HexGridEnabled > .5)
                 {
                     float distanceToEdge = HexEdgeDistance(input.flatPositionWS);

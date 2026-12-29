@@ -259,8 +259,7 @@ namespace ProjectZ.MapEdit
             if (action == ShopReturn.Storage) { OpenStorage(); return; }
             if (action == ShopReturn.Depart && item?.Hunt?.Ground == true)
             {
-                Depart();
-                if (switchingScene) ZooTravel.RequestDestination(item.Hunt.Variant);
+                ChooseHunt(item.Hunt.Variant);
                 return;
             }
             if (item == null || action == ShopReturn.Back || item.Hunt != null) return;

@@ -9,6 +9,9 @@ using UnityEngine;
 
 namespace ProjectZ.MapEdit
 {
+    // Stable save codes. Zero is reserved for animals recorded before traits were kept.
+    public enum ZooPersonality { Unset, Curious, Calm, Playful, Shy, Bold, Friendly, Cautious, Energetic }
+
     [Serializable]
     public sealed partial class ZooAnimal
     {
@@ -29,6 +32,10 @@ namespace ProjectZ.MapEdit
         public int captureIndex;
         public bool pending;
         public bool firstCatch;
+        [SerializeField] internal ZooPersonality personality;
+        public ZooPersonality Personality => personality != ZooPersonality.Unset ? personality :
+            (ZooPersonality)(1 + (IdentityHash(string.IsNullOrEmpty(huntId) ? id : huntId, captureIndex) >> 8) % 8);
+        internal static bool ValidPersonality(ZooPersonality value) => (uint)value <= (uint)ZooPersonality.Energetic;
 
         // Keep this mapping stable. The source hunt and ordinal survive a failed transfer
         // even when importing it again generates a different zoo ID. Older residents that
@@ -39,12 +46,17 @@ namespace ProjectZ.MapEdit
         {
             if (model == "Hen") return true;
             if (model == "Rooster") return false;
+            return (IdentityHash(source, ordinal) & 0x80000000u) != 0;
+        }
+
+        static uint IdentityHash(string source, int ordinal)
+        {
             // FNV-1a, seeded by catch number. Avoid runtime-specific string hashes
             // and never consume a random roll used by gameplay or other animals.
             uint value = 2166136261u ^ (uint)ordinal;
             foreach (char c in source ?? string.Empty)
                 value = unchecked((value ^ c) * 16777619u);
-            return (value & 0x80000000u) != 0;
+            return value;
         }
 
         // Welcome gifts and hatchlings use the same arrivals UI as hunted
@@ -168,6 +180,7 @@ namespace ProjectZ.MapEdit
             if (visual == null) return null;
             var a = Create(speciesId, visual.Name);
             RestoreGrade(a, record.rarity);
+            a.personality = record.personality;
             a.huntId = hunt.id;
             a.captureIndex = index;
             a.captureName = record.name;
@@ -185,7 +198,7 @@ namespace ProjectZ.MapEdit
             if (a == null || !Guid.TryParseExact(a.id, "N", out _) || string.IsNullOrWhiteSpace(a.name) ||
                 !models.TryGetValue(a.speciesId, out string key) || key != a.prefabKey ||
                 a.allowed == null || a.allowed.Length == 0 || a.affection < 0 || a.affection > 100 ||
-                !IsFinite(a.x) || !IsFinite(a.z) || !IsFinite(a.yaw))
+                !ZooAnimal.ValidPersonality(a.personality) || !IsFinite(a.x) || !IsFinite(a.z) || !IsFinite(a.yaw))
                 throw new InvalidDataException("Invalid zoo resident");
         }
     }
@@ -228,6 +241,7 @@ namespace ProjectZ.MapEdit
         public const int CurrentVersion = 14;
         public bool parkOpened;
         public HuntingInventory hunting = HuntingInventory.Starter();
+        public string reviewedHuntId;
         public int version = CurrentVersion;
         public ZooVisits visits = new ZooVisits();
         public ZooHuntProceeds pendingHunt;
@@ -500,8 +514,8 @@ namespace ProjectZ.MapEdit
                 Data.goldUnits = ZooState.StartingGold * 36000L;
             Resume();
             nextShelterCharge = 0;
-            // A failed write leaves the same periods due. The live clock retries.
-            SettleShelterFees();
+            // A cold return must first account for the revenue earned while away.
+            if (!AwayPending) SettleShelterFees();
             Data.zooLevel = Data.Management(Now).Level;
             // An unavailable writer does not invalidate a readable paid job.
             // On failure leave it due so the live clock can retry the same save.

@@ -13,10 +13,12 @@ namespace ProjectZ.MapEdit
     {
         [Serializable] public sealed class CaptureRecord
         {
+            public int spawnIndex;
             public string animalId, name;
             public WildlifeHabitat habitat;
             public int capacityCost;
             public ZooRarity rarity;
+            public ZooPersonality personality;
         }
         public HuntingCaptureTool tool = HuntingCaptureTool.Rope;
         public NdsRopeGrade ropeGrade = NdsRopeGrade.DigiAlpha;
@@ -52,6 +54,27 @@ namespace ProjectZ.MapEdit
             Tutorial = guide;
         }
         public int EquippedItemCount => equippedItems.Count;
+        internal string[] GearKeys() => equippedItems.ConvertAll(pair =>
+            HuntingShop.Item(pair.tool, pair.variant).Key).ToArray();
+
+        internal void ResumeLoadout(HuntingTrip trip)
+        {
+            equippedItems.Clear();
+            foreach (string key in trip.gear)
+            {
+                var item = HuntingShop.Find(key);
+                // A spent consumable stays spent. Do not equip a replacement.
+                if (item != null && Inventory.Count(item) > 0) TryToggleEquipment(item.Tool, item.Variant);
+            }
+            tool = trip.tool;
+        }
+
+        internal void ResumeCatch(HuntingTrip trip)
+        {
+            collected.AddRange(trip.animals);
+            if (Tutorial != null && collected.Count > 0) Tutorial.ResumeAfterRabbit();
+        }
+        internal Func<HuntingWildlifeAgent, CaptureRecord, bool> SaveBeforeCollection;
         // Persistent sessions supply one snapshot before Awake. Standalone fixtures
         // have no player account and exercise the full equipment catalog.
         HuntingInventory inventory;
@@ -921,9 +944,17 @@ namespace ProjectZ.MapEdit
                 name = string.IsNullOrWhiteSpace(target.CaptureDisplayName) ? animal.name : target.CaptureDisplayName,
                 habitat = animal.habitat,
                 rarity = target.Rarity,
+                personality = target.Personality,
                 // Keep the legacy archive field readable. Each animal now takes one slot.
                 capacityCost = 1
             };
+            // The eligibility checks above match Collect. Commit before hiding the
+            // actor so a failed disk write leaves it available for the same tap.
+            if (SaveBeforeCollection != null && !SaveBeforeCollection(animal, record))
+            {
+                Message = "Could not save. Tap the animal to retry.";
+                return false;
+            }
             if (!target.Collect()) return false;
             collected.Add(record); SelectedTarget = null;
             Tutorial?.Collected(animal);

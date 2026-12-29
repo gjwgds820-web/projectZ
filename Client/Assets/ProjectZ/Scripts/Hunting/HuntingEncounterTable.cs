@@ -11,11 +11,17 @@ namespace ProjectZ.MapEdit
     public static class HuntingEncounterTable
     {
         public const string ResourcePath = "Tables/NOAH_HuntingEncounter";
+        static NdsEncounterCatalog live;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCache() => live = null;
         public static NdsEncounterCatalog Load()
         {
+            if (Application.isPlaying && live != null) return live;
             var asset = Resources.Load<TextAsset>(ResourcePath);
             if (asset == null) throw new InvalidOperationException("Missing encounter table: " + ResourcePath);
-            return Parse(asset.text);
+            var table = Parse(asset.text);
+            if (Application.isPlaying) live = table;
+            return table;
         }
         public static NdsEncounterCatalog Parse(string json)
         {

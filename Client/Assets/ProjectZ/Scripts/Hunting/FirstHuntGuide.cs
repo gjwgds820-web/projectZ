@@ -224,6 +224,11 @@ namespace ProjectZ.MapEdit
         }
 
         internal void Hidden() => Phase = SecondAnimal ? FirstHuntStep.PlaceBait : FirstHuntStep.Waiting;
+        internal void ResumeAfterRabbit()
+        {
+            Target = companion;
+            Phase = FirstHuntStep.Second;
+        }
         internal void StartMeal() => capture.FieldGear.BeginGuidedMeal(Target);
         internal void Returned() => Phase = SecondAnimal ? FirstHuntStep.Eating : FirstHuntStep.Aim;
         internal void Collected(HuntingWildlifeAgent animal)

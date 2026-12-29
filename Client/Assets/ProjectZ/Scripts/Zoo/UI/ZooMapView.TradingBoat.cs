@@ -7,8 +7,14 @@ namespace ProjectZ.MapEdit
 {
     public sealed partial class ZooMapView
     {
-        Transform merchantBoat, cargoModel;
-        Vector3 merchantAnchor;
+        Transform merchantBoat;
+        ZooAnimalCarrier carrier;
+        void FrameTransport()
+        {
+            var harbor = guests.Harbor;
+            float zoom = Mathf.Max(5.05f, 7.1f / Mathf.Max(1, view.aspect));
+            Fly(harbor.transform.TransformPoint(harbor.CarrierStop + new Vector3(3.1f, 0, 1.05f)), zoom, false);
+        }
         float merchantTrip, departureTime;
         long merchantBalance = -1, merchantDebt;
         bool vesselLeaving;
@@ -35,7 +41,7 @@ namespace ProjectZ.MapEdit
             merchantBalance = -1;
             preTraderFocus = navigation.focus;
             preTraderZoom = view.orthographicSize;
-            Fly(guests.Harbor.transform.TransformPoint(merchantAnchor + Vector3.right*3),8.5f,false);
+            FrameTransport();
             ShowBoatOffer(herd.Store.TraderAnimal);
         }
         Vector3 preTraderFocus;
@@ -58,59 +64,35 @@ namespace ProjectZ.MapEdit
             }
             if (!merchantBoat && animal != null && home && !inputSuspended)
             {
-                var harbor = guests.Harbor;
-                bool aquatic = animal.prefabKey == "Goldfish";
-                merchantBoat = guests.AnimalCarrier(aquatic);
-                merchantAnchor = harbor.berth + new Vector3(10.6f,0,-2.05f);
-                merchantBoat.localPosition = merchantAnchor;
-                cargoModel = herd.Catalog.Model(animal.prefabKey).CreateModel(merchantBoat).transform;
-                cargoModel.localRotation = Quaternion.Euler(0,124,0);
-                cargoModel.localPosition = Vector3.zero;
-                cargoModel.localScale = Vector3.one * herd.Catalog.Visual(animal.prefabKey).Scale;
-                // Fit the visible body, including the long tail of a reptile or tall bird.
-                var bodies = cargoModel.GetComponentsInChildren<Renderer>()
-                    .Where(r => r is MeshRenderer or SkinnedMeshRenderer && r.enabled).ToArray();
-                if (bodies.Length > 0)
-                {
-                    var bounds = bodies[0].bounds;
-                    foreach (var body in bodies) bounds.Encapsulate(body.bounds);
-                    float scale = Mathf.Min(3.05f / Mathf.Max(.01f,bounds.size.x),
-                        2.55f / Mathf.Max(.01f,bounds.size.y), 2.19f / Mathf.Max(.01f,bounds.size.z));
-                    if (aquatic) scale *= .7f;
-                    cargoModel.localScale *= scale;
-                    var feet = new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
-                    cargoModel.localPosition = new Vector3(.2f,aquatic ? 1.26f : .88f,0) - merchantBoat.InverseTransformPoint(feet)*scale;
-                }
-                else cargoModel.localPosition = Vector3.up * .88f;
-                foreach(var box in cargoModel.GetComponentsInChildren<Collider>()) box.enabled=false;
-                ZooGradeVisual.Apply(cargoModel.gameObject, animal.rarity);
+                carrier = guests.AnimalCarrier(animal);
+                merchantBoat = carrier.Root;
                 merchantTrip=Time.unscaledTime;
                 vesselLeaving=false;
                 herd.Store.TraderPresented = true;
                 merchantBalance = -1;
                 preTraderFocus=navigation.focus;
                 preTraderZoom=view.orthographicSize;
-                Fly(harbor.transform.TransformPoint(merchantAnchor + Vector3.right*3),8.5f,false);
+                FrameTransport();
                 ShowBoatOffer(animal);
             }
             if (!merchantBoat) return;
-            float t=Mathf.Clamp01((Time.unscaledTime-merchantTrip)/2.3f);
-            float away = vesselLeaving ? Mathf.Clamp01((Time.unscaledTime - departureTime) / 2.3f) : 0;
-            float run = Mathf.SmoothStep(0,1,away) - Mathf.SmoothStep(1,0,t);
-            var position = merchantAnchor + new Vector3(4f*run, .045f*Mathf.Sin(2.7f*Time.unscaledTime), -21*run*run);
-            var heading = Quaternion.Euler(0, Mathf.Atan2(42*run,4f)*Mathf.Rad2Deg, 0);
-            merchantBoat.SetLocalPositionAndRotation(position, heading);
+            carrier.Sample(Time.unscaledTime - merchantTrip, vesselLeaving, Time.unscaledTime - departureTime);
             if (vesselLeaving)
             {
-                if (away >= 1) { Destroy(merchantBoat.gameObject); merchantBoat=null; }
+                if (carrier.Departed)
+                {
+                    Destroy(merchantBoat.gameObject);
+                    merchantBoat = null;
+                    carrier = null;
+                }
                 return;
             }
             if (traderWaiting || !merchantBuy || animal == null) return;
             int price=herd.Store.TraderPrice;
-            bool canBuy = t >= .99f && (needsShelter || herd.Data.Gold >= price && herd.Data.shelterDebt == 0);
+            bool canBuy = carrier.Docked && (needsShelter || herd.Data.Gold >= price && herd.Data.shelterDebt == 0);
             if (merchantBuy.transform.parent.GetComponent<UnityEngine.UI.Button>().interactable != canBuy)
                 Style(merchantBuy, Emerald, Color.white, canBuy);
-            if (t >= .99f && merchantStatus && (merchantBalance != herd.Data.Gold || merchantDebt != herd.Data.shelterDebt))
+            if (carrier.Docked && merchantStatus && (merchantBalance != herd.Data.Gold || merchantDebt != herd.Data.shelterDebt))
             {
                 merchantBalance = herd.Data.Gold;
                 merchantDebt = herd.Data.shelterDebt;
@@ -130,9 +112,11 @@ namespace ProjectZ.MapEdit
             var card=operationsCard=ServiceCard("Animal transport offer", 465, 486);
             operationsShade.GetComponent<UnityEngine.UI.Image>().color = new Color(.02f,.10f,.09f,.22f);
             card.anchoredPosition = Vector2.right * Mathf.Max(0,(safe.rect.width-515)*.45f);
-            Glyph(card,ZooIcon.Anchor,-178,187,38,Forest);
-            Copy(card,Word("동물 수송선 도착","Animal transport"),30,186,346,52,27,Ink);
-            var band = Panel(card,"Animal details",Mid,0,76,392,136,Mist,26,true);
+            Glyph(card,ZooIcon.Anchor,-175,196,35,Forest);
+            Copy(card,Word("용사의 동물 수송선","Hero’s animal ship"),26,196,344,44,26,Ink);
+            Copy(card,Word("“제가 직접 포획한 동물이에요!”","“I caught this one on my expedition!”"),
+                0,155,408,34,18,Forest,TextAnchor.MiddleCenter);
+            var band = Panel(card,"Animal details",Mid,0,65,392,125,Mist,26,true);
             Panel(band,"Grade",Mid,-119,0,111,111,ZooGrades.ColorFor(animal.rarity),56,true);
             Panel(band,"Portrait",Mid,-119,0,101,101,Cream,51,true);
             DrawPortrait(Picture(band,-119,0,95),animal);
@@ -142,15 +126,15 @@ namespace ProjectZ.MapEdit
                 $"  ·  Ticket +{ZooOperatingRules.Current.Extra(animal.rarity)} G"),60,-22,219,36,17,Forest);
             needsShelter = !ShelterOpen && herd.TraderDestination(animal)==null;
             string help = needsShelter
-                ? Word("맞는 사육장이 없어요. 보호소를 먼저 지어 주세요.\n완공까지 수송선이 기다려요.",
-                    "No matching habitat. Build a shelter first.\nThe ship will wait until construction ends.")
+                ? Word("맞는 사육장이 없어요. 보호소를 먼저 지어 주세요.\n완공될 때까지 여기서 기다릴게요.",
+                    "No matching habitat. Build a shelter first.\nI’ll wait here until construction ends.")
                 : Sheltered >= shelterLimit && herd.TraderDestination(animal)==null
                 ? Word("보호소가 가득 찼어요. 구매 후 이 동물을 분양하거나\n기존 동물을 분양해 자리를 비울 수 있어요.",
                     "Shelter full. After purchase, rehome this animal\nor a sheltered animal to make room.")
-                : Word("구매 후 사육장에 배치하거나 보호소에 맡기세요.\n거절하면 동물은 배를 타고 돌아가요.",
-                    "Place or shelter the animal after purchase.\nDecline to send the animal home.");
+                : Word("구매 후 사육장에 배치하거나 보호소에 맡기세요.\n거절하시면 제가 데리고 돌아갈게요.",
+                    "Place or shelter the animal after purchase.\nIf you decline, I’ll take it home.");
             Copy(card,help,0,-38,411,69,17,Ink,TextAnchor.MiddleCenter);
-            merchantStatus=Copy(card,Word("접안 중…","Docking…"),0,-98,410,43,18,Forest,TextAnchor.MiddleCenter);
+            merchantStatus=Copy(card,Word("용사가 부두에 배를 대고 있어요…","The hero is docking…"),0,-98,410,43,18,Forest,TextAnchor.MiddleCenter);
             merchantBuy=ButtonAt(card,"Buy animal",needsShelter ?
                 herd.Data.HasWork ? Word("공사 확인","View work") : herd.Data.IsPurchased(MapFacilityKind.Shelter)
                     ? Word("보호소 배치","Place shelter") : Word("보호소 짓기","Build shelter") : Word($"구매  {herd.Store.TraderPrice:N0} G",$"Buy  {herd.Store.TraderPrice:N0} G"),
@@ -165,7 +149,7 @@ namespace ProjectZ.MapEdit
 
         void DepartTrader()
         {
-            departureTime = Mathf.Max(merchantTrip + 2.3f, Time.unscaledTime);
+            departureTime = Mathf.Max(merchantTrip + ZooAnimalCarrier.TripSeconds, Time.unscaledTime);
             vesselLeaving=true;
             showingTrader=false;
             CloseServices();
@@ -185,7 +169,7 @@ namespace ProjectZ.MapEdit
                     herd.Data.Gold < herd.Store.TraderPrice ? Word("골드가 부족해요","Not enough gold") : SaveError;
                 return;
             }
-            if (cargoModel) cargoModel.gameObject.SetActive(false);
+            carrier.Animal.gameObject.SetActive(false);
             DepartTrader();
             SetCurrent(animal);
             var pen=herd.Pens.FirstOrDefault(p => Availability(animal,p) == ZooHerd.Reject.None);

@@ -27,6 +27,7 @@ namespace ProjectZ.MapEdit.Editor
         public static void Run()
         {
             ZooMainChecks.Run();
+            HuntingGroundChecks.CheckBalanceTable();
             ZooPlacementChecks.Run();
             var scene = SceneManager.GetSceneByPath(ZooMainChecks.ScenePath);
             bool opened = !scene.isLoaded;
@@ -564,16 +565,19 @@ namespace ProjectZ.MapEdit.Editor
             Require(HuntingShop.ReadOwned(path).Count(ammo) == 4, "a smaller affordable order persists after rejection");
             var profiles = HuntingSpeciesTable.Load();
             var found = new HashSet<string>();
-            foreach (var row in HuntingEncounterTable.Load().Rows.Where(r => HuntingShop.Ground(r.MapVariantId & ~1) != null))
-            foreach (var ticket in row.Entries.Where(t => t.BaseWeight > 0))
+            var grounds = HuntingGroundTable.Load();
+            foreach (var region in HuntingShop.Offers.Where(o => o.Ground))
+            for (int season = 0; season < NdsEncounterRules.SeasonsPerYear; season++)
+            for (int time = 0; time < 2; time++)
+            foreach (var ticket in grounds.For(region.Variant + time, season * 11520L).Entries)
             {
-                var profile = profiles.Encounter(row, ticket.SpeciesId);
-                Require(HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(profile.VisualPrefabKey)) == (row.MapVariantId & ~1) &&
-                    profile.Stage == profiles.Get(ticket.SpeciesId).Stage, "environment and tier of " + profile.VisualPrefabKey);
+                var profile = profiles.Get(ticket.ProfileId);
+                Require(profile.VisualPrefabKey == ticket.Model &&
+                    bag.HasHabitat(ZooSpecies.EnvironmentFor(ticket.Model)), "available zoo habitat for " + ticket.Model);
                 found.Add(profile.VisualPrefabKey);
             }
             Require(found.Count == 45 && found.Count == species.SpeciesCount, "all zoo species available after opening");
-            Debug.Log("ZL_HUNTING_SHOP PASS | 45 habitat-matched species, initial rope only, level gates, v7 migration, island order, ammo quantities 1–99, consumption and rollback");
+            Debug.Log("ZL_HUNTING_SHOP PASS | 45 species with independent habitats, initial rope only, level gates, v7 migration, island order, ammo quantities 1–99, consumption and rollback");
         }
 
         static void TestDecorations(Func<ZooMap> freshMap, ZooSpecies species, string path)
@@ -1064,6 +1068,7 @@ namespace ProjectZ.MapEdit.Editor
             Check(store.SettleShelterFees() && store.Data.shelterDebt == daily - balance / 36000, "clock rollback");
             clock += 9 * day + 200;
             store.Load();
+            Check(store.SettleAbsence(_ => false, _ => false, out _), "settle overnight protection");
             long debt = 10 * daily - balance / 36000;
             Check(store.Data.ShelterQueue.Count() == 5 && store.Data.departures.Count == 0 &&
                 store.Data.shelterDebt == debt, "ten unpaid days never remove a resident");
@@ -1157,6 +1162,7 @@ namespace ProjectZ.MapEdit.Editor
             balance = store.Data.goldUnits;
             clock += day - hour;
             store.Load();
+            Check(store.SettleAbsence(_ => false, _ => false, out _), "settle separate renewal boundaries");
             balance -= dailyLow * 36000L;
             Check(!store.Recovered && store.Data.goldUnits == balance && store.Data.shelterDebt == 0,
                 "only the first animal renews");
@@ -1565,6 +1571,13 @@ namespace ProjectZ.MapEdit.Editor
             Check(s.Gold == cash + dailyFee && s.Ticket == singleFare, "no idle income");
             store.Load();
             s = store.Data; v = s.visits;
+            Check(store.AwayPending && s.Gold == cash + dailyFee && s.shelterDebt == 0,
+                "reloading keeps the shelter renewal pending until revenue is known");
+            // No walkable exhibits in this fixture. Preserve the existing manifest while
+            // posting the one renewal through the same receipt as a cold park return.
+            Check(store.SettleAbsence(_ => false, _ => false, out var renewal) && !store.AwayPending &&
+                renewal.Gross == 0 && renewal.shelterBilled == dailyFee && renewal.shelterPaid == dailyFee &&
+                renewal.Total == -dailyFee && renewal.balance == cash, "renewal on the offline receipt");
             Check(s.Gold == cash && s.shelterDebt == 0 && v.issued == 3 && v.ticketRevenue == family + fare &&
                 !store.Issue(0,2,1,out _), "renewal does not replay ticket sales");
             s.goldUnits = (ZooVisits.UpgradeCost(v.port) - 1L) * 36000;

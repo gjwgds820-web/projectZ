@@ -16,7 +16,7 @@ namespace ProjectZ.MapEdit
         [Tooltip("Zero randomizes regular hunts and repeats the tutorial seed. Nonzero is for reproducing a test.")]
         public int fixedSeed;
         public bool logSpawnDetails = true;
-        [Range(0, 31), Tooltip("Native map and season select exact original species tickets. Animal models are presentation substitutes.")]
+        [Range(0, 31), Tooltip("Ground ID plus one for night. Regular hunts read HuntingGrounds.xlsx.")]
         public int nativeMapVariant;
         [Tooltip("Off retains authored animal profiles for legacy fixtures. Normal hunts use native species rules.")]
         public bool useNativeSpecies = true;
@@ -39,6 +39,16 @@ namespace ProjectZ.MapEdit
         bool started;
         public int SessionSeed { get; private set; }
         public string LastSpawnSummary { get; private set; }
+        internal HuntingGroundTable.Herd[] PreparedHerds()
+        {
+            if (preparedPlan == null || !useNativeSpecies) return null;
+            return preparedPlan.GroupBy(c => c.baseSlot).Select(group => new HuntingGroundTable.Herd
+            {
+                profileId = group.First().animal.NativeSpeciesId,
+                count = group.Count(),
+                chance = group.First().draw.Weight
+            }).ToArray();
+        }
         public readonly List<HuntingWildlifeAgent> Spawned = new List<HuntingWildlifeAgent>();
         Transform runtimeRoot;
 
@@ -109,13 +119,13 @@ namespace ProjectZ.MapEdit
             => BuildPlan(table, random, 0, 0, FirstHuntRoster.Load());
 
         List<SpawnChoice> BuildPlan(WildlifeTable table, System.Random random, long totalGameMinutes, int variant,
-            FirstHuntRoster opening = null)
+            FirstHuntRoster opening = null, HuntingTrip saved = null)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
             if (area == null) area = GetComponent<HuntingWildlifeArea>();
             if (area == null || catalog == null) throw new InvalidOperationException("Missing wildlife area/catalog.");
             catalog.Validate(table);
-            if (useNativeSpecies || opening != null) return BuildNativePlan(table, random, totalGameMinutes, variant, opening);
+            if (useNativeSpecies || opening != null) return BuildNativePlan(table, random, totalGameMinutes, variant, opening, saved);
             var row = HuntingEncounterTable.Load().GetRow(variant, totalGameMinutes);
             int basePopulation = row.BasePopulation;
             var groups = table.Groups.Values.Where(g => g.Enabled && g.Scene == gameObject.scene.name).OrderBy(g => g.Id, StringComparer.Ordinal).ToArray();
@@ -187,7 +197,7 @@ namespace ProjectZ.MapEdit
         }
 
         List<SpawnChoice> BuildNativePlan(WildlifeTable table, System.Random positions, long totalMinutes, int variant,
-            FirstHuntRoster opening)
+            FirstHuntRoster opening, HuntingTrip saved)
         {
             var groups = table.Groups.Values.Where(g => g.Enabled && g.Scene == gameObject.scene.name).OrderBy(g => g.Id, StringComparer.Ordinal).ToArray();
             if (groups.Length == 0) throw new InvalidOperationException("No enabled native presentation spawn groups.");
@@ -195,6 +205,7 @@ namespace ProjectZ.MapEdit
             float units = rope != null ? rope.WorldDistance(1) : 5.1961524f / NdsRopeRules.BreakDistance;
             var nativeRandom = new NdsHuntingRandom(positions.Next(1,int.MaxValue));
             NdsEncounterRow row = null;
+            HuntingGroundTable.Herd[] herds = null;
             List<NdsNativePopulation.Choice<WildlifeTable.Animal>> selected;
             if (opening != null)
             {
@@ -206,23 +217,48 @@ namespace ProjectZ.MapEdit
                         Value = profile.CreateAnimal(table, nativeRandom, units),
                         BaseSlot = selected.Count + 1, SpeciesId = profile.SpeciesId, Ticket = -1 });
             }
-            else
+            else if (saved != null && !(saved.fieldHerds is { Length: > 0 }))
             {
+                // Older trips have only a seed. Reproduce their exact draw order
+                // to keep the saved collection indices valid until the return.
                 row = HuntingEncounterTable.Load().GetRow(variant, totalMinutes);
                 var species = HuntingSpeciesTable.Load();
                 // A newly entered hunt starts with zero regional ecology pressure until persistent ecology exists.
                 selected = NdsNativePopulation.Build(row, nativeRandom, id => species.Encounter(row,id).CreateAnimal(table,nativeRandom,units), id => (byte)0);
             }
+            else
+            {
+                // Draws and placements have independent streams. Always take the
+                // same seed even when the per-trip groups have already been saved.
+                int drawSeed = positions.Next(1, int.MaxValue);
+                herds = saved?.fieldHerds ?? HuntingGroundTable.Load().For(variant, totalMinutes).Draw(new System.Random(drawSeed));
+                var species = HuntingSpeciesTable.Load();
+                selected = new();
+                for (int i = 0; i < herds.Length; i++)
+                {
+                    var herd = herds[i];
+                    var profile = species.Get(herd.profileId);
+                    for (int j = 0; j < herd.count; j++)
+                        selected.Add(new NdsNativePopulation.Choice<WildlifeTable.Animal>
+                        {
+                            Value = profile.CreateAnimal(table, nativeRandom, units),
+                            SpeciesId = profile.SpeciesId, BaseSlot = i + 1, IsAdditional = j > 0
+                        });
+                }
+            }
             var points = groups.ToDictionary(g => g.Id, g => area.GetSpawnPoints(g.Habitat));
             foreach (var group in groups)
             {
                 var center = new Vector3(group.CenterX,0,group.CenterZ);
-                points[group.Id].RemoveAll(point => HuntingWildlifeArea.HorizontalDistanceSquared(point,center) > group.SpawnRadius * group.SpawnRadius);
+                points[group.Id].RemoveAll(point => area.Landscape != null
+                    ? !area.Landscape.InSpawnArea(point, group.Habitat, center, group.SpawnRadius)
+                    : HuntingWildlifeArea.HorizontalDistanceSquared(point,center) > group.SpawnRadius * group.SpawnRadius);
                 var list = points[group.Id];
                 for (int i=list.Count-1;i>0;i--) { int j=positions.Next(i+1); var p=list[i];list[i]=list[j];list[j]=p; }
             }
             var plan = new List<SpawnChoice>(selected.Count);
             var pool = row?.BuildPool(id => 0);
+            Vector3 herdCenter = default;
             foreach (var selection in selected)
             {
                 var animal = selection.Value;
@@ -236,11 +272,13 @@ namespace ProjectZ.MapEdit
                 var candidates = points[group.Id]; int chosen = -1;
                 // Keep a pair near the entry view without bypassing spacing or terrain checks.
                 bool nearStart = opening != null;
+                bool nearHerd = herds != null && selection.IsAdditional;
                 float nearest = float.PositiveInfinity;
                 var start = new Vector3(group.CenterX + (plan.Count == 0 ? -.5f : .5f) * group.MinSpacing, 0, group.CenterZ);
                 for (int i=0;i<candidates.Count;i++)
                 {
-                    float distance = nearStart ? HuntingWildlifeArea.HorizontalDistanceSquared(candidates[i], start) : 0;
+                    float distance = nearStart || nearHerd
+                        ? HuntingWildlifeArea.HorizontalDistanceSquared(candidates[i], nearHerd ? herdCenter : start) : 0;
                     if (distance >= nearest) continue;
                     bool clear = true;
                     foreach (var prior in plan)
@@ -251,13 +289,20 @@ namespace ProjectZ.MapEdit
                     if (clear)
                     {
                         chosen = i;
-                        if (!nearStart) break;
+                        if (!nearStart && !nearHerd) break;
                         nearest = distance;
                     }
                 }
                 if(chosen<0) throw new InvalidOperationException(group.Id + ": not enough safe native spawn space.");
+                if (!nearHerd) herdCenter = candidates[chosen];
                 var draw = new WildlifeTable.DrawResult { Animal = animal };
-                if (row != null)
+                if (herds != null)
+                {
+                    draw.EntryId = "ground_" + (variant & ~1) + "_" + animal.PrefabKey;
+                    draw.Weight = herds[selection.BaseSlot - 1].chance;
+                    draw.TotalWeight = 100;
+                }
+                else if (row != null)
                 {
                     draw.EntryId = "native_" + row.TableIndex + "_" + animal.NativeSpeciesId;
                     draw.Weight = row.Entries.First(e => e.SpeciesId == selection.SpeciesId).BaseWeight;
@@ -286,6 +331,8 @@ namespace ProjectZ.MapEdit
             string stats = $"grade={choice.rarity} | profileHP={choice.animal.MaxHp} | HP={hp}";
             if (first)
                 return $"[Wildlife][FirstHunt] Seed={seed} | {choice.slot}/{choice.populationTarget} | {choice.animal.PrefabKey} | {choice.animal.Id} | {stats}";
+            if (choice.draw.EntryId?.StartsWith("ground_", StringComparison.Ordinal) == true)
+                return $"[Wildlife][Ground] Seed={seed} | {choice.slot}/{choice.populationTarget} | {choice.animal.PrefabKey} | {choice.animal.Id} | herd={choice.baseSlot} | perTrip={choice.draw.Weight}% | {stats}";
             if (choice.animal.NativeSpeciesId >= 0)
                 return "[Wildlife][NativeDraw] Seed=" + seed + " | " + choice.slot + "/" + choice.populationTarget
                     + " | " + choice.animal.Name + " | visual only=" + choice.animal.PrefabKey
@@ -339,10 +386,10 @@ namespace ProjectZ.MapEdit
                 // Keep the authored field for free play and isolated simulations. A failed
                 // departure must not change the committed area or its day/night flag.
                 var owner = ResolveSession();
-                SessionSeed = fixedSeed != 0 ? fixedSeed :
-                    owner?.Opening != null ? FirstHuntRoster.PracticeSeed : Guid.NewGuid().GetHashCode();
+                SessionSeed = owner?.Inventory?.Trip?.seed ?? (fixedSeed != 0 ? fixedSeed :
+                    owner?.Opening != null ? FirstHuntRoster.PracticeSeed : Guid.NewGuid().GetHashCode());
                 int planMapVariant = owner != null && owner.Inventory != null ? owner.DepartureVariant : nativeMapVariant;
-                var plan = BuildPlan(table, new System.Random(SessionSeed), totalMinutes, planMapVariant, owner?.Opening);
+                var plan = BuildPlan(table, new System.Random(SessionSeed), totalMinutes, planMapVariant, owner?.Opening, owner?.Inventory?.Trip);
                 if (plan.Count == 0) throw new InvalidOperationException("The population plan is empty.");
                 candidateRoot = new GameObject("Spawned_Wildlife").transform;
                 candidateRoot.gameObject.SetActive(false);
@@ -449,7 +496,8 @@ namespace ProjectZ.MapEdit
             Debug.Log("[Wildlife][Session] JSON=" + tableJson.name + " | Seed=" + SessionSeed
                 + " | Native map=" + preparedMapVariant + " | Season=" + SpawnSeasonIndex + " | Base=" + BasePopulation
                 + " | Same-species extras=" + AdditionalPopulation + " | Species: " + (!useNativeSpecies ? "legacy Wildlife.xlsx" :
-                    plan[0].nativeTicket < 0 ? "FirstHunt + NOAH_HuntingSpecies" : "NOAH_HuntingEncounter + NOAH_HuntingSpecies; models substituted"), this);
+                    plan[0].nativeTicket < 0 ? "FirstHunt" : plan[0].draw.EntryId.StartsWith("ground_", StringComparison.Ordinal)
+                        ? "HuntingGrounds" : "NOAH_HuntingEncounter (resumed)"), this);
             for (int i = 0; i < plan.Count; i++) Debug.Log(FormatDrawLog(plan[i], SessionSeed), Spawned[i]);
             Debug.Log("[Wildlife][Complete] Land=" + Spawned.Count(agent => agent.habitat == WildlifeHabitat.Land)
                 + " | Sea=" + Spawned.Count(agent => agent.habitat == WildlifeHabitat.Sea) + " | " + LastSpawnSummary, this);

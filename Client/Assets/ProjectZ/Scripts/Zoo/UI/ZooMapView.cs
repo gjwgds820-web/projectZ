@@ -379,6 +379,7 @@ namespace ProjectZ.MapEdit
         void LateUpdate()
         {
             FitSafeArea();
+            huntingSurvey?.Tick();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTZ_TEST_TOPUPS
             if (UpdateCheatConsole()) return;
 #endif
@@ -386,6 +387,13 @@ namespace ProjectZ.MapEdit
             if (TickOffline())
             {
                 if (!awayWriteFailed && !herd.Store.AwayPending) TickLife();
+                return;
+            }
+            // Resolve any offline receipt before attaching a new live field.
+            if (resumeCheckPending && !switchingScene)
+            {
+                resumeCheckPending = false;
+                OfferInterruptedHunt();
                 return;
             }
             if (InOffice || workPanel)

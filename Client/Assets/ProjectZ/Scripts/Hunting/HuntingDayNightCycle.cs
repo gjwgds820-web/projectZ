@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 namespace ProjectZ.MapEdit
 {
@@ -40,6 +41,7 @@ namespace ProjectZ.MapEdit
             calendar = new HuntingCalendar(totalMinutes);
             hour = calendar.DisplayHour;
         }
+        internal void ResumeHunt() => waitingForGameplayFrame = true;
         internal bool StartHunt(HuntingSessionTimeline timeline)
         {
             if (!Calendar.StartHunt(timeline, hour, HuntingSessionTimeline.ClosingHour)) return false;
@@ -64,7 +66,14 @@ namespace ProjectZ.MapEdit
                 waitingForGameplayFrame = true;
                 return;
             }
-            if (waitingForGameplayFrame) { waitingForGameplayFrame = false; return; }
+            if (waitingForGameplayFrame)
+            {
+                // A continued trip starts during additive loading. The frame that
+                // releases the cover can also include seconds of synchronous work.
+                if (!SceneManager.GetSceneByPath(HuntLoadingScene.Path).IsValid())
+                    waitingForGameplayFrame = false;
+                return;
+            }
             if (Session != null && Session.isActiveAndEnabled) Session.Advance(Time.unscaledDeltaTime);
             else Advance(Time.deltaTime);
         }

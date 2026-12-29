@@ -72,8 +72,20 @@ namespace ProjectZ.MapEdit
             }
             return empty ?? fallback ?? full ?? occupied ?? grass;
         }
-        string SpeciesName(string key) => ko ? herd.Catalog.Visual(key).Name : ZooPortraits.English(key);
+        internal string SpeciesName(string key) => ko ? herd.Catalog.Visual(key).Name : ZooPortraits.English(key);
         string NameOf(ZooAnimal a) => a == null ? "" : ko || a.namedByPlayer ? a.name : a.name == "토리" ? "Tori" : ZooPortraits.English(a.prefabKey);
+        string PersonalityOf(ZooAnimal a) => a.Personality switch
+        {
+            ZooPersonality.Curious => Word("호기심 많음", "Curious"),
+            ZooPersonality.Calm => Word("차분함", "Calm"),
+            ZooPersonality.Playful => Word("장난꾸러기", "Playful"),
+            ZooPersonality.Shy => Word("수줍음", "Shy"),
+            ZooPersonality.Bold => Word("대담함", "Bold"),
+            ZooPersonality.Friendly => Word("붙임성 좋음", "Friendly"),
+            ZooPersonality.Cautious => Word("신중함", "Cautious"),
+            ZooPersonality.Energetic => Word("활발함", "Energetic"),
+            _ => Word("미확인", "Unknown")
+        };
         string AnimalName => NameOf(Current);
         string AnimalRef => "#" + Current.id.Substring(0, 6).ToUpperInvariant();
 
@@ -132,6 +144,12 @@ namespace ProjectZ.MapEdit
         void ImportReturns()
         {
             if (!savingEnabled || switchingScene) return;
+            if (herd.Data.hunting.Trip != null)
+            {
+                // A failed scene handoff must leave the same Continue action available.
+                resumeCheckPending = true;
+                return;
+            }
             // Also handles re-opening the park from a saved hunt checkpoint.
             if (!herd.Store.SettleHunt(out var receipt))
             {
@@ -140,30 +158,182 @@ namespace ProjectZ.MapEdit
                 Notify(Word("정산 보류  ·  수익은 보관 중이에요. 다시 시도해 주세요", "Payout saved for later. Please retry."), 6);
                 return;
             }
-            ImportCaptures();
-            if (receipt.Total > 0) ShowHuntReceipt(receipt);
+            var catches = ImportCaptures();
+            if (catches != null || receipt.Total > 0) ShowHuntReceipt(receipt, catches);
             else OfferShelterGuide();
         }
 
+        bool resumeCheckPending;
         RectTransform huntReceipt;
-        bool HuntReceiptOpen => huntReceipt != null;
+        HuntingSurvey huntingSurvey;
+        bool HuntReceiptOpen => huntReceipt != null || huntingSurvey != null;
+
+        void OfferInterruptedHunt()
+        {
+            var inventory = herd.Data.hunting;
+            var trip = inventory.Trip;
+            if (trip == null) { ImportReturns(); return; }
+            bool retry = false;
+            try
+            {
+                var archive = new HuntingCaptureArchive(ZooTravel.ArchivePath);
+                var saved = archive.Read();
+                bool done = saved.hunts.Exists(h => h.id == trip.id);
+                if (!done && (trip.animals.Count >= trip.limit || trip.elapsedSeconds >= HuntingSessionTimeline.DurationSeconds))
+                {
+                    // The last slot may have been persisted just before the process died.
+                    var reason = trip.animals.Count >= trip.limit ? HuntingEndReason.CapacityFull : HuntingEndReason.Deadline;
+                    archive.Append(trip.id, "HuntingGround", reason, trip.animals,
+                        Math.Max(saved.totalGameMinutes ?? 0, trip.departureMinutes + trip.elapsedSeconds / ZooVisits.SecondsPerMinute));
+                    done = true;
+                }
+                if (done)
+                {
+                    if (inventory.CloseArchivedTrip(herd.Store)) { ImportReturns(); return; }
+                    retry = true;
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException ||
+                ex is InvalidDataException || ex is NotSupportedException)
+            {
+                retry = true;
+                Debug.LogWarning("Cannot reconcile the hunt archive: " + ex.Message, this);
+            }
+
+            tracking = false;
+            huntReceipt = Panel(lifeUI, "Interrupted hunt", Mid, 0, 0, 0, 0, new Color(.02f,.13f,.11f,.64f), 0, true);
+            huntReceipt.anchorMin = BL;
+            huntReceipt.anchorMax = TR;
+            huntReceipt.GetComponent<Image>().raycastTarget = true;
+            var box = Panel(huntReceipt, "Resume hunt", Mid, 0, 0, 540, 456, Cream, 32);
+            FitHuntReceipt(safe.rect.width, safe.rect.height);
+            var center = TextAnchor.MiddleCenter;
+            Copy(box, Word("진행 중인 사냥", "Hunt in progress"), 0, 182, 470, 45, 30, Ink, center);
+            int minutes = (int)Math.Ceiling((HuntingSessionTimeline.DurationSeconds - trip.elapsedSeconds) / ZooVisits.SecondsPerMinute);
+            string time = trip.tutorial ? Word("시간 제한 없음", "No time limit") :
+                Word($"게임 시간 {minutes}분 남음", $"{minutes} game min left");
+            Copy(box, HuntingShop.GroundName(trip.ground, ko) + "   ·   " + time, 0, 135, 480, 36, 20, Forest, center);
+            var catches = Panel(box, "Catch ledger", Mid, 0, 39, 486, 134, Color.white, 22, true);
+            Copy(catches, Word($"포획한 동물   {trip.animals.Count} / {trip.limit}", $"Captured   {trip.animals.Count} / {trip.limit}"),
+                0, 43, 450, 30, 18, Ink, center);
+            for (int i = 0; i < trip.limit; ++i)
+            {
+                float x = (i - (trip.limit - 1) * .5f) * 92;
+                var slot = Panel(catches, "Slot", Mid, x, -16, 84, 80, Cream, 16, true);
+                if (i >= trip.animals.Count) { Glyph(slot, ZooIcon.Paw, 0, 0, 28, new Color(.3f,.5f,.36f,.32f)); continue; }
+                var record = trip.animals[i];
+                var visual = herd.Catalog.CaptureVisual(record.animalId, out _);
+                if (visual == null) continue;
+                ZooPortraits.Set(Picture(slot, 0, 10, 52), visual.PrefabKey, rabbitPicture);
+                Copy(slot, SpeciesName(visual.PrefabKey), 0, -24, 79, 23, 16, Ink, center);
+            }
+            var equipment = trip.gear.Select(HuntingShop.Find).Where(item => item != null)
+                .Select(item => item.Name(ko) + (item.Consumable ? $" ×{inventory.Count(item)}" : ""));
+            string gear = string.Join("  ·  ", equipment);
+            Copy(box, retry ? SaveError : gear.Length == 0 ? Word("장착 장비 없음", "No gear equipped") : gear,
+                0, -72, 470, 64, 18, retry ? Danger : Forest, center);
+            ButtonAt(box, "Continue hunt", retry ? Word("다시 시도", "Retry") : Word("이어하기", "Continue hunt"),
+                ZooIcon.Binoculars, 0, -157, 438, 64, Emerald, Color.white, () =>
+                {
+                    if (switchingScene) return;
+                    if (retry)
+                    {
+                        huntReceipt.gameObject.SetActive(false);
+                        Destroy(huntReceipt.gameObject);
+                        huntReceipt = null;
+                        resumeCheckPending = true;
+                        return;
+                    }
+                    if (!herd.Store.Save()) { Notify(SaveError); return; }
+                    selectedAtDeparture = Current;
+                    switchingScene = ZooTravel.Depart(this);
+                    if (!switchingScene) { Notify(Word("사냥터를 열 수 없습니다", "Cannot open hunting ground")); return; }
+                    huntReceipt.gameObject.SetActive(false);
+                    Destroy(huntReceipt.gameObject);
+                    huntReceipt = null;
+                }, 24);
+        }
 
         void FitHuntReceipt(float width, float height)
         {
             if (!huntReceipt || width < 160 || height < 160) return;
-            huntReceipt.GetChild(0).localScale = Vector3.one * Mathf.Min(1f, (width - 32) / 540, (height - 32) / 456);
+            var box = (RectTransform)huntReceipt.GetChild(0);
+            box.localScale = Vector3.one * Mathf.Min(1f, (width - 32) / box.sizeDelta.x, (height - 32) / box.sizeDelta.y);
         }
 
-        void ShowHuntReceipt(ZooHuntProceeds receipt)
+        void ShowHuntReceipt(ZooHuntProceeds receipt, ZooAnimal[] catches)
         {
-            // SettleHunt has already committed the income. Dismiss only the overlay.
+            // Income and ownership were committed independently of this acknowledgement.
             tracking = false;
             huntReceipt = Panel(lifeUI, "Hunt receipt", Mid, 0, 0, 0, 0, new Color(.02f,.13f,.11f,.61f), 0, true);
             huntReceipt.anchorMin = BL;
             huntReceipt.anchorMax = TR;
             huntReceipt.GetComponent<Image>().raycastTarget = true;
-            var box = Panel(huntReceipt, "Zoo income", Mid, 0, 0, 540, 456, Cream, 32);
+            bool review = catches != null;
+            bool combined = review && receipt.Total > 0;
+            var box = Panel(huntReceipt, review ? "Hunt return" : "Zoo income", Mid, 0, 0, combined ? 940 : 540, 456, Cream, 32);
             FitHuntReceipt(safe.rect.width, safe.rect.height);
+            if (receipt.Total > 0)
+                HuntIncomeRows(combined ? At(box, "Income", Mid, 200, 0, 540, 456) : box, receipt);
+            if (review) HuntPortraits(box, catches, combined ? -260 : 0);
+            Text action = null;
+            action = ButtonAt(box, review ? "Review captures" : "Dismiss receipt",
+                review ? Word("포획한 동물 확인하기", "Review captured animals") : Word("확인", "OK"),
+                review ? ZooIcon.Paw : ZooIcon.Check, 0, -173, review ? 400 : 244, 58, Emerald, Color.white, () =>
+            {
+                if (!huntReceipt) return;
+                if (review)
+                {
+                    var data = herd.Data;
+                    string prior = data.reviewedHuntId;
+                    data.reviewedHuntId = catches[0].huntId;
+                    if (!herd.Store.Save())
+                    {
+                        data.reviewedHuntId = prior;
+                        action.text = Word("저장 실패  ·  다시 시도", "Save failed  ·  Retry");
+                        return;
+                    }
+                }
+                huntReceipt.gameObject.SetActive(false);
+                Destroy(huntReceipt.gameObject);
+                huntReceipt = null;
+                tracking = false;
+                if (review)
+                {
+                    SetCurrent(catches[0]);
+                    BrowseArrivals(false);
+                }
+                else OfferShelterGuide();
+            }, 23);
+        }
+
+        void HuntPortraits(RectTransform root, ZooAnimal[] animals, int x)
+        {
+            var center = TextAnchor.MiddleCenter;
+            Copy(root, Word($"포획한 동물  {animals.Length}마리", $"Captured animals  {animals.Length}"),
+                x, 181, 348, 50, 28, Ink, center);
+            var list = Panel(root, "Captured animals", Mid, x, 12, 372, 272, Pale, 23, true);
+            bool twoRows = animals.Length > 3;
+            int size = twoRows ? 88 : animals.Length <= 2 ? 140 : 102;
+            for (int i = 0; i < animals.Length; i++)
+            {
+                var animal = animals[i];
+                int columns = Math.Min(3, animals.Length - i / 3 * 3);
+                float left = (i % 3 - (columns - 1) * .5f) * (columns == 2 ? 168 : 118);
+                int top = twoRows ? 82 - (i / 3) * 130 : 17;
+                var ring = Panel(list, "Grade", Mid, left, top, size, size,
+                    ZooGrades.ColorFor(animal.rarity), size / 2, true);
+                var tile = Panel(ring, "Portrait", Mid, 0, 0, size - 8, size - 8, Cream, size / 2 - 4, true);
+                DrawPortrait(Picture(tile, 0, 0, size - 14), animal);
+                var name = Copy(list, NameOf(animal), left, top - size / 2 - 16,
+                    columns == 3 ? 114 : 162, 26, 19, Ink, center);
+                name.resizeTextMinSize = 11;
+                ZooPortraits.ShowSex(name, animal.Female);
+            }
+        }
+
+        void HuntIncomeRows(RectTransform box, ZooHuntProceeds receipt)
+        {
             Glyph(box, ZooIcon.Chart, -218, 181, 37, Forest);
             Copy(box, Word("사냥 중 동물원 수익", "Zoo income during your hunt"), 20, 181, 416, 50, 28, Ink);
             var rows = Panel(box, "Sales", Mid, 0, 48, 492, 200, Color.white, 20, true);
@@ -183,19 +353,12 @@ namespace ProjectZ.MapEdit
             Copy(total, Word($"수수료 −{receipt.Commission:N0} G\n보호비 −{receipt.ShelterPayment:N0} G",
                 $"Fees −{receipt.Commission:N0} G\nCare −{receipt.ShelterPayment:N0} G"), -77, 0, 216, 54, 16, Ink);
             Copy(total, $"+{receipt.Net - receipt.ShelterPayment:N0} G", 126, 0, 194, 44, 27, Ink, TextAnchor.MiddleRight);
-            ButtonAt(box, "Dismiss receipt", Word("확인", "OK"), ZooIcon.Check, 0, -173, 244, 58, Emerald, Color.white, () =>
-            {
-                huntReceipt.gameObject.SetActive(false);
-                Destroy(huntReceipt.gameObject);
-                huntReceipt = null;
-                tracking = false;
-                OfferShelterGuide();
-            }, 23);
         }
 
-        void ImportCaptures()
+        ZooAnimal[] ImportCaptures()
         {
             bool first = herd.Data.FirstHunt;
+            ZooAnimal[] review = null;
             importFailed = false;
             int skipped = 0;
             try
@@ -213,7 +376,7 @@ namespace ProjectZ.MapEdit
             {
                 UpdateLifeUI();
                 Notify(Word("인계 실패 · 포획 기록은 보존했어요. 다시 시도해 주세요", "Transfer failed. Your catches are safe. Retry."), 6);
-                return;
+                return null;
             }
             if (herd.Data.FirstHunt)
             {
@@ -232,12 +395,26 @@ namespace ProjectZ.MapEdit
                 UpdateLifeUI();
                 if (first) PlaceFirstPlot();
             }
-            else if (Pending > 0) NextArrival();
+            else if (Pending > 0)
+            {
+                // The opening pair, hatchlings and ferry offers keep their own flows.
+                var next = herd.Data.animals.FirstOrDefault(a => a.pending && a.IsCatch);
+                if (next == null || next.huntId == herd.Data.reviewedHuntId) NextArrival();
+                else
+                {
+                    review = herd.Data.animals.Where(a => a.pending && a.huntId == next.huntId)
+                        .OrderBy(a => a.captureIndex).Take(ZooState.MaxCaptureLimit).ToArray();
+                    UpdateLifeUI();
+                }
+            }
             else UpdateLifeUI();
             if (skipped > 0) Notify(Word($"미등록 동물 {skipped}마리는 포획 기록에 보관했어요", $"{skipped} unknown animals remain in the archive"), 5);
+            return review;
         }
 
-        void Depart()
+        void Depart() => ChooseHunt(-1);
+
+        void ChooseHunt(int preferred)
         {
             if (!savingEnabled || editing || switchingScene || Shopping || parkGuide || HuntReceiptOpen) return;
             if (importFailed) { ImportReturns(); return; }
@@ -260,11 +437,22 @@ namespace ProjectZ.MapEdit
                 RequireShelterBeforeHunt();
                 return;
             }
+            if (herd.Data.FirstHunt) { EnterHunt(0, null); return; }
+            var inventory = herd.Data.hunting;
+            int ground = inventory.HasGround(preferred) ? preferred : inventory.LatestGround;
+            huntingSurvey = new HuntingSurvey(lifeUI, font, ko, inventory, ground, null, SpeciesName,
+                () => inventory.Forecast(herd.Data.visits), EnterHunt, () => huntingSurvey = null, true);
+        }
+
+        void EnterHunt(int ground, string target)
+        {
             herd.Data.Settle(herd.Store.Now);
             if (!herd.Store.Save()) { Notify(SaveError); return; }
             selectedAtDeparture = Current;
             switchingScene = ZooTravel.Depart(this);
             if (!switchingScene) { Notify(Word("사냥터를 열 수 없습니다","Cannot open hunting ground")); return; }
+            herd.Data.hunting.requestedModel = target;
+            ZooTravel.RequestDestination(ground);
             tracking = false;
         }
 
@@ -428,24 +616,36 @@ namespace ProjectZ.MapEdit
             bool ferry = Current.huntId?.StartsWith("ferry-",StringComparison.Ordinal)==true;
             if (!storedList && FullTransport)
                 help = Word("이 동물을 분양하거나 보호소에서 자리를 비워 주세요", "Rehome this arrival or make space in the shelter.");
-            Summary((storedList ? Word("보호소","SHELTER") : ferry ? Word("동물 수송선","TRANSPORT") : Current.Hatched ? Word("알에서 깨어났어요","HATCHED") :
-                Word("사냥에서 돌아왔어요","ARRIVALS")) + pageNo + "   " + Grade(Current.rarity),
-                storedList ? Word("보호 중","Sheltered") : ferry ? Word("수송선 동물","New arrival") : Current.Hatched ? Word("부화 동물","Hatchling") :
-                    Word("귀환 동물","Arrivals"), AnimalName + AppealText(Current),
-                storedList ? ShelterStatus(Current) : PenName + "   ·   " + AnimalRef, reason, help, ZooIcon.Paw);
+            bool caught = !storedList && Current.IsCatch;
+            if (caught)
+            {
+                string sex = Current.Female ? Word("암컷", "Female") : Word("수컷", "Male");
+                Summary(Grade(Current.rarity) + "   ·   " + sex + "   ·   " + PenName,
+                    Word("포획 동물", "Capture") + pageNo, AnimalName + AppealText(Current),
+                    Word("성격  ", "Trait  ") + PersonalityOf(Current), reason, help, ZooIcon.Paw);
+            }
+            else
+                Summary((storedList ? Word("보호소","SHELTER") : ferry ? Word("동물 수송선","TRANSPORT") : Current.Hatched ? Word("알에서 깨어났어요","HATCHED") :
+                    Word("동물원에 도착했어요","ARRIVALS")) + pageNo + "   " + Grade(Current.rarity),
+                    storedList ? Word("보호 중","Sheltered") : ferry ? Word("수송선 동물","New arrival") : Current.Hatched ? Word("부화 동물","Hatchling") :
+                        Word("귀환 동물","Arrivals"), AnimalName + AppealText(Current),
+                    storedList ? ShelterStatus(Current) : PenName + "   ·   " + AnimalRef, reason, help, ZooIcon.Paw);
             if (!available || paymentRequired) prompt.color = Danger;
             if (storedList && herd.Data.shelterDebt > 0) hint.color = Danger;
             if (!storedList && group.Length == 1)
                 Change(firstAction, Word("나중에", "Later"), ZooIcon.Clock, Mist, Forest);
             else
                 Change(firstAction, Word("다음 동물","Next"), ZooIcon.Arrow, Mist, Forest, group.Length > 1);
-            Change(secondAction, storedList ? Word("상세 보기","Details") : ShelterAction,
+            bool admit = caught && ShelterOpen && !paymentRequired && Sheltered < shelterLimit;
+            Change(secondAction, storedList ? Word("상세 보기","Details") : admit ?
+                    Word($"보호소 {herd.Store.ShelterFee(Current)} G", $"Shelter {herd.Store.ShelterFee(Current)} G") : ShelterAction,
                 storedList ? ZooIcon.Info : paymentRequired ? ZooIcon.Lock : ZooIcon.Home, Mist, Forest, !paymentRequired);
             if (!storedList && FullTransport)
                 Change(primary,Word("이 동물 분양하기","Rehome this arrival"),ZooIcon.Coin,Honey,Ink,!Current.locked);
             else if (paymentRequired) Change(primary, PayShelterFees, ZooIcon.Coin, Emerald, Color.white);
             else Change(primary, stored ? Word("보관한 땅 배치", "Place plot") : locked ? Word("새 사육장 보기", "View plots") :
-                Word("사육장 선택", "Choose habitat"), locked && !stored ? ZooIcon.Shop : ZooIcon.Move, Emerald, Color.white);
+                caught ? Word("사육장 배치", "Place in habitat") : Word("사육장 선택", "Choose habitat"),
+                locked && !stored ? ZooIcon.Shop : ZooIcon.Move, Emerald, Color.white);
         }
 
         void ShowPen(ZooPen pen)

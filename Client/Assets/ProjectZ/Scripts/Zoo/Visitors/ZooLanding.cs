@@ -4,22 +4,27 @@ using UnityEngine;
 
 namespace ProjectZ.MapEdit
 {
-    // Points are local to 01_Harbor. The quay is 20 cm high, the promenade 19 cm.
+    // Local to 01_Harbor. Both aprons are built on the same grid as the promenade.
     internal sealed partial class ZooLanding : IDisposable
     {
-        internal const float Extension = 3.2f;
-        internal static readonly Vector3 RampTop = new Vector3(-1f, .236f, -51.65f);
-        internal static readonly Vector3 Approach = new Vector3(-.25f, .212f, -46.42f);
-        internal static readonly Vector3 Counter = new Vector3(.08f, .215f, -44.25f);
-        internal static readonly Vector3 Booth = new Vector3(1.39f, .192f, -44.25f);
-        internal static readonly Vector3 Queue = new Vector3(-3.02f, .215f, -47.32f);
+        internal const float PassengerX = -9f, CargoX = 9f, Deck = .2f;
+        const float Shore = -22.59f, Row = .625f;
+        internal const float DockZ = Shore - 48 * Row;
+        internal static readonly Vector3 RampTop = new Vector3(PassengerX, Deck + .028f, DockZ + .94f);
+        internal static readonly Vector3 CargoRampTop = new Vector3(CargoX, Deck + .028f, DockZ + .94f);
+        internal static readonly Vector3 Approach = new Vector3(-1.18f, Deck, -48.30f);
+        internal static readonly Vector3 Counter = new Vector3(.08f, Deck + .015f, -44.25f);
+        internal static readonly Vector3 Booth = new Vector3(1.39f, Deck, -44.25f);
+        internal static readonly Vector3 Queue = new Vector3(-9.68f, Deck, -46.26f);
+        internal static readonly Vector3 ExitTurn = new Vector3(-1.50f, Deck, -44.36f);
+        internal const float QueueStep = .83f, QueueDepth = .85f;
         // Keep the promenading visitors and the painted directions on the same axes.
         internal const float LaneX = 1.22f, QuayEnd = -41.15f, ShoreEnd = -22.7f;
         const int Cream = 0xFFF1C9, Gold = 0xFFBC38, Navy = 0x173F53, Teal = 0x168D96, Coral = 0xF04C36;
 
         readonly Mesh fixedMesh, rampMesh;
-        readonly Transform ramp;
-        Vector3 lastFoot;
+        readonly Transform ramp, cargoRamp;
+        Vector3 loweredFoot;
 
         internal static ZooLanding Create(Transform harbor)
         {
@@ -27,33 +32,19 @@ namespace ProjectZ.MapEdit
             if (!pier || !pier.TryGetComponent<MeshRenderer>(out var surface)) return null;
             var paint = surface.sharedMaterial;
             if (!paint || !(paint.GetTexture("_BaseMap") is Texture2D palette) || !palette.isReadable) return null;
-            return new ZooLanding(harbor, paint, palette);
+            var result = new ZooLanding(harbor, paint, palette);
+            // The legacy mesh is a single baked combination of planks, posts and ropes.
+            // The upper deck replaces it in full so no old post sticks through a walkway.
+            surface.enabled = false;
+            foreach (var old in pier.GetComponents<BoxCollider>()) old.enabled = false;
+            return result;
         }
 
         ZooLanding(Transform harbor, Material material, Texture2D palette)
         {
             // Match the existing low-poly dock. Reuse its palette and batch all static detail into one draw.
             var b = new Builder(palette);
-            b.Railing(new Vector3(-.21f, .2f, -48.25f), new Vector3(.54f, .2f, -46.69f), new Vector3(.86f, .2f, -45.51f));
-            b.Railing(new Vector3(-.96f, .2f, -46.51f), new Vector3(-.76f, .19f, -44.85f), new Vector3(-.73f, .19f, -42.91f));
-            b.Disc(Counter, .57f, Cream);
-            b.Disc(Counter + Vector3.up * .004f, .49f, Teal);
-            b.Disc(Counter + new Vector3(0, .008f, -.092f), .176f, Cream);
-            for (int i = -1; i <= 1; ++i)
-                b.Disc(Counter + new Vector3(.20f * i, .008f, .19f - .09f * Mathf.Abs(i)), .083f, Cream);
-            b.Arrow(new Vector3(-.55f, .218f, -47.30f), 1, Cream);
-            b.Arrow(new Vector3(-.09f, .218f, -45.67f), 1, Cream);
-            b.CentralWalk();
-            b.ArrivalApron();
-
-            // Outbound passengers wait to the west, clear of the incoming ticket line.
-            for (int i = 0; i < 10; ++i)
-                foreach (int side in new[] { -1, 1 })
-                {
-                    var p = Queue + new Vector3(-.83f * i, 0, side * .54f);
-                    b.Box(p, .59f, .014f, .088f, i % 2 == 0 ? Cream : Gold);
-                }
-            b.BoardingSign(Queue + new Vector3(-.42f, 0, .92f));
+            b.Terminal();
             fixedMesh = b.Finish(harbor, material, "Ticket lane", out _);
 
             for (int i = 0; i < docks.Length; i++)
@@ -62,30 +53,55 @@ namespace ProjectZ.MapEdit
                 docks[i] = b.Finish(harbor, material, "Breakwater " + (i + 1), out sections[i]);
             }
 
-            // A single hinged gangway fits all three deck heights and retracts at departure.
+            // Share the hinged ramp mesh, but allow independent boarding at both berths.
             b.Box(new Vector3(0, -.062f, -.5f), 1.54f, .091f, 1, Navy);
             for (int i = 0; i < 7; ++i)
-                b.Box(new Vector3(0, -.012f, -(i + .5f) / 7), 1.49f, .039f, .126f, i % 2 == 0 ? 0xFCC475 : 0xD39157);
+                b.Box(new Vector3(0, -.012f, -(i + .5f) / 7), 1.49f, .039f, .126f, i % 2 == 0 ? Cream : 0xFFE4AA);
             foreach (int side in new[] { -1, 1 })
                 b.Box(new Vector3(.724f * side, .029f, -.5f), .073f, .094f, 1, Gold);
             rampMesh = b.Finish(harbor, material, "Gangway", out ramp);
             ramp.localPosition = RampTop;
             ramp.gameObject.SetActive(false);
+            cargoRamp = UnityEngine.Object.Instantiate(ramp, harbor, false);
+            cargoRamp.name = "Cargo gangway";
+            cargoRamp.localPosition = CargoRampTop;
+            PreparePier(harbor);
+        }
+
+        static void PreparePier(Transform harbor)
+        {
+            // Move the old cargo props away from the new waiting line. They stay on the
+            // cargo side of the hall and leave an unobstructed path to the unloading ramp.
+            var decor = harbor.Find("Decorations");
+            if (!decor) return;
+            foreach (Transform prop in decor)
+            {
+                var p = prop.localPosition;
+                if (prop.name == "Buoys") prop.localPosition = Vector3.back * 24;
+                if (p.x >= 0 || p.x < -11 || (prop.name != "barrel" && !prop.name.StartsWith("crate_", StringComparison.Ordinal))) continue;
+                prop.localPosition = new Vector3(p.x + 11.65f, p.y, p.z - .78f);
+            }
+        }
+
+        static void Hinge(Transform bridge, bool lowered, Vector3 foot)
+        {
+            if (!bridge) return;
+            if (lowered)
+            {
+                var delta = bridge.localPosition - foot;
+                bridge.localRotation = Quaternion.LookRotation(delta);
+                bridge.localScale = new Vector3(1, 1, delta.magnitude);
+            }
+            if (bridge.gameObject.activeSelf != lowered) bridge.gameObject.SetActive(lowered);
         }
 
         internal void SetGangway(bool lowered, Vector3 foot)
         {
-            if (!ramp) return;
-            if (lowered && foot != lastFoot)
-            {
-                lastFoot = foot;
-                var delta = RampTop - foot;
-                ramp.localRotation = Quaternion.LookRotation(delta);
-                ramp.localScale = new Vector3(1, 1, delta.magnitude);
-            }
-            if (ramp.gameObject.activeSelf != lowered) ramp.gameObject.SetActive(lowered);
+            if (ramp && ramp.gameObject.activeSelf == lowered && (!lowered || loweredFoot == foot)) return;
+            loweredFoot = foot;
+            Hinge(ramp, lowered, foot);
         }
-
+        internal void SetCargoGangway(bool lowered, Vector3 foot) => Hinge(cargoRamp, lowered, foot);
         public void Dispose()
         {
             foreach (var mesh in docks) UnityEngine.Object.Destroy(mesh);
@@ -98,6 +114,7 @@ namespace ProjectZ.MapEdit
             readonly List<Vector3> points = new List<Vector3>();
             readonly List<Vector2> uv = new List<Vector2>();
             readonly List<int> triangles = new List<int>();
+            readonly List<Bounds> surfaces = new List<Bounds>();
             readonly Dictionary<int, Vector2> colors = new Dictionary<int, Vector2>();
 
             public Builder(Texture2D palette)
@@ -155,41 +172,6 @@ namespace ProjectZ.MapEdit
                     Beam(p + new Vector3(side * .29f, 0, -.12f * direction), p + Vector3.forward * (.13f * direction), .112f, .015f, color);
             }
 
-            public void CentralWalk()
-            {
-                // Landing.asset has 5.2 m wide planks at y=.19. Flush inlaid pavers
-                // leave both boarding lanes clear and meet the existing entrance road.
-                const float start = -43.72f, end = -22.58f, top = .204f;
-                void Strip(float left, float right, float from, float to, int tint)
-                {
-                    Face(tint, new Vector3(left, top, from), new Vector3(left, top, to),
-                        new Vector3(right, top, to), new Vector3(right, top, from));
-                }
-                const int rows = 30;
-                const float step = (end - start) / rows;
-                for (int i = 0; i < rows; ++i)
-                {
-                    float z = start + step * i, joint = i % 2 == 0 ? .146f : -.146f;
-                    Strip(-.492f, joint - .009f, z, z + step - .018f, i % 3 == 0 ? 0xFFE4AA : 0xFAD28F);
-                    Strip(joint + .009f, .492f, z, z + step - .018f, i % 3 == 2 ? 0xFAD28F : 0xF4C886);
-                }
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    float edge = side * .55f;
-                    Strip(edge - .047f, edge + .047f, start, end, Cream);
-                    for (int i = 0; i < 3; ++i)
-                    {
-                        var center = new Vector3(side * LaneX, top, Mathf.Lerp(QuayEnd, ShoreEnd, .05f + .40f * i));
-                        Disc(center, .50f, Cream);
-                        Disc(center + Vector3.up * .006f, .44f, side > 0 ? Teal : Coral);
-                        Arrow(center + Vector3.up * .023f, side, Cream);
-                    }
-                }
-                // A short bevel bridges the height change from the last plank to the path.
-                Face(0xFAD28F, new Vector3(-.60f, top, end), new Vector3(-.86f, .05f, -22.22f),
-                    new Vector3(.86f, .05f, -22.22f), new Vector3(.60f, top, end));
-            }
-
             public void Railing(params Vector3[] bases)
             {
                 for (int i = 0; i < bases.Length; ++i)
@@ -230,6 +212,15 @@ namespace ProjectZ.MapEdit
                 t.SetParent(parent, false);
                 t.GetComponent<MeshFilter>().sharedMesh = mesh;
                 t.GetComponent<MeshRenderer>().sharedMaterial = material;
+                // Placement-mode taps follow the real deck, including the gap between
+                // the berths. An inactive expansion also disables its two colliders.
+                foreach (var surface in surfaces)
+                {
+                    var hit = t.gameObject.AddComponent<BoxCollider>();
+                    hit.center = surface.center;
+                    hit.size = surface.size;
+                }
+                surfaces.Clear();
                 points.Clear(); uv.Clear(); triangles.Clear();
                 return mesh;
             }

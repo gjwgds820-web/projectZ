@@ -394,24 +394,20 @@ namespace ProjectZ.MapEdit.Editor
                 Check(Mathf.Abs(capture.RopeBreakDistance - 3 * tileSpacing) < .0001f,
                     "The distance limit equals three adjacent hex-center intervals");
                 bool firstHunt = clock.GetComponent<HuntingSession>()?.IsFirstHunt == true;
+                long enteredMinutes = (long)typeof(HuntingWildlifeSpawner).GetField("preparedMinutes",Private).GetValue(spawner);
                 if (firstHunt)
                     Check(spawner.BasePopulation == 2 && spawner.AdditionalPopulation == 0 && spawner.Spawned.Count == 2
-                        && spawner.Spawned[0].animalId == spawner.Spawned[1].animalId, "The first meadow contains one matching pair");
+                        && spawner.Spawned.Select(a => a.GetComponent<HuntingCaptureTarget>().NativeSpeciesId)
+                            .SequenceEqual(new[] { 8, 13 }), "The first meadow contains one rabbit and one zebra");
                 else
-                {
-                    int expectedBase = HuntingEncounterTable.Load().GetRow(spawner.nativeMapVariant,
-                        (long)spawner.SpawnSeasonIndex * 8 * 1440).BasePopulation;
-                    Check(spawner.BasePopulation == expectedBase && spawner.AdditionalPopulation >= 0
-                        && spawner.AdditionalPopulation <= expectedBase && spawner.Spawned.Count == expectedBase + spawner.AdditionalPopulation,
-                        "Runtime population matches the seasonal base with bounded extras");
-                }
+                    Check(HuntingSeasonalSpawnValidation.MatchesActors(spawner, enteredMinutes),
+                        "Runtime actors match the departure roster and group limits");
                 Check(originals.Length == spawner.Spawned.Count && spawner.Spawned.All(actor => input.area.Animals.Contains(actor)),
                     "Every initial runtime spawn is registered before the integration fixture starts");
                 List<HuntingWildlifeSpawner.SpawnChoice> replay = null;
                 HuntingSpeciesTable nativeSpecies = null;
                 if (spawner.useNativeSpecies)
                 {
-                    long enteredMinutes = (long)typeof(HuntingWildlifeSpawner).GetField("preparedMinutes",Private).GetValue(spawner);
                     replay = firstHunt ? spawner.BuildFirstHuntPlan(table,new System.Random(spawner.SessionSeed))
                         : spawner.BuildPlan(table,new System.Random(spawner.SessionSeed),enteredMinutes);
                     nativeSpecies = HuntingSpeciesTable.Load();

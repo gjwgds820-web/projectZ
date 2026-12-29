@@ -646,7 +646,10 @@ namespace ProjectZ.MapEdit
                         if (Near(pier[7], pier[6] + Vector3.left*.76f, .65f) ||
                             Near(pier[6] + Vector3.left*.76f, Harbor.ExitShore, .65f) ||
                             Near(Harbor.ExitShore, Harbor.ExitApproach, .65f) ||
-                            Near(queue + Vector3.left*7.47f, queue + Vector3.right*2, 1.65f)) return;
+                            Near(Harbor.ExitApproach, queue, 1.5f) ||
+                            Near(queue, Harbor.WaitingSpot(9), 1.38f) ||
+                            Near(queue, pier[1], .76f) ||
+                            Near(pier[1], Harbor.ExitApproach, .76f)) return;
                     }
                     else
                     {
@@ -1011,7 +1014,7 @@ namespace ProjectZ.MapEdit
                     {
                         p.speed = 2.7f;
                         p.path.Clear();
-                        // Cross the waiting line on the old quay before stepping onto the apron.
+                        // Leave the waiting line at the west end, beside the passenger ramp.
                         p.path.Add(Harbor.ExitQueue);
                         p.path.Add(Harbor.GatePoint(1));
                         p.path.Add(Harbor.Landing);
@@ -1027,9 +1030,7 @@ namespace ProjectZ.MapEdit
 
         void QueueForFerry(Party p, bool fromPark)
         {
-            var queue = Harbor.ExitQueue;
             // Match the ten painted queue markers and the parallel overflow row.
-            Vector3 Place(int row) => queue + Vector3.left * (.83f * (row % 10)) + Vector3.forward * (.85f * (row / 10));
             bool Occupied(Vector3 spot)
             {
                 foreach (var group in parties)
@@ -1038,7 +1039,7 @@ namespace ProjectZ.MapEdit
                 return false;
             }
             int row = 0;
-            while (row < 19 && Occupied(Place(row))) row++;
+            while (row < 19 && Occupied(Harbor.WaitingSpot(row))) row++;
             p.path.Clear();
             if (fromPark)
             {
@@ -1047,7 +1048,7 @@ namespace ProjectZ.MapEdit
             }
             else if (p.stage == Stage.Ramp && p.next <= 1) p.path.Add(Harbor.GatePoint(1));
             p.path.Add(Harbor.ExitApproach);
-            p.path.Add(Place(row));
+            p.path.Add(Harbor.WaitingSpot(row));
             p.Go(Stage.Pier, p.path);
         }
     }

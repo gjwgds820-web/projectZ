@@ -174,6 +174,7 @@ namespace ProjectZ.MapEdit
                 if (a != null) DrawPortrait(row.Portrait, a);
                 row.Name.text = a == null ? Word("빈자리", "Vacant") : NameOf(a);
                 row.Detail.text = a == null ? debt ? Word("입소 제한", "Fees due") : Word("입소 가능","Available")
+                    : !storedList && a.IsCatch ? Grade(a.rarity) + "  ·  " + PersonalityOf(a)
                     : Grade(a.rarity) + "  #" + a.id.Substring(0, 6).ToUpperInvariant()
                         + (storedList && a.locked ? Word("  ·  잠금", "  ·  Locked") : "");
                 row.Name.color = chosen ? Color.white : a == null ? Faded : Ink;

@@ -103,11 +103,10 @@ namespace ProjectZ.MapEdit.Editor
                     Check(preview == InitialMinutes && clock.TotalMinutes == InitialMinutes,
                         "The departure preview keeps the date and time of the save");
                     int variant = session.SelectedGround + (HuntingDayNightCycle.IsWildlifeSleepHour(departure) ? 1 : 0);
-                    int expected = HuntingEncounterTable.Load().GetRow(variant, (long)preview).BasePopulation;
                     Check(session.StartHunt() && clock.SeasonIndex == 2 && Math.Abs(clock.TotalMinutes - preview) < .00001,
                         "Actual departure preserves the autumn calendar");
-                    Check(spawner.nativeMapVariant == variant && spawner.BasePopulation == expected &&
-                        spawner.Spawned.Count >= expected && spawner.SpawnSeasonIndex == 2,
+                    Check(spawner.nativeMapVariant == variant && spawner.SpawnSeasonIndex == 2 &&
+                        HuntingSeasonalSpawnValidation.MatchesActors(spawner, (long)preview),
                         "New scene spawns the autumn night encounter profile");
                     session.Advance(152.5f);
                     clock.timeRunning = false;
@@ -145,10 +144,9 @@ namespace ProjectZ.MapEdit.Editor
                         "Actual scene restart retains prior capture history and the empty returned hunt");
                     var preview = clock.PreviewDepartureMinutes;
                     int variant = session.SelectedGround + (clock.IsWildlifeSleepTime ? 1 : 0);
-                    int expected = HuntingEncounterTable.Load().GetRow(variant, (long)preview).BasePopulation;
                     Check(session.StartHunt() && session.Phase == HuntingSessionPhase.Hunting
                         && clock.TotalMinutes == preview && spawner.nativeMapVariant == variant
-                        && spawner.Spawned.Count >= expected && spawner.SpawnSeasonIndex == 3
+                        && HuntingSeasonalSpawnValidation.MatchesActors(spawner, (long)preview) && spawner.SpawnSeasonIndex == 3
                         && capture.IsLoadoutLocked && capture.CaptureCapacityLocked,
                         "The newly loaded session actually departs, creates actors and locks equipment again");
                     clock.timeRunning = false;

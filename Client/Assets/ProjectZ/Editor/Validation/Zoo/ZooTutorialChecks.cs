@@ -17,7 +17,7 @@ namespace ProjectZ.MapEdit.Editor
     // Run in a dedicated batch editor without -quit. The preview folder redirects
     // both the park and the field archive, including the additive scene transition.
     [InitializeOnLoad]
-    public static class ZooTutorialChecks
+    public static partial class ZooTutorialChecks
     {
         const string Key = "ProjectZ.Checks.FirstDay";
         const string Preview = "ProjectZ.ParkSample.Folder";
@@ -37,10 +37,11 @@ namespace ProjectZ.MapEdit.Editor
         public static void Run() => Start(false);
         public static void RunWithShelter() => Start(true);
 
-        static void Start(bool withShelter)
+        static void Start(bool withShelter, bool withResume = false)
         {
             Check(Application.isBatchMode, "Requires an isolated batch editor");
             SessionState.SetBool(WithShelter, withShelter);
+            SessionState.SetBool(WithResume, withResume);
             SessionState.SetString(Preview, Path.Combine(Application.temporaryCachePath,"ZooPreview",Guid.NewGuid().ToString("N")));
             SessionState.SetBool(Key,true);
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(ZooMainChecks.ScenePath);
@@ -141,9 +142,10 @@ namespace ProjectZ.MapEdit.Editor
             // Batch editors have no Game view backbuffer. Draw the same HUD over the
             // park into a private target, then restore the live overlay before input.
             var park = Find<ZooMapView>();
-            var camera = Field<Camera>(park, "view");
+            var camera = view == "HuntTracks" ? Find<HuntingCaptureInput>().targetCamera : Field<Camera>(park, "view");
             var ui = view switch
             {
+                "HuntTracks" => Field<Canvas>(Find<HuntingCaptureHUD>(), "canvas"),
                 "Care" => GameObject.Find("Shop canvas").GetComponent<Canvas>(),
                 "Console" => Field<RectTransform>(park,"consoleRoot").GetComponent<Canvas>(),
                 _ => Field<Canvas>(park, "canvas")
@@ -197,6 +199,11 @@ namespace ProjectZ.MapEdit.Editor
                     if (!button) return;
                     if (path[0] == "Welcome")
                         Debug.Log("ZL_TUTORIAL guide " + button.transform.parent.Find("Title").GetComponent<Text>().text);
+                    if (path[0] == "Resume hunt")
+                    {
+                        CheckTap(button, button.transform);
+                        CaptureOperations(Snapshot().FirstHunt ? "ResumeFirst" : "ResumeHunt");
+                    }
                     Press(button);
                     waiting = null;
                     deadline = Time.realtimeSinceStartup + 75;
@@ -217,6 +224,7 @@ namespace ProjectZ.MapEdit.Editor
             EditorApplication.update -= Tick;
             SessionState.EraseBool(Key);
             SessionState.EraseBool(WithShelter);
+            SessionState.EraseBool(WithResume);
             EditorApplication.Exit(result);
         }
 
@@ -325,6 +333,7 @@ namespace ProjectZ.MapEdit.Editor
             var data = herd.Data;
             var safe = Field<RectTransform>(park, "safe");
             bool withShelter = SessionState.GetBool(WithShelter, false);
+            bool withResume = SessionState.GetBool(WithResume, false);
             // Exercise the uninterrupted route in one run and saved checkpoints in the other.
             IEnumerable ReloadPark()
             {
@@ -570,6 +579,19 @@ namespace ProjectZ.MapEdit.Editor
                 input.EndPointer(p);
                 while (capture.UsedCaptureCapacity < i+1) yield return null;
                 Debug.Log("ZL_TUTORIAL collected " + (i+1));
+                if (withResume && i == 0)
+                {
+                    foreach (var step in ResumeSavedHunt(session, ReloadPark())) yield return step;
+                    session = Find<HuntingSession>();
+                    capture = Find<HuntingRopeCapture>();
+                    input = Find<HuntingCaptureInput>();
+                    clock = Find<HuntingDayNightCycle>();
+                    Check(session.IsFirstHunt && !session.EndHunt() && !session.ReturnToZoo() &&
+                        Target(capture).GetComponent<HuntingCaptureTarget>().NativeSpeciesId == 13 &&
+                        clock.TotalMinutes == minutes && session.RemainingSeconds == remaining,
+                        "resumed guide requires the zebra and still freezes time");
+                    Debug.Log("ZL_FIRST_CATCH_RESUME PASS | saved rabbit, reloaded park, resumed zebra lesson");
+                }
             }
             Check(session.Phase == HuntingSessionPhase.Finished && clock.TotalMinutes == minutes,"finished at two");
             yield return Next;
@@ -786,6 +808,11 @@ namespace ProjectZ.MapEdit.Editor
                 yield return null;
                 var untilDock = Time.unscaledTime + 2.5f;
                 while (Time.unscaledTime < untilDock) yield return null;
+                var arrival = Field<ZooAnimalCarrier>(park, "carrier");
+                Check(arrival != null && arrival.Docked && arrival.Hero && arrival.Animal &&
+                    arrival.Root.localPosition.x > 0, "hero docks with the offered animal to the right");
+                CaptureOperations("Transport");
+                CheckTap(Visible("Animal transport offer", "Decline animal"), Visible("Animal transport offer", "Decline animal").transform);
                 Press(Visible("Animal transport offer", "Decline animal"));
                 yield return null;
                 Check(herd.Store.TraderAnimal == null,"test boat dismiss");
@@ -830,6 +857,27 @@ namespace ProjectZ.MapEdit.Editor
             yield return null;
             Check(!herd.Store.AwayPending && !Field<RectTransform>(park,"awayShade"), "no away report on focus");
             Debug.Log("ZL_LIVE_SESSION PASS | no offline boundary on focus loss, pause or resume");
+
+            // Exercise the real overlay without advancing the tutorial's clock or wallet.
+            var sample = new ZooAwayReceipt { seconds = 3600, visitors = 12, tickets = 12120, feed = 100,
+                shops = 280, shelterBilled = 300, shelterPaid = 300, shelterPayment = 100, portions = 6,
+                cared = 2, wages = 400, stressed = 1, transport = 200, commission = 1217, kioskRent = 50,
+                balance = 11125 };
+            var receiptField = typeof(ZooMapView).GetField("awayReceipt", Private);
+            receiptField.SetValue(park, sample);
+            yield return null;
+            yield return null;
+            var report = Field<RectTransform>(park, "awayBox");
+            foreach (string section in new[] { "Sales", "Animals", "Staff", "Fees" })
+                Check(report.Find(section).GetComponentsInChildren<Text>().Count(t => !string.IsNullOrEmpty(t.text)) == 10,
+                    "all offline ledger rows and totals shown for " + section);
+            Check(report.GetComponentsInChildren<Text>().Any(t => t.text.Contains(sample.Total.ToString("N0"))),
+                "net change includes all four settlement categories");
+            CaptureOperations("OfflineLedger");
+            yield return "Offline earnings/Close offline";
+            Check(!Field<RectTransform>(park, "awayShade") && Field<ZooAwayReceipt>(park, "awayReceipt").seconds == 0,
+                "acknowledged receipt does not return");
+            Debug.Log("ZL_LEDGER_UI PASS | four sections, sixteen rows, net change and acknowledgement");
 
             typeof(ZooMapView).GetMethod("SelectAnimal", Private).Invoke(park, new object[] { data.animals[0] });
             var meal = GameObject.Find("Journal body/Feed animal").GetComponent<Button>();
@@ -968,12 +1016,97 @@ namespace ProjectZ.MapEdit.Editor
                 Check(passengers=="여객선 입항" && visitors.Harbor.Docked,"test ferry " + passengers);
                 Check(Cheat("guests")!="여객선 입항","do not discard a party awaiting tickets");
                 Debug.Log("ZL_CONSOLE PASS | wallet, time, ferry and double dispatch");
+                CheckFieldData();
                 yield return "Zoo life/GoHunting";
+                yield return null;
+                Check(Visible("Survey", "Confirm") && Visible("Roster","Species0"), "seasonal roster before travel");
+                var firstSpecies = Visible("Roster","Species0");
+                CheckTap(firstSpecies, firstSpecies.transform);
+                yield return "Survey/Close";
+                Check(!Visible("Survey","Confirm") && !Find<HuntingSession>(), "closing survey leaves the park running");
+                yield return "Zoo life/GoHunting";
+                yield return "Roster/Species0";
+                yield return null;
+                CaptureOperations("HuntSurvey");
+                yield return "Survey/Confirm";
+                yield return "Departure/Ground0";
+                Check(Visible("Survey", "Confirm") && Visible("Roster", "Species0"), "inspect again at departure");
+                yield return "Survey/Confirm";
                 yield return Next;
                 var nextHunt = Find<HuntingSession>();
                 Check(nextHunt && !nextHunt.IsFirstHunt && nextHunt.Phase == HuntingSessionPhase.Hunting,
                     "ordinary hunt after constructing shelter");
                 Debug.Log("ZL_SECOND_HUNT PASS | ordinary hunt with shelter");
+                if (withResume)
+                {
+                    while (SceneManager.GetSceneByPath(HuntLoadingScene.Path).isLoaded) yield return null;
+                    yield return null;
+                    Check(!string.IsNullOrEmpty(Field<string>(nextHunt,"<TargetModel>k__BackingField")),
+                        "selected animal is carried to the field");
+                    CaptureOperations("HuntTracks");
+                    var signSearch = Visible("Trails", "Search");
+                    Check(signSearch, "inspection available");
+                    CheckTap(signSearch, signSearch.transform);
+                    yield return "Trails/Search";
+                    yield return null;
+                    CaptureForResume(nextHunt);
+                    var savedBag = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(
+                        Path.Combine(SessionState.GetString(Preview,""),"ZooMain.json")))["hunting"];
+                    Check(savedBag["signs"] is Newtonsoft.Json.Linq.JArray signs && signs.Count == 1 &&
+                          (int)signs[0]["ground"] == nextHunt.SelectedGround &&
+                          ZooPortraits.Number((string)signs[0]["model"]) > 0 &&
+                          !string.IsNullOrEmpty((string)savedBag["activeHunt"]["targetModel"]),
+                        "observed sign and selected species stored with catch");
+                    Debug.Log("ZL_HUNT_SURVEY PASS | preview, cancel, focus, field inspection, sign & selected species saved");
+                    foreach (var step in ResumeSavedHunt(nextHunt, ReloadPark())) yield return step;
+                    var resumed = Find<HuntingSession>();
+                    Check(Field<string>(resumed,"<TargetModel>k__BackingField") == (string)savedBag["activeHunt"]["targetModel"],
+                        "resuming keeps the selected species");
+                    string tripId = Field<string>(resumed, "sessionId");
+                    Check(!resumed.IsFirstHunt && resumed.EndHunt() && resumed.TrySaveCatch(),
+                        "resumed hunt can return with one occupied slot");
+                    var archive = new HuntingCaptureArchive(resumed.ArchivePath).Read();
+                    Check(archive.hunts.Count == 2 && archive.hunts.Single(h => h.id == tripId).animals.Count == 1,
+                        "repeated save publishes the resumed trip once");
+                    var personality = archive.hunts.Single(h => h.id == tripId).animals.Single().personality;
+                    Check(personality == Find<HuntingRopeCapture>().Collected.Single().personality,
+                        "archive retains the captured animal's personality");
+                    yield return Next;
+                    while (!park.isActiveAndEnabled) yield return null;
+                    Focus();
+                    Check(data.animals.Count(a => a.huntId == tripId && a.pending) == 1,
+                        "single resumed animal pending on return");
+                    while (!Visible("Hunt return", "Review captures")) yield return null;
+                    Check(!Visible("Care journal", "Adoption"), "return summary precedes individual decisions");
+                    CaptureOperations("HuntReturn");
+                    yield return "Hunt return/Review captures";
+                    var returned = data.animals.Single(a => a.huntId == tripId);
+                    CheckArrivalReview(park, returned, personality);
+                    var waitForReview = Time.unscaledTime + .4f;
+                    while (Time.unscaledTime < waitForReview) yield return null;
+                    CaptureOperations("HuntChoices");
+                    foreach (var step in ReloadPark()) yield return step;
+                    if (Visible("Offline earnings", "Close offline")) yield return "Offline earnings/Close offline";
+                    Check(!Visible("Resume hunt", "Continue hunt") && data.animals.Count(a => a.huntId == tripId) == 1,
+                        "completed hunt cannot resume or duplicate its animal after reopening");
+                    CheckArrivalReview(park, data.animals.Single(a => a.id == returned.id), personality);
+                    yield return "Journal body/Second";
+                    yield return "Review/Confirm";
+                    var admitted = Snapshot().animals.Single(a => a.id == returned.id);
+                    Check(admitted.Sheltered && !admitted.pending && admitted.Personality == personality,
+                        "admission resolves the reviewed arrival and retains its personality");
+                    Debug.Log("ZL_RETURN_REVIEW PASS | park-only summary, identity, choices, reload and shelter");
+                    Debug.Log("ZL_HUNT_RESUME PASS | ordinary catch, timer, population, reload, return and replay");
+                    yield return "Zoo life/GoHunting";
+                    yield return null;
+                    int kind = (int)savedBag["signs"][0]["kind"];
+                    var mark = Visible("Survey", "Confirm").transform.parent.Find("Trail" + kind);
+                    Check(mark.GetComponentsInChildren<Text>().Any(t => t.text.Contains(":")), "last sighting after return");
+                    CaptureOperations("HuntHistory");
+                    yield return "Survey/Close";
+                    if (Environment.GetCommandLineArgs().Contains("-projectZCheckHarbor"))
+                        ZooHarborChecks.Verify();
+                }
                 yield break;
             }
 

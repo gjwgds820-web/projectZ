@@ -48,12 +48,13 @@ namespace ProjectZ.MapEdit.Editor
             }
             var spawner = UnityEngine.Object.FindFirstObjectByType<HuntingWildlifeSpawner>();
             var table = WildlifeTable.Parse(spawner.tableJson.text);
+            var clock = UnityEngine.Object.FindFirstObjectByType<HuntingDayNightCycle>();
+            long minute = clock ? (long)Math.Floor(clock.TotalMinutes + 1e-8) : 0;
             for (int seed = 1; seed <= 10; seed++)
             {
-                var plan = spawner.BuildPlan(table, new System.Random(seed));
-                int baseCount = plan.Count(p => !p.isAdditional);
-                Require(new[] { 6, 8, 10, 12 }.Contains(baseCount) && plan.Count >= baseCount && plan.Count <= baseCount * 2 - 1,
-                    "Invalid seasonal population or same-species extra count.");
+                var plan = spawner.BuildPlan(table, new System.Random(seed), minute);
+                Require(HuntingSeasonalSpawnValidation.MatchesPlan(spawner, minute, plan),
+                    "Invalid seasonal roster, population or group size.");
                 Require(plan.All(p => p.group.Habitat == p.animal.Habitat), "Initial spawn habitat disagrees with species.");
                 Require(plan.All(p => !area.IsBeyondOriginalMap(p.position)), "Initial animal spawned outside the original map.");
             }

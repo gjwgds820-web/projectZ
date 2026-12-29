@@ -232,7 +232,9 @@ namespace ProjectZ.MapEdit
         {
             receipt = default;
             var due = Data.pendingHunt;
-            if (DeferHuntSales || !SettleShelterFees() || !due.Valid(Data, Data.FeedRevenue)) return false;
+            // The hunt receipt is independent. Do not collect overnight renewals
+            // when importing a saved hunt before the park settles its absence.
+            if (DeferHuntSales || (!AwayPending && !SettleShelterFees()) || !due.Valid(Data, Data.FeedRevenue)) return false;
             if (due.Total == 0) return true;
             long units = due.Net * 36000L;
             Data.goldUnits += units;

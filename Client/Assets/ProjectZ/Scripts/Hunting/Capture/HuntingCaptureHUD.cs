@@ -160,12 +160,15 @@ namespace ProjectZ.MapEdit
                     Mathf.Min(session && session.IsFirstHunt ? 384 : 648, usableWidth));
                 helpPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(460, usableWidth));
             }
+            if (survey != null) { survey.Tick(); return; }
             if (UpdateSessionControls(usableWidth))
             {
+                if (trailLayer) trailLayer.gameObject.SetActive(false);
                 if (session.IsFirstHunt) RefreshFirstPrompt();
                 return;
             }
             if (session && session.IsFirstHunt) UpdateFirstHunt();
+            else if (session) UpdateTrails(usableWidth);
             var capacity = (capture.UsedCaptureCapacity, capture.CaptureCapacity);
             if (capacity != shownCapacity)
             {
@@ -176,7 +179,9 @@ namespace ProjectZ.MapEdit
 
             UpdateEquipmentPicker(usableWidth);
             var target = capture.Tutorial != null ? firstTarget : DisplayTarget();
-            message.text = capture.Tutorial != null ? FirstHuntHint() : FormatHint(target);
+            message.text = session && session.CaptureWriteFailed
+                ? Word("저장하지 못했어요. 공간을 확보한 뒤 동물을 다시 눌러 주세요.", "Save failed. Check storage and tap the animal again.")
+                : capture.Tutorial != null ? FirstHuntHint() : FormatHint(target);
             UpdateToolDock();
             UpdateTargetDisplay(target);
             if (capture.Tutorial != null) RefreshFirstPrompt();

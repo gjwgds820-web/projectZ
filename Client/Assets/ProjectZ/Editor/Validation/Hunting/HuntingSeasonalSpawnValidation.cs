@@ -13,6 +13,39 @@ namespace ProjectZ.MapEdit.Editor
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        static bool Regional(HuntingWildlifeSpawner spawner) => spawner.useNativeSpecies &&
+            HuntingShop.Ground(spawner.nativeMapVariant & ~1) != null;
+
+        static bool LegacyCounts(int variant, long minute, int leaders, int total)
+        {
+            int expected = HuntingEncounterTable.Load().GetRow(variant, minute).BasePopulation;
+            return leaders == expected && total >= expected && total <= expected * 2 - 1;
+        }
+
+        internal static bool MatchesPlan(HuntingWildlifeSpawner spawner, long minute,
+            IReadOnlyList<HuntingWildlifeSpawner.SpawnChoice> plan)
+        {
+            int leaders = plan.Count(p => !p.isAdditional);
+            if (!Regional(spawner)) return LegacyCounts(spawner.nativeMapVariant, minute, leaders, plan.Count);
+            var window = HuntingGroundTable.Load().For(spawner.nativeMapVariant, minute);
+            var models = plan.Select(p => p.animal.PrefabKey).ToArray();
+            return leaders == models.Distinct().Count() && window.Matches(models) &&
+                plan.All(p => p.draw.TotalWeight == 100 && window.Entries.Any(e =>
+                    e.Model == p.animal.PrefabKey && e.ProfileId == p.animal.NativeSpeciesId && e.Chance == p.draw.Weight));
+        }
+
+        internal static bool MatchesActors(HuntingWildlifeSpawner spawner, long minute)
+        {
+            if (spawner.Spawned.Count != spawner.BasePopulation + spawner.AdditionalPopulation) return false;
+            if (!Regional(spawner)) return LegacyCounts(spawner.nativeMapVariant, minute, spawner.BasePopulation, spawner.Spawned.Count);
+            var window = HuntingGroundTable.Load().For(spawner.nativeMapVariant, minute);
+            var profiles = HuntingSpeciesTable.Load();
+            var ids = spawner.Spawned.Select(a => a.GetComponent<HuntingCaptureTarget>().NativeSpeciesId).ToArray();
+            return ids.Distinct().Count() == spawner.BasePopulation &&
+                ids.All(id => window.Entries.Any(e => e.ProfileId == id)) &&
+                window.Matches(ids.Select(id => profiles.Get(id).VisualPrefabKey));
+        }
+
         internal sealed class DepartureFixture : IDisposable
         {
             public readonly GameObject root;
@@ -152,7 +185,7 @@ namespace ProjectZ.MapEdit.Editor
                 var nativeTable = WildlifeTable.Parse(source.tableJson.text);
                 foreach (var group in nativeTable.Groups.Values) { group.Count = 100; group.Duplicates = false; }
                 var adapted = source.BuildPlan(nativeTable, new System.Random(92), 0);
-                Check(adapted.Count > 0, "Unused legacy counts cannot reject the native replacement-based adapter");
+                Check(adapted.Count > 0, "Unused legacy counts cannot reject the active seasonal plan");
                 bool legacyRejected = false;
                 try { nativeTable.ValidateLegacyFixedCounts(); } catch (FormatException) { legacyRejected = true; }
                 Check(legacyRejected, "Legacy no-replacement constraints remain available through an explicit validator");
@@ -181,7 +214,6 @@ namespace ProjectZ.MapEdit.Editor
             if (source == null || source.tableJson == null || source.area == null)
                 throw new InvalidOperationException("Open HuntingGround with its wildlife spawner first.");
             var table = WildlifeTable.Parse(source.tableJson.text);
-            var catalog = HuntingEncounterTable.Load();
             var checks = new List<string>();
             void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); checks.Add("PASS " + message); }
             int originalSpawned = source.Spawned.Count;
@@ -235,15 +267,17 @@ namespace ProjectZ.MapEdit.Editor
                 int originalGround = source.nativeMapVariant;
                 try
                 {
-                    foreach (var row in catalog.Rows.Where(r => HuntingShop.Ground(r.MapVariantId & ~1) != null))
+                    foreach (var ground in HuntingShop.Offers.Where(offer => offer.Ground))
+                    for (int night = 0; night <= 1; night++)
+                    for (int season = 0; season < NdsEncounterRules.SeasonsPerYear; season++)
                     {
-                        source.nativeMapVariant = row.MapVariantId;
-                        long start = (long)row.SeasonIndex * NdsEncounterRules.MinutesPerDay * NdsEncounterRules.DaysPerSeason;
-                        var plan = source.BuildPlan(table, new System.Random(87 + row.TableIndex), start);
-                        Check(plan.Count >= row.BasePopulation && plan.All(choice =>
-                            HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(choice.animal.PrefabKey)) == (row.MapVariantId & ~1) &&
+                        int variant = source.nativeMapVariant = ground.Variant + night;
+                        long start = (long)season * NdsEncounterRules.MinutesPerDay * NdsEncounterRules.DaysPerSeason
+                            + (night == 0 ? 12 : 22) * 60;
+                        var plan = source.BuildPlan(table, new System.Random(87 + variant * 4 + season), start);
+                        Check(MatchesPlan(source, start, plan) && plan.All(choice =>
                             choice.animal.Habitat == choice.group.Habitat && !source.area.IsBeyondOriginalMap(choice.position)),
-                            $"Ground {row.MapVariantId} season {row.SeasonIndex} spawns only matching animals on valid terrain");
+                            $"Ground {variant} season {season} follows its roster and each animal's spawn surface");
                     }
                 }
                 finally { source.nativeMapVariant = originalGround; }
@@ -251,14 +285,11 @@ namespace ProjectZ.MapEdit.Editor
             for (int season = 0; season < 4; season++)
             {
                 long time = season * 11520L + 600;
-                int expectedBase = catalog.GetRow(source.nativeMapVariant, time).BasePopulation;
                 for (int seed = 1; seed <= 12; seed++)
                 {
                     var plan = source.BuildPlan(table, new System.Random(seed), time);
                     var repeat = source.BuildPlan(table, new System.Random(seed), time);
-                    Check(plan.Count(p => !p.isAdditional) == expectedBase
-                        && plan.Count >= expectedBase && plan.Count <= expectedBase * 2 - 1,
-                        $"Season {season} seed {seed}: native base plus bounded extras");
+                    Check(MatchesPlan(source, time, plan), $"Season {season} seed {seed}: seasonal population and groups");
                     Check(plan.Count == repeat.Count && plan.Zip(repeat, (a, b) =>
                         a.animal.Id == b.animal.Id && ZooGrades.Valid(a.rarity) && a.rarity == b.rarity &&
                         a.position == b.position && a.seed == b.seed && a.yaw == b.yaw).All(x => x),
@@ -269,10 +300,11 @@ namespace ProjectZ.MapEdit.Editor
                         Check(choice.animal.Habitat == choice.group.Habitat && !source.area.IsBeyondOriginalMap(choice.position),
                             $"Season {season} seed {seed} slot {i}: initial habitat and map bounds");
                         if (choice.isAdditional)
-                            Check(i > 0 && !plan[i - 1].isAdditional && choice.baseSlot == plan[i - 1].baseSlot
+                            Check(i > 0 && (Regional(source) || !plan[i - 1].isAdditional) && choice.baseSlot == plan[i - 1].baseSlot
                                 && (source.useNativeSpecies
                                     ? choice.animal.NativeSpeciesId == plan[i - 1].animal.NativeSpeciesId
-                                        && choice.animal.NativeSpeciesId != 0x13 && !ReferenceEquals(choice.animal,plan[i - 1].animal)
+                                        && (Regional(source) || choice.animal.NativeSpeciesId != NdsEncounterRules.DuplicateExcludedSpecies)
+                                        && !ReferenceEquals(choice.animal,plan[i - 1].animal)
                                     : choice.animal == plan[i - 1].animal && choice.draw == plan[i - 1].draw),
                                 $"Season {season} seed {seed} slot {i}: exact same species without probability reroll");
                         for (int j = 0; j < i; j++)

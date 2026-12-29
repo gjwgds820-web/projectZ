@@ -13,10 +13,15 @@ namespace ProjectZ.MapEdit
 
     public struct ZooAwayReceipt
     {
-        public long seconds, visitors, tickets, shops, feed, shelterPayment;
-        public int hungry, stressed, cared;
+        public long seconds, visitors, tickets, shops, feed;
+        public long shelterBilled, shelterPaid, shelterPayment;
+        public long shelterDebt, wageDebt, rentDebt, balance;
+        public int hungry, stressed, cared, portions, unpaidStaff, unpaidKiosks;
+        public bool stopped;
         public long commission, transport, kioskRent, wages;
-        public long Total => tickets + shops + feed - commission - transport - kioskRent - wages;
+        public long Gross => checked(tickets + shops + feed);
+        public long Fees => commission + transport + kioskRent;
+        public long Total => Gross - shelterPaid - shelterPayment - wages - Fees;
     }
 
     public sealed partial class ZooStore
@@ -67,47 +72,86 @@ namespace ProjectZ.MapEdit
             Func<string, ZooPen> penFor = null)
         {
             result = default;
-            if (!SettleShelterFees()) return false;
-            if (!AwayPending) return true;
+            if (!AwayPending) return SettleShelterFees();
             long now = Now, from = awayFrom;
-            if (now <= from || !Data.parkOpened) { awayFrom = 0; return true; }
+            if (now <= from || !Data.parkOpened) { awayFrom = 0; return SettleShelterFees(); }
             if (now > long.MaxValue - ZooCare.Duration * 2L || authoredLeg < 1 || dock < 1 || gap < 0) return false;
+            if (!TryShelterBill(now, out var bill)) return false;
             InitializeWages();
             var before = Data.visits.CopyTraffic();
-            var trip = new AwayBusiness(this, canView, canVisit, authoredLeg, dock, gap, penFor);
-            var anchor = (Data.settledAt, Data.onlineThrough, Data.goldUnits);
-            bool saved = false, posted = false;
-            CaptureAnimalNeeds();
-            try
+            var anchor = (Data.settledAt, Data.onlineThrough, Data.goldUnits, Data.shelterDebt, Data.shelterHalfGold);
+            int food = Data.keeperFeed + Data.feedStock.Sum();
+            long wageLimit = long.MaxValue, rentLimit = long.MaxValue;
+            // Normally the full interval is affordable in one pass. On a shortfall
+            // replay from the same snapshot with a strictly lower spending limit.
+            // This stops care, incubation and sales on the actual missed 09:00,
+            // without counting a forecast as a second sale or granting free care.
+            while (true)
             {
-                StageCare(from);
-                if (!trip.Calculate(now - from)) return false;
-                Data.Settle(now);
-                trip.Post(1);
-                posted = true;
-                Data.visits.RestoreTraffic(trip.after);
-                Data.goldUnits += trip.report.Total * 36000L;
-                awayFrom = 0;
-                saved = SaveOperatingIncome(trip.report.Total, out long payment);
-                if (!saved) return false;
-                result = trip.report;
-                result.shelterPayment = payment;
-                result.cared = priorCare.Count;
-                result.hungry = Data.animals.Count(a => a.Hungry(now));
-                result.stressed = Data.keepers.Count(k => k.Strained(now, Data.RestSeconds));
-                return true;
-            }
-            finally
-            {
-                FinishCare(saved);
-                FinishAnimalNeeds(saved);
-                if (!saved)
+                var trip = new AwayBusiness(this, canView, canVisit, authoredLeg, dock, gap, penFor);
+                bool saved = false, posted = false;
+                CaptureAnimalNeeds();
+                try
                 {
-                    awayFrom = from;
-                    trip.RollbackRetail();
-                    Data.visits.RestoreTraffic(before);
-                    if (posted) trip.Post(-1);
-                    (Data.settledAt, Data.onlineThrough, Data.goldUnits) = anchor;
+                    StageCare(from);
+                    if (!trip.Calculate(now - from, wageLimit, rentLimit)) return false;
+                    ref var receipt = ref trip.report;
+                    // Reserve only the unavoidable charges on sales and trips already
+                    // made. Rent, unlike those charges, can go into arrears.
+                    long available = Data.Gold + receipt.Gross - receipt.transport - receipt.commission;
+                    if (available < 0) return false;
+                    receipt.shelterBilled = bill.due;
+                    receipt.shelterPaid = Math.Min(available, bill.due);
+                    available -= receipt.shelterPaid;
+                    long split = receipt.Gross + (Data.shelterHalfGold ? 1 : 0);
+                    receipt.shelterPayment = Math.Min(available, Math.Min(Data.shelterDebt, split / 2));
+                    available -= receipt.shelterPayment;
+                    if (receipt.wages > available) { wageLimit = available; continue; }
+                    available -= receipt.wages;
+                    if (receipt.kioskRent > available) { rentLimit = available; continue; }
+
+                    long oldDebt = Data.shelterDebt - receipt.shelterPayment;
+                    long newDebt = bill.due - receipt.shelterPaid;
+                    if (newDebt > long.MaxValue - oldDebt) return false;
+                    Data.shelterDebt = oldDebt + newDebt;
+                    Data.shelterHalfGold = oldDebt > 0 && (split & 1) != 0;
+                    bill.Stamp(true);
+                    Data.Settle(now);
+                    trip.Post(1);
+                    posted = true;
+                    Data.visits.RestoreTraffic(trip.after);
+                    Data.goldUnits += receipt.Total * 36000L;
+                    awayFrom = 0;
+                    saved = Save();
+                    if (!saved) return false;
+                    nextShelterCharge = bill.next;
+                    result = receipt;
+                    result.balance = Data.Gold;
+                    result.shelterDebt = Data.shelterDebt;
+                    result.wageDebt = Data.keepers.Sum(k => (long)k.wageDue);
+                    result.rentDebt = Data.visits.kiosks.Sum(k => k.rent.debt);
+                    result.stopped = Data.visits.ops.stopped;
+                    result.unpaidStaff = Data.UnpaidStaff;
+                    result.unpaidKiosks = Data.visits.kiosks.Count(k => k.rent.debt > 0);
+                    result.portions = food - Data.keeperFeed - Data.feedStock.Sum();
+                    result.cared = priorCare.Count;
+                    result.hungry = Data.animals.Count(a => a.Hungry(now));
+                    result.stressed = Data.keepers.Count(k => k.Strained(now, Data.RestSeconds));
+                    return true;
+                }
+                finally
+                {
+                    FinishCare(saved);
+                    FinishAnimalNeeds(saved);
+                    if (!saved)
+                    {
+                        awayFrom = from;
+                        trip.RollbackRetail();
+                        Data.visits.RestoreTraffic(before);
+                        if (posted) trip.Post(-1);
+                        bill.Stamp(false);
+                        (Data.settledAt, Data.onlineThrough, Data.goldUnits, Data.shelterDebt, Data.shelterHalfGold) = anchor;
+                    }
                 }
             }
         }
@@ -130,6 +174,7 @@ namespace ProjectZ.MapEdit
             readonly long departure;
             readonly double startSeconds;
             long through;
+            long wageBudget, rentBudget;
             readonly ZooKiosk[] kiosks;
             readonly List<(ZooKiosk kiosk, int[] stock, ZooKiosk.KioskRent rent)> priorRetail = new();
             readonly Dictionary<ZooKiosk, (long orders, long sales)> shopOrders = new();
@@ -192,8 +237,10 @@ namespace ProjectZ.MapEdit
                     (row.kiosk.inventory, row.kiosk.rent) = (row.stock, row.rent);
             }
 
-            public bool Calculate(long seconds)
+            public bool Calculate(long seconds, long wageLimit, long rentLimit)
             {
+                wageBudget = wageLimit;
+                rentBudget = rentLimit;
                 report.seconds = seconds;
                 if (startSeconds + seconds >= (int.MaxValue - 1d) * ZooVisits.SecondsPerDay) return false;
                 try
@@ -239,7 +286,7 @@ namespace ProjectZ.MapEdit
                         after.admissions += report.visitors;
                         after.ticketRevenue += report.tickets;
                         long room = (long.MaxValue - park.goldUnits) / 36000 - park.pendingHunt.Total;
-                        if (report.Total < -park.Gold || report.tickets + report.shops + report.feed > room ||
+                        if (report.Gross > room ||
                             park.FeedRevenue > long.MaxValue - report.feed ||
                             park.visits.ShopRevenue > long.MaxValue - report.shops) return false;
                         foreach (var pair in shopOrders)
@@ -296,9 +343,9 @@ namespace ProjectZ.MapEdit
             void BillOpening(double parkTime, long now)
             {
                 int day = 1 + (int)(parkTime / ZooVisits.SecondsPerDay);
+                report.wages += payroll.Bill(day, now, wageBudget - report.wages);
                 foreach (var row in priorRetail)
-                    report.kioskRent += row.kiosk.BillThrough(day, park.Gold + report.Total);
-                report.wages += payroll.Bill(day, now, park.Gold + report.Total);
+                    report.kioskRent += row.kiosk.BillThrough(day, rentBudget - report.kioskRent);
             }
 
             void AdvanceServices(double elapsed)
@@ -308,7 +355,7 @@ namespace ProjectZ.MapEdit
                 if (departure + offset <= through) return;
                 // A ferry checkpoint can span the entire night. Keep all care
                 // earned before 09:00 and stop an unpaid employee at opening,
-                // before the first new ticket could fund that day's payroll.
+                // even though sales from the entire absence fund the invoice.
                 double end = startSeconds + offset;
                 const int day = ZooVisits.SecondsPerDay;
                 double opening = (Math.Floor(park.visits.playSeconds / day) + 1) * day;
@@ -368,7 +415,7 @@ namespace ProjectZ.MapEdit
                     // ticket already recorded live for this same manifest.
                     if (phase < sail + dock && phase + step >= sail && at + sail - phase < close)
                     {
-                        // Settle the site's opening bill before this ferry's fare and purchases.
+                        // Apply any shift or trading cutoff before this ferry unloads.
                         AdvanceServices(elapsed + (at - start + Math.Max(0, sail - phase)) * copies);
                         if (!PaySailing(copies))
                         {
@@ -399,7 +446,7 @@ namespace ProjectZ.MapEdit
                 if (ops.Paid(after.voyage)) return true;
                 // Copies repeat identical days only after twelve complete simulated days.
                 long cost = checked(ops.Fare(after.ship) * copies);
-                if (cost > park.Gold + report.Total)
+                if (cost > checked(park.Gold + report.Gross - report.commission - report.transport))
                 {
                     ops.stopped = true;
                     return false;

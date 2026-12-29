@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace ProjectZ.MapEdit
 {
-    public enum ZooIcon { Paw, Leaf, Coin, Keeper, Carrot, Broom, Lock, Open, Focus, Arrow, Check, Heart, Cross, Move, Sun, Home, Chart, Anchor, Map, Tag, Edit, Info, Star, Clock, Upgrade, Shop, Grid, Storage, Diamond, Options, Mail, Binoculars, Egg, Turn, Female, Male }
+    public enum ZooIcon { Paw, Leaf, Coin, Keeper, Carrot, Broom, Lock, Open, Focus, Arrow, Check, Heart, Cross, Move, Sun, Home, Chart, Anchor, Map, Tag, Edit, Info, Star, Clock, Upgrade, Shop, Grid, Storage, Diamond, Options, Mail, Binoculars, Egg, Turn, Female, Male, Droppings }
 
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ZooGlyph : Image
@@ -47,6 +47,12 @@ namespace ProjectZ.MapEdit
             var c = color;
             switch (icon)
             {
+                case ZooIcon.Droppings:
+                    Dot(16, 9, 13, 5, c);
+                    Dot(16, 16.5f, 9.5f, 4.2f, c);
+                    Dot(16, 23, 5.6f, 3.6f, c);
+                    Shape(c, 11, 24, 19, 30, 20, 24);
+                    break;
                 case ZooIcon.Female:
                 case ZooIcon.Male:
                 {

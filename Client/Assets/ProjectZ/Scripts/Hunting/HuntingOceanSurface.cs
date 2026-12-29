@@ -37,6 +37,13 @@ namespace ProjectZ.MapEdit
         readonly List<Renderer> hiddenRenderers = new List<Renderer>();
         readonly List<bool> originalVisibility = new List<bool>();
         readonly List<Mesh> generatedMeshes = new List<Mesh>();
+        readonly List<MeshRenderer> beaches = new();
+        bool landscapeShore;
+        internal void UseLandscapeShore(bool active)
+        {
+            landscapeShore = active;
+            foreach (var beach in beaches) if (beach) beach.forceRenderingOff = active;
+        }
         GameObject generatedRoot;
         Material renderMaterial;
         int destination;
@@ -77,8 +84,9 @@ namespace ProjectZ.MapEdit
             appearanceDirty = false;
             appliedPresentation = presentation;
             if (renderMaterial == null || waterMaterial == null || map == null) return;
-            renderMaterial.SetColor("_WaterColor", destination == 2 ? new Color32(41, 135, 142, 255)
-                : destination == 4 ? new Color32(97, 113, 168, 255) : waterMaterial.GetColor("_WaterColor"));
+            renderMaterial.SetColor("_WaterColor", destination == 2 ? new Color32(51, 158, 162, 255)
+                : destination == 4 ? new Color32(67, 180, 222, 255) : waterMaterial.GetColor("_WaterColor"));
+            renderMaterial.SetFloat("_LakeReflection", destination == 4 ? 1 : 0);
             renderMaterial.SetColor("_FoamColor", destination == 4 ? new Color32(255, 221, 186, 255)
                 : waterMaterial.GetColor("_FoamColor"));
             renderMaterial.SetFloat("_HexGridEnabled", presentation == WaterPresentation.Hexagonal ? 1 : 0);
@@ -142,7 +150,10 @@ namespace ProjectZ.MapEdit
                     var coast = Visual("Waterless Coast", waterlessCoastMeshes[index], source.sharedMaterials);
                     coast.transform.SetPositionAndRotation(filter.transform.position, filter.transform.rotation);
                     coast.transform.localScale = filter.transform.lossyScale;
-                    coast.GetComponent<MeshRenderer>().shadowCastingMode = source.shadowCastingMode;
+                    var beach = coast.GetComponent<MeshRenderer>();
+                    beach.shadowCastingMode = source.shadowCastingMode;
+                    beach.forceRenderingOff = landscapeShore;
+                    beaches.Add(beach);
                     Hide(source);
                     CoastCount++;
                 }
@@ -239,6 +250,7 @@ namespace ProjectZ.MapEdit
 
         void Release()
         {
+            beaches.Clear();
             for (int i = 0; i < hiddenRenderers.Count; i++)
                 if (hiddenRenderers[i] != null) hiddenRenderers[i].forceRenderingOff = originalVisibility[i];
             hiddenRenderers.Clear(); originalVisibility.Clear();

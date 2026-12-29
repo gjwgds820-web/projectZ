@@ -78,7 +78,7 @@ namespace ProjectZ.MapEdit.Editor
             Require(harbor.fleet[0].portOar && harbor.fleet[0].starboardOar, "첫 나룻배");
             Require(Mathf.Approximately(30, harbor.dockSeconds) && harbor.sailingSeconds > 0 && harbor.gapSeconds >= 0, "정박 시간 및 출항 간격");
             var top = harbor.transform.Find("Pier").GetComponents<BoxCollider>();
-            Require(top.Any(c => c.size.z >= 22f), "정문부터 이어지는 긴 목재 부두");
+            Require(top.Any(c => c.size.z >= 22f), "정문부터 이어지는 부두");
             var quay = top.Single(c => c.size.x > 30f);
             Require(Mathf.Abs(quay.center.z - quay.size.z * .5f - harbor.berth.z) < .1f, "부두 끝 정박 위치");
             Require(map.GetComponentsInChildren<ZooHarbor>(true).Length == 1, "항구 중복");
@@ -89,8 +89,11 @@ namespace ProjectZ.MapEdit.Editor
                 var first = harbor.fleet[0];
                 Require(first.root.gameObject.activeSelf && !first.wake.gameObject.activeSelf &&
                     harbor.fleet.Skip(1).All(b => !b.root.gameObject.activeSelf), "부두 밖 선박 또는 물살 노출");
-                var stop = harbor.berth - Vector3.forward * (first.halfWidth + .34f);
-                Require(Vector3.Distance(first.root.localPosition, stop) < .01f, "나룻배의 첫 정박 위치");
+                var ramp = harbor.transform.InverseTransformPoint(harbor.Landing);
+                var stop = new Vector3(ramp.x, harbor.berth.y, harbor.berth.z - first.halfWidth - .34f);
+                Require(ramp.x < 0 && Mathf.Abs(harbor.berth.x - ramp.x) < .01f &&
+                    Vector3.Distance(first.root.localPosition, stop) < .01f, "서쪽 여객선 정박 위치");
+                Require(harbor.CarrierStop.x > 0 && harbor.CarrierStop.x - ramp.x > 12f, "동쪽 동물 수송선 전용 부두");
             }
             var expansion = layout.expansion;
             Require(expansion && expansion.childCount == 4, "확장 예정 구역 수");
@@ -185,7 +188,7 @@ namespace ProjectZ.MapEdit.Editor
             }
             Require(perimeter.SetEquals(edges), "울타리 누락 또는 출입문과 내부 경계에 잘못 배치된 울타리");
             Debug.Log($"ZOO_MAP PASS: {map.GetTiles().Length} tiles, {tiles.Length} columns, {reserved.Count} reserved, {paths.Count} connected path cells, " +
-                $"{fences.childCount} rails, 3 gates, 5 facility access points, {harbor.fleet.Length} ferries at one berth");
+                $"{fences.childCount} rails, 3 gates, 5 facility access points, {harbor.fleet.Length} passenger vessels, separate west and east berths");
         }
     }
 }

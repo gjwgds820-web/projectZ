@@ -14,7 +14,25 @@ Unity 6000.3.11f1 에디터에서 별도의 프로젝트 복사본과 임시 계
 
 ![도감 첫 열두 칸](Species.png)
 
-## 항구
+## 현재 항구와 사냥 이어하기 검증
+
+아래의 기존 항구 사진은 전용 부두를 나누기 전 모습입니다. 현재는 [항구와 관람로](../../Design/ZooOpening.md#항구와-관람로)에 따라 여객선이 왼쪽, 동물 수송선이 오른쪽에 접안합니다. 오른쪽 배에서는 용사 한 명이 직접 포획해 온 동물을 소개합니다.
+
+Unity 6000.3.11f1 전용 배치 사본에서 다음 메서드를 각각 `-executeMethod`로 실행합니다. 두 검사 모두 플레이 모드에 들어간 뒤 스스로 종료하므로 `-quit`을 생략합니다. `-projectZOperationsShots`를 추가하면 해당 클라이언트의 `Builds/References/ZooOperations`에 이미지를 기록합니다.
+
+| 메서드 | 검사 항목 |
+| --- | --- |
+| [ProjectZ.MapEdit.Editor.ZooHarborChecks.Run](../../../Client/Assets/ProjectZ/Editor/Validation/Zoo/ZooHarborChecks.cs) | 세 단계의 입항과 출항, 양쪽의 선체 간격, 통로와 갑판 연결, 한쪽이 출항할 때 반대쪽 승강로 유지 여부를 확인합니다. |
+| [ProjectZ.MapEdit.Editor.ZooTutorialChecks.RunWithResume](../../../Client/Assets/ProjectZ/Editor/Validation/Zoo/ZooTutorialChecks.Resume.cs) | 첫 토끼와 일반 사냥 첫 포획의 즉시 저장, 저장 실패와 재시도, 동물원 재진입, 장비·제한 시간·출현 개체 복구와 중복 귀환 여부를 확인합니다. `-projectZCheckHarbor`를 함께 지정하면 개장 이후 정문 길이 이어진 상태에서 항구도 검사합니다. |
+
+사냥 검증에서는 포획한 프레임에 파일을 먼저 읽고, 사냥터와 기존 동물원 씬을 내린 뒤 저장본으로 새 동물원을 불러옵니다. Android 운영체제가 프로세스를 강제로 종료하는 상황은 실기기 검증이 별도로 필요합니다.
+
+- `ZL_LEDGER`는 재접속과 시간 이동의 [비용 처리 순서](../../Design/ZooOfflineLedgerReview.md)를 비교합니다. `ZL_LEDGER_UI`는 금액을 지정한 검증용 영수증을 열고 네 구역의 세부 항목, 골드 변동 합계, 확인 후 닫힘을 검사합니다.
+- `ZL_FIELD_DATA`는 사냥터 3곳, 계절 4개, 주야간 2개에 해당하는 24가지 출현 후보와 저장 주기를 확인합니다. `ZL_HUNT_SURVEY`와 `ZL_RETURN_REVIEW`는 흔적 조사부터 성격·등급 확인, 귀환 후 선택까지 검사합니다.
+- `ZL_HUNT_PERF`는 포획 성공 시각과 별도로 임시 파일에 사냥 진행 기록을 넣고 뺀 저장 비용을 측정합니다. 조건마다 준비 실행 4회 후 31회 측정하고 직렬화와 파일 교체의 합계를 중앙값과 95백분위로 기록합니다. 동물 65마리와 분양 기록 500건은 파일 크기의 영향을 점검하는 합성 데이터입니다.
+- `ZL_HARBOR`는 항구 3단계의 양쪽 선박과 다리를 확인하고, 레전더리 크기의 동물 45종과 용사 및 승강판의 간격을 검사합니다.
+
+## 이전 항구 검증 화면
 
 왼쪽은 승선 대기 구역이고 가운데는 여객선 하선대와 매표소다. 고급 이상 동물을 태운 배는 오른쪽에 별도로 정박한다. 항구 강화 시 돌출 선착장과 방파제, 대기 구역 차양이 추가된다.
 

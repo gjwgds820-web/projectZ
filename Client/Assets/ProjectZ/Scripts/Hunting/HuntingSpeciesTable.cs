@@ -71,19 +71,24 @@ namespace ProjectZ.MapEdit
         public IReadOnlyDictionary<int, Profile> Profiles => profiles;
         public Profile Get(int species) => profiles.TryGetValue(species, out var profile) ? profile : throw new ArgumentException("Missing native species " + species);
 
-        // Keep the original weighted roll and duplicate branch. Only the resolved
-        // profile is substituted, so captured IDs, models and habitats stay in sync.
+        // Legacy saved trips must resolve the same indices as their original draw.
+        // New hunts take their profile IDs from HuntingGrounds.xlsx.
         public Profile Encounter(NdsEncounterRow row, int source) =>
             Get(seasonal.TryGetValue((row.MapVariantId & ~1, row.SeasonIndex, source), out int id) ? id : source);
 
+        static HuntingSpeciesTable live;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCache() => live = null;
         public static HuntingSpeciesTable Load()
         {
+            if (Application.isPlaying && live != null) return live;
             var asset = Resources.Load<TextAsset>(ResourcePath);
             if (asset == null) throw new InvalidOperationException("Missing species table: " + ResourcePath);
             var models = Resources.Load<TextAsset>(ModelPath);
             if (models == null) throw new InvalidOperationException("Missing animal bindings: " + ModelPath);
             var table = Parse(asset.text);
             table.BindModels(models.text);
+            if (Application.isPlaying) live = table;
             return table;
         }
 
@@ -118,7 +123,6 @@ namespace ProjectZ.MapEdit
                 {
                     int to = (int)targets[targets.Count == 1 ? 0 : season];
                     if (Get(from).Stage != Get(to).Stage ||
-                        HuntingShop.GroundFor(ZooSpecies.EnvironmentFor(Get(to).VisualPrefabKey)) != ground ||
                         !seasonal.TryAdd((ground, season, from), to))
                         throw new ArgumentException("Invalid hunting ground profile: " + swap);
                 }

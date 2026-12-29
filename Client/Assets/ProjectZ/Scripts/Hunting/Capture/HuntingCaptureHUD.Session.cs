@@ -175,7 +175,7 @@ namespace ProjectZ.MapEdit
                 var button = card.gameObject.AddComponent<Button>();
                 button.targetGraphic = surface;
                 button.interactable = open;
-                button.onClick.AddListener(() => session.TrySelectGround(variant));
+                button.onClick.AddListener(() => SurveyGround(variant));
                 var art = Rect("Island", card);
                 art.anchoredPosition = new Vector2(0, 11);
                 art.sizeDelta = new Vector2(101, 65);

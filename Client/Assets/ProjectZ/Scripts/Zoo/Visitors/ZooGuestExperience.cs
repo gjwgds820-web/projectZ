@@ -6,13 +6,8 @@ namespace ProjectZ.MapEdit
     public sealed partial class ZooVisitors
     {
         internal bool Foreground = true;
-        internal Transform AnimalCarrier(bool aquatic)
-        {
-            var ship = new GameObject("Animal transport").transform;
-            ship.SetParent(Harbor.transform, false);
-            art.AddCargoDeck(ship, aquatic);
-            return ship;
-        }
+        public ZooAnimalCarrier AnimalCarrier(ZooAnimal animal) =>
+            new ZooAnimalCarrier(Harbor, art, herd.Catalog, animal);
         internal Transform StreetProp(bool bin) => art.StreetObject(root, bin);
         internal int LatestReview { get; private set; }
         internal Vector3 ReviewLocation { get; private set; }
