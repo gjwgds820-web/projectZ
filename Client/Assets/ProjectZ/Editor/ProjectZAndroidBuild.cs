@@ -79,6 +79,9 @@ namespace ProjectZ.MapEdit.Editor
             var bundle = EditorUserBuildSettings.buildAppBundle;
             var export = EditorUserBuildSettings.exportAsGoogleAndroidProject;
             var development = EditorUserBuildSettings.development;
+#if UNITY_ANDROID
+            var symbols = UnityEditor.Android.UserBuildSettings.DebugSymbols.level;
+#endif
             BuildReport report;
             try
             {
@@ -99,6 +102,9 @@ namespace ProjectZ.MapEdit.Editor
                 EditorUserBuildSettings.buildAppBundle = false;
                 EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
                 EditorUserBuildSettings.development = false;
+#if UNITY_ANDROID
+                UnityEditor.Android.UserBuildSettings.DebugSymbols.level = Unity.Android.Types.DebugSymbolLevel.Full;
+#endif
                 report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     target = BuildTarget.Android,
@@ -110,6 +116,9 @@ namespace ProjectZ.MapEdit.Editor
             }
             finally
             {
+#if UNITY_ANDROID
+                UnityEditor.Android.UserBuildSettings.DebugSymbols.level = symbols;
+#endif
                 EditorUserBuildSettings.development = development;
                 EditorUserBuildSettings.exportAsGoogleAndroidProject = export;
                 EditorUserBuildSettings.buildAppBundle = bundle;
