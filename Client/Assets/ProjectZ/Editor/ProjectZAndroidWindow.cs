@@ -52,7 +52,7 @@ namespace ProjectZ.MapEdit.Editor
             if (initialized) return;
             initialized = true;
             appName = EditorPrefs.GetString(Prefs + "Title", "Project Z");
-            version = EditorPrefs.GetString(Prefs + "Version", "0.1.2");
+            version = PlayerSettings.bundleVersion;
             code = Math.Max(PlayerSettings.Android.bundleVersionCode, EditorPrefs.GetInt(Prefs + "Code", 2)) + 1;
             fileName = SuggestedName();
         }
@@ -158,7 +158,6 @@ namespace ProjectZ.MapEdit.Editor
                     return;
                 }
                 EditorPrefs.SetString(Prefs + "Title", appName.Trim());
-                EditorPrefs.SetString(Prefs + "Version", version.Trim());
                 EditorPrefs.SetInt(Prefs + "Code", code);
                 string result = $"{Path.GetFileName(path)}\n{new FileInfo(path).Length / 1048576d:N1} MiB    ·    경고 {summary.totalWarnings}건";
                 result += savedReport ? "\n\n에셋 용량 보고서를 Reports 폴더에 저장했습니다." :
